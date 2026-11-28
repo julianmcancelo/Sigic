@@ -1,0 +1,1575 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>SiGIC · Panel Clásico Inicio Administrativo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grid: #f5f8fc;
+      --navy-main: #002038;
+      --navy-dark: #071524;
+      --beltran-blue: #0284c7;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --border: #e2e8f0;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow-x: hidden;
+      font-family: var(--font-sans);
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: #f8fafc;
+      background-image: 
+        linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==============================================================
+       1. VISTA NOTEBOOK Y TABLET: CLON 1:1 DE LA PANTALLA REAL DEL USUARIO
+       ============================================================== */
+    .view-web-real {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow-y: auto;
+      padding-bottom: 20px;
+    }
+
+    /* Modos de escala específicos según el dispositivo activo */
+    body.mode-notebook .view-web-real {
+      zoom: 0.78;
+    }
+
+    body.mode-tablet .view-web-real {
+      zoom: 0.68;
+    }
+
+    body.mode-phone .view-mobile-accesos {
+      zoom: 0.88;
+    }
+
+    /* Fallback con transform si zoom no está soportado */
+    @supports not (zoom: 1) {
+      body.mode-notebook .view-web-real {
+        transform: scale(0.78);
+        transform-origin: top left;
+        width: 128.2%;
+        height: 128.2%;
+      }
+      body.mode-tablet .view-web-real {
+        transform: scale(0.68);
+        transform-origin: top left;
+        width: 147%;
+        height: 147%;
+      }
+    }
+
+    /* BARRA SUPERIOR EXACTA */
+    .navbar-sigic {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-menu-sigic {
+      background: #021a2f;
+      color: #ffffff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .btn-menu-sigic kbd {
+      background: rgba(255, 255, 255, 0.16);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .nav-brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-left: 1px solid #e2e8f0;
+      padding-left: 14px;
+    }
+
+    .brand-logo-img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+    }
+
+    .nav-titles {
+      line-height: 1.15;
+    }
+
+    .nav-titles small {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748b;
+      display: block;
+    }
+
+    .nav-titles strong {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-theme-toggle {
+      width: 38px;
+      height: 20px;
+      background: #38bdf8;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+    }
+
+    .btn-theme-toggle::after {
+      content: '';
+      width: 16px;
+      height: 16px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .btn-nav-light {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .nav-operator {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-operator-text {
+      line-height: 1.1;
+      text-align: right;
+    }
+
+    .nav-operator-text small {
+      font-size: 8px;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+    }
+
+    .nav-operator-text strong {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .btn-pase-qr {
+      background: #e0f2fe;
+      color: #0284c7;
+      border: 1px solid #bae6fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .btn-salir {
+      background: #021a2f;
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .main-body {
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 1. CIRCUITO OPERATIVO INSTITUCIONAL */
+    .circuit-box {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .circuit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .circuit-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+
+    .circuit-title-group::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      background: #0284c7;
+      border-radius: 50%;
+    }
+
+    .tag-flow {
+      background: #e0f2fe;
+      color: #0369a1;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    .text-ceremony-sub {
+      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .circuit-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-circuit-subtle {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .btn-circuit-dark {
+      background: #021a2f;
+      color: #ffffff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .circuit-steps-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+    }
+
+    .c-step {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    .c-step.done {
+      border-color: #a7f3d0;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .c-step.done .step-check {
+      color: #10b981;
+      font-weight: 900;
+    }
+
+    .c-step.active {
+      border: 2px solid #38bdf8;
+      background: #f0f9ff;
+      color: #0369a1;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+
+    /* 2. FILA BENTO: HOLA JULIAN + RELOJ EN VIVO */
+    .bento-hero-row {
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      gap: 16px;
+    }
+
+    .card-welcome {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .tag-ready {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0284c7;
+      margin-bottom: 4px;
+    }
+
+    .welcome-title {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+
+    .welcome-sub {
+      font-size: 11.5px;
+      color: #475569;
+      margin-bottom: 14px;
+    }
+
+    .welcome-sub strong {
+      color: #0f172a;
+    }
+
+    .welcome-meta-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-chip {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-session-ok {
+      position: absolute;
+      top: 22px;
+      right: 24px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #047857;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tag-session-ok::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .welcome-buttons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-control-ingresos {
+      background: #0284c7;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+      transition: all 0.15s ease;
+    }
+
+    .btn-control-ingresos:hover {
+      background: #0369a1;
+      transform: translateY(-1px);
+    }
+
+    .btn-ver-graduados {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* CARD DEL RELOJ IDÉNTICO A LA FOTO */
+    .card-clock-exact {
+      background: #04101e;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 30px rgba(4, 16, 30, 0.3);
+    }
+
+    .clock-time-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+
+    .time-large {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .time-seconds {
+      font-size: 16px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+
+    .live-badge {
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #38bdf8;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+    }
+
+    .clock-date-line small {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .clock-date-line strong {
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      display: block;
+    }
+
+    .weather-box-exact {
+      margin-top: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .weather-icon-disc {
+      width: 26px;
+      height: 26px;
+      background: rgba(56, 189, 248, 0.2);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+    }
+
+    .weather-texts {
+      line-height: 1.15;
+    }
+
+    .weather-texts strong {
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      display: block;
+    }
+
+    .weather-texts small {
+      font-size: 9px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* 3. INDICADORES EN TIEMPO REAL (KPIS) */
+    .kpi-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .kpi-section-title {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-section-title::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: #10b981;
+      border-radius: 50%;
+    }
+
+    .btn-toggle-boxes {
+      background: transparent;
+      border: none;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0284c7;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpis-grid-exact {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi-box-exact {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .kpi-left-info {
+      line-height: 1.15;
+    }
+
+    .kpi-top-tag {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 4px;
+    }
+
+    .kpi-number-big {
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.03em;
+    }
+
+    .kpi-foot-desc {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .kpi-icon-circ {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kpi-aforo-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2.5px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .kpi-aforo-circle small {
+      font-size: 7px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    /* 4. SECCIÓN ¿QUÉ NECESITÁS HACER? + SELECTOR DE VISTA */
+    .modules-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+    }
+
+    .modules-prompt {
+      line-height: 1.2;
+    }
+
+    .modules-prompt strong {
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      display: block;
+    }
+
+    .modules-prompt small {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .view-mode-selector {
+      display: flex;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      padding: 5px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #64748b;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .lower-split-row {
+      display: grid;
+      grid-template-columns: 3fr 1fr;
+      gap: 16px;
+    }
+
+    .modules-grid-exact {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .mod-tile {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 130px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mod-tile:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    }
+
+    .mod-tile.is-dark {
+      background: linear-gradient(135deg, #0b1a2d 0%, #06111f 100%);
+      border-color: #1a2e46;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(4, 16, 30, 0.15);
+    }
+
+    .mod-tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 12px;
+    }
+
+    .mod-tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .mod-tile.is-dark .mod-tile-icon {
+      background: rgba(255, 255, 255, 0.08);
+      color: #38bdf8;
+    }
+
+    .mod-badge-pill {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .mod-tile.is-dark .mod-badge-pill {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #7dd3fc;
+    }
+
+    .mod-tile h4 {
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .mod-tile p {
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .mod-tile.is-dark p {
+      color: #94a3b8;
+    }
+
+    /* AGENDA LATERAL */
+    .card-agenda-exact {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    .agenda-header {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .card-agenda-exact h4 {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 12px;
+    }
+
+    .agenda-empty {
+      font-size: 11.5px;
+      color: #94a3b8;
+      font-style: italic;
+    }
+
+    /* FOOTER DISCRETO */
+    .foot-bar-exact {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #94a3b8;
+      padding: 10px 0 0 4px;
+    }
+
+    .foot-bar-exact strong {
+      color: #475569;
+    }
+
+    /* ==============================================================
+       2. VISTA CELULAR: CLON OFICIAL DE "SIGIC ACCESOS" (FLUTTER APP)
+       ============================================================== */
+    .view-mobile-accesos {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: radial-gradient(circle at 50% 20%, #0f2b48 0%, #071829 55%, #040d17 100%);
+      color: #ffffff;
+      overflow-y: auto;
+      padding: 16px;
+      user-select: none;
+    }
+
+    .mob-top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .mob-badge-inst {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 8.5px;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.06em;
+    }
+
+    .mob-badge-ver {
+      background: rgba(2, 132, 199, 0.2);
+      border: 1px solid rgba(2, 132, 199, 0.4);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 9px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #e0f2fe;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mob-badge-ver::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      background: var(--emerald);
+      border-radius: 50%;
+    }
+
+    .mob-logo-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin: 10px 0 20px;
+    }
+
+    .mob-logo-box {
+      width: 68px;
+      height: 68px;
+      background: #ffffff;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .mob-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      color: #ffffff;
+    }
+
+    .mob-sub {
+      font-size: 11px;
+      color: #bae6fd;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .mob-tag-role {
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    /* Escáner Móvil QR */
+    .mob-scanner-card {
+      background: rgba(10, 24, 40, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      margin-bottom: 12px;
+    }
+
+    .mob-scanner-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .mob-scan-viewport {
+      background: #02060d;
+      border: 1px dashed rgba(56, 189, 248, 0.4);
+      border-radius: 12px;
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .mob-laser {
+      position: absolute;
+      top: 15%;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #38bdf8;
+      box-shadow: 0 0 8px #38bdf8;
+      animation: laserMove 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes laserMove {
+      from { top: 15%; }
+      to { top: 85%; }
+    }
+
+    .btn-mob-scan {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 11.5px;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.4);
+    }
+
+    .mob-toast-success {
+      display: none;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px;
+      border-radius: 8px;
+      margin-top: 8px;
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* RESPONSIVE FLUIDO PARA NOTEBOOK, TABLET Y FORMATOS FLEXIBLES */
+    @media (max-width: 1024px) {
+      .navbar-sigic {
+        padding: 8px 14px;
+        gap: 8px;
+      }
+      .btn-nav-light, .btn-theme-toggle {
+        display: none;
+      }
+      .bento-hero-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .kpi-row-exact {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+      .modules-layout-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .agenda-sidebar {
+        display: none;
+      }
+      .welcome-title {
+        font-size: 26px;
+      }
+      .card-welcome {
+        padding: 18px;
+      }
+      .circuit-steps-flow {
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .navbar-sigic {
+        flex-wrap: wrap;
+      }
+      .btn-pase-qr {
+        display: none;
+      }
+      .circuit-box {
+        padding: 10px 12px;
+      }
+      .circuit-actions {
+        display: none;
+      }
+      .kpi-row-exact {
+        grid-template-columns: 1fr;
+      }
+      .modules-row-three {
+        grid-template-columns: 1fr;
+      }
+      .welcome-buttons {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn-control-ingresos, .btn-ver-graduados {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-operator {
+        display: none;
+      }
+      .btn-menu-sigic kbd {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==============================================================
+       VISTA NOTEBOOK Y TABLET: PANEL CLÁSICO SIGIC (CLON 1:1)
+       ============================================================== -->
+  <div class="view-web-real" id="viewWeb">
+    <!-- Navbar exacta -->
+    <header class="navbar-sigic">
+      <div class="nav-left">
+        <button class="btn-menu-sigic">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Menú SiGIC</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <div class="nav-brand-group">
+          <img src="assets/logo-oficial.png" alt="SiGIC" class="brand-logo-img" />
+          <div class="nav-titles">
+            <small>PANEL CLÁSICO SIGIC</small>
+            <strong>Inicio administrativo</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="btn-theme-toggle" title="Cambiar tema"></div>
+        <button class="btn-nav-light">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-5-6.5 5 2-7.5L2 9h7z"/></svg>
+          Tema & Fondo
+        </button>
+        <div class="nav-operator">
+          <div class="nav-operator-text">
+            <small>OPERADOR</small>
+            <strong>Equipo SiGIC</strong>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <button class="btn-pase-qr">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          PASE QR
+        </button>
+        <button class="btn-salir">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          SALIR
+        </button>
+      </div>
+    </header>
+
+    <div class="main-body">
+      <!-- 1. Circuito Operativo Institucional -->
+      <section class="circuit-box">
+        <div class="circuit-head">
+          <div class="circuit-title-group">
+            <span>CIRCUITO OPERATIVO INSTITUCIONAL</span>
+            <span class="tag-flow">Flujo Guiado</span>
+            <span class="text-ceremony-sub">· Colación Beltrán 2026</span>
+          </div>
+          <div class="circuit-actions">
+            <button class="btn-circuit-subtle">Modo Prueba</button>
+            <button class="btn-circuit-dark">+ Nuevo Circuito</button>
+            <button class="btn-circuit-subtle">↗ Expandir</button>
+          </div>
+        </div>
+
+        <div class="circuit-steps-row">
+          <div class="c-step done">
+            <span>01 Ceremonia</span>
+            <span class="step-check">✓</span>
+          </div>
+          <div class="c-step done">
+            <span>02 Graduados</span>
+            <span class="step-check">✓</span>
+          </div>
+          <div class="c-step active">
+            <span>03 Invitaciones</span>
+          </div>
+          <div class="c-step">
+            <span>04 Preparación</span>
+          </div>
+          <div class="c-step">
+            <span>05 Acreditación</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Hero: Hola, Julian + Reloj En Vivo -->
+      <section class="bento-hero-row">
+        <div class="card-welcome">
+          <div class="tag-session-ok">SESIÓN PROTEGIDA</div>
+          <div>
+            <div class="tag-ready">TODO LISTO PARA COMENZAR</div>
+            <h1 class="welcome-title">Panel Institucional</h1>
+            <p class="welcome-sub">Estás trabajando en <strong>Colación Beltrán 2026</strong> · Secretaría Académica.</p>
+            <div class="welcome-meta-chips">
+              <span class="meta-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                19 de noviembre de 2026
+              </span>
+              <span class="meta-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Auditorio Beltrán
+              </span>
+            </div>
+          </div>
+
+          <div class="welcome-buttons">
+            <button class="btn-control-ingresos" id="btnControlIngresos">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+              CONTROLAR INGRESOS
+            </button>
+            <button class="btn-ver-graduados">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+              VER GRADUADOS
+            </button>
+          </div>
+        </div>
+
+        <!-- Tarjeta Reloj Exacto -->
+        <div class="card-clock-exact">
+          <div>
+            <div class="clock-time-line">
+              <div class="time-large">
+                <span id="hhmmClock">01:27</span>
+                <span class="time-seconds" id="ssClock">:11</span>
+              </div>
+              <span class="live-badge">EN VIVO</span>
+            </div>
+            <div class="clock-date-line" style="margin-top: 10px;">
+              <small>SÁBADO</small>
+              <strong>28 De Noviembre</strong>
+            </div>
+          </div>
+
+          <div class="weather-box-exact">
+            <div class="weather-icon-disc">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+            </div>
+            <div class="weather-texts">
+              <strong>25°C</strong>
+              <small>CIELO DESPEJADO</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Indicadores en tiempo real -->
+      <section>
+        <div class="kpi-section-head">
+          <div class="kpi-section-title">INDICADORES EN TIEMPO REAL</div>
+          <button class="btn-toggle-boxes">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            OCULTAR CUADROS ⌃
+          </button>
+        </div>
+
+        <div class="kpis-grid-exact" style="margin-top: 10px;">
+          <div class="kpi-box-exact">
+            <div class="kpi-left-info">
+              <div class="kpi-top-tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                GRADUADOS
+              </div>
+              <div class="kpi-number-big">1</div>
+              <div class="kpi-foot-desc">Registrados en ceremonia</div>
+            </div>
+            <div class="kpi-icon-circ">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+          </div>
+
+          <div class="kpi-box-exact">
+            <div class="kpi-left-info">
+              <div class="kpi-top-tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/></svg>
+                INVITADOS TOTALES
+              </div>
+              <div class="kpi-number-big">0</div>
+              <div class="kpi-foot-desc">Acompañantes asignados</div>
+            </div>
+            <div class="kpi-icon-circ" style="background:#f8fafc; border-color:#e2e8f0; color:#94a3b8;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+          </div>
+
+          <div class="kpi-box-exact">
+            <div class="kpi-left-info">
+              <div class="kpi-top-tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/></svg>
+                INGRESADOS
+              </div>
+              <div class="kpi-number-big">0</div>
+              <div class="kpi-foot-desc">Check-in completados</div>
+            </div>
+            <div class="kpi-icon-circ" style="background:#ecfdf5; border-color:#a7f3d0; color:#10b981;">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+          </div>
+
+          <div class="kpi-box-exact">
+            <div class="kpi-left-info">
+              <div class="kpi-top-tag">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0284c7" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                OCUPACIÓN
+              </div>
+              <div class="kpi-number-big">0%</div>
+              <div class="kpi-foot-desc">Porcentaje de asistencia</div>
+            </div>
+            <div class="kpi-aforo-circle">
+              0%
+              <small>AFORO</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. ¿Qué necesitás hacer? + Agenda -->
+      <section>
+        <div class="modules-header-bar">
+          <div class="modules-prompt">
+            <strong>¿Qué necesitás hacer?</strong>
+            <small>Elegí una opción para continuar</small>
+          </div>
+          <div class="view-mode-selector">
+            <button class="view-btn active">▦ CÓMODA</button>
+            <button class="view-btn">⊞ COMPACTA</button>
+            <button class="view-btn">≡ LISTA</button>
+          </div>
+        </div>
+
+        <div class="lower-split-row" style="margin-top: 12px;">
+          <!-- Grid de Módulos (Exactos como en la foto) -->
+          <div class="modules-grid-exact">
+            <div class="mod-tile is-dark">
+              <div class="mod-tile-top">
+                <div class="mod-tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <span class="mod-badge-pill">ABRIR ESCÁNER</span>
+              </div>
+              <h4>Control de Ingreso</h4>
+              <p>Módulo de portería: escaneo de QRs y check-in de invitados.</p>
+            </div>
+
+            <div class="mod-tile is-dark">
+              <div class="mod-tile-top">
+                <div class="mod-tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+                </div>
+                <span class="mod-badge-pill">USO FRECUENTE</span>
+              </div>
+              <h4>Gestionar Graduados</h4>
+              <p>Alta de graduados, flujo de trabajo y listado general.</p>
+            </div>
+
+            <div class="mod-tile">
+              <div class="mod-tile-top">
+                <div class="mod-tile-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </div>
+                <span class="mod-badge-pill" style="background:#f1f5f9; color:#64748b;">DOCENTES</span>
+              </div>
+              <h4>Gestionar Profesores</h4>
+              <p>Administrar el plantel docente de la institución.</p>
+            </div>
+          </div>
+
+          <!-- Tarjeta de Agenda Lateral -->
+          <div class="card-agenda-exact">
+            <div class="agenda-header">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              AGENDA
+            </div>
+            <h4>Próximas Ceremonias</h4>
+            <div class="agenda-empty">No hay más eventos programados</div>
+          </div>
+        </div>
+
+        <div class="foot-bar-exact">
+          <span>v0.3.6 · <strong>commit d39fda6</strong></span>
+          <span>· ESQUEMA BD</span>
+          <span>· Conexión institucional cifrada</span>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ==============================================================
+       VISTA CELULAR: APP OFICIAL "SIGIC ACCESOS" (FLUTTER APP)
+       ============================================================== -->
+  <div class="view-mobile-accesos" id="viewMobile">
+    <div class="mob-top-header">
+      <span class="mob-badge-inst">INSTITUTO TECNOLÓGICO BELTRÁN</span>
+      <span class="mob-badge-ver">v1.0.9 (Build 10)</span>
+    </div>
+
+    <div class="mob-logo-center">
+      <div class="mob-logo-box">
+        <img src="assets/logo-oficial.png" alt="SiGIC" style="width:48px; height:48px; object-fit:contain;" />
+      </div>
+      <h2 class="mob-title">SiGIC Accesos</h2>
+      <p class="mob-sub">Sistema de Gestión Institucional de Colaciones</p>
+      <span class="mob-tag-role">Módulo de Portería & Control de Accesos</span>
+    </div>
+
+    <div class="mob-scanner-card">
+      <div class="mob-scanner-title">
+        <span>Escáner de Credenciales QR</span>
+        <span style="color:#34d399; font-family:var(--font-mono); font-size:9px;">OFFLINE OK</span>
+      </div>
+
+      <div class="mob-scan-viewport">
+        <div class="mob-laser"></div>
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8">
+          <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+          <rect x="8" y="8" width="8" height="8" rx="1"/>
+        </svg>
+        <span style="font-family:var(--font-mono); font-size:8.5px; color:#38bdf8; margin-top:6px;">APUNTAR AL CÓDIGO QR</span>
+      </div>
+
+      <button class="btn-mob-scan" id="btnScanMobile">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>Validar Credencial Grupal</span>
+      </button>
+
+      <div class="mob-toast-success" id="mobToast">
+        ✓ Ingreso acreditado: Echeverría, Martín (+3 acomp.)
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const viewWeb = document.getElementById('viewWeb');
+    const viewMobile = document.getElementById('viewMobile');
+
+    function setDeviceMode(mode) {
+      document.body.classList.remove('mode-phone', 'mode-tablet', 'mode-notebook');
+      document.body.classList.add(`mode-${mode}`);
+
+      if (mode === 'phone') {
+        viewWeb.style.display = 'none';
+        viewMobile.style.display = 'flex';
+      } else {
+        viewWeb.style.display = 'flex';
+        viewMobile.style.display = 'none';
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('device') === 'phone' || window.innerWidth < 480) {
+      setDeviceMode('phone');
+    } else {
+      setDeviceMode('notebook');
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data && ev.data.type === 'SET_DEVICE_MODE') {
+        setDeviceMode(ev.data.device);
+      }
+    });
+
+    // Reloj dinámico sincronizado al segundo
+    setInterval(() => {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      const elHM = document.getElementById('hhmmClock');
+      const elSS = document.getElementById('ssClock');
+      if (elHM) elHM.textContent = `${hh}:${mm}`;
+      if (elSS) elSS.textContent = `:${ss}`;
+    }, 1000);
+
+    const btnScan = document.getElementById('btnScanMobile');
+    const toast = document.getElementById('mobToast');
+    if (btnScan && toast) {
+      btnScan.addEventListener('click', () => {
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2400);
+      });
+    }
+  </script>
+</body>
+</html>
