@@ -2865,4 +2865,159 @@ a {
   .console-footer-info {
     grid-template-columns: 1fr;
   }
+
+  /* Ajustes Móviles SiGIC Ultra-Pulidos (320px - 640px) */
+
+  /* 1. Reset Global de Desborde */
+  html, body {
+    overflow-x: hidden !important;
+    width: 100%;
+  }
+
+  /* 2. Dispositivos (Notebook, Tablet, Teléfono) */
+  .devices-card-layout {
+    grid-template-columns: 1fr !important;
+    padding: 20px 14px !important;
+    gap: 20px !important;
+  }
+  .stage {
+    min-height: 420px !important;
+    padding: 16px 8px !important;
+  }
+  .device-tablist {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    width: 100% !important;
+    gap: 8px !important;
+  }
+  .device-btn {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+  .device-viewport {
+    max-width: 100% !important;
+  }
+
+  /* 3. Caso Beltrán - Visor */
+  .caso-display-card {
+    padding: 20px 14px !important;
+    border-radius: 18px !important;
+  }
+  .caso-hero-title {
+    font-size: 2.1rem !important;
+  }
+  .caso-hero-tagline {
+    font-size: 1.05rem !important;
+  }
+  .caso-hero-actions {
+    flex-direction: column !important;
+    width: 100% !important;
+    gap: 10px !important;
+  }
+  .btn-caso-primary,
+  .btn-caso-secondary {
+    width: 100% !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+  .caso-window-bar {
+    padding: 8px 10px !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 8px !important;
+  }
+  .caso-bar-action {
+    width: 100% !important;
+    justify-content: space-between !important;
+  }
+  .caso-window-canvas {
+    padding: 10px 8px !important;
+  }
+  .btn-subview {
+    padding: 4px 8px !important;
+    font-size: 10px !important;
+  }
+
+  /* 4. Comparador Antes y Después */
+  .diff-slider-wrapper {
+    min-height: 520px !important;
+    border-radius: 18px !important;
+  }
+  .diff-card-content {
+    width: calc(100vw - 40px) !important;
+    padding: 20px 16px !important;
+  }
+  .diff-grid-stats {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+  .diff-stat-item {
+    padding: 8px 10px !important;
+  }
+  .diff-stat-item strong {
+    font-size: 16px !important;
+  }
+  .diff-points-list {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    font-size: 11px !important;
+  }
+  .diff-ticket-demo {
+    padding: 8px 10px !important;
+  }
+
+  /* 5. Dashboard Institucional y Tablas */
+  .web-frame {
+    border-radius: 14px !important;
+    overflow-x: auto !important;
+  }
+  .web-content {
+    padding: 14px 10px !important;
+    overflow-x: auto !important;
+  }
+  .dash-table-wrap,
+  .table-responsive {
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+  .dash-table {
+    min-width: 540px !important;
+  }
+
+  /* 6. Footer Institucional (Equipo SiGIC) */
+  .site-footer {
+    padding: 40px 0 24px !important;
+    border-radius: 20px 20px 0 0 !important;
+  }
+  .footer-main-layout {
+    grid-template-columns: 1fr !important;
+    gap: 28px !important;
+    margin-bottom: 32px !important;
+  }
+  .author-card {
+    padding: 16px 14px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .author-links-row {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+  .btn-author-link {
+    width: 100% !important;
+    justify-content: center !important;
+    box-sizing: border-box !important;
+  }
+  .footer-sub-bar {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 12px !important;
+  }
+  .floating-contact-btn {
+    bottom: 16px !important;
+    right: 16px !important;
+    width: 46px !important;
+    height: 46px !important;
+  }
 }
