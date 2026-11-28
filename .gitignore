@@ -105,6 +105,10 @@ Thumbs.db
 !codigo/movil_flutter/assets/imagenes/*.jpg
 !codigo/movil_flutter/assets/imagenes/*.jpeg
 !codigo/movil_flutter/assets/imagenes/*.svg
+!codigo/landing/assets/**
+!codigo/landing/*.png
+!codigo/landing/*.jpg
+!codigo/landing/*.webp
 
 
 # Limpieza Personalizada y Backups
