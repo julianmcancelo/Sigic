@@ -1971,23 +1971,28 @@ a {
   display: flex;
 }
 
-/* Capa Base: DESPUÉS (Con SiGIC - Azul noche moderno) */
+/* Capa Base: DESPUÉS (Con SiGIC - Con la foto real de fondo) */
 .diff-after {
   left: 0;
-  background: radial-gradient(circle at 75% 30%, #0d2847 0%, #061528 55%, #020914 100%);
+  background: 
+    linear-gradient(to right, rgba(6, 17, 33, 0.45) 0%, rgba(2, 9, 20, 0.82) 100%),
+    url('comparativa-con-sigic.jpg') center center / cover no-repeat;
   color: #ffffff;
   z-index: 1;
 }
 
-/* Capa Superpuesta: ANTES (Sin SiGIC - Gris/Pizarra tradicional) */
+/* Capa Superpuesta: ANTES (Sin SiGIC - Con la foto real de fondo) */
 .diff-before {
   left: 0;
   width: 50%; /* Controlado dinámicamente por el slider */
-  background: radial-gradient(circle at 25% 30%, #2a3441 0%, #17202c 60%, #0d131b 100%);
+  background: 
+    linear-gradient(to right, rgba(13, 19, 27, 0.45) 0%, rgba(13, 19, 27, 0.85) 100%),
+    url('comparativa-sin-sigic.jpg') center center / cover no-repeat;
   color: #f1f5f9;
   z-index: 2;
   overflow: hidden;
-  border-right: 2px solid #38bdf8;
+  border-right: 3px solid #38bdf8;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.6);
 }
 
 .diff-card-content {
