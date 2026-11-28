@@ -53,17 +53,30 @@
       <div class="hero-gradient" aria-hidden="true"></div>
 
       <div class="hero-content">
-        <h1 class="hero-title">
-          Tu acto de
-          <span class="caravana-tag" aria-label="Colación Beltrán">
-            <span class="caravana-eyelet" aria-hidden="true"></span>
-            <span class="caravana-text">COLACIÓN<br />BELTRÁN</span>
-          </span><br />
-          sin caos.
+        <!-- Badge institucional elegante -->
+        <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.92); backdrop-filter:blur(10px); border:1px solid rgba(8,127,189,0.25); padding:6px 16px; border-radius:999px; box-shadow:0 4px 16px rgba(0,32,56,0.06); margin-bottom:24px;">
+          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#087fbd; box-shadow:0 0 8px #087fbd;"></span>
+          <span style="font-family:var(--font-mono); font-size:0.75rem; font-weight:800; color:#087fbd; letter-spacing:0.06em;">COLACIÓN INSTITUCIONAL · BELTRÁN</span>
+        </div>
+
+        <h1 class="hero-title" style="margin-bottom:18px;">
+          Cada colación organizada,<br />
+          <span style="color:#087fbd; background:linear-gradient(135deg, #002244 0%, #087fbd 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">de punta a punta.</span>
         </h1>
-        <p class="hero-subtitle">
-          Padrón de egresados, invitaciones OTP, selección de butacas y acreditación QR en puerta. Todo en un solo sistema institucional.
+
+        <p class="hero-subtitle" style="font-size:1.15rem; color:#334155; line-height:1.6; max-width:680px; margin:0 auto 32px;">
+          Centralizá el padrón oficial de graduados, invitaciones con código OTP, asignación precisa de butacas y acreditación QR instantánea en portería.
         </p>
+
+        <!-- Botones de Acción Directa -->
+        <div style="display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;">
+          <a href="#organiza" class="btn-accent" style="padding:14px 28px; font-size:0.95rem; font-weight:800; box-shadow:0 8px 24px rgba(8,127,189,0.28);">
+            Conocer el sistema <span aria-hidden="true">↓</span>
+          </a>
+          <a href="http://localhost:3000" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; padding:13px 24px; border-radius:12px; font-weight:700; font-size:0.95rem; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.15s ease;">
+            Probar Demo Beltrán <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       <a href="#organiza" class="hero-scroll-btn" aria-label="Desplazar hacia abajo">
