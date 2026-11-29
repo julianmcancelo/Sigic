@@ -5,6 +5,15 @@
 document.addEventListener('DOMContentLoaded', () => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // Detección automática y dinámica de la URL de la plataforma (Local vs Producción)
+  const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+  const APP_URL = isLocal ? 'http://localhost:3000' : (window.location.origin.includes('sigic.com.ar') ? 'https://app.sigic.com.ar' : `${window.location.origin}/app`);
+
+  // Actualizar automáticamente todos los enlaces dinámicos con data-app-link o clase
+  document.querySelectorAll('[data-app-link]').forEach(el => {
+    el.href = APP_URL;
+  });
+
   // 1. Navbar sticky transparente al hacer scroll
   const navbar = document.getElementById('navbar');
   const handleScroll = () => {
@@ -420,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tagline: 'La colación institucional del Instituto Beltrán, en tiempo real.',
       desc: 'Explorá la ceremonia configurada con asignación de butacas, egresados con DNI, tokens OTP y validación de credenciales QR en portería.',
       primaryBtnText: 'Abrir SiGIC Beltrán ↗',
-      primaryBtnHref: 'http://localhost:3000',
+      primaryBtnHref: APP_URL,
       secondaryBtnText: 'Ver flujo de colación ↗',
       secondaryBtnHref: 'manual.html',
       windowTitle: 'SiGIC Beltrán',
@@ -736,7 +745,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnCopyDemoLink) {
     btnCopyDemoLink.addEventListener('click', () => {
-      navigator.clipboard.writeText('http://localhost:3000').then(() => {
+      navigator.clipboard.writeText(APP_URL).then(() => {
         btnCopyDemoLink.querySelector('span').textContent = '¡Copiado!';
         setTimeout(() => {
           btnCopyDemoLink.querySelector('span').textContent = 'Copiar enlace';

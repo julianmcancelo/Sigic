@@ -53,28 +53,22 @@
       <div class="hero-gradient" aria-hidden="true"></div>
 
       <div class="hero-content">
-        <!-- Badge institucional elegante -->
-        <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(255,255,255,0.92); backdrop-filter:blur(10px); border:1px solid rgba(8,127,189,0.25); padding:6px 16px; border-radius:999px; box-shadow:0 4px 16px rgba(0,32,56,0.06); margin-bottom:24px;">
-          <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#087fbd; box-shadow:0 0 8px #087fbd;"></span>
-          <span style="font-family:var(--font-mono); font-size:0.75rem; font-weight:800; color:#087fbd; letter-spacing:0.06em;">COLACIÓN INSTITUCIONAL · BELTRÁN</span>
-        </div>
-
         <h1 class="hero-title" style="margin-bottom:18px;">
-          Cada colación organizada,<br />
-          <span style="color:#087fbd; background:linear-gradient(135deg, #002244 0%, #087fbd 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">de punta a punta.</span>
+          Tu acto de graduación,<br />
+          <span style="color:#087fbd;">organizado de punta a punta.</span>
         </h1>
 
-        <p class="hero-subtitle" style="font-size:1.15rem; color:#334155; line-height:1.6; max-width:680px; margin:0 auto 32px;">
-          Centralizá el padrón oficial de graduados, invitaciones con código OTP, asignación precisa de butacas y acreditación QR instantánea en portería.
+        <p class="hero-subtitle" style="font-size:1.15rem; color:#1e293b; line-height:1.6; max-width:640px; margin:0 auto 32px; font-weight:500;">
+          El orden que el auditorio necesita para que cada egresado y su familia disfruten el momento, desde la invitación hasta la entrega del diploma.
         </p>
 
-        <!-- Botones de Acción Directa -->
+        <!-- Botones de Acción Directa con Enlaces Dinámicos -->
         <div style="display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;">
           <a href="#organiza" class="btn-accent" style="padding:14px 28px; font-size:0.95rem; font-weight:800; box-shadow:0 8px 24px rgba(8,127,189,0.28);">
-            Conocer el sistema <span aria-hidden="true">↓</span>
+            Conocer cómo funciona <span aria-hidden="true">↓</span>
           </a>
-          <a href="http://localhost:3000" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; padding:13px 24px; border-radius:12px; font-weight:700; font-size:0.95rem; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.04); transition:all 0.15s ease;">
-            Probar Demo Beltrán <span aria-hidden="true">↗</span>
+          <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; padding:13px 24px; border-radius:12px; font-weight:700; font-size:0.95rem; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.06); transition:all 0.15s ease;">
+            Ver la demo en vivo <span aria-hidden="true">↗</span>
           </a>
         </div>
       </div>
@@ -232,7 +226,7 @@
               </p>
 
               <div class="caso-hero-actions">
-                <a href="http://localhost:3000" target="_blank" rel="noopener" class="btn btn-caso-primary" id="btnCasoPrimary">
+                <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="btn btn-caso-primary" id="btnCasoPrimary">
                   Abrir SiGIC Beltrán ↗
                 </a>
                 <a href="manual.html" class="btn btn-caso-secondary" id="btnCasoSecondary">
@@ -709,7 +703,7 @@
             </a>
             <a href="#contacto" class="btn-author-link">Mesa de soporte</a>
             <a href="manual.html" class="btn-author-link">Manual operativo</a>
-            <a href="http://localhost:3000" target="_blank" rel="noopener" class="btn-author-link">Panel en vivo</a>
+            <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="btn-author-link">Panel en vivo</a>
           </div>
         </div>
       </div>
@@ -718,7 +712,7 @@
     <!-- Barra inferior institucional -->
     <div class="container footer-sub-bar">
       <span>Hecho en Avellaneda, Buenos Aires, Argentina · Instituto Tecnológico Beltrán</span>
-      <a href="http://localhost:3000" target="_blank" rel="noopener" class="footer-sub-link">
+      <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="footer-sub-link">
         Ingresar a SiGIC <span aria-hidden="true">→</span>
       </a>
     </div>
