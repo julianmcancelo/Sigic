@@ -2,19 +2,80 @@ import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { 
   Users, CheckCircle2, Mail, GraduationCap, Calendar, Award, 
-  Search, ShieldCheck, AlertTriangle, History, Phone, Sparkles, X, Plus
+  Search, ShieldCheck, AlertTriangle, History, Phone, Sparkles, X, Plus,
+  Hash, BookOpen, Layers
 } from 'lucide-react'
 import { buscarGraduadoPorDNI, crearGraduado, obtenerAjustes, obtenerCeremoniaActiva, obtenerCarreras } from '../servicios/api'
 import { InputCampo } from './InputCampo'
 
 const CARRERAS_PREDETERMINADAS = [
-  { id: 'Analista de Sistemas', nombre: 'Tecnicatura Superior en Analista de Sistemas', iniciales: 'TSAS' },
-  { id: 'Ciencia de Datos e IA', nombre: 'Tecnicatura Superior en Ciencia de Datos e Inteligencia Artificial', iniciales: 'TSCDIA' },
-  { id: 'Higiene y Seguridad', nombre: 'Tecnicatura Superior en Higiene, Seguridad y Ambiente Laboral', iniciales: 'TSHSAL' },
-  { id: 'Diseño Industrial', nombre: 'Tecnicatura Superior en Diseño Industrial', iniciales: 'TSDI' },
-  { id: 'Automatización y Robótica', nombre: 'Tecnicatura Superior en Automatización y Robótica', iniciales: 'TSAR' },
-  { id: 'Desarrollo de Software', nombre: 'Tecnicatura Superior en Analista de Sistemas', iniciales: 'TSAS' },
+  { id: 'TSAS', nombre: 'Tecnicatura Superior en Analista de Sistemas', iniciales: 'TSAS' },
+  { id: 'TSCDIA', nombre: 'Tecnicatura Superior en Ciencia de Datos e Inteligencia Artificial', iniciales: 'TSCDIA' },
+  { id: 'TSHSAL', nombre: 'Tecnicatura Superior en Higiene y Seguridad en el Trabajo', iniciales: 'TSHSAL' },
+  { id: 'TSHSAL_ALT', nombre: 'Tecnicatura Superior en Higiene, Seguridad y Ambiente Laboral', iniciales: 'TSHSAL' },
+  { id: 'TSDI', nombre: 'Tecnicatura Superior en Diseño Industrial', iniciales: 'TSDI' },
+  { id: 'TSAR', nombre: 'Tecnicatura Superior en Automatización y Robótica', iniciales: 'TSAR' },
 ]
+
+/**
+ * Obtiene la sigla oficial de una carrera o deduce las iniciales automáticamente.
+ * Ejemplos:
+ *  - 'Tecnicatura Superior en Analista de Sistemas' -> 'TSAS'
+ *  - 'Tecnicatura Superior en Análisis de Sistemas' -> 'TSAS'
+ *  - 'Tecnicatura Superior en Ciencia de Datos e Inteligencia Artificial' -> 'TSCDIA'
+ *  - 'Tecnicatura Superior en Higiene y Seguridad en el Trabajo' -> 'TSHSAL'
+ *  - 'Tecnicatura Superior en Higiene, Seguridad y Ambiente Laboral' -> 'TSHSAL'
+ */
+export function obtenerSiglaCarrera(carreraNombre, carrerasLista = []) {
+  if (!carreraNombre || typeof carreraNombre !== 'string') return ''
+  const limpia = carreraNombre.trim()
+  if (!limpia) return ''
+
+  const norm = normalizarTexto(limpia)
+
+  // Mapeos oficiales fijos normalizados
+  if (norm.includes('analista de sistemas') || norm.includes('analisis de sistemas')) {
+    return 'TSAS'
+  }
+  if (norm.includes('ciencia de datos') || norm.includes('inteligencia artificial') || norm.includes('cdia')) {
+    return 'TSCDIA'
+  }
+  if (norm.includes('higiene y seguridad') || norm.includes('higiene, seguridad') || norm.includes('ambiente laboral')) {
+    return 'TSHSAL'
+  }
+  if (norm.includes('diseno industrial')) {
+    return 'TSDI'
+  }
+  if (norm.includes('automatizacion y robotica') || norm.includes('automatizacion')) {
+    return 'TSAR'
+  }
+
+  // Buscar en la lista de carreras provistas (BD o catálogo)
+  const encontrada = carrerasLista.find(c => {
+    const normNom = normalizarTexto(c.nombre)
+    const normId = normalizarTexto(c.id)
+    return normNom === norm || normNom.includes(norm) || norm.includes(normNom) || normId === norm
+  })
+  if (encontrada?.iniciales) return encontrada.iniciales.toUpperCase()
+  if (encontrada?.sigla) return encontrada.sigla.toUpperCase()
+
+  // Si ya es una sigla corta (2 a 6 letras mayúsculas)
+  if (/^[A-Za-z]{2,6}$/.test(limpia)) {
+    return limpia.toUpperCase()
+  }
+
+  // Deducción inteligente de siglas a partir de las palabras principales
+  const stopWords = new Set(['en', 'de', 'el', 'la', 'los', 'las', 'y', 'e', 'o', 'u', 'a', 'al', 'del'])
+  const palabras = limpia
+    .replace(/[^\w\s]/gi, ' ')
+    .split(/\s+/)
+    .filter(p => p.length > 0 && !stopWords.has(p.toLowerCase()))
+
+  if (palabras.length === 0) return limpia.slice(0, 4).toUpperCase()
+
+  const siglaDeducida = palabras.map(p => p[0].toUpperCase()).join('')
+  return siglaDeducida.slice(0, 6)
+}
 
 function normalizarTexto(txt) {
   if (!txt) return ''
@@ -140,11 +201,22 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
     return ajustes.campos_identificador.toLowerCase().includes(campo.toLowerCase())
   }
 
+  // Sigla oficial calculada dinámicamente de la carrera seleccionada
+  const siglaCarreraSeleccionada = useMemo(() => {
+    return obtenerSiglaCarrera(form.carrera, carrerasDisponibles)
+  }, [form.carrera, carrerasDisponibles])
+
+  // Genera el identificador institucional según el formato configurado ([SIGLA]-[LEGAJO]-[AÑO])
   const generarIdentificadorPreview = () => {
-    let fmt = ajustes.formato_identificador
-    fmt = fmt.replace('{CARRERA}', form.carrera || '[CARRERA]')
-    fmt = fmt.replace('{LEGAJO}', form.legajo || '[LEGAJO]')
-    fmt = fmt.replace('{AÑO}', form.anio_inscripcion || '[AÑO]')
+    let fmt = ajustes.formato_identificador || '{CARRERA}-{LEGAJO}-{AÑO}'
+    const sigla = siglaCarreraSeleccionada || '[SIGLA]'
+    const legajo = form.legajo ? form.legajo.trim() : '[LEGAJO]'
+    const anio = form.anio_inscripcion ? String(form.anio_inscripcion).trim() : '[AÑO]'
+
+    // Reemplaza {CARRERA} por la sigla abreviada oficial
+    fmt = fmt.replace('{CARRERA}', sigla)
+    fmt = fmt.replace('{LEGAJO}', legajo)
+    fmt = fmt.replace('{AÑO}', anio)
     return fmt
   }
 
@@ -304,9 +376,10 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
                 <label className="text-[9px] font-black uppercase tracking-[0.16em] text-slate-400">
                   Carrera de Graduación *
                 </label>
-                {form.carrera && !carreraDuplicada && (
-                  <span className="text-[9px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.2 rounded flex items-center gap-1">
-                    <CheckCircle2 size={9} /> {form.carrera}
+                {siglaCarreraSeleccionada && (
+                  <span className="inline-flex items-center gap-1 text-[9px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/80 shadow-2xs">
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
+                    Sigla Oficial: <strong className="font-mono text-sky-800">{siglaCarreraSeleccionada}</strong>
                   </span>
                 )}
               </div>
@@ -337,9 +410,10 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
                     }
                   `}
                 >
-                  <option value="">-- Seleccionar Carrera --</option>
+                  <option value="">-- Seleccionar Carrera Oficial --</option>
                   {carrerasDisponibles.map(c => {
                     const previa = graduacionPreviaEnCarrera(c.nombre) || (c.iniciales ? graduacionPreviaEnCarrera(c.iniciales) : null)
+                    const siglaBadge = c.iniciales || obtenerSiglaCarrera(c.nombre)
                     return (
                       <option 
                         key={c.id || c.nombre} 
@@ -347,7 +421,7 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
                         disabled={Boolean(previa)}
                         className={previa ? 'text-slate-400 bg-slate-100' : 'text-slate-800 font-medium'}
                       >
-                        {c.nombre} {c.iniciales ? `(${c.iniciales})` : ''} {previa ? `· [Ya inscripto en ${previa.ceremonia_nombre || 'acto previo'}]` : ''}
+                        {siglaBadge ? `[${siglaBadge}] ` : ''}{c.nombre} {previa ? `· [Ya inscripto en ${previa.ceremonia_nombre || 'acto previo'}]` : ''}
                       </option>
                     )
                   })}
@@ -360,7 +434,7 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
               </div>
 
               {esOtraCarrera && (
-                <div className="mt-2">
+                <div className="mt-2.5">
                   <InputCampo
                     label="Nombre de la carrera manual"
                     valor={form.carrera}
@@ -368,6 +442,14 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
                     placeholder="Ej. Tecnicatura Superior en Logística"
                     icon={GraduationCap}
                   />
+                  {form.carrera.trim() && (
+                    <div className="mt-1 ml-1 text-[10px] text-slate-500 flex items-center gap-1.5">
+                      <span>Sigla automática generada:</span>
+                      <span className="font-mono font-bold text-sky-700 bg-sky-50 border border-sky-100 px-1.5 py-0.2 rounded">
+                        {siglaCarreraSeleccionada}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -452,13 +534,32 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
           </div>
         )}
 
-        {/* Barra de pie con preview compacto y botones */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 pt-3">
-          <div className="text-[10px] text-slate-500">
-            <span className="font-bold text-slate-700">Identificador: </span>
-            <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
-              {generarIdentificadorPreview()}
-            </span>
+        {/* Barra de pie con preview enriquecido del identificador institucional y botones */}
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+          <div className="flex items-center gap-2.5 bg-slate-50/80 border border-slate-200/80 rounded-xl px-3 py-2 shadow-2xs">
+            <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-sky-100/80 text-sky-700 shrink-0">
+              <Hash size={14} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[9px] font-black uppercase tracking-wider text-slate-400">
+                  Identificador Oficial Beltrán
+                </span>
+                {siglaCarreraSeleccionada && (
+                  <span className="text-[8.5px] font-bold text-sky-700 bg-sky-100/60 px-1 rounded">
+                    {siglaCarreraSeleccionada}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="font-mono text-xs font-bold text-slate-800 tracking-tight select-all">
+                  {generarIdentificadorPreview()}
+                </span>
+                <span className="text-[9px] text-slate-400 font-medium hidden sm:inline">
+                  (Sigla-Legajo-Año)
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
