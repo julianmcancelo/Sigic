@@ -279,12 +279,11 @@ a {
   z-index: 1;
   background: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.96) 0%,
-    rgba(248, 250, 252, 0.90) 35%,
-    rgba(241, 245, 249, 0.78) 70%,
-    rgba(238, 242, 246, 0.95) 100%
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.45) 45%,
+    rgba(255, 255, 255, 0.72) 80%,
+    rgba(248, 250, 252, 0.95) 100%
   );
-  backdrop-filter: blur(2px);
 }
 
 .hero-content {
