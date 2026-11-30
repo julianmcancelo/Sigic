@@ -222,13 +222,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // 6. Scroll-reveal y efecto de tipado en nota manuscrita
+  // 6. Scroll-reveal escalonado de alto impacto
   const revealTargets = document.querySelectorAll(
-    '.organ-header, .organ-visual, .feature-card, .devices-card-layout, .offline-box, .web-mockup, .faq-item, .cta-banner'
+    '.organ-header, .organ-visual, .organ-zone, .feature-card, .caso-display-card, .devices-card-layout, .diff-slider-wrapper, .web-mockup, .faq-item, .cta-banner'
   );
-  const noteEl = document.querySelector('.handwritten-note');
-  const noteFullText = noteEl ? noteEl.textContent.trim() : '';
-  let noteTyped = false;
+
+  if (!prefersReducedMotion && 'IntersectionObserver' in window && revealTargets.length) {
+    revealTargets.forEach(el => el.classList.add('reveal'));
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+    revealTargets.forEach((el, index) => {
+      // Retraso escalonado sutil para elementos contiguos (como tarjetas)
+      if (el.classList.contains('organ-zone') || el.classList.contains('feature-card') || el.classList.contains('faq-item')) {
+        el.style.transitionDelay = `${(index % 4) * 80}ms`;
+      }
+      revealObserver.observe(el);
+    });
+  } else {
+    revealTargets.forEach(el => el.classList.remove('reveal'));
+  }
 
   // 7. Typed Annotation (Efecto máquina de escribir para la sección de dispositivos)
   const typedAnnotations = document.querySelectorAll('[data-typed-annotation]');
