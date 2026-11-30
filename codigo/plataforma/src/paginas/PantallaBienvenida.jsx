@@ -1020,20 +1020,56 @@ export function PantallaBienvenida({ usuario, onCerrarSesion, onNavegar, onCambi
 
   if (cargandoStats) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50/70 backdrop-blur-xs select-none p-4 animate-in fade-in duration-200">
-        <div className="w-full max-w-xs text-center space-y-3.5 p-6 rounded-2xl bg-white border border-slate-200/80 shadow-md">
-          <div className="relative w-12 h-12 mx-auto flex items-center justify-center">
-            <div className="absolute inset-0 rounded-full border-2 border-sky-500/20" />
-            <div className="absolute inset-0 rounded-full border-2 border-t-sky-600 border-r-transparent border-b-transparent border-l-transparent animate-spin" style={{ animationDuration: '0.9s' }} />
-            <img 
-              src="/logo.png" 
-              alt="SiGIC" 
-              className="h-6 w-6 object-contain z-10 drop-shadow-xs" 
+      <div className="flex min-h-screen items-center justify-center bg-slate-950/60 backdrop-blur-md select-none p-4 animate-in fade-in duration-300">
+        <div className="relative w-full max-w-sm text-center p-8 rounded-3xl bg-slate-900/90 border border-slate-700/60 shadow-2xl overflow-hidden text-white">
+          {/* Resplandor ambiental interno */}
+          <div className="absolute -top-14 -left-14 w-36 h-36 bg-sky-500/20 rounded-full blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-14 -right-14 w-36 h-36 bg-blue-600/20 rounded-full blur-2xl pointer-events-none" />
+
+          {/* Isotipo con aura de carga Beltrán */}
+          <div className="relative w-16 h-16 mx-auto mb-5 flex items-center justify-center">
+            {/* Anillo de pulso rotativo */}
+            <div 
+              className="absolute inset-0 rounded-2xl border-2 border-dashed border-sky-400/50 animate-spin" 
+              style={{ animationDuration: '6s', transform: 'rotate(45deg)' }} 
+            />
+            {/* Halo de fondo */}
+            <div className="absolute inset-1 rounded-xl bg-sky-500/15 shadow-[0_0_20px_rgba(56,189,248,0.35)]" />
+            {/* Contenedor del Logo */}
+            <div className="relative z-10 w-11 h-11 rounded-xl bg-white p-2 flex items-center justify-center shadow-lg">
+              <img 
+                src="/logo-oficial.png" 
+                alt="SiGIC" 
+                className="w-full h-full object-contain" 
+              />
+            </div>
+          </div>
+
+          {/* Textos Institucionales */}
+          <div className="space-y-1.5 mb-5">
+            <span className="inline-block text-[10px] font-extrabold uppercase tracking-widest text-sky-400/90 bg-sky-950/60 border border-sky-500/30 px-2.5 py-0.5 rounded-full mb-1">
+              Instituto Beltrán
+            </span>
+            <h3 className="text-base font-extrabold tracking-tight text-white">
+              Cargando Panel de Control
+            </h3>
+            <p className="text-xs text-slate-400 font-medium">
+              Sincronizando información institucional...
+            </p>
+          </div>
+
+          {/* Barra de progreso fluida */}
+          <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden p-0.5 relative">
+            <div 
+              className="h-full bg-gradient-to-r from-sky-500 via-sky-400 to-emerald-400 rounded-full shadow-[0_0_12px_rgba(56,189,248,0.7)] animate-pulse" 
+              style={{ width: '75%' }} 
             />
           </div>
-          <div className="space-y-1">
-            <p className="text-[11px] font-black uppercase tracking-wider text-slate-800">Cargando Panel de Control</p>
-            <p className="text-[9.5px] font-medium text-slate-400">Actualizando información institucional...</p>
+
+          {/* Pie de estado de seguridad */}
+          <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-center gap-2 text-[10.5px] text-slate-400 font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]" />
+            <span>Conexión institucional segura</span>
           </div>
         </div>
       </div>
