@@ -828,43 +828,4 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchmove', doDrag, { passive: true });
     window.addEventListener('touchend', stopDrag);
   }
-
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    revealTargets.forEach((el, i) => {
-      el.classList.add('reveal');
-      el.style.transitionDelay = `${(i % 3) * 80}ms`;
-    });
-
-    if (noteEl) {
-      noteEl.textContent = '';
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-visible');
-
-          if (entry.target.classList.contains('offline-box') && noteEl && !noteTyped) {
-            noteTyped = true;
-            noteEl.classList.add('is-typing');
-            let idx = 0;
-            const typeTimer = setInterval(() => {
-              idx += 1;
-              noteEl.textContent = noteFullText.slice(0, idx);
-              if (idx >= noteFullText.length) {
-                clearInterval(typeTimer);
-                setTimeout(() => noteEl.classList.remove('is-typing'), 1200);
-              }
-            }, 42);
-          }
-
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.14 }
-    );
-
-    revealTargets.forEach((el) => observer.observe(el));
-  }
 });
