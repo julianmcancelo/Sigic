@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, ArrowRight, ArrowLeft, KeyRound, Calendar, MapPin, Building2, User, Mail, Lock, CheckCircle2, Phone, Globe, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react'
+import { AlertCircle, ArrowRight, ArrowLeft, KeyRound, Calendar, MapPin, Building2, User, Mail, Lock, CheckCircle2, Phone, Globe, GraduationCap, ShieldCheck } from 'lucide-react'
 import { inicializarSistema, iniciarSesionAdmin } from '../servicios/api'
 
 export function AsistenteSetup({ onFinalizado }) {
@@ -25,25 +25,16 @@ export function AsistenteSetup({ onFinalizado }) {
   })
 
   // Datos de Administrador
-  const [admin, setAdmin] = useState({ 
-    nombre: '', 
-    email: '', 
-    password: '', 
-    setupKey: '04051990J' 
+  const [admin, setAdmin] = useState({
+    nombre: '',
+    email: '',
+    password: '',
+    setupKey: ''
   })
 
   const esPaso1Valido = institucion.nombreInstitucion.trim() && institucion.direccionInstitucion.trim()
   const esPaso2Valido = evento.nombreEvento.trim() && evento.fechaEvento && evento.lugarEvento.trim()
   const esPaso3Valido = admin.nombre.trim() && admin.email.trim() && admin.password.trim() && admin.setupKey.trim()
-
-  function handleCargarCredencialesPredeterminadas() {
-    setAdmin({
-      nombre: 'Administrador Institucional',
-      email: 'admin@sigic.com.ar',
-      password: 'admin',
-      setupKey: '04051990J'
-    })
-  }
 
   async function handleFinalizar(e) {
     e.preventDefault()
@@ -341,16 +332,6 @@ export function AsistenteSetup({ onFinalizado }) {
                     Con este usuario vas a ingresar y administrar la plataforma.
                   </p>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleCargarCredencialesPredeterminadas}
-                  title="Cargar credenciales administrativas recomendadas para el Beltrán"
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition-colors cursor-pointer self-start sm:self-auto"
-                >
-                  <Sparkles size={12} className="text-sky-600" />
-                  <span>Cargar por defecto</span>
-                </button>
               </div>
 
               <form onSubmit={handleFinalizar} className="space-y-3.5">
@@ -359,9 +340,9 @@ export function AsistenteSetup({ onFinalizado }) {
                     Clave de Instalación
                   </label>
                   <input
-                    type="text"
+                    type="password"
                     autoComplete="off"
-                    placeholder="04051990J"
+                    placeholder="Clave de instalación provista por el administrador del sistema"
                     className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 outline-none focus:border-sky-500 focus:bg-white transition-colors font-mono"
                     value={admin.setupKey}
                     onChange={e => setAdmin({ ...admin, setupKey: e.target.value })}

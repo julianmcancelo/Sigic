@@ -1,0 +1,40 @@
+name: CI Plataforma
+
+on:
+  push:
+    paths:
+      - 'codigo/plataforma/**'
+  pull_request:
+    paths:
+      - 'codigo/plataforma/**'
+  workflow_dispatch:
+
+jobs:
+  lint-test-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: codigo/plataforma
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: codigo/plataforma/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Security tests
+        run: npm run test:security
+
+      - name: Build
+        run: npm run build

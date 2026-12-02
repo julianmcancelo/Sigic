@@ -65,12 +65,8 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   Future<void> _verificarSesion() async {
     final token = await _servicioApi.obtenerTokenGuardado();
     final usr = await _servicioApi.obtenerUsuarioLocal();
-    final mail = (usr?.email ?? '').toLowerCase().trim();
     final rol = (usr?.rol ?? '').toUpperCase().trim();
     final esAutoridad =
-        mail == 'juliancancelo@gmail.com' ||
-        mail == 'jcancelo.dev@gmail.com' ||
-        mail == 'julianmcancelo@gmail.com' ||
         rol == 'SUPER_ADMIN' ||
         rol == 'ADMIN' ||
         rol == 'SOPORTE' ||

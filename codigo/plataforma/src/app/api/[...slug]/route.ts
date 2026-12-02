@@ -1543,7 +1543,6 @@ export async function GET(
           ? {
               tokenNfcMaestro: TOKEN_NFC_MAESTRO_FIRMADO,
               totpProvisioning: obtenerUriProvisionamientoTOTP(),
-              codigoTotpActualDemo: generarCodigoTOTP(),
             }
           : {}),
       }, { headers });
@@ -1899,7 +1898,7 @@ export async function POST(
         const nombreTarget = (verifNfc.datos?.propietario || 'Cancelo Julian').trim();
         const rolTarget = (verifNfc.datos?.rol || 'SUPER_ADMIN').toUpperCase().trim();
         const rolDb = rolTarget === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-        const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+        const hashAuto = await bcrypt.hash((process.env.SIGIC_MASTER_PIN || ''), 10);
         await query(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
@@ -1976,7 +1975,7 @@ export async function POST(
       const totpValido = body.codigoTotp && verificarCodigoTOTP(String(body.codigoTotp));
       if (!auth.valido && !totpValido) {
         return NextResponse.json(
-          { error: 'Se requiere sesion administrativa o Codigo Maestro (04051990) para emitir el lote NFC del equipo.' },
+          { error: 'Se requiere sesion administrativa o Codigo Maestro para emitir el lote NFC del equipo.' },
           { status: 403, headers }
         );
       }
@@ -2021,7 +2020,7 @@ export async function POST(
       const uidLlaveCustom = body.uidLlave ? String(body.uidLlave).trim() : uidEquipo;
 
       const rolDb = rol === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-      const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+      const hashAuto = await bcrypt.hash((process.env.SIGIC_MASTER_PIN || ''), 10);
       await query(
         `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
          VALUES ($1, $2, $3, $4, 1)
@@ -2213,7 +2212,7 @@ export async function POST(
       );
       if (userRes.rows.length === 0) {
         const rolDb = rolAutorizado === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-        const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+        const hashAuto = await bcrypt.hash((process.env.SIGIC_MASTER_PIN || ''), 10);
         await query(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
@@ -2544,15 +2543,17 @@ export async function POST(
     // SETUP INITIALIZE
     // -------------------------------------------------------------
     if (path === 'setup/initialize') {
-      const claveInstalacion = process.env.SIGIC_SETUP_KEY || '04051990J';
+      const claveInstalacion = process.env.SIGIC_SETUP_KEY;
       const claveIngresada = String(body.setupKey || '').trim();
+
+      if (!claveInstalacion) {
+        return NextResponse.json({ error: 'Clave de instalación inválida.' }, { status: 403, headers });
+      }
       const hashIngresada = crypto.createHash('sha256').update(claveIngresada).digest();
       const hashEsperada = crypto.createHash('sha256').update(claveInstalacion).digest();
-      const hashDefault = crypto.createHash('sha256').update('35230531').digest();
 
-      let esValida = (claveIngresada === '04051990J') || (claveIngresada === '35230531') || 
-                       crypto.timingSafeEqual(hashIngresada, hashEsperada) || 
-                       crypto.timingSafeEqual(hashIngresada, hashDefault);
+      const esValida = hashIngresada.length === hashEsperada.length &&
+        crypto.timingSafeEqual(hashIngresada, hashEsperada);
 
       if (!esValida) {
         return NextResponse.json({ error: 'Clave de instalación inválida.' }, { status: 403, headers });

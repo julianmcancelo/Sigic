@@ -29,16 +29,25 @@ export const TOKEN_NFC_MAESTRO_FIRMADO =
 
 /**
  * SEMILLA BASE32 PARA TOTP (RFC 6238 - Google Authenticator / Authy)
+ * Debe venir de la variable de entorno SIGIC_TOTP_SECRET; sin ella, falla duro en produccion
+ * y usa un secreto aleatorio por proceso en desarrollo (nunca un valor publico fijo).
  */
-const TOTP_SECRET_DEFAULT = process.env.SIGIC_TOTP_SECRET || 'SIGICJCANCELO2026CYBERSECKEY7777';
+if (process.env.NODE_ENV === 'production' && !process.env.SIGIC_TOTP_SECRET) {
+  throw new Error('SIGIC_TOTP_SECRET debe estar configurado en produccion.');
+}
+const TOTP_SECRET_DEFAULT = process.env.SIGIC_TOTP_SECRET || crypto.randomBytes(20).toString('hex').toUpperCase();
 
 /**
- * CODIGO MAESTRO PERSONAL DE LA AUTORIDAD DEL SISTEMA (PIN 04051990)
+ * CODIGO MAESTRO PERSONAL DE LA AUTORIDAD DEL SISTEMA.
+ * Debe venir de la variable de entorno SIGIC_MASTER_PIN; nunca hardcodeado en el repo.
  * Almacenado como hash SHA-256 para comparacion en tiempo constante (timingSafeEqual).
  */
+if (process.env.NODE_ENV === 'production' && !process.env.SIGIC_MASTER_PIN) {
+  throw new Error('SIGIC_MASTER_PIN debe estar configurado en produccion.');
+}
 const HASH_CODIGO_MAESTRO_SHA256 = crypto
   .createHash('sha256')
-  .update(process.env.SIGIC_MASTER_PIN || '04051990', 'utf8')
+  .update(process.env.SIGIC_MASTER_PIN || crypto.randomBytes(16).toString('hex'), 'utf8')
   .digest();
 
 export interface PayloadLicencia {
@@ -314,14 +323,14 @@ export function generarCodigoTOTP(secretoBase32: string = TOTP_SECRET_DEFAULT, t
 }
 
 /**
- * Verifica si el codigo ingresado coincide con el Codigo Maestro Personal (04051990)
+ * Verifica si el codigo ingresado coincide con el Codigo Maestro Personal
  * o con el codigo rotativo TOTP de 6 digitos (Google Authenticator / iOS / Android).
  */
 export function verificarCodigoTOTP(codigo: string, secretoBase32: string = TOTP_SECRET_DEFAULT): boolean {
   const limpio = String(codigo || '').replace(/\s+/g, '');
   if (!limpio) return false;
 
-  // 1. Verificar si coincide con el Codigo Maestro Personal (04051990) en tiempo constante
+  // 1. Verificar si coincide con el Codigo Maestro Personal en tiempo constante
   const hashCandidato = crypto.createHash('sha256').update(limpio, 'utf8').digest();
   if (crypto.timingSafeEqual(hashCandidato, HASH_CODIGO_MAESTRO_SHA256)) {
     return true;
@@ -341,13 +350,16 @@ export function verificarCodigoTOTP(codigo: string, secretoBase32: string = TOTP
 }
 
 /**
- * CLAVE PRIVADA ED25519 (SOLO SERVIDOR / AUTORIDAD) PARA FIRMAR GAFETES NFC DE ACCESO
+ * CLAVE PRIVADA ED25519 (SOLO SERVIDOR / AUTORIDAD) PARA FIRMAR GAFETES NFC DE ACCESO.
+ * Debe venir de SIGIC_PRIVATE_KEY_PEM; sin valor de respaldo hardcodeado en el repo.
  */
-const CLAVE_PRIVADA_ED25519_PEM =
-  process.env.SIGIC_PRIVATE_KEY_PEM ||
-  `-----BEGIN PRIVATE KEY-----
-MC4CAQAwBQYDK2VwBCIEIA9GAqGPi5rfIkudpeU8NGFEo78lhYkka90+EXph8sHx
------END PRIVATE KEY-----`;
+if (process.env.NODE_ENV === 'production' && !process.env.SIGIC_PRIVATE_KEY_PEM) {
+  throw new Error('SIGIC_PRIVATE_KEY_PEM debe estar configurado en produccion.');
+}
+let CLAVE_PRIVADA_ED25519_PEM = process.env.SIGIC_PRIVATE_KEY_PEM as string;
+if (!CLAVE_PRIVADA_ED25519_PEM) {
+  CLAVE_PRIVADA_ED25519_PEM = crypto.generateKeyPairSync('ed25519').privateKey.export({ format: 'pem', type: 'pkcs8' }).toString();
+}
 
 export interface PayloadGafeteNFC {
   uid_llave: string;
@@ -567,7 +579,7 @@ export async function sembrarGafetesEquipoOficial(
   origenUrl: string = 'https://app.sigic.com.ar',
   forzarActualizacionUrl: boolean = false
 ): Promise<Array<Record<string, any>>> {
-  const hashEquipo = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+  const hashEquipo = await bcrypt.hash((process.env.SIGIC_MASTER_PIN || ''), 10);
   const resultados: Array<Record<string, any>> = [];
 
   for (const integrante of EQUIPO_OFICIAL_SIGIC) {

@@ -27,9 +27,7 @@ class PestanaSeguridadNfc extends StatefulWidget {
 class _PestanaSeguridadNfcState extends State<PestanaSeguridadNfc> {
   final ServicioNfc _servicioNfc = ServicioNfc();
 
-  final TextEditingController _ctrlPin = TextEditingController(
-    text: '04051990',
-  );
+  final TextEditingController _ctrlPin = TextEditingController();
   final TextEditingController _ctrlPropietario = TextEditingController(
     text: 'Cancelo Julian',
   );
@@ -531,8 +529,6 @@ class _PestanaSeguridadNfcState extends State<PestanaSeguridadNfc> {
   Widget build(BuildContext context) {
     final esJulian = _esCuentaJulian(_usuarioActual);
     final bloqueado = _estadoLicencia?['bloqueado'] == true;
-    final codigoTotpActual =
-        (_estadoLicencia?['codigoTotpActualDemo'] ?? '').toString();
 
     return Scaffold(
       appBar: AppBar(
@@ -774,47 +770,23 @@ class _PestanaSeguridadNfcState extends State<PestanaSeguridadNfc> {
 
                   const SizedBox(height: 14),
 
-                  // 1. Control Maestro de Bloqueo / Desbloqueo (PIN 04051990 o Lectura NFC)
+                  // 1. Control Maestro de Bloqueo / Desbloqueo (Codigo Maestro o Lectura NFC)
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Text(
-                                '1. Control de Bloqueo & PIN Maestro',
-                                style: TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              if (codigoTotpActual.isNotEmpty)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 8,
-                                    vertical: 3,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    'TOTP: $codigoTotpActual',
-                                    style: const TextStyle(
-                                      fontFamily: 'monospace',
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                ),
-                            ],
+                          const Text(
+                            '1. Control de Bloqueo & Codigo Maestro',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           const Text(
-                            'Bloquea o desbloquea la plataforma web y movil al instante con tu Codigo Maestro (04051990) o apoyando tu tarjeta NFC.',
+                            'Bloquea o desbloquea la plataforma web y movil al instante con tu Codigo Maestro o apoyando tu tarjeta NFC.',
                             style: TextStyle(
                               fontSize: 12,
                               color: Color(0xFF64748B),
@@ -824,8 +796,9 @@ class _PestanaSeguridadNfcState extends State<PestanaSeguridadNfc> {
                           TextField(
                             controller: _ctrlPin,
                             keyboardType: TextInputType.number,
+                            obscureText: true,
                             decoration: const InputDecoration(
-                              labelText: 'Codigo Maestro (04051990) o TOTP',
+                              labelText: 'Codigo Maestro o TOTP',
                               prefixIcon: Icon(Icons.key_rounded),
                             ),
                           ),

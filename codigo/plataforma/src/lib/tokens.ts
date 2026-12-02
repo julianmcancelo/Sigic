@@ -1,13 +1,13 @@
 import crypto from 'crypto';
 
-// Secreto criptográfico persistente. En desarrollo, si process.env.JWT_SECRET no carga a tiempo,
-// usamos un secreto estático determinado para que un reinicio de Turbopack no invalide los tokens.
-const SECRETO_FALLBACK_DEV = 'sigic_development_persistent_secret_key_2026_itb_beltran_99887766';
-let SECRETO = process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' ? null : SECRETO_FALLBACK_DEV);
+// Secreto criptográfico de firma. Nunca hay un valor estático en el repo: en produccion
+// JWT_SECRET es obligatorio; en desarrollo, si falta, se genera uno aleatorio por proceso
+// (los tokens emitidos antes de un reinicio dejan de validar, pero nunca se filtra un secreto fijo).
+let SECRETO = process.env.JWT_SECRET;
 
 if (!SECRETO || SECRETO.length < 32) {
   if (process.env.NODE_ENV === 'production') throw new Error('JWT_SECRET debe tener al menos 32 caracteres.');
-  SECRETO = SECRETO_FALLBACK_DEV;
+  SECRETO = crypto.randomBytes(32).toString('hex');
 }
 
 function base64url(buffer: Buffer | string): string {

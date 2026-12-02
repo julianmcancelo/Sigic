@@ -260,7 +260,7 @@ export function CentroControl({ usuario, onVolver }) {
     setEjecutandoAccion('lote-equipo')
     setMensajeSeguridad(null)
     try {
-      const res = await emitirLoteNfcEquipoOficial(urlBaseNfcSeleccionada, codigoTotpInput || '04051990')
+      const res = await emitirLoteNfcEquipoOficial(urlBaseNfcSeleccionada, codigoTotpInput)
       await cargarPanelCiberseguridad()
       if (res.equipo && res.equipo.length > 0) {
         setUltimoGafeteEmitido(res.equipo[0])
@@ -524,10 +524,10 @@ export function CentroControl({ usuario, onVolver }) {
                 <Smartphone size={12} style={{ color: acento }} /> Android & iOS (Formato Estandar Limpio)
               </span>
               <h3 className="text-sm font-black text-slate-800 mt-0.5">
-                Codigo Maestro Fijo (04051990) y QR para Google Authenticator / iOS
+                Codigo Maestro y QR para Google Authenticator / iOS
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Se elimino el formato con parentesis que daba error en Google Authenticator. Escanea este nuevo QR para generar codigos de 6 digitos o usa siempre tu codigo maestro <strong>04051990</strong>.
+                Escanea este QR en tu app de autenticacion para generar codigos de 6 digitos, o usa tu Codigo Maestro personal (solo tu lo conoces, no se muestra aqui).
               </p>
             </div>
 
@@ -539,47 +539,26 @@ export function CentroControl({ usuario, onVolver }) {
               <div className="space-y-2.5 flex-1 text-center sm:text-left">
                 <div>
                   <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Tu Codigo Maestro Personal (Fijo)
+                    Codigo Maestro Personal
                   </span>
                   <div className="flex items-center justify-center sm:justify-start gap-2 mt-0.5">
-                    <code className="text-base font-black font-mono tracking-widest text-slate-800 bg-white px-3 py-1 rounded-lg border border-slate-200">
-                      04051990
-                    </code>
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                      Siempre activo
+                    <span className="text-[11px] text-slate-500">
+                      No se muestra por seguridad: solo lo conoce su titular.
                     </span>
                   </div>
                 </div>
-
-                {estadoLicencia?.codigoTotpActualDemo && (
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Codigo Dinamico Actual (Celular 30s)
-                    </span>
-                    <code
-                      className="inline-block mt-0.5 text-sm font-black font-mono tracking-widest px-2.5 py-0.5 rounded-lg"
-                      style={{
-                        backgroundColor: tema.colorAcentoLight,
-                        color: acento,
-                        border: `1px solid ${tema.colorAcentoBorder}`,
-                      }}
-                    >
-                      {estadoLicencia.codigoTotpActualDemo}
-                    </code>
-                  </div>
-                )}
 
                 <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard?.writeText(
-                        estadoLicencia?.totpProvisioning?.secreto || 'SIGICJCANCELO2026CYBERSECKEY7777'
-                      )
-                      setMensajeSeguridad({
-                        tipo: 'ok',
-                        texto: 'Clave Base32 copiada (SIGICJCANCELO2026CYBERSECKEY7777).',
-                      })
+                      const secreto = estadoLicencia?.totpProvisioning?.secreto
+                      if (!secreto) {
+                        setMensajeSeguridad({ tipo: 'error', texto: 'Clave Base32 no disponible.' })
+                        return
+                      }
+                      navigator.clipboard?.writeText(secreto)
+                      setMensajeSeguridad({ tipo: 'ok', texto: 'Clave Base32 copiada.' })
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
                   >
@@ -608,20 +587,19 @@ export function CentroControl({ usuario, onVolver }) {
                 Prueba de Bloqueo y Desbloqueo Instantaneo
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Activa el bloqueo total para verificar la pantalla de proteccion. Desbloquea con tu codigo maestro{' '}
-                <code className="font-mono font-bold text-slate-700">04051990</code>, con QR o acercando un Tag NFC.
+                Activa el bloqueo total para verificar la pantalla de proteccion. Desbloquea con tu Codigo Maestro personal, con QR o acercando un Tag NFC.
               </p>
 
               <div className="mt-4">
                 <label className="block text-[11px] font-bold text-slate-600 mb-1.5">
-                  Codigo Maestro (04051990) o Codigo del Celular:
+                  Codigo Maestro o Codigo del Celular:
                 </label>
                 <input
-                  type="text"
+                  type="password"
                   maxLength={12}
                   value={codigoTotpInput}
                   onChange={(e) => setCodigoTotpInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder="04051990"
+                  placeholder="••••••••"
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 focus:bg-white px-3.5 py-2.5 text-center font-mono text-sm font-bold tracking-widest text-slate-800 outline-none transition"
                 />
               </div>
