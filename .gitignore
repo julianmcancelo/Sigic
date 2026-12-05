@@ -11,6 +11,9 @@ build/
 *.exe
 *.spec
 
+# Entrega academica (copia duplicada, se genera aparte, no se versiona)
+entregable/
+
 # Artefactos de proyectos dentro de codigo/
 codigo/plataforma/node_modules/
 codigo/plataforma/.next/
