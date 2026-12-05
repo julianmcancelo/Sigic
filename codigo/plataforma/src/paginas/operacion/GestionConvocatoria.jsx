@@ -284,22 +284,9 @@ export function GestionConvocatoria({ onNavegar, usuario, ceremoniaActiva: cerem
     window.open(`https://wa.me/?text=${encodeURIComponent(mensajeWhatsApp)}`, '_blank')
   }
 
-  async function abrirPortalEgresado(graduado) {
+  function abrirPortalEgresado(graduado) {
     const host = typeof window !== 'undefined' ? window.location.origin : ''
     const ruta = `?token=${graduado.token}&vista=preview`
-    try {
-      if (typeof window !== 'undefined' && window.__TAURI_INTERNALS__) {
-        const { invoke } = await import('@tauri-apps/api/core')
-        await invoke('abrir_modulo', {
-          ruta,
-          titulo: `Portal de ${graduado.nombre} · SiGIC`,
-          baseUrl: host
-        })
-        return
-      }
-    } catch (e) {
-      console.warn('No se pudo abrir ventana nativa de Tauri:', e)
-    }
     window.open(`${host}/${ruta}`, `portal_${graduado.id}`, 'width=1100,height=800')
   }
 
@@ -853,7 +840,7 @@ export function GestionConvocatoria({ onNavegar, usuario, ceremoniaActiva: cerem
                           {esCopiado ? <CheckCheck size={14} className="text-emerald-600" /> : <Copy size={14} />}
                         </button>
 
-                        {/* BOTÓN VER PORTAL (EN PESTAÑA APARTE O VENTANA INDEPENDIENTE TAURI) */}
+                        {/* BOTÓN VER PORTAL (EN VENTANA INDEPENDIENTE DEL NAVEGADOR) */}
                         <button
                           type="button"
                           onClick={(e) => {

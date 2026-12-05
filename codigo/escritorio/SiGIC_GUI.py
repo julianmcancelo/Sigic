@@ -97,10 +97,6 @@ class SigicApp(ctk.CTk):
 
         # Configurar icono de la aplicación
         icon_path = resolver_recurso("icon.ico", self.base_dir)
-        if not icon_path:
-            icon_candidato = os.path.join(self.web_dir, "src-tauri", "icons", "icon.ico")
-            if os.path.exists(icon_candidato):
-                icon_path = icon_candidato
 
         if icon_path and os.path.exists(icon_path):
             try:

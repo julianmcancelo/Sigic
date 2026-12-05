@@ -2,7 +2,6 @@
 # Estos artefactos locales no son necesarios para compilar la web.
 codigo/plataforma/node_modules
 codigo/plataforma/.next
-codigo/plataforma/src-tauri/target
 codigo/plataforma/public/descargas/*.apk
 codigo/plataforma/public/descargas/*.exe
 codigo/movil_flutter/.dart_tool

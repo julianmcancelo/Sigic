@@ -295,7 +295,7 @@ async function despacharCredencialEgresado(graduadoId: string, req: NextRequest)
   };
 }
 
-// Tauri y los navegadores externos requieren responder el preflight antes de
+// La app movil y los navegadores externos requieren responder el preflight antes de
 // realizar solicitudes autenticadas a la API.
 export async function OPTIONS(req: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(req) });

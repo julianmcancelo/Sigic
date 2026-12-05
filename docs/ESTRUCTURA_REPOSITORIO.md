@@ -16,7 +16,7 @@ Dentro de `codigo/plataforma/src/paginas`, `operacion` contiene las vistas activ
 
 Los directorios siguientes se generan localmente y no deben agregarse a Git:
 
-- `codigo/plataforma/node_modules`, `.next` y `src-tauri/target`.
+- `codigo/plataforma/node_modules` y `.next`.
 - `codigo/movil_flutter/build` y `.dart_tool`.
 - Dependencias, cachés, instaladores y logs de cada herramienta.
 

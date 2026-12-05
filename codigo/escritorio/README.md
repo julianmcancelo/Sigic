@@ -60,8 +60,7 @@ El ejecutable generado se ubicará en la carpeta `dist/SiGIC.exe`.
 cd codigo/escritorio
 pyinstaller --noconsole --onefile --clean `
   --name "SiGIC" `
-  --icon "d:/Sigic/codigo/plataforma/src-tauri/icons/icon.ico" `
   SiGIC_GUI.py
 ```
 
-> **Nota**: Si el archivo `.ico` no está presente en la ruta absoluta especificada en el `.spec`, podés omitir el flag `--icon` o ajustar la ruta a un icono existente.
+> **Nota**: Si querés un icono propio para el `.exe`, agregá el flag `--icon "ruta/a/tu/icono.ico"` apuntando a un `.ico` existente.

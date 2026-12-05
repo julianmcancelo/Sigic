@@ -18,8 +18,6 @@ entregable/
 codigo/plataforma/node_modules/
 codigo/plataforma/.next/
 codigo/plataforma/out/
-codigo/plataforma/src-tauri/target/
-codigo/plataforma/src-tauri/gen/
 codigo/movil_flutter/build/
 codigo/movil_flutter/.dart_tool/
 codigo/movil_flutter/.flutter-plugins

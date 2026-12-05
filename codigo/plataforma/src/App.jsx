@@ -116,14 +116,6 @@ function App() {
     }
   }
 
-  useEffect(() => {
-    if (!window.__TAURI_INTERNALS__) return
-    import('@tauri-apps/plugin-updater').then(async ({ check }) => {
-      const actualizacion = await check()
-      if (!actualizacion || !window.confirm(`Hay una actualización de SiGIC Escritorio disponible (${actualizacion.version}).\n\n¿Deseás descargarla e instalarla ahora?`)) return
-      await actualizacion.downloadAndInstall()
-    }).catch(() => {})
-  }, [])
   // ─── 0. DETECCIÓN DE CONTEXTO (URL) ───
   const [tokenURL, setTokenURL] = useState(
     () => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('token') : null
@@ -2032,22 +2024,7 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
     }, 180)
   }
 
-  const desacoplarModuloNativo = async (id, titulo) => {
-    try {
-      if (typeof window !== 'undefined' && window.__TAURI_INTERNALS__) {
-        const { invoke } = await import('@tauri-apps/api/core')
-        await invoke('abrir_modulo', {
-          ruta: `?modulo=${id}`,
-          titulo: `${titulo} · SiGIC Escritorio`,
-          baseUrl: window.location.origin
-        })
-        cerrarVentana(id)
-        return
-      }
-    } catch (e) {
-      console.warn('No se pudo abrir ventana nativa de Tauri:', e)
-    }
-    // Fallback estándar en navegador
+  const desacoplarModuloNativo = (id) => {
     window.open(`${window.location.origin}/?modulo=${id}`, `sigic_${id}`, 'width=1280,height=820')
   }
 
