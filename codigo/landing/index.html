@@ -7,10 +7,10 @@
   <meta name="description" content="Plataforma integral para organizar actos de colación, autogestión de egresados, mapa de anfiteatro y acreditación QR en puerta. Instituto Beltrán." />
   <link rel="icon" type="image/png" href="logo-oficial.png" />
 
-  <!-- Google Fonts: Plus Jakarta Sans, Caveat, DM Mono -->
+  <!-- Google Fonts: Bricolage Grotesque, Plus Jakarta Sans, Caveat, DM Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -34,6 +34,10 @@
         <a href="#comparativa">Antes y Después</a>
         <a href="#dashboard">Dashboard</a>
         <a href="manual.html">Manual</a>
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Cambiar modo claro u oscuro" title="Cambiar tema">
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
         <a href="#contacto" class="nav-cta">Empezar <span aria-hidden="true">→</span></a>
       </div>
     </nav>
@@ -82,41 +86,55 @@
     <section class="section organ-section" id="organiza">
       <div class="container">
         <div class="organ-header">
-          <h2 class="section-title">Organizá cada colación sin planillas sueltas.</h2>
+          <h2 class="section-title">Organizá cada colación sin planillas sueltas<span class="orb-dot" aria-hidden="true"></span></h2>
           <div class="organ-copy">
             <p>
-              Centralizá el padrón desde Excel, enviá invitaciones con código OTP único y visualizá la ocupación real del anfiteatro antes del acto.
+              Subí el listado de egresados, enviá las invitaciones por correo y visualizá la ocupación real del auditorio antes del acto.
             </p>
-            <a href="#dashboard" class="btn-accent">Explorar el panel</a>
+            <a href="#dashboard" class="btn-start-pill">
+              <span>Explorar el panel</span>
+              <span class="start-orb" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </a>
           </div>
         </div>
 
         <div class="organ-visual">
-          <div class="organ-grid" aria-label="Módulos del sistema">
+          <div class="organ-glow" aria-hidden="true"></div>
+          <div class="organ-grid" aria-label="Módulos del sistema" style="position:relative; z-index:1;">
             <div class="organ-zone">
               <span class="mono-tag">01 · PADRÓN</span>
               <h3>Carga masiva Excel</h3>
-              <p>Importación directa de egresados con DNI, legajo y carrera.</p>
+              <p>Importación directa de egresados con sus datos y carrera en segundos.</p>
             </div>
             <div class="organ-zone">
               <span class="mono-tag">02 · INVITACIONES</span>
-              <h3>Acceso por Token OTP</h3>
-              <p>Cada graduado confirma asistencia y registra acompañantes.</p>
+              <h3>Confirmación sin claves</h3>
+              <p>Cada graduado confirma asistencia y registra a sus acompañantes.</p>
             </div>
             <div class="organ-zone">
               <span class="mono-tag">03 · ANFITEATRO</span>
               <h3>Mapa de butacas</h3>
-              <p>Asignación por filas, sectores y entregadores de diploma.</p>
+              <p>Asignación por filas, sectores y docentes entregadores de diploma.</p>
             </div>
             <div class="organ-zone">
               <span class="mono-tag">04 · PORTERÍA</span>
-              <h3>Credencial QR grupal</h3>
-              <p>Pase único escaneable en segundos desde la app móvil.</p>
+              <h3>Credencial grupal</h3>
+              <p>Pase único escaneable en segundos desde el celular en puerta.</p>
             </div>
           </div>
 
           <!-- Visual Real de la Plataforma: Plano Oficial de Butacas + Credencial Real -->
-          <div class="device-cluster" aria-hidden="true" style="margin-top: 32px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: end;">
+          <div class="device-cluster" aria-hidden="true" style="position:relative; z-index:1; margin-top: 32px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: end;">
+            <div class="organ-callout" style="top: -16px; left: 16px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+              <span>162 egresados confirmados</span>
+            </div>
+            <div class="organ-callout" style="top: 24px; right: 12px;">
+              <span style="width:8px; height:8px; border-radius:50%; background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
+              <span>Validación en 0.8 seg</span>
+            </div>
             <!-- Ventana del Plano Oficial de Butacas con Captura Real -->
             <div class="mockup-tablet" style="background: #071324; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 16px 16px 0 0; padding: 12px 14px 0; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
               <div class="mockup-bar" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
@@ -180,7 +198,7 @@
             <span class="status-badge is-portal">Autogestión</span>
             <h3>Portal del Egresado</h3>
             <p>
-              Ingreso seguro con OTP, confirmación de asistencia, registro de invitados, elección de butacas y pase QR.
+              Ingreso directo desde el correo, confirmación de asistencia, registro de acompañantes, elección de butacas y pase digital.
             </p>
             <a href="manual.html" class="card-link">Conocer más <span aria-hidden="true">→</span></a>
           </article>
@@ -222,7 +240,7 @@
               </p>
 
               <p class="caso-hero-desc" id="casoHeroDesc">
-                Explorá la ceremonia configurada con asignación de butacas, egresados con DNI, tokens OTP y validación de credenciales QR en portería para la Tecnicatura Superior en Analista de Sistemas.
+                Explorá la ceremonia configurada con asignación de butacas, padrón de egresados, confirmaciones sin contraseñas y validación de pases en portería para la Tecnicatura Superior en Analista de Sistemas.
               </p>
 
               <div class="caso-hero-actions">
@@ -283,7 +301,7 @@
             </div>
             <div class="caso-feature-col">
               <strong class="feature-title" id="feature3Title">Compartí la credencial</strong>
-              <p class="feature-desc" id="feature3Desc">Generá un enlace que conserva el pase QR con los acompañantes registrados y respaldo offline.</p>
+              <p class="feature-desc" id="feature3Desc">Generá un enlace que conserva el pase digital con los acompañantes registrados y funciona aunque no haya señal.</p>
             </div>
           </div>
 
@@ -412,7 +430,7 @@
                         <svg viewBox="0 0 24 24" fill="#ffffff" width="100%" height="100%"><path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm8-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm2-2h2v2h-2v-2zm0 4h2v2h-2v-2zm-6 2h2v2h-2v-2z"/></svg>
                       </div>
                       <div>
-                        <strong style="color: #ffffff; font-size: 13px; display: block;">Credencial QR con respaldo Offline</strong>
+                        <strong style="color: #ffffff; font-size: 13px; display: block;">Credencial digital con respaldo sin señal</strong>
                         <span style="color: #94a3b8; font-size: 11px;">Pase grupal para graduado + familiares sin colas ni planillas</span>
                       </div>
                     </div>
@@ -421,8 +439,8 @@
               </div>
               <ul class="diff-points-list is-after">
                 <li>✓ Padrón centralizado importado en 3 segundos desde Excel oficial</li>
-                <li>✓ Invitaciones por correo con Token mágico OTP sin contraseñas</li>
-                <li>✓ Escaneo QR en portería con validación en 0.8s y soporte sin internet</li>
+                <li>✓ Invitaciones por correo con acceso directo sin contraseñas</li>
+                <li>✓ Escaneo en portería en 0.8s y soporte sin internet</li>
                 <li>✓ Actas digitales cerradas de forma instantánea al finalizar la entrega</li>
               </ul>
             </div>
@@ -515,8 +533,8 @@
               <span>SiGIC · Panel Institucional</span>
             </div>
             <div class="web-search" aria-hidden="true">
-              <span>Buscar egresado, DNI o butaca...</span>
-              <kbd>Ctrl K</kbd>
+              <span>Buscar egresado o butaca...</span>
+              <kbd>Buscar</kbd>
             </div>
           </div>
 
@@ -524,7 +542,7 @@
             <aside class="web-sidebar" aria-hidden="true">
               <div class="side-item is-active">Resumen general</div>
               <div class="side-item">Padrón Excel</div>
-              <div class="side-item">Invitaciones OTP</div>
+              <div class="side-item">Invitaciones</div>
               <div class="side-item">Mapa de butacas</div>
               <div class="side-item">Control de ingreso</div>
             </aside>

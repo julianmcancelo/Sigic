@@ -23,6 +23,30 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('scroll', handleScroll, { passive: true });
   handleScroll();
 
+  // 1b. Toggle Modo Oscuro / Claro
+  const themeToggle = document.getElementById('themeToggle');
+  const savedTheme = localStorage.getItem('sigic_landing_theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-site-theme', 'dark');
+  }
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-site-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-site-theme', next);
+      localStorage.setItem('sigic_landing_theme', next);
+    });
+  }
+
+  // 1c. Efecto Spotlight en tarjetas .organ-zone
+  document.querySelectorAll('.organ-zone').forEach((card) => {
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    });
+  });
+
   // Menú móvil
   const navToggle = document.getElementById('navToggle');
   const navLinks = document.getElementById('navLinks');
@@ -73,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 3000);
   }
 
-  // 4. Dashboard Interactivo (Tabs con UI real HTML/CSS, sin fotos)
+  // 4. Dashboard Interactivo (Capturas reales del sistema SiGIC)
   const tabData = {
     ceremonias: {
       metrics: [
@@ -82,35 +106,20 @@ document.addEventListener('DOMContentLoaded', () => {
         { label: 'Acompañantes', value: '412', sub: 'Butacas asignadas' }
       ],
       html: `
-        <table class="dash-table">
-          <thead>
-            <tr><th>Ceremonia</th><th>Fecha y hora</th><th>Sede</th><th>Aforo</th><th>Estado</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Colación de Grado 2026</strong></td><td>12 Dic · 18:30 hs</td><td>Auditorio Beltrán</td><td>560 / 580</td><td><span class="dash-pill is-ok">ACTIVA</span></td></tr>
-            <tr><td><strong>Colación Analista de Sistemas</strong></td><td>18 Dic · 19:00 hs</td><td>Salón Belgrano 1191</td><td>210 / 240</td><td><span class="dash-pill is-brand">PROGRAMADA</span></td></tr>
-            <tr><td><strong>Colación 2025</strong></td><td>14 Dic 2025</td><td>Auditorio Beltrán</td><td>540 / 540</td><td><span class="dash-pill is-muted">FINALIZADA</span></td></tr>
-          </tbody>
-        </table>`
+        <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(0,32,56,0.12); background:#071324; box-shadow:0 12px 32px rgba(0,32,56,0.14);">
+          <img src="assets/panel_admin.png" alt="Panel Administrativo Real SiGIC" style="width:100%; height:auto; max-height:360px; object-fit:cover; object-position:top; display:block;" />
+        </div>`
     },
     egresados: {
       metrics: [
         { label: 'Padrón importado', value: '162 egresados', sub: 'Tec. Sup. en Analista de Sistemas' },
-        { label: 'Invitaciones OTP', value: '100% enviadas', sub: 'Acceso sin contraseña' },
-        { label: 'Credenciales QR', value: '148 emitidas', sub: 'Pase grupal activo' }
+        { label: 'Invitaciones', value: '100% enviadas', sub: 'Acceso directo sin contraseñas' },
+        { label: 'Credenciales', value: '148 emitidas', sub: 'Pase grupal activo' }
       ],
       html: `
-        <table class="dash-table">
-          <thead>
-            <tr><th>Egresado</th><th>DNI</th><th>Carrera</th><th>Acompañantes</th><th>Estado</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Echeverría, Martín</strong></td><td>41.209.882</td><td>Analista de Sistemas</td><td>3 registrados</td><td><span class="dash-pill is-ok">CONFIRMADO</span></td></tr>
-            <tr><td><strong>Gómez, Valentina</strong></td><td>42.518.104</td><td>Analista de Sistemas</td><td>2 registrados</td><td><span class="dash-pill is-ok">CONFIRMADO</span></td></tr>
-            <tr><td><strong>Sosa, Lucas</strong></td><td>40.887.319</td><td>Analista de Sistemas</td><td>2 registrados</td><td><span class="dash-pill is-brand">ACEPTADO</span></td></tr>
-            <tr><td><strong>Ferreyra, Sofía</strong></td><td>43.012.445</td><td>Analista de Sistemas</td><td>Pendiente</td><td><span class="dash-pill is-muted">INVITADO</span></td></tr>
-          </tbody>
-        </table>`
+        <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(0,32,56,0.12); background:#071324; box-shadow:0 12px 32px rgba(0,32,56,0.14);">
+          <img src="assets/gestion_graduados.png" alt="Gestión de Graduados Real SiGIC" style="width:100%; height:auto; max-height:360px; object-fit:cover; object-position:top; display:block;" />
+        </div>`
     },
     anfiteatro: {
       metrics: [
@@ -119,38 +128,20 @@ document.addEventListener('DOMContentLoaded', () => {
         { label: 'Entregadores', value: '18 docentes', sub: 'Asignados por carrera' }
       ],
       html: `
-        <div class="dash-seats-wrap">
-          <div class="ui-stage">ESCENARIO · AUDITORIO INSTITUTO BELTRÁN</div>
-          <div class="dash-seats-grid">
-            <span class="seat is-vip">A1</span><span class="seat is-vip">A2</span><span class="seat is-taken">A3</span><span class="seat is-taken">A4</span><span class="seat is-taken">A5</span><span class="seat is-taken">A6</span><span class="seat is-vip">A7</span><span class="seat is-vip">A8</span><span class="seat is-taken">A9</span><span class="seat is-free">A10</span>
-            <span class="seat is-taken">B1</span><span class="seat is-taken">B2</span><span class="seat is-taken">B3</span><span class="seat is-taken">B4</span><span class="seat is-free">B5</span><span class="seat is-free">B6</span><span class="seat is-taken">B7</span><span class="seat is-taken">B8</span><span class="seat is-taken">B9</span><span class="seat is-taken">B10</span>
-            <span class="seat is-taken">C1</span><span class="seat is-taken">C2</span><span class="seat is-free">C3</span><span class="seat is-taken">C4</span><span class="seat is-taken">C5</span><span class="seat is-taken">C6</span><span class="seat is-free">C7</span><span class="seat is-free">C8</span><span class="seat is-taken">C9</span><span class="seat is-taken">C10</span>
-          </div>
-          <div class="ui-legend">
-            <span><i class="dot-vip"></i> Egresado</span>
-            <span><i class="dot-taken"></i> Acompañante asignado</span>
-            <span><i class="dot-free"></i> Butaca libre</span>
-          </div>
+        <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(0,32,56,0.12); background:#071324; box-shadow:0 12px 32px rgba(0,32,56,0.14);">
+          <img src="assets/diseno_anfiteatro.png" alt="Editor de Anfiteatro Real SiGIC" style="width:100%; height:auto; max-height:360px; object-fit:cover; object-position:center; display:block;" />
         </div>`
     },
     porteria: {
       metrics: [
-        { label: 'Ingresos validados', value: '124 / 148', sub: 'Lectura QR promedio: 0.8s' },
+        { label: 'Ingresos validados', value: '124 / 148', sub: 'Lectura promedio: 0.8s' },
         { label: 'Acompañantes en sala', value: '356', sub: 'Validación grupal en puerta' },
-        { label: 'Modo offline', value: 'Activo', sub: 'Respaldo local automático' }
+        { label: 'Respaldo local', value: 'Activo', sub: 'Funciona sin conexión' }
       ],
       html: `
-        <table class="dash-table">
-          <thead>
-            <tr><th>Hora</th><th>Egresado</th><th>DNI</th><th>Grupo</th><th>Control</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>18:14 hs</td><td><strong>Echeverría, Martín</strong></td><td>41.209.882</td><td>Egresado + 3</td><td><span class="dash-pill is-ok">INGRESÓ</span></td></tr>
-            <tr><td>18:12 hs</td><td><strong>Gómez, Valentina</strong></td><td>42.518.104</td><td>Egresado + 2</td><td><span class="dash-pill is-ok">INGRESÓ</span></td></tr>
-            <tr><td>18:09 hs</td><td><strong>Pereyra, Tomás</strong></td><td>40.119.550</td><td>Egresado + 4</td><td><span class="dash-pill is-ok">INGRESÓ</span></td></tr>
-            <tr><td>18:05 hs</td><td><strong>Acosta, Camila</strong></td><td>42.771.203</td><td>Egresado + 2</td><td><span class="dash-pill is-ok">INGRESÓ</span></td></tr>
-          </tbody>
-        </table>`
+        <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(0,32,56,0.12); background:#071324; box-shadow:0 12px 32px rgba(0,32,56,0.14); display:flex; justify-content:center; padding:16px;">
+          <img src="assets/app_movil_acreditacion.png" alt="App Móvil de Portería Real SiGIC" style="max-height:340px; width:auto; border-radius:16px; display:block; box-shadow:0 12px 30px rgba(0,0,0,0.4);" />
+        </div>`
     }
   };
 
@@ -446,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pill: 'Colación activa · Demo en vivo',
       title: 'Caso Beltrán',
       tagline: 'La colación institucional del Instituto Beltrán, en tiempo real.',
-      desc: 'Explorá la ceremonia configurada con asignación de butacas, egresados con DNI, tokens OTP y validación de credenciales QR en portería.',
+      desc: 'Explorá la ceremonia configurada con asignación de butacas, padrón de egresados, confirmaciones sin contraseñas y validación de pases en portería.',
       primaryBtnText: 'Abrir SiGIC Beltrán ↗',
       primaryBtnHref: APP_URL,
       secondaryBtnText: 'Ver flujo de colación ↗',
@@ -458,8 +449,8 @@ document.addEventListener('DOMContentLoaded', () => {
       f1D: '162 egresados oficiales con legajo y validación automática de asignaturas cumplidas.',
       f2T: 'Anfiteatro y Butacas',
       f2D: 'Aforo de 580 asientos con sectores para graduados, familiares y mesa académica.',
-      f3T: 'Pase Digital Cifrado',
-      f3D: 'Acceso grupal con código QR dinámico y sincronización de actas 100% offline.',
+      f3T: 'Pase Digital Grupal',
+      f3D: 'Acceso grupal con credencial digital y sincronización de actas incluso sin conexión.',
       noteBold: 'Caso Beltrán en vivo',
       noteText: 'El sistema opera en producción conectando secretaría académica con el equipo de control de accesos.',
       html: `
@@ -519,7 +510,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div style="position:absolute; bottom:10px; left:10px; right:10px; background:rgba(7,16,30,0.92); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,0.15); border-radius:8px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center;">
                   <div>
                     <span style="color:#38bdf8; font-size:11px; font-weight:800; display:block;">PASE DIGITAL GRUPAL</span>
-                    <strong style="color:#ffffff; font-size:12px;">QR Seguro con Hash de Validación Offline</strong>
+                    <strong style="color:#ffffff; font-size:12px;">Validación segura incluso sin señal</strong>
                   </div>
                   <span style="background:#10b981; color:#fff; font-size:9.5px; font-weight:800; padding:3px 8px; border-radius:4px;">VÁLIDO 100%</span>
                 </div>
