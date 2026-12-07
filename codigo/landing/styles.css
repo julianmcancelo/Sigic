@@ -401,6 +401,101 @@ a {
   overflow: hidden;
 }
 
+/* Elementos de la alternativa aplicados a #organiza */
+.orb-dot {
+  display: inline-block;
+  width: 0.26em;
+  height: 0.26em;
+  border-radius: 50%;
+  margin-left: 0.06em;
+  vertical-align: baseline;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 75% 75%, #34d399 0%, transparent 55%),
+    radial-gradient(circle at 20% 80%, #002038 0%, transparent 60%),
+    linear-gradient(135deg, #38bdf8 0%, #087fbd 55%, #002038 100%);
+  box-shadow: 0 2px 10px rgba(8, 127, 189, 0.45);
+}
+
+.btn-start-pill {
+  height: 54px;
+  padding: 6px 6px 6px 24px;
+  border-radius: 999px;
+  background: linear-gradient(110deg, #002038 0%, #0284c7 52%, #087fbd 100%);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.96rem;
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.35),
+    0 16px 32px -12px rgba(8, 127, 189, 0.6);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.btn-start-pill:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.45),
+    0 22px 40px -10px rgba(8, 127, 189, 0.78);
+}
+
+.btn-start-pill .start-orb {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: grid;
+  place-items: center;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.btn-start-pill:hover .start-orb {
+  transform: translateX(3px);
+}
+
+.organ-glow {
+  position: absolute;
+  bottom: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72%;
+  height: 300px;
+  background:
+    radial-gradient(circle at 30% 50%, rgba(56, 189, 248, 0.28), transparent 58%),
+    radial-gradient(circle at 75% 50%, rgba(52, 211, 153, 0.2), transparent 58%);
+  filter: blur(48px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.organ-callout {
+  position: absolute;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(7, 19, 36, 0.78);
+  backdrop-filter: blur(16px) saturate(1.6);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.55);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .organ-callout {
+    display: none;
+  }
+}
+
 .organ-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -3102,4 +3197,111 @@ a {
     width: 46px !important;
     height: 46px !important;
   }
+}
+
+/* ==========================================================================
+   TOQUES ESTÉTICOS PRO: DISPLAY FONT, GLASS NAVBAR, SPOTLIGHT Y DARK MODE
+   ========================================================================== */
+
+.hero-title,
+.section-title,
+.metric-value,
+.diff-stat-item strong {
+  font-family: 'Bricolage Grotesque', var(--font-sans), sans-serif;
+  letter-spacing: -0.035em;
+}
+
+.nav-wrapper.is-scrolled {
+  backdrop-filter: blur(22px) saturate(1.85);
+  -webkit-backdrop-filter: blur(22px) saturate(1.85);
+  border-bottom: 1px solid rgba(0, 32, 56, 0.08);
+}
+
+.theme-toggle-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle, rgba(0, 32, 56, 0.14));
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.theme-toggle-btn:hover {
+  transform: scale(1.08);
+  border-color: var(--accent);
+}
+
+.theme-toggle-btn .icon-sun { display: none; }
+html[data-site-theme="dark"] .theme-toggle-btn .icon-moon { display: none; }
+html[data-site-theme="dark"] .theme-toggle-btn .icon-sun { display: block; }
+html[data-site-theme="dark"] .theme-toggle-btn {
+  background: rgba(15, 23, 42, 0.8);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: #f8fafc;
+}
+
+/* Efecto Spotlight en tarjetas .organ-zone */
+.organ-zone {
+  position: relative;
+  overflow: hidden;
+}
+
+.organ-zone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(56, 189, 248, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+}
+
+.organ-zone:hover::before {
+  opacity: 1;
+}
+
+/* Modo Oscuro Institucional */
+html[data-site-theme="dark"] body {
+  background-color: #050c18;
+  color: #f1f5f9;
+}
+
+html[data-site-theme="dark"] .nav-wrapper.is-scrolled {
+  background: rgba(5, 12, 24, 0.82);
+  border-bottom-color: rgba(56, 189, 248, 0.16);
+}
+
+html[data-site-theme="dark"] .nav-title,
+html[data-site-theme="dark"] .nav-links a:not(.nav-cta),
+html[data-site-theme="dark"] .section-title {
+  color: #f8fafc;
+}
+
+html[data-site-theme="dark"] .cards-section,
+html[data-site-theme="dark"] .use-cases-section,
+html[data-site-theme="dark"] .comparison-section,
+html[data-site-theme="dark"] .devices-section {
+  background: #07101e;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-site-theme="dark"] .feature-card,
+html[data-site-theme="dark"] .devices-card-layout,
+html[data-site-theme="dark"] .caso-top-tab,
+html[data-site-theme="dark"] .web-mockup,
+html[data-site-theme="dark"] .faq-item {
+  background: #0b192e;
+  border-color: rgba(56, 189, 248, 0.16);
+  color: #e2e8f0;
+}
+
+html[data-site-theme="dark"] .feature-card p,
+html[data-site-theme="dark"] .devices-description,
+html[data-site-theme="dark"] .organ-copy p {
+  color: #94a3b8;
 }
