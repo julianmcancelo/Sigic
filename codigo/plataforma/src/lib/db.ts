@@ -18,9 +18,11 @@ if (!global.pgPool) {
     process.env.DATABASE_URL?.includes('sigic-db') ||
     process.env.DATABASE_URL?.includes('127.0.0.1');
 
+  const maxConexiones = Number(process.env.PG_POOL_MAX) || 20;
+
   global.pgPool = new Pool({
     connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL || process.env.POSTGRES_PRISMA_URL,
-    max: 20,
+    max: maxConexiones,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,
     allowExitOnIdle: true,
