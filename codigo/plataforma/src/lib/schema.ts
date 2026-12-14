@@ -26,10 +26,9 @@ async function ejecutarInicializacion() {
   try {
     await client.query('BEGIN');
     await client.query("SELECT pg_advisory_xact_lock(hashtext('sigic-schema-v1'))");
-    await client.query('CREATE EXTENSION IF NOT EXISTS "uuid-ossp"');
     await client.query(`
       CREATE TABLE IF NOT EXISTS usuarios_sistema (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         nombre VARCHAR(100) NOT NULL,
         email VARCHAR(150) NOT NULL UNIQUE,
         password_hash VARCHAR(255) NOT NULL,
@@ -54,7 +53,7 @@ async function ejecutarInicializacion() {
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
       CREATE TABLE IF NOT EXISTS tokens_recuperacion_contrasena (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         usuario_id UUID NOT NULL REFERENCES usuarios_sistema(id) ON DELETE CASCADE,
         token_hash VARCHAR(64) NOT NULL UNIQUE,
         expira_en TIMESTAMP NOT NULL,
@@ -75,7 +74,7 @@ async function ejecutarInicializacion() {
       CREATE UNIQUE INDEX IF NOT EXISTS ceremonias_una_activa
         ON ceremonias ((activa)) WHERE activa = 1;
       CREATE TABLE IF NOT EXISTS egresados (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         ceremonia_id VARCHAR(50) REFERENCES ceremonias(id) ON DELETE CASCADE,
         registrado_por UUID REFERENCES usuarios_sistema(id) ON DELETE SET NULL,
         token VARCHAR(10) NOT NULL UNIQUE,
@@ -118,7 +117,7 @@ async function ejecutarInicializacion() {
         verificado_en TIMESTAMP
       );
       CREATE TABLE IF NOT EXISTS invitados (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         egresado_id UUID NOT NULL REFERENCES egresados(id) ON DELETE CASCADE,
         validado_por UUID REFERENCES usuarios_sistema(id) ON DELETE SET NULL,
         nombre TEXT NOT NULL,
@@ -160,7 +159,7 @@ async function ejecutarInicializacion() {
         actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
       CREATE TABLE IF NOT EXISTS profesores (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         nombre TEXT NOT NULL,
         dni VARCHAR(20),
         materia TEXT,
@@ -168,7 +167,7 @@ async function ejecutarInicializacion() {
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
       CREATE TABLE IF NOT EXISTS entregadores (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         egresado_id UUID NOT NULL REFERENCES egresados(id) ON DELETE CASCADE,
         tipo VARCHAR(20) NOT NULL CHECK (tipo IN ('PROFESOR','FAMILIAR')),
         profesor_id UUID REFERENCES profesores(id) ON DELETE SET NULL,
@@ -229,7 +228,7 @@ async function ejecutarInicializacion() {
     // Módulo Académico: Carreras y Materias vinculadas
     await client.query(`
       CREATE TABLE IF NOT EXISTS carreras (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         nombre VARCHAR(200) NOT NULL UNIQUE,
         sigla VARCHAR(50),
         duracion_anios INTEGER DEFAULT 3,
@@ -237,7 +236,7 @@ async function ejecutarInicializacion() {
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
       CREATE TABLE IF NOT EXISTS materias (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         carrera_id UUID NOT NULL REFERENCES carreras(id) ON DELETE CASCADE,
         nombre VARCHAR(200) NOT NULL,
         anio_cursada INTEGER NOT NULL DEFAULT 1,
@@ -250,7 +249,7 @@ async function ejecutarInicializacion() {
 
       -- Padrón Maestro de Estudiantes Habilitados para Colación (Registro Académico Oficial)
       CREATE TABLE IF NOT EXISTS estudiantes_habilitados (
-        id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         dni VARCHAR(20) NOT NULL UNIQUE,
         legajo VARCHAR(50) NOT NULL UNIQUE,
         nombre VARCHAR(200) NOT NULL,
