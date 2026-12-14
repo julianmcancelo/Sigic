@@ -626,8 +626,8 @@ namespace SiGICLauncher
             {
                 var psi = new ProcessStartInfo
                 {
-                    FileName = "npm.cmd",
-                    Arguments = "install",
+                    FileName = "cmd.exe",
+                    Arguments = "/c npm.cmd install",
                     WorkingDirectory = _dirPlataforma,
                     UseShellExecute = false,
                     CreateNoWindow = true,
