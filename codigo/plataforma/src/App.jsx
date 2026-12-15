@@ -43,6 +43,7 @@ import {
   leerTokenInvitacion, leerDesafioQrNfc, leerModoPreview, leerSesionAdminInicial,
   leerUsuarioAdminInicial, leerSesionGraduadoInicial, leerUsuarioGraduadoInicial,
 } from '@/aplicacion/lecturaInicial'
+import { useActualizadorTauri } from '@/aplicacion/ganchos/useActualizadorTauri'
 
 // Servicios
 import { validarToken, responderInvitacion } from '@/cliente/api/graduados'
@@ -54,14 +55,8 @@ import { obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesa
 
 
 function App() {
-  useEffect(() => {
-    if (!window.__TAURI_INTERNALS__) return
-    import('@tauri-apps/plugin-updater').then(async ({ check }) => {
-      const actualizacion = await check()
-      if (!actualizacion || !window.confirm(`Hay una actualización de SiGIC Escritorio disponible (${actualizacion.version}).\n\n¿Deseás descargarla e instalarla ahora?`)) return
-      await actualizacion.downloadAndInstall()
-    }).catch(() => {})
-  }, [])
+  useActualizadorTauri()
+
   // ─── 0. DETECCIÓN DE CONTEXTO (URL) ───
   const [tokenURL, setTokenURL] = useState(leerTokenInvitacion)
   const [qrNfcChallengeURL, setQrNfcChallengeURL] = useState(leerDesafioQrNfc)
