@@ -1103,3 +1103,11 @@ La app Flutter tenía dos botones («Entrar en Modo Demostración» en Ajustes e
 
 ### Estado
 Hecha. **No se pudo compilar:** en este entorno no hay Flutter ni Dart, así que el cambio se revisó a mano (sin referencias sueltas a lo borrado). Hay que correr `flutter analyze` antes de publicar la app.
+
+## Entrada 43 — La API: `egresados.ts` y `seguridad.ts` se dividen
+
+### Plan
+`rutas/egresados.ts` (1.366 líneas) y `rutas/seguridad.ts` (788) se parten en los tramos que ya traían marcados con comentarios, sin tocar la lógica ni el orden: `egresados-consulta`, `-alta` (alta, importación, correo y OTP), `-presentismo`, `-asientos` y `-vacias`; `seguridad-licencia` y `seguridad-activacion`. `egresados.ts` y `seguridad.ts` quedan como archivos chicos que reúnen los tramos en el mismo orden, así que `enrutador.ts` no cambia. Se hizo con un script (`herramientas/dividir_rutas.py`) que además saca los imports que cada archivo no usa.
+
+### Estado
+Hecha. Misma cantidad de rutas (22 y 13), build OK, `tsc` con los mismos 9 errores, eslint con los mismos 50 avisos de antes (heredados), API respondiendo y panel sin errores de página.
