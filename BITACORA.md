@@ -728,4 +728,4 @@ modulos/infraestructura/
 - No cambian: `obtenerRegistrosAuditoria`, `obtenerIntegridadAuditoriaYAlertas`, la clave `sigic_auditoria_minimalista`, el CSV y `generarNarrativaHumana` (sigue exportado).
 
 ### Estado
-En curso.
+Hecha. `PanelAuditoriaMovimientos.jsx` quedó en 15 líneas. Prueba con datos simulados en las dos vistas (simple y detallada): mismo texto en pantalla, mismos pedidos (`GET /api/auditoria?limite=300`, `GET /api/seguridad/auditoria-integridad`) y ningún error, igual que la versión anterior.
