@@ -1428,7 +1428,7 @@ function App() {
               />
               <main className="max-w-7xl mx-auto px-2.5 sm:px-6 py-4 sm:py-8 space-y-4">
                 {/* Circuito Operativo Guiado Visible en Todas las Pantallas Administrativas */}
-                {pantallaAdmin !== 'bienvenida' && (
+                {pantallaAdmin !== 'bienvenida' && !esPorteria(adminUser) && (
                   <CircuitoOperativoPasosCompacto
                     ceremonia={ceremoniaActiva}
                     vistaActual={pantallaAdmin}
@@ -1534,7 +1534,7 @@ function App() {
       {modoDemoActivo && <MarcaAguaDemo />}
 
       {/* Asistente Flotante Inteligente entre Pasos Administrativos */}
-      {adminActivo && pantallaAdmin && pantallaAdmin !== 'bienvenida' && (
+      {adminActivo && !esPorteria(adminUser) && pantallaAdmin && pantallaAdmin !== 'bienvenida' && (
         <SugerenciaFlotantePaso
           vistaActual={pantallaAdmin}
           onNavegar={setPantallaAdmin}
