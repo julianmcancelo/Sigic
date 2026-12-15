@@ -64,14 +64,15 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #24 | `refactor/acceso-graduado` | Ingreso del graduado con código | 24 |
 | #25 | `refactor/acceso-restablecer` | Restablecer la contraseña | 25 |
 | #26 | `refactor/acceso-seleccion` | Pantalla de inicio (selección de acceso) | 26 |
+| #27 | `refactor/etapa-6-escritorio` | Etapa 6a: el escritorio sale de `App.jsx` | 27 |
 
-**La punta de la pila es `refactor/acceso-seleccion` (#26).** El próximo trabajo sale de esa rama.
+**La punta de la pila es `refactor/etapa-6-escritorio` (#27).** El próximo trabajo sale de esa rama.
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
 ## 4. Qué sigue (en orden)
 
-1. **Etapa 6**: `App.jsx` liviano (ver `CONTEXTO.md` §13).
+1. **Etapa 6** (sigue): `App.jsx` liviano (ver `CONTEXTO.md` §13). Ya salió el escritorio (6a). Falta: ganchos de sesión (`useSesionAdmin`, `useSesionGraduado`, `useConfiguracionInicial`), `resolverVista.js` con los CASOS de §4.4 y mover todo a `src/aplicacion/`. El modo escritorio hoy no se puede abrir: preguntar al dueño si se rehabilita o se borra.
 2. **Etapa 7**: CSS por módulo.
 3. Deudas conocidas:
    - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;
