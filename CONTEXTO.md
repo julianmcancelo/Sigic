@@ -274,7 +274,7 @@ export const moduloCeremonias = {
 | `gestion-graduados` | `graduados/` | `GestionGraduados` (+ `ModalEnlaceRegistro`) | 1.466 |
 | `convocatoria` | `convocatoria/` | `GestionConvocatoria` «Invitaciones» (+ `componentes/`, `ganchos/useConvocatoria`, `datos/`) | 161 |
 | `preparacion-ceremonia` | `preparacion/` | `PreparacionCeremonia` (+ `componentes/`, `ganchos/usePreparacion`, `datos/`) | 203 |
-| `despacho-credenciales` | `credenciales/` | `DespachoCredenciales` | 608 |
+| `despacho-credenciales` | `credenciales/` | `DespachoCredenciales` (+ `componentes/`, `ganchos/useCredenciales`, `datos/`) | 82 |
 | `control-ingreso` | `ingreso/` | `ControlIngreso` | 1.627 |
 | `estado-ceremonia` | `en-vivo/` | `EstadoCeremonia` | 379 |
 | `panel-reportes` | `reportes/` | `PanelReportes` (+ `componentes/`, `ganchos/useReportes`, `datos/`) | 61 |
