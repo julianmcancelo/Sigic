@@ -281,7 +281,7 @@ export const moduloCeremonias = {
 | `gestion-profesores` | `docentes/` | `GestionProfesores` «Docentes» (+ `componentes/`, `ganchos/useDocentes`, `datos/`) | 84 |
 | `gestion-porteria` | `porteria/` | `GestionPorteria` | 1.644 |
 | `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
-| `ajustes` | `ajustes/` | `PanelAjustes` | 819 |
+| `ajustes` | `ajustes/` | `PanelAjustes` (+ `componentes/`, `ganchos/`, `datos/`) | 49 |
 | `centro-control` | `infraestructura/` | `CentroControl` (+ `PanelAuditoriaMovimientos`) | 1.221 + 1.710 |
 | `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `MotorLibroManual`) | 2.077 |
 | `actualizar-sigic` | `actualizacion/` | `PaginaActualizadorSistema` | 491 |
@@ -379,7 +379,7 @@ Resumen de `DESIGN.md` más lo que usa el código hoy:
 | `exito`, `alerta`, `peligro` (+ `-suave`) | Estados | verde, ámbar, rojo | versiones claras sobre oscuro |
 
   Ejemplos: `bg-superficie border border-borde text-texto`, `rounded-tarjeta`, `rounded-control`, `shadow-tarjeta`. En estilos en línea: `COLORES.superficie` de `tokens.js`. Valores reales (para PDF o canvas): `PALETA.claro` / `PALETA.oscuro`.
-- **Componentes base** (`src/compartido/diseno/componentes/`, uno por archivo): `Boton`, `Tarjeta`, `Insignia`, `CampoTexto` (+ `Campo`), `Selector`, `Pestanas`, `Tabla`, `EncabezadoModulo`, `EstadoVacio`, `Cargando`, `Modal`. Catálogo visual en **`/diseno`** (claro y oscuro).
+- **Componentes base** (`src/compartido/diseno/componentes/`, uno por archivo): `Boton`, `Tarjeta`, `Insignia`, `CampoTexto` (+ `Campo`), `Selector`, `Pestanas`, `Tabla`, `EncabezadoModulo`, `EstadoVacio`, `Cargando`, `Modal`, `Buscador`, `Aviso` (mensaje de éxito o error), `Interruptor` (prender y apagar). Catálogo visual en **`/diseno`** (claro y oscuro).
 - **Forma:** tarjetas `rounded-2xl` a `rounded-[22px]`, borde de 1 px, sombras suaves. Botones `h-10`/`h-11`, `rounded-xl`. Ancho máximo `max-w-7xl`.
 - **Tipografía:** sans moderna, títulos `font-black` con tracking ajustado, números con `tabular-nums`.
 - **Accesibilidad:** foco visible (`focus-visible:ring-2 ring-sky-400`), selección `selection:bg-sky-500`.
@@ -438,7 +438,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 15 | `modulos/convocatoria/GestionConvocatoria.jsx` | ~~999~~ 161 | **Hecha** (entrada 12): «Qué hacer ahora», grupos con nombres simples y menú «Más» por graduado. |
 | 16 | `modulos/docentes/GestionProfesores.jsx` | ~~940~~ 84 | **Hecha** (entrada 13): tarjetas simples, alta y edición en un modal, importación con vista previa. |
 | 17 | `modulos/ceremonias/GestionCeremonias.jsx` | ~~826~~ 115 | **Hecha** (entrada 10): tarjetas, etapas en palabras simples y modales aparte. |
-| 18 | `modulos/ajustes/PanelAjustes.jsx` | 819 | Todas las secciones de ajustes en un componente. |
+| 18 | `modulos/ajustes/PanelAjustes.jsx` | ~~819~~ 49 | **Hecha** (entrada 14): pestañas por tema, un solo «Guardar cambios» y lo técnico aparte en «Soporte técnico». |
 | 19 | `servidor/seguridad/licencia.ts` | 787 | Licencia, NFC, FIDO y alertas juntos. |
 | 20 | `app/acreditacion/page.tsx` | 773 | Lector móvil web con lógica duplicada de `ControlIngreso`. |
 
