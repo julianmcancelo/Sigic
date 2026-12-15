@@ -1040,3 +1040,6 @@ La decisión de qué pantalla mostrar (los CASOS de CONTEXTO §4.4) pasa a una f
 
 ### Estado
 Hecha. `App.jsx` baja de 804 a 687 líneas (desde 1.123 al empezar la etapa 6b). Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores. Probado con Playwright: panel del personal, inicio de sesión del personal, ingreso del graduado, pantalla de inicio (portada, mantenimiento, menú), restablecer contraseña, pantallas del portal del graduado y cierre de sesión entre pestañas, todos sin errores de página (el único aviso, en la prueba del graduado a 1280 px, viene del guion de prueba y no de la app).
+
+## Entrada 35 — Documentos al día
+CONTEXTO.md (estado de la etapa 6, estructura de `src/aplicacion/`) y RELEVO.md (tabla de PR, qué sigue) puestos al día hasta la entrada 34, a pedido del dueño. Copia de RELEVO.md en `/mnt/project-files/sigic/`.
