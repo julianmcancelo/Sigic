@@ -1,5 +1,3 @@
-import { esAutoridadCancelo } from './autoridad-cancelo';
-
 export type RolOficial = 'ADMINISTRATIVO' | 'PORTERIA';
 
 export const ROLES_OFICIALES: readonly RolOficial[] = ['ADMINISTRATIVO', 'PORTERIA'];
@@ -85,7 +83,7 @@ export function puedeAccederVista(usuario: any, vistaId: string): boolean {
   if (!vista) return false;
 
   if (vista === 'centro-control' || vista === 'infraestructura') {
-    return esAutoridadCancelo(usuario);
+    return esAdministrativo(usuario);
   }
 
   const rol = normalizarRol(usuario);

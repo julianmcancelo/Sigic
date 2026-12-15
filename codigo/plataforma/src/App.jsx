@@ -57,8 +57,7 @@ import { AsistenteOperativoCeremonia } from './componentes/AsistenteOperativoCer
 import { MenuInicio } from './componentes/MenuInicio'
 import PantallaBloqueoLicencia from './componentes/PantallaBloqueoLicencia'
 import PantallaPuenteQrNfcMovil from './componentes/PantallaPuenteQrNfcMovil'
-import { esAutoridadCancelo } from './lib/autoridad-cancelo'
-import { obtenerVistaInicial, puedeAccederVista, esPorteria } from './lib/permisos'
+import { obtenerVistaInicial, puedeAccederVista, esPorteria, esAdministrativo } from './lib/permisos'
 
 // Servicios
 import { validarToken, obtenerCeremoniaActiva, obtenerEstadoSetup, responderInvitacion, limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion, obtenerAjustes, actualizarAjuste, cerrarSesionServidor, validarSesionLocal, obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesafioLoginQrNfc } from './servicios/api'
@@ -218,7 +217,7 @@ function App() {
       try {
         const u = JSON.parse(localStorage.getItem('admin_user') || 'null');
         const estilo = localStorage.getItem('sigic_estilo_interfaz') || 'dashboard';
-        if (estilo === 'escritorio' && u?.rol === 'ADMINISTRATIVO' && esAutoridadCancelo(u)) {
+        if (estilo === 'escritorio' && u?.rol === 'ADMINISTRATIVO' && esAdministrativo(u)) {
           return 'centro-control';
         }
         if (u && (u.rol === 'PORTERIA' || u.rol === 'SEGURIDAD')) {
@@ -877,7 +876,7 @@ function App() {
       guardarTokenSesion(tokenBypass)
     }
     if (datosNormalizados?.rol === 'ADMINISTRATIVO') {
-      setPantallaAdmin(estiloInterfaz === 'dashboard' ? 'bienvenida' : (esAutoridadCancelo(datosNormalizados) ? 'centro-control' : 'bienvenida'))
+      setPantallaAdmin(estiloInterfaz === 'dashboard' ? 'bienvenida' : (esAdministrativo(datosNormalizados) ? 'centro-control' : 'bienvenida'))
     } else if (datosNormalizados && (datosNormalizados.rol === 'PORTERIA' || datosNormalizados.rol === 'SEGURIDAD')) {
       setPantallaAdmin('control-ingreso')
     } else {
@@ -1309,7 +1308,7 @@ function App() {
           />
         )
       } else if (pantallaAdmin === 'centro-control') {
-        if (esAutoridadCancelo(adminUser)) {
+        if (esAdministrativo(adminUser)) {
           contenido = (
             <CentroControl
               usuario={adminUser}
@@ -2406,7 +2405,7 @@ function AdminDock({ pantallaActual, onNavegar, posicion, setPosicion, usuario }
     { id: 'panel-reportes', titulo: 'Reportes', icono: BarChart3 },
     ...(esSoporte ? [
       { id: 'gestion-porteria', titulo: 'Seguridad', icono: Shield },
-      ...(esAutoridadCancelo(usuario) ? [{ id: 'centro-control', titulo: 'Control', icono: Server }] : [])
+      ...(esAdministrativo(usuario) ? [{ id: 'centro-control', titulo: 'Control', icono: Server }] : [])
     ] : [
       { id: 'ajustes', titulo: 'Ajustes', icono: Settings }
     ])

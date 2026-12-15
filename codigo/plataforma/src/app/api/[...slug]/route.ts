@@ -13,7 +13,6 @@ import { inicializarBaseDatos } from '@/lib/schema';
 import { generarPaseGoogleWallet } from '@/lib/google-wallet';
 import { obtenerCache, guardarCache, invalidarCache } from '@/lib/cache';
 import { registrarAuditoria, verificarIntegridadCadenaAuditoria } from '@/lib/auditoria';
-import { esAutoridadCancelo } from '@/lib/autoridad-cancelo';
 import {
   obtenerEstadoLicenciaActual,
   verificarSerialLicencia,
@@ -1017,7 +1016,7 @@ export async function GET(
     // -------------------------------------------------------------
     if (path === 'auditoria') {
       const auth = await obtenerUsuarioAutenticado(req, ROLES_GESTION);
-      if (!auth.valido || !esAutoridadCancelo(auth.datos)) {
+      if (!auth.valido || (!auth.datos?.rol || !ROLES_GESTION.includes(auth.datos.rol))) {
         return NextResponse.json({ error: 'Acceso restringido exclusivamente a la Autoridad Criptográfica del Sistema.' }, { status: 403, headers });
       }
 
@@ -1551,7 +1550,7 @@ export async function GET(
 
     if (path === 'seguridad/auditoria-integridad') {
       const auth = await obtenerUsuarioAutenticado(req, ROLES_GESTION);
-      if (!auth.valido || !esAutoridadCancelo(auth.datos)) {
+      if (!auth.valido || (!auth.datos?.rol || !ROLES_GESTION.includes(auth.datos.rol))) {
         return NextResponse.json({ error: 'Acceso restringido a la Autoridad Criptográfica.' }, { status: 403, headers });
       }
 
