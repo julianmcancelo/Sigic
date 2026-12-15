@@ -524,8 +524,9 @@ Propuesta concreta:
 **6a hecha** (BITACORA 27): se borró el modo escritorio (`EscritorioSIGIC`, `AdminDock`, `estiloInterfaz`) por decisión del dueño; el tablero con `MarcoAdministrativo` es la única forma. `normalizarCorreoInstitucional` está en `compartido/datos/correo.js`. `App.jsx` quedó en ~1.170 líneas.
 **6b hecha** (BITACORA 28): las lecturas iniciales de URL y almacenamiento están en `aplicacion/lecturaInicial.js`.
 **6d hecha** (BITACORA 30): el actualizador de la app (módulo `actualizar-sigic`, modal, plugin de Tauri) se borró por pedido del dueño. No reponerlo.
-**6e, 6f, 6g y 6h hechas** (BITACORA 31–34): apariencia, modo mantenimiento, arranque y sincronización entre pestañas están en ganchos; el ruteo de vistas es la función pura `resolverVista.js` con tres vistas en `aplicacion/vistas/`. `App.jsx` quedó en ~690 líneas (era 2.261).
-**Falta:** los manejadores de sesión (iniciar y cerrar sesión del personal y del graduado, aceptar o rechazar invitación) y el interceptor de 401, que siguen en `App.jsx`.
+**6e, 6f, 6g y 6h hechas** (BITACORA 31–34): apariencia, modo mantenimiento, arranque y sincronización entre pestañas están en ganchos; el ruteo de vistas es la función pura `resolverVista.js` con tres vistas en `aplicacion/vistas/`. `App.jsx` llegó a ~690 líneas (era 2.261).
+**6i hecha** (BITACORA 36): `useSesionAdmin`, `useSesionGraduado` y `useInterceptor401`. `App.jsx` ~510 líneas.
+**Falta:** la navegación del personal (`pantallaAdmin`, `vistaLogin`, menú Ctrl K, «Acerca de») y el efecto del enlace `?token=`, que siguen en `App.jsx`.
 ```text
 src/aplicacion/
 ├── lecturaInicial.js         lecturas de URL y almacenamiento (hecho)
@@ -533,7 +534,7 @@ src/aplicacion/
 ├── vistas/                   VistaInvitacion, VistaGraduado, VistaAdministrador (hecho)
 ├── ganchos/                  useAparienciaGlobal, useModoMantenimiento, useArranqueApp,
 │                             useSincronizacionPestanas (hechos);
-│                             pendientes: useSesionAdmin, useSesionGraduado, useInterceptor401
+│                             useSesionAdmin, useSesionGraduado, useInterceptor401 (hechos)
 └── (App.jsx pasa a Aplicacion.jsx cuando quede < 300 líneas)
 ```
 
