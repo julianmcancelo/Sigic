@@ -272,7 +272,7 @@ export const moduloCeremonias = {
 | `bienvenida` | `inicio/` | `PanelInicioAdministrativo` | ~600 |
 | `gestion-ceremonias` | `ceremonias/` | `GestionCeremonias` | 826 |
 | `gestion-graduados` | `graduados/` | `GestionGraduados` (+ `ModalEnlaceRegistro`) | 1.466 |
-| `convocatoria` | `convocatoria/` | `GestionConvocatoria` (+ `ModalVistaPreviaCorreo`, `ModalDespachoMasivo`) | 999 |
+| `convocatoria` | `convocatoria/` | `GestionConvocatoria` «Invitaciones» (+ `componentes/`, `ganchos/useConvocatoria`, `datos/`) | 161 |
 | `preparacion-ceremonia` | `preparacion/` | `PreparacionCeremonia` (+ `componentes/`, `ganchos/usePreparacion`, `datos/`) | 203 |
 | `despacho-credenciales` | `credenciales/` | `DespachoCredenciales` | 608 |
 | `control-ingreso` | `ingreso/` | `ControlIngreso` | 1.627 |
@@ -435,9 +435,9 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 11 | `modulos/graduados/GestionGraduados.jsx` | 1.466 | Tabla/tarjetas, filtros, importación y `ModalEditarGraduado` en el mismo archivo. |
 | 13 | `modulos/infraestructura/CentroControl.jsx` | 1.221 | Pestañas técnicas (usuarios, BD, red, licencia) en un componente. |
 | 14 | `cliente/api/*.ts` | 1.185 | Unas 110 funciones de cliente de todos los recursos en un archivo. |
-| 15 | `modulos/convocatoria/GestionConvocatoria.jsx` | 999 | Pestañas de invitación, seguimiento y reenvíos juntas. |
+| 15 | `modulos/convocatoria/GestionConvocatoria.jsx` | ~~999~~ 161 | **Hecha** (entrada 12): «Qué hacer ahora», grupos con nombres simples y menú «Más» por graduado. |
 | 16 | `modulos/docentes/GestionProfesores.jsx` | 940 | Docentes, carreras/materias y padrinos juntos. |
-| 17 | `modulos/ceremonias/GestionCeremonias.jsx` | 826 | Lista, formulario, autorizaciones y plazos juntos. |
+| 17 | `modulos/ceremonias/GestionCeremonias.jsx` | ~~826~~ 115 | **Hecha** (entrada 10): tarjetas, etapas en palabras simples y modales aparte. |
 | 18 | `modulos/ajustes/PanelAjustes.jsx` | 819 | Todas las secciones de ajustes en un componente. |
 | 19 | `servidor/seguridad/licencia.ts` | 787 | Licencia, NFC, FIDO y alertas juntos. |
 | 20 | `app/acreditacion/page.tsx` | 773 | Lector móvil web con lógica duplicada de `ControlIngreso`. |

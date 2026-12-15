@@ -545,4 +545,10 @@ modulos/convocatoria/
 - No cambian: llamadas a la API, enlaces del portal, texto de WhatsApp, ids `btn-template-studio`, `btn-paso4-preparacion`, `btn-despachar-pendientes`, `tab-convocatoria-*`.
 
 ### Estado
-En curso.
+**Hecha.** `GestionConvocatoria.jsx` pasó de 993 a 161 líneas. Además:
+- Los envíos en lote piden confirmación antes de arrancar («Le vamos a mandar la invitación por correo a N graduados»), porque el modal de envío empieza a mandar apenas se abre.
+- «Confirmar asistencia» y «Volver a incluir» también piden confirmación.
+- `compartido/componentes/ModalConfirmacion.jsx` usa los tokens del sistema de diseño (se ve bien en modo oscuro) y el tipo `info` usa el color primario.
+- El módulo se llama «Invitaciones» y usa `sinTarjeta: true`.
+- Prueba con datos simulados: mismas llamadas que antes (`POST egresados/:id/enviar-invitacion`, `PUT egresados/:id` con el correo, `PUT egresados/:id/responder-invitacion`), sin errores en la página.
+

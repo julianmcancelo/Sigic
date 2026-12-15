@@ -4,8 +4,9 @@ import { GestionConvocatoria } from './GestionConvocatoria'
 /** Módulo «Convocatoria»: definición que usa el registro de módulos. */
 export const moduloConvocatoria = {
   id: 'convocatoria',
-  titulo: 'Convocatoria e Invitaciones',
-  tituloCorto: 'Convocatoria',
+  titulo: 'Invitaciones',
+  tituloCorto: 'Invitaciones',
+  sinTarjeta: true,
   icono: Send,
   color: 'bg-blue-500',
   alias: [],
