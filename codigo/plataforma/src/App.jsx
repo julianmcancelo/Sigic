@@ -922,19 +922,11 @@ function App() {
       }
     }
     
-    // Si es una simulación del expositor o preview, guardamos el token de bypass correspondiente.
-    // En modo preview de admin, preservamos el JWT real del administrador para que las
-    // llamadas de gestión (ej. GET /api/egresados) sigan autenticándose correctamente.
+    // En vista previa de administración se conserva el JWT real del administrador:
+    // el servidor lo autoriza como personal para leer y editar al graduado.
     const tokenActual = obtenerTokenSesion()
-    if (esPreview) {
-      if (tokenActual && !tokenActual.startsWith('bypass-')) {
-        if (typeof window !== 'undefined' && !sessionStorage.getItem('sigic_admin_token_backup')) {
-          sessionStorage.setItem('sigic_admin_token_backup', tokenActual)
-        }
-      }
-      guardarTokenSesion(`bypass-egresado-${datos.id}`)
-    } else if (!tokenActual || tokenActual.startsWith('bypass-')) {
-      guardarTokenSesion(`bypass-egresado-${datos.id}`)
+    if (esPreview && tokenActual && typeof window !== 'undefined' && !sessionStorage.getItem('sigic_admin_token_backup')) {
+      sessionStorage.setItem('sigic_admin_token_backup', tokenActual)
     }
     
     setVistaLogin(null)
