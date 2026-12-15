@@ -414,3 +414,44 @@ modulos/porteria/
 - Cambio visible chico: los errores del alta de personal ahora se muestran dentro del modal (antes quedaban detrás, en la pantalla).
 - El QR va siempre sobre un recuadro blanco para que la cámara lo lea en modo oscuro.
 - ESLint en `modulos/porteria`: de 20 problemas a 3 (los `set-state-in-effect` de carga inicial se dejan igual que en Ingreso).
+
+---
+
+## Entrada 8 — Dividir pantallas grandes: Preparación (butacas)
+
+**Pedido:** "continuá con todo" (seguir con todas las pantallas sin pedir permiso por cada una).
+
+### Problema
+`modulos/preparacion/PreparacionCeremonia.jsx` tiene 1.521 líneas: carga de datos, guardado del plano, plantillas, mapa, padrón con filtros, estructura y cuatro modales en un solo archivo, con colores fijos. Además `ModalDespachoCredenciales.jsx` (558 líneas) nunca se muestra: el botón «Finalizar y Despachar QR» siempre navega al módulo Credenciales porque `onNavegar` siempre llega desde el marco.
+
+### Plan
+```text
+modulos/preparacion/
+├── PreparacionCeremonia.jsx         sólo composición
+├── componentes/
+│   ├── EncabezadoPreparacion.jsx      título y acciones (nuevo, importar, auto-asignar, guardar, despachar)
+│   ├── AvisoPreparacion.jsx           mensaje de éxito, advertencia o error
+│   ├── IndicadoresButacas.jsx         capacidad, graduados, acompañantes, ocupadas, libres
+│   ├── ControlesMapa.jsx              candado del pincel, panel, capa de jura, nivel
+│   ├── PestanaMapa.jsx                mapa + ficha de butaca + leyenda de jura + panel lateral
+│   ├── FichaAsiento.jsx
+│   ├── PanelPinceles.jsx              pinceles y zoom
+│   ├── PestanaPadron.jsx              aviso de pendientes, filtros y tabla
+│   ├── FiltrosPadron.jsx
+│   ├── FilaPadron.jsx
+│   ├── PestanaEstructura.jsx          plantillas y dimensiones
+│   ├── ModalNuevoGraduado.jsx         usa Modal del sistema de diseño
+│   └── ModalAsignacionAutomatica.jsx  (se mueve acá)
+├── ganchos/
+│   └── usePreparacion.js              datos, plano, guardar, auto-asignar, reincorporar, sentar en butaca
+└── datos/
+    ├── pinceles.js                    roles del pincel
+    ├── plantillas.js                  Auditorio Beltrán, Aula Magna, limpiar
+    └── padron.js                      estados, jura, filtros, mapa visual y ficha de butaca
+```
+- Se borra `ModalDespachoCredenciales.jsx` (código muerto) y la prop `onVolver`, que nadie pasa.
+- Tokens en vez de colores fijos; `sinTarjeta: true`. Los colores de los pinceles se mantienen porque son el código de colores del plano.
+- No cambian: llamadas a la API (`configuracion/anfiteatro/estructura`, auto-asignación, `egresados/:id/asiento`, actualizar graduado), eventos de sincronización, el evento `sigic-ceremonia-cambiada`, los ids `btn-auto-asignar-butacas` y `btn-finalizar-preparacion` (los usa el tour guiado) ni los componentes compartidos (`SeleccionAsientos`, `ModalAsignarAsientos`, `FormularioGraduado`, `ModalImportar`, `ModalGestionPresencialGraduado`).
+
+### Estado
+En curso.
