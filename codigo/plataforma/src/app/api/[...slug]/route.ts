@@ -4423,7 +4423,7 @@ export async function PUT(
     // -------------------------------------------------------------
     if (slug[0] === 'ceremonias' && slug[2] === 'activar' && slug[1]) {
       const id = slug[1];
-      const auth = await obtenerUsuarioAutenticado(req, ROLES_OPERACION);
+      const auth = await obtenerUsuarioAutenticado(req, ROLES_GESTION);
       if (!auth.valido || !auth.datos) {
         return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
       }

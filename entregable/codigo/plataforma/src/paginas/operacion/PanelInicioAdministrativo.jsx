@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react'
+import { puedeAccederVista } from '../../lib/permisos'
 import {
   GraduationCap,
   Calendar,
@@ -74,58 +75,59 @@ export function PanelInicioAdministrativo({
   const conAsiento = graduados.filter((g) => Boolean(g.asiento_id)).length
 
   const pasos = useMemo(
-    () => [
-      {
-        id: 'gestion-ceremonias',
-        name: 'Ceremonia',
-        listo: Boolean(ceremoniaActiva?.id),
-        st: ceremoniaActiva?.id ? 'Configurada' : 'Pendiente',
-        kicker: 'PASO 1 DE 5 · CEREMONIA',
-        title: ceremoniaActiva?.nombre
-          ? `${ceremoniaActiva.nombre} activa`
-          : 'Definí la ceremonia activa',
-        desc: ceremoniaActiva?.nombre
-          ? `Fecha: ${ceremoniaActiva.fecha || 'Por definir'} · Lugar: ${ceremoniaActiva.lugar || 'Auditorio Beltrán'}. Podés editar fechas límite o cupos cuando lo necesites.`
-          : 'Creá o activá la ceremonia de colación para habilitar el padrón, invitaciones y mapa de butacas.',
-      },
-      {
-        id: 'gestion-graduados',
-        name: 'Graduados',
-        listo: totalGraduados > 0,
-        st: totalGraduados > 0 ? `${totalGraduados} cargados` : 'Sin cargar',
-        kicker: 'PASO 2 DE 5 · PADRÓN',
-        title: totalGraduados > 0 ? `${totalGraduados} egresados en padrón` : 'Importá el padrón de egresados',
-        desc: 'Cargá el listado completo desde Excel o agregá egresados manualmente con legajo, DNI, carrera y correo.',
-      },
-      {
-        id: 'convocatoria',
-        name: 'Invitaciones',
-        listo: invitadosEnviados > 0,
-        st: invitadosEnviados > 0 ? `${invitadosEnviados} enviadas` : 'Por enviar',
-        kicker: 'PASO 3 DE 5 · CONVOCATORIA',
-        title: 'Enviá las invitaciones digitales',
-        desc: 'Cada egresado recibe su enlace directo con código OTP para confirmar asistencia y cargar acompañantes sin contraseñas.',
-      },
-      {
-        id: 'preparacion-ceremonia',
-        name: 'Butacas',
-        listo: conAsiento > 0,
-        st: conAsiento > 0 ? `${conAsiento} asignadas` : 'Pendiente',
-        kicker: 'PASO 4 DE 5 · ANFITEATRO',
-        title: 'Asigná ubicaciones en el auditorio',
-        desc: 'Organizá las butacas de egresados, acompañantes y docentes entregadores con control real de aforo.',
-      },
-      {
-        id: 'control-ingreso',
-        name: 'Acreditación',
-        listo: presentes > 0,
-        st: presentes > 0 ? `${presentes} ingresos` : 'Día del acto',
-        kicker: 'PASO 5 DE 5 · EN VIVO',
-        title: 'Control de acceso QR en puerta',
-        desc: 'Escaneá credenciales grupales desde la web o la app móvil de portería para registrar ingresos al instante.',
-      },
-    ],
-    [ceremoniaActiva, totalGraduados, invitadosEnviados, conAsiento, presentes]
+    () =>
+      [
+        {
+          id: 'gestion-ceremonias',
+          name: 'Ceremonia',
+          listo: Boolean(ceremoniaActiva?.id),
+          st: ceremoniaActiva?.id ? 'Configurada' : 'Pendiente',
+          kicker: 'PASO 1 DE 5 · CEREMONIA',
+          title: ceremoniaActiva?.nombre
+            ? `${ceremoniaActiva.nombre} activa`
+            : 'Definí la ceremonia activa',
+          desc: ceremoniaActiva?.nombre
+            ? `Fecha: ${ceremoniaActiva.fecha || 'Por definir'} · Lugar: ${ceremoniaActiva.lugar || 'Auditorio Beltrán'}. Podés editar fechas límite o cupos cuando lo necesites.`
+            : 'Creá o activá la ceremonia de colación para habilitar el padrón, invitaciones y mapa de butacas.',
+        },
+        {
+          id: 'gestion-graduados',
+          name: 'Graduados',
+          listo: totalGraduados > 0,
+          st: totalGraduados > 0 ? `${totalGraduados} cargados` : 'Sin cargar',
+          kicker: 'PASO 2 DE 5 · PADRÓN',
+          title: totalGraduados > 0 ? `${totalGraduados} egresados en padrón` : 'Importá el padrón de egresados',
+          desc: 'Cargá el listado completo desde Excel o agregá egresados manualmente con legajo, DNI, carrera y correo.',
+        },
+        {
+          id: 'convocatoria',
+          name: 'Invitaciones',
+          listo: invitadosEnviados > 0,
+          st: invitadosEnviados > 0 ? `${invitadosEnviados} enviadas` : 'Por enviar',
+          kicker: 'PASO 3 DE 5 · CONVOCATORIA',
+          title: 'Enviá las invitaciones digitales',
+          desc: 'Cada egresado recibe su enlace directo con código OTP para confirmar asistencia y cargar acompañantes sin contraseñas.',
+        },
+        {
+          id: 'preparacion-ceremonia',
+          name: 'Butacas',
+          listo: conAsiento > 0,
+          st: conAsiento > 0 ? `${conAsiento} asignadas` : 'Pendiente',
+          kicker: 'PASO 4 DE 5 · ANFITEATRO',
+          title: 'Asigná ubicaciones en el auditorio',
+          desc: 'Organizá las butacas de egresados, acompañantes y docentes entregadores con control real de aforo.',
+        },
+        {
+          id: 'control-ingreso',
+          name: 'Acreditación',
+          listo: presentes > 0,
+          st: presentes > 0 ? `${presentes} ingresos` : 'Día del acto',
+          kicker: 'PASO 5 DE 5 · EN VIVO',
+          title: 'Control de acceso QR en puerta',
+          desc: 'Escaneá credenciales grupales desde la web o la app móvil de portería para registrar ingresos al instante.',
+        },
+      ].filter((p) => puedeAccederVista(usuario, p.id)),
+    [usuario, ceremoniaActiva, totalGraduados, invitadosEnviados, conAsiento, presentes]
   )
 
   const listosCount = pasos.filter((p) => p.listo).length
@@ -165,6 +167,8 @@ export function PanelInicioAdministrativo({
       ],
     },
   ]
+    .map((g) => ({ ...g, items: g.items.filter((i) => puedeAccederVista(usuario, i.id)) }))
+    .filter((g) => g.items.length > 0)
 
   return (
     <div className="w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7 text-[#0E1E45]">
