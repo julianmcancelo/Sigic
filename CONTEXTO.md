@@ -129,7 +129,7 @@ Es una **SPA dentro de Next.js**. Casi todas las rutas (`/`, `/admin`) cargan `s
 
 ```text
 src/
-├── App.jsx                     Orquestador: sesiones, setup, ruteo de vistas, escritorio virtual
+├── App.jsx                     Orquestador: sesiones, setup y ruteo de vistas
 ├── middleware.ts               CORS, origen permitido y redirecciones por dominio
 ├── app/                        Rutas de Next.js (nombres exigidos por el framework)
 ├── modulos/                    ★ Un módulo por sección
@@ -192,7 +192,7 @@ src/
 9. **CASO D** — `vistaLogin` = admin / graduado / manual / landing → pantalla de acceso que corresponda.
 10. **CASO E** — nada de lo anterior → `PantallaSeleccionAcceso`.
 
-Además maneja: estilo de interfaz (`dashboard` web o `escritorio` con ventanas), interceptor de 401, actualizador de Tauri, menú Ctrl K (`MenuInicio`), fondos/tema global y modales globales (acerca de, actualizar).
+Además maneja: interceptor de 401, actualizador de Tauri, menú Ctrl K (`MenuInicio`), fondos/tema global y modales globales (acerca de, actualizar).
 
 Estado persistido en `localStorage` (**no renombrar**): `admin_user`, `sesion_admin`, `graduado_usuario`, `sigic_estilo_interfaz`, `sigic_dock_posicion`, `sigic_cuadricula`, `sigic_marca_agua`, `acceso_directo_admin`, entre otras.
 
@@ -235,7 +235,7 @@ Todas las pantallas administrativas, **incluida la inicial**, se dibujan dentro 
 
 Elementos flotantes globales: `SugerenciaFlotantePaso` (sugiere el próximo paso a los 12 s), `MenuInicio` (Ctrl K).
 
-Con `estiloInterfaz = 'escritorio'` el contenido va dentro de `EscritorioSIGIC` (escritorio virtual con ventanas, barra de tareas y `AdminDock`), definido hoy **dentro de `App.jsx`**.
+El modo «escritorio virtual» (`EscritorioSIGIC`, `AdminDock`) se borró en la etapa 6a: todo va dentro de `MarcoAdministrativo`.
 
 ### 5.4 Circuito operativo (orden de trabajo)
 
@@ -533,7 +533,7 @@ src/aplicacion/
 ```
 
 ### Etapa 7 — CSS por módulo
-`globals.css` queda con la base, los temas y las variables. Lo específico se mueve a `modulos/escritorio/escritorio.css`, `modulos/portal-institucional/portal.css`, `compartido/componentes/mapa-asientos.css` e `ingreso/acreditacion.css`.
+`globals.css` queda con la base, los temas y las variables. Las clases del escritorio virtual (ya borrado) se eliminan; lo específico se mueve a `modulos/portal-institucional/portal.css`, `compartido/componentes/mapa-asientos.css` e `ingreso/acreditacion.css`.
 
 ---
 
