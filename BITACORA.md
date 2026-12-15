@@ -16,7 +16,7 @@
 | 2a. Borrar modo demo y "Versión Pro/Clásica" | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 2b. `src/lib` → `src/servidor` y `src/cliente` en español | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 3. API dividida por recurso | `refactor/etapa-2-3-servidor-api` | Hecha |
-| 4. Sistema de diseño compartido | `refactor/etapa-4-diseno` (sale de la rama de etapas 2 y 3) | En curso |
+| 4. Sistema de diseño compartido | `refactor/etapa-4-diseno` (sale de la rama de etapas 2 y 3) | Hecha |
 | 5 a 7. Dividir pantallas grandes, `App.jsx` liviano, CSS por módulo | — | Pendiente (ver CONTEXTO.md §13) |
 
 La rama `refactor/etapa-2-3-servidor-api` sale de `refactor/modulos-en-espanol`, así que su PR se apila sobre el PR #2.
@@ -243,5 +243,11 @@ Cada pantalla define su propia paleta en JavaScript (`const c = oscuro ? {...} :
 Build, lint sin problemas nuevos, capturas del inicio en claro y oscuro antes y después (deben verse iguales) y captura de `/diseno` en ambos modos.
 
 ### Estado
-En curso.
+**Hecha** (15/12/2026).
+- Tokens en `compartido/diseno/tokens.css` y `tokens.js`; 11 componentes en `compartido/diseno/componentes/`; catálogo en `/diseno`.
+- `EncabezadoGlobal`, `MarcoAdministrativo` y `PanelInicioAdministrativo` ya no preguntan por el tema: usan `COLORES`. El encabezado dejó de tener su propio observador de la clase `dark`.
+- Verificación: build OK; lint 700 problemas (igual) y los archivos nuevos sin avisos; capturas del inicio antes y después **idénticas** en claro y oscuro (sólo cambia la hora); `/diseno` sin errores de página en ambos modos.
+- Detalle: `/diseno` se carga sólo en el navegador (`dynamic` con `ssr: false`) porque lee el tema al iniciar; si no, React da un error de hidratación.
+- Hallazgo previo, no tocado: en el inicio con tema claro y fondo de pantalla oscuro, el saludo ("Buenos días…") queda oscuro sobre fondo oscuro. Se resuelve al rehacer el inicio con los tokens.
+
 

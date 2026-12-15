@@ -1,0 +1,91 @@
+/*
+ * Tokens de diseño de SiGIC.
+ *
+ * Una sola fuente de colores para toda la plataforma. Cada token tiene un valor
+ * para el modo claro (:root) y otro para el oscuro (.dark en <html>). El cambio
+ * de tema lo resuelve el navegador: los componentes no necesitan saber en qué
+ * modo están.
+ *
+ * Uso en clases de Tailwind: bg-superficie, border-borde, text-texto, etc.
+ * Uso en estilos en línea: COLORES.superficie de tokens.js (= 'var(--sg-superficie)').
+ * Si cambiás un valor acá, cambialo también en PALETA de tokens.js.
+ */
+:root {
+  --sg-fondo: #F5F7FA;
+  --sg-superficie: #FFFFFF;
+  --sg-borde: #E2E8F0;
+  --sg-texto: #0E1E45;
+  --sg-texto-secundario: #2A3756;
+  --sg-apagado: #5A6680;
+  --sg-tenue: #8A95A8;
+  --sg-suave: #E6F0FD;
+  --sg-entrada: #F8FAFC;
+  --sg-pista: #E8EDF4;
+  --sg-acento: #1662D6;
+  --sg-primario: #1662D6;
+  --sg-sobre-primario: #FFFFFF;
+  --sg-marca: #0E1E45;
+  --sg-sobre-marca: #FFFFFF;
+  --sg-exito: #15803D;
+  --sg-exito-suave: #DCFCE7;
+  --sg-alerta: #B45309;
+  --sg-alerta-suave: #FEF3C7;
+  --sg-peligro: #B91C1C;
+  --sg-peligro-suave: #FEE2E2;
+  --sg-sombra: 0 1px 2px rgba(14, 30, 69, .04), 0 8px 24px rgba(14, 30, 69, .06);
+  --sg-radio-tarjeta: 22px;
+  --sg-radio-control: 12px;
+}
+
+.dark {
+  --sg-fondo: #0B111E;
+  --sg-superficie: #111A2E;
+  --sg-borde: #1E2C47;
+  --sg-texto: #F1F5F9;
+  --sg-texto-secundario: #CBD5E1;
+  --sg-apagado: #94A3B8;
+  --sg-tenue: #64748B;
+  --sg-suave: rgba(22, 98, 214, .18);
+  --sg-entrada: #0E1729;
+  --sg-pista: #1E2C47;
+  --sg-acento: #60A5FA;
+  --sg-primario: #1662D6;
+  --sg-sobre-primario: #FFFFFF;
+  --sg-marca: #E6E8EB;
+  --sg-sobre-marca: #0B111E;
+  --sg-exito: #4ADE80;
+  --sg-exito-suave: rgba(22, 163, 74, .18);
+  --sg-alerta: #FBBF24;
+  --sg-alerta-suave: rgba(245, 158, 11, .18);
+  --sg-peligro: #F87171;
+  --sg-peligro-suave: rgba(220, 38, 38, .18);
+  --sg-sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+}
+
+/* Colores disponibles como clases de Tailwind (bg-*, text-*, border-*, ring-*). */
+@theme inline {
+  --color-fondo: var(--sg-fondo);
+  --color-superficie: var(--sg-superficie);
+  --color-borde: var(--sg-borde);
+  --color-texto: var(--sg-texto);
+  --color-texto-secundario: var(--sg-texto-secundario);
+  --color-apagado: var(--sg-apagado);
+  --color-tenue: var(--sg-tenue);
+  --color-suave: var(--sg-suave);
+  --color-entrada: var(--sg-entrada);
+  --color-pista: var(--sg-pista);
+  --color-acento: var(--sg-acento);
+  --color-primario: var(--sg-primario);
+  --color-sobre-primario: var(--sg-sobre-primario);
+  --color-marca: var(--sg-marca);
+  --color-sobre-marca: var(--sg-sobre-marca);
+  --color-exito: var(--sg-exito);
+  --color-exito-suave: var(--sg-exito-suave);
+  --color-alerta: var(--sg-alerta);
+  --color-alerta-suave: var(--sg-alerta-suave);
+  --color-peligro: var(--sg-peligro);
+  --color-peligro-suave: var(--sg-peligro-suave);
+  --shadow-tarjeta: var(--sg-sombra);
+  --radius-tarjeta: var(--sg-radio-tarjeta);
+  --radius-control: var(--sg-radio-control);
+}

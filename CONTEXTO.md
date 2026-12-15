@@ -362,23 +362,29 @@ Resumen de `DESIGN.md` más lo que usa el código hoy:
 - **Identidad Beltrán:** azul institucional `#002038`, azul marca `#0E1E45`, acento `#1662D6` / `#0EA5E9` (sky), cian `#22D3EE`. Fondos nocturnos `#070E17`, `#0B1320`, `#111A2E`.
 - **Modo claro / oscuro:** la clase `dark` en `<html>`, la cambia `SelectorTemaAnimado`. Los componentes la leen con `useModoOscuro()` (`compartido/ganchos/useModoOscuro.js`).
 - **Temas de fondo:** `compartido/datos/fondos-pantalla.js` (10 fondos institucionales en `public/wallpapers/`), con `obtenerTemaActual` y `aplicarTemaGlobal`. El marco usa `tema.tipo`, `tema.colores` y `tema.colorPrincipal`.
-- **Paleta del encabezado y del inicio** (la referencia para pantallas nuevas):
+- **Tokens de diseño (desde la etapa 4):** `src/compartido/diseno/tokens.css` define los colores como variables `--sg-*` con valor claro (`:root`) y oscuro (`.dark`). Tailwind los expone como clases, así que **ningún componente necesita saber el tema**:
 
-| Token | Claro | Oscuro |
-|---|---|---|
-| superficie | `#FFFFFF` | `#111A2E` |
-| borde | `#E2E8F0` | `#1E2C47` |
-| texto | `#0E1E45` | `#F1F5F9` |
-| texto secundario | `#2A3756` | `#CBD5E1` |
-| apagado | `#5A6680` | `#94A3B8` |
-| suave (fondos de ícono) | `#E6F0FD` | `rgba(22,98,214,.18)` |
-| entrada | `#F8FAFC` | `#0E1729` |
+| Clase / token | Uso | Claro | Oscuro |
+|---|---|---|---|
+| `fondo` | Fondo de página | `#F5F7FA` | `#0B111E` |
+| `superficie` | Tarjetas, encabezado | `#FFFFFF` | `#111A2E` |
+| `borde` | Bordes de 1 px | `#E2E8F0` | `#1E2C47` |
+| `texto` | Texto principal | `#0E1E45` | `#F1F5F9` |
+| `texto-secundario` | Texto de botones y etiquetas | `#2A3756` | `#CBD5E1` |
+| `apagado` / `tenue` | Descripciones / marcadores | `#5A6680` / `#8A95A8` | `#94A3B8` / `#64748B` |
+| `suave` | Fondo de íconos e insignias info | `#E6F0FD` | `rgba(22,98,214,.18)` |
+| `entrada` / `pista` | Campos / barras de progreso | `#F8FAFC` / `#E8EDF4` | `#0E1729` / `#1E2C47` |
+| `acento` / `primario` | Enlaces y foco / botón principal | `#1662D6` | `#60A5FA` / `#1662D6` |
+| `marca` | Bloques de identidad | `#0E1E45` | `#E6E8EB` |
+| `exito`, `alerta`, `peligro` (+ `-suave`) | Estados | verde, ámbar, rojo | versiones claras sobre oscuro |
 
+  Ejemplos: `bg-superficie border border-borde text-texto`, `rounded-tarjeta`, `rounded-control`, `shadow-tarjeta`. En estilos en línea: `COLORES.superficie` de `tokens.js`. Valores reales (para PDF o canvas): `PALETA.claro` / `PALETA.oscuro`.
+- **Componentes base** (`src/compartido/diseno/componentes/`, uno por archivo): `Boton`, `Tarjeta`, `Insignia`, `CampoTexto` (+ `Campo`), `Selector`, `Pestanas`, `Tabla`, `EncabezadoModulo`, `EstadoVacio`, `Cargando`, `Modal`. Catálogo visual en **`/diseno`** (claro y oscuro).
 - **Forma:** tarjetas `rounded-2xl` a `rounded-[22px]`, borde de 1 px, sombras suaves. Botones `h-10`/`h-11`, `rounded-xl`. Ancho máximo `max-w-7xl`.
 - **Tipografía:** sans moderna, títulos `font-black` con tracking ajustado, números con `tabular-nums`.
 - **Accesibilidad:** foco visible (`focus-visible:ring-2 ring-sky-400`), selección `selection:bg-sky-500`.
 - **Inconsistencias actuales para resolver al rehacer pantallas:**
-  - Cada pantalla define su propia paleta (`const c = oscuro ? {...} : {...}`, `DARK`, `ACCENT`, `BG`). Hace falta **una sola fuente de tokens** (ver §13, etapa 4).
+  - Muchas pantallas todavía definen su propia paleta (`const c = oscuro ? {...} : {...}`, `DARK`, `ACCENT`, `BG`). Ya existe la fuente única (tokens, etapa 4): se migran al rehacerlas. Ya migrados: `EncabezadoGlobal`, `MarcoAdministrativo`, `PanelInicioAdministrativo`.
   - Varias pantallas siguen siendo sólo claras (tarjeta blanca fija `bg-white`), por lo que en modo oscuro quedan como un bloque blanco sobre fondo oscuro.
   - Hay tres estilos de título de módulo: sin título (lo da el encabezado), `h2` dentro de la tarjeta, y banners oscuros grandes (Reportes).
   - Las pantallas de acceso (selección, login, login de graduado) tienen su propio lenguaje visual: claro con degradado y diseño partido oscuro/claro.
@@ -476,15 +482,16 @@ Queda para después:
 - Dividir `rutas/egresados.ts` (1.366 líneas) y `rutas/seguridad.ts` (789) en archivos más chicos, y renombrar las variables internas (`path`, `body`, `headers`) al español.
 - Pruebas por recurso en `tests/` usando PGlite.
 
-### Etapa 4 — Sistema de diseño compartido
+### Etapa 4 — Hecha (rama `refactor/etapa-4-diseno`)
 ```text
 src/compartido/diseno/
-├── tokens.js             paleta claro/oscuro de §10, radios, sombras
-├── useTema.js            devuelve los tokens según useModoOscuro()
-└── componentes/          Boton, Tarjeta, Insignia, CampoTexto, Selector, Pestanas, Tabla,
-                          EncabezadoModulo, EstadoVacio, Cargando, Modal (base de todos los modales)
+├── tokens.css     colores --sg-* claro/oscuro + @theme para Tailwind (importado en globals.css)
+├── tokens.js      COLORES (variables CSS), PALETA (valores reales), unirClases()
+└── componentes/   Boton, Tarjeta, Insignia, CampoTexto, Selector, Pestanas, Tabla,
+                   EncabezadoModulo, EstadoVacio, Cargando, Modal
+src/app/diseno/    catálogo visual en /diseno
 ```
-Todas las pantallas nuevas o rehechas usan sólo estos componentes y tokens. Se elimina `const c = oscuro ? …` de cada archivo.
+**Regla para pantallas nuevas o rehechas:** usar sólo estos componentes y las clases de los tokens. Nada de `const c = oscuro ? …`, nada de `bg-white` fijo y nada de colores hex sueltos.
 
 ### Etapa 5 — Dividir pantallas grandes (una o dos por PR)
 Patrón por módulo:
