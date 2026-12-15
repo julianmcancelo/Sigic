@@ -1,0 +1,591 @@
+# CONTEXTO.md — Contexto unificado de SiGIC
+
+> Documento único de referencia para trabajar en SiGIC: qué es, cómo está armado, qué pantallas tiene, cómo habla con la API y la base de datos, qué convenciones seguir y **cómo vamos a reorganizar los archivos grandes en módulos**.
+> Leelo antes de rehacer una pantalla o mover código. Si algo de acá deja de ser cierto, actualizá este archivo en el mismo cambio.
+>
+> Estado descripto: rama `refactor/modulos-en-espanol` (PR #2), diciembre 2026.
+
+---
+
+## Índice
+
+1. [Qué es SiGIC](#1-qué-es-sigic)
+2. [Reglas que no se negocian](#2-reglas-que-no-se-negocian)
+3. [Mapa del repositorio](#3-mapa-del-repositorio)
+4. [Plataforma web: arquitectura](#4-plataforma-web-arquitectura)
+5. [Pantallas y flujos](#5-pantallas-y-flujos)
+6. [Módulos administrativos](#6-módulos-administrativos)
+7. [Roles y permisos](#7-roles-y-permisos)
+8. [API](#8-api)
+9. [Base de datos](#9-base-de-datos)
+10. [Estética y sistema de diseño](#10-estética-y-sistema-de-diseño)
+11. [Convenciones de código](#11-convenciones-de-código)
+12. [Diagnóstico de archivos grandes](#12-diagnóstico-de-archivos-grandes)
+13. [Plan de reorganización en módulos](#13-plan-de-reorganización-en-módulos)
+14. [Guía para rehacer una pantalla](#14-guía-para-rehacer-una-pantalla)
+15. [Entorno, compilación y despliegue](#15-entorno-compilación-y-despliegue)
+16. [Otras aplicaciones del repositorio](#16-otras-aplicaciones-del-repositorio)
+17. [Deudas técnicas conocidas](#17-deudas-técnicas-conocidas)
+
+---
+
+## 1. Qué es SiGIC
+
+**SiGIC — Sistema de Gestión Institucional de Colaciones.** Es la plataforma con la que el **Instituto Tecnológico Beltrán** (Avellaneda, Buenos Aires) organiza sus actos de colación de punta a punta. Es el Proyecto Final Integrador de Práctica Profesionalizante III (2026) de la **Tecnicatura Superior en Analista de Sistemas**.
+
+Ciclo que cubre:
+
+1. **Ceremonia:** se crea el acto (fecha, lugar, aforo, plazos) y se marca como activa.
+2. **Padrón:** se cargan los graduados a mano o de forma masiva (Excel/CSV).
+3. **Convocatoria:** se envían invitaciones por correo y cada graduado confirma o rechaza.
+4. **Portal del graduado:** el egresado entra con un código OTP enviado por correo. Ahí confirma la asistencia, elige el juramento, carga acompañantes y elige padrinos/entregadores del diploma.
+5. **Preparación:** se asignan butacas en el anfiteatro (manual o automático) y se despachan las credenciales QR.
+6. **Día del acto:** portería acredita con QR desde la app móvil o la web. En vivo se sigue quién llegó y quién está en el estrado, y se proyecta en pantalla.
+7. **Cierre:** se generan reportes y el acta oficial en PDF.
+
+Usuarios: administración/secretaría académica, portería/seguridad, graduados, familiares (sólo reciben la credencial) y cuerpo docente (figuran como entregadores).
+
+Dominios en producción:
+
+| Dominio | Uso |
+|---|---|
+| `app.sigic.com.ar` | Plataforma web (administración). `sigic.com.ar` y `www.` redirigen acá. |
+| `graduados.sigic.com.ar` | Portal del graduado (los enlaces con `?token=` se redirigen acá). |
+| `descargas.sigic.com.ar` | Centro de descargas (`/descargas`). |
+| `demo.sigic.com.ar` o cualquier host `demo.*` / `*-demo.*` | Modo demostración con datos ficticios. |
+
+---
+
+## 2. Reglas que no se negocian
+
+- **Carrera oficial:** siempre "Tecnicatura Superior en Analista de Sistemas". Nunca "Desarrollo de Software".
+- **Nombre del sistema:** **SiGIC**. Nunca "SiGIC OS".
+- **Idioma:** todo en español: interfaz, archivos, carpetas, componentes, funciones, variables, props y comentarios (ver [§11](#11-convenciones-de-código) para las únicas excepciones).
+- **Sin emojis** en la interfaz.
+- **No romper datos ni clientes existentes:** no se renombran tablas ni columnas, rutas de la API (las usa la app móvil Flutter) ni claves de `localStorage` sin una migración explícita.
+- **Antes de dar un cambio por terminado:** `npm run build` en `codigo/plataforma` tiene que compilar.
+
+---
+
+## 3. Mapa del repositorio
+
+```text
+Sigic/
+├── CONTEXTO.md                 ← este archivo
+├── README.md                   Presentación general del proyecto
+├── DESIGN.md / PRODUCT.md      Sistema de diseño y propósito del producto (resumen)
+├── SiGIC.exe                   Lanzador de escritorio para Windows
+├── codigo/
+│   ├── plataforma/             Web principal: Next.js 16 + React 19 + Tailwind 4 + PostgreSQL
+│   ├── movil_flutter/          App de portería/acreditación (Flutter 3 + Shorebird)
+│   ├── landing/                Sitio institucional estático (HTML/CSS/JS)
+│   └── escritorio/             Centro de Control para Windows (Python CustomTkinter y lanzador C#)
+├── docs/
+│   ├── CONTEXTO_SIGIC.md       Reglas de negocio históricas (resumidas en §2)
+│   ├── ESTRUCTURA_REPOSITORIO.md
+│   ├── ESQUEMA_BASE_DE_DATOS.md  Diagrama ER, diccionario de datos y DDL
+│   ├── SEGURIDAD.md            JWT, roles, rate limiting
+│   ├── protocolo_acreditacion_y_seguridad.md
+│   ├── MANUAL.md               Manual de usuario
+│   ├── CHANGELOG.md
+│   └── padron_modelo/          Planillas de ejemplo del padrón
+├── .agents/ y .github/         Skills y agentes de diseño ("impeccable")
+└── .github/workflows/build-apk.yml   Compila el APK de portería
+```
+
+---
+
+## 4. Plataforma web: arquitectura
+
+### 4.1 Tecnología
+
+| Pieza | Versión / detalle |
+|---|---|
+| Next.js | 16.3 (App Router + Turbopack). **Cambió respecto de versiones anteriores**: antes de tocar convenciones del framework, leé `node_modules/next/dist/docs/` (ver `codigo/plataforma/AGENTS.md`). |
+| React | 19.2 (con React Compiler en el lint: reglas `set-state-in-effect`, refs en render, etc.) |
+| Estilos | Tailwind CSS 4 + `src/app/globals.css` (1.600 líneas, ver §12) |
+| Base de datos | PostgreSQL (Neon en producción, `pg`). En local, PGlite con `npm run dev:local`. |
+| Correo | Nodemailer (SMTP) o Resend |
+| Escritorio | Tauri 2 (`src-tauri/`), con actualizador |
+| Otros | `@jcancelo/mapa-asientos-sigic` (mapa de butacas), `@jcancelo/google-wallet`, `pdfkit`, `qrcode`, `html5-qrcode`, `xlsx`, `lucide-react` |
+
+### 4.2 Cómo arranca
+
+Es una **SPA dentro de Next.js**. Casi todas las rutas (`/`, `/admin`) cargan `src/App.jsx` con `dynamic(..., { ssr: false })`. `App.jsx` decide qué mostrar según la sesión, la URL y el estado de configuración. Las únicas páginas propias de Next son:
+
+| Ruta | Archivo | Qué es |
+|---|---|---|
+| `/`, `/admin` | `app/page.tsx`, `app/admin/page.tsx` | Cargan `App.jsx` |
+| `/manual` | `app/manual/page.tsx` | Manual de usuario público |
+| `/restablecer-contrasena` | `app/restablecer-contrasena/page.tsx` | Recuperación de contraseña |
+| `/acreditacion` | `app/acreditacion/page.tsx` (773 líneas) | Lector QR móvil web para portería |
+| `/proyeccion` | `app/proyeccion/page.tsx` | Pantalla de proyección del estrado en vivo |
+| `/descargas` | `app/descargas/page.tsx` | Centro de descargas |
+| `/esquema` | `app/esquema/route.ts` | Sirve el esquema interactivo de la BD |
+| `/api/...` | `app/api/**` | API (ver §8) |
+
+`src/middleware.ts` (en Next 16 se llama *Proxy*) maneja CORS de la API, valida el origen y redirige entre dominios.
+
+### 4.3 Estructura de `src/`
+
+```text
+src/
+├── App.jsx                     Orquestador: sesiones, modo demo, setup, ruteo de vistas, escritorio virtual
+├── middleware.ts               CORS, origen permitido y redirecciones por dominio
+├── app/                        Rutas de Next.js (nombres exigidos por el framework)
+├── modulos/                    ★ Un módulo por sección
+│   ├── registro.js             Registro central de módulos administrativos
+│   ├── inicio/                 Panel de Control (pantalla inicial del admin)
+│   ├── ceremonias/             Gestión de ceremonias
+│   ├── graduados/              Padrón de graduados
+│   ├── convocatoria/           Invitaciones y correos masivos
+│   ├── preparacion/            Butacas, credenciales y gestión presencial previa
+│   ├── credenciales/           Despacho de credenciales QR
+│   ├── ingreso/                Control de ingreso y acreditación
+│   ├── en-vivo/                Estado de la ceremonia en vivo
+│   ├── reportes/               Reportes, estadísticas y acta
+│   ├── docentes/               Profesores, autoridades y padrinos
+│   ├── porteria/               Personal de seguridad y portería
+│   ├── anfiteatro/             Editor del plano del auditorio
+│   ├── ajustes/                Configuración del sistema
+│   ├── infraestructura/        Centro de control técnico y auditoría
+│   ├── manual/                 Manual de usuario dentro del sistema
+│   ├── actualizacion/          Actualizador del sistema
+│   ├── asistente-operativo/    Asistente guiado de la ceremonia
+│   ├── operaciones-demo/       Centro de operaciones del modo demo
+│   ├── portal-institucional/   Landing institucional Beltrán
+│   ├── acceso/                 Selección de acceso, login admin, login graduado, recuperación
+│   ├── portal-graduado/        Portal del egresado (panel, acompañantes, padrinos, credencial)
+│   ├── configuracion-inicial/  Asistente del primer arranque
+│   └── demostracion/           Piloto automático, cursor virtual y controles del modo demo
+├── compartido/
+│   ├── marco/MarcoAdministrativo.jsx   Marco común de todas las pantallas admin
+│   ├── componentes/            Componentes reutilizables (encabezado, modales, credencial, etc.)
+│   ├── ganchos/                Ganchos de React (useModoOscuro)
+│   └── datos/                  Temas y fondos de pantalla
+├── lib/                        Lógica de servidor y utilidades (pendiente de pasar al español)
+└── servicios/api.ts            Reexporta lib/api.ts (cliente de la API para el navegador)
+```
+
+### 4.4 Orquestación en `App.jsx`
+
+`App.jsx` resuelve la vista en este orden (comentarios `CASO …` en el código):
+
+1. `/manual` explícito → manual.
+2. **Puente QR + NFC:** la PC muestra un QR y el celular la autoriza con una tarjeta NFC.
+3. **Licencia bloqueada** → `PantallaBloqueoLicencia`.
+4. **Cargando** → `PantallaCargaInicial` (splash, una vez por sesión del navegador).
+5. **Sistema sin configurar** → `AsistenteConfiguracionInicial`.
+6. **CASO A** — enlace directo con `?token=` → aceptación de la invitación del graduado.
+7. **CASO B** — sesión de graduado → `PanelGraduado` (con barra de "vista previa" si lo abre un admin).
+8. **CASO C** — sesión de administrador → módulo de `src/modulos/registro.js` dentro de `MarcoAdministrativo`.
+9. **CASO D** — `vistaLogin` = admin / graduado / manual / landing → pantalla de acceso que corresponda.
+10. **CASO E** — nada de lo anterior → `PantallaSeleccionAcceso`.
+
+Además maneja: estilo de interfaz (`dashboard` web o `escritorio` con ventanas), modo demo, piloto automático, interceptor de 401, actualizador de Tauri, menú Ctrl K (`MenuInicio`), fondos/tema global y modales globales (acerca de, actualizar).
+
+Estado persistido en `localStorage` (**no renombrar**): `admin_user`, `sesion_admin`, `graduado_usuario`, `sigic_estilo_interfaz`, `version_admin`, `sigic_modo_demo`, `sigic_dock_posicion`, `sigic_cuadricula`, `sigic_marca_agua`, `acceso_directo_admin`, entre otras.
+
+---
+
+## 5. Pantallas y flujos
+
+### 5.1 Antes de iniciar sesión (`modulos/acceso/`)
+
+| Pantalla | Componente | Cuándo aparece |
+|---|---|---|
+| Selección de acceso | `PantallaSeleccionAcceso` (654 líneas) | Portada por defecto. Elige Administrador / Egresado / Manual / Landing. En demo cambia a "Entorno de demostración". |
+| Login administrativo | `PaginaInicioSesion` + `FormularioInicioSesion` + `DisenoAutenticacion` | `/admin`, `app.sigic.com.ar`. Diseño partido: panel oscuro con los 4 pasos + formulario claro. |
+| Login de graduado (OTP) | `InicioSesionGraduado` (465) | `/egresado`, `/graduado`, `/carga`, `graduados.sigic.com.ar` |
+| Recuperar contraseña | `RestablecerContrasena` | `/restablecer-contrasena` |
+| Recorrido en video | `ModalRecorridoVideo` | Desde la selección de acceso |
+
+Alias de URL que fijan la vista inicial: `/landing`, `/evento`, `/nerd`, `?vista=landing` → portal institucional; `/manual`; `/admin`; `/egresado`, `/graduado`, `/carga`.
+
+### 5.2 Portal del graduado (`modulos/portal-graduado/`)
+
+`PantallaAceptacion` (acepta o rechaza la invitación) → `PanelGraduado` (620) con secciones: `SeccionJuramento` (compartida), `ListaAcompanantes`, `FormularioAcompanante`, `SeccionPadrinos`, `ModalConfirmacionFinalGraduado` → `PantallaCredencialConfirmada` (645), con la credencial 3D `CredencialColgante3D` y Google Wallet. `HistorialGraduado` muestra ceremonias anteriores.
+
+### 5.3 Área administrativa
+
+Todas las pantallas administrativas, **incluida la inicial**, se dibujan dentro de `MarcoAdministrativo`:
+
+```text
+┌───────────────────────────────────────────────────────────┐
+│ EncabezadoGlobal: [← Inicio] SiGIC | Título  [Buscar Ctrl K]  tema  usuario ▾ │
+├───────────────────────────────────────────────────────────┤
+│ fondo según tema + cuadrícula opcional + marca de agua opcional             │
+│  ┌ CircuitoOperativoPasosCompacto (no aparece en el inicio ni para portería) ┐ │
+│  ┌ Tarjeta blanca con el módulo (el inicio va sin tarjeta) ───────────────┐ │
+│  │                         contenido del módulo                           │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+├───────────────────────────────────────────────────────────┤
+│ Pie institucional                                                           │
+└───────────────────────────────────────────────────────────┘
+```
+
+Elementos flotantes globales: `SugerenciaFlotantePaso` (sugiere el próximo paso a los 12 s), `MenuInicio` (Ctrl K), `MarcaAguaDemo` y `GuiaDemostracionAutomatica` en demo.
+
+Con `estiloInterfaz = 'escritorio'` el contenido va dentro de `EscritorioSIGIC` (escritorio virtual con ventanas, barra de tareas y `AdminDock`), definido hoy **dentro de `App.jsx`**.
+
+### 5.4 Circuito operativo (orden de trabajo)
+
+1. Ceremonia (crear/activar) → 2. Padrón (importar) → 3. Convocatoria (invitar) → 4. Preparación (butacas y credenciales) → 5. En vivo / acreditación.
+
+---
+
+## 6. Módulos administrativos
+
+Cada módulo es una carpeta en `src/modulos/` con:
+
+- su pantalla principal y los componentes que **sólo** usa ella;
+- `modulo.jsx`: la definición que lee el registro.
+
+```js
+// src/modulos/ceremonias/modulo.jsx
+export const moduloCeremonias = {
+  id: 'gestion-ceremonias',          // id estable: lo usan permisos, URL (?modulo=) y localStorage
+  titulo: 'Gestión de Ceremonias',   // se muestra en el encabezado
+  tituloCorto: 'Ceremonias',         // se muestra en el menú Ctrl K
+  icono: CalendarPlus,
+  color: 'bg-indigo-500',
+  alias: ['ceremonias'],             // ids viejos o atajos que también llevan acá
+  // opcionales: esInicio, sinTarjeta, enMenu: false, permitido(usuario), disponible(contexto)
+  renderizar: (contexto) => <GestionCeremonias ... />,
+}
+```
+
+`contexto` trae: `usuario`, `ceremoniaActiva`, `estiloInterfaz`, `modoDemo`, `esRolPorteria`, `navegar(id)`, `volverAlInicio()`, `cerrarSesion()`, `sincronizarCeremonia()` e `irAlPortalGraduado()`.
+
+| id | Carpeta | Pantalla principal | Líneas |
+|---|---|---|---|
+| `bienvenida` | `inicio/` | `PanelInicioAdministrativo` | ~600 |
+| `gestion-ceremonias` | `ceremonias/` | `GestionCeremonias` | 826 |
+| `gestion-graduados` | `graduados/` | `GestionGraduados` (+ `ModalEnlaceRegistro`) | 1.466 |
+| `convocatoria` | `convocatoria/` | `GestionConvocatoria` (+ `ModalVistaPreviaCorreo`, `ModalDespachoMasivo`) | 999 |
+| `preparacion-ceremonia` | `preparacion/` | `PreparacionCeremonia` (+ `ModalAsignacionAutomatica`, `ModalDespachoCredenciales`) | 1.547 |
+| `despacho-credenciales` | `credenciales/` | `DespachoCredenciales` | 608 |
+| `control-ingreso` | `ingreso/` | `ControlIngreso` | 1.627 |
+| `estado-ceremonia` | `en-vivo/` | `EstadoCeremonia` | 379 |
+| `panel-reportes` | `reportes/` | `PanelReportes` | 654 |
+| `gestion-profesores` | `docentes/` | `GestionProfesores` (+ `ModalImportarProfesores`) | 940 |
+| `gestion-porteria` | `porteria/` | `GestionPorteria` | 1.644 |
+| `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
+| `ajustes` | `ajustes/` | `PanelAjustes` | 819 |
+| `centro-control` | `infraestructura/` | `CentroControl` (+ `PanelAuditoriaMovimientos`) | 1.221 + 1.710 |
+| `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `MotorLibroManual`) | 2.077 |
+| `actualizar-sigic` | `actualizacion/` | `PaginaActualizadorSistema` | 491 |
+| `asistente-operativo` | `asistente-operativo/` | `AsistenteOperativoCeremonia` | 187 |
+| `operaciones-demo` | `operaciones-demo/` | `CentroOperacionesDemo` (sólo en demo) | 119 |
+| `landing-page` | `portal-institucional/` | `PortalInstitucionalBeltran` | 586 |
+
+**Para agregar un módulo:** crear `src/modulos/<nombre>/`, su pantalla y su `modulo.jsx`, sumarlo a `MODULOS` en `registro.js` y dar permiso al id en `VISTAS_POR_ROL` (`src/lib/permisos.ts`).
+
+---
+
+## 7. Roles y permisos
+
+Fuente: `src/lib/permisos.ts` (frontend) y `src/lib/auth-middleware.ts` (servidor).
+
+| Rol oficial | Roles viejos que se normalizan | Puede ver |
+|---|---|---|
+| `ADMINISTRATIVO` | `SUPER_ADMIN`, `ADMIN`, `SOPORTE` | Todo, incluido `centro-control` |
+| `PORTERIA` | `SEGURIDAD` | `control-ingreso`, `estado-ceremonia`, `manual-usuario` (y sus alias) |
+
+- Portería entra siempre a `control-ingreso` y no ve el circuito operativo.
+- Graduados no tienen rol: se autentican con OTP y un token propio.
+- Autenticación: JWT HS256 (`lib/tokens.ts`, requiere `JWT_SECRET` de 32+ caracteres), rate limiting en tabla `auth_rate_limits`, OTP con historial (`otp_historial`), llaves FIDO2, gafetes NFC y login cruzado QR+NFC. Licencia criptográfica en `lib/seguridad-licencia.ts`. Detalle en `docs/SEGURIDAD.md`.
+
+---
+
+## 8. API
+
+### 8.1 Organización actual
+
+- **Rutas dedicadas:** `api/auth/{login,logout,sesion,recuperar-contrasena,restablecer-contrasena}`, `api/ceremonias/autorizadas`, `api/correo/{buzon,prueba}`, `api/demo/guardar-rutinas`, `api/estado`, `api/sistema/{acceso-os,primer-inicio}`.
+- **Todo lo demás** pasa por un único catch-all: `src/app/api/[...slug]/route.ts` (**5.553 líneas**). Exporta `GET` (línea 304), `POST` (1635), `PUT` (4284) y `DELETE` (5299). Cada uno es una cadena de `if (path === '...')` / `if (slug[0] === '...' && ...)`. También crea tablas al vuelo (`inicializarTablasAdicionales`).
+- **Cliente:** `src/lib/api.ts` (1.185 líneas, unas 110 funciones como `obtenerGraduados`, `crearCeremonia`, `acreditarGrupo`, etc.), reexportado por `src/servicios/api.ts`. Algunas pantallas además hacen `fetch(`${BASE}/...`)` directo.
+- **Contrato:** las URLs son públicas para la app móvil Flutter (`servicio_api.dart`). **No cambiar rutas ni formas de respuesta.**
+
+### 8.2 Endpoints por recurso (catch-all)
+
+| Recurso | Endpoints (método · ruta) |
+|---|---|
+| Sistema / setup | GET `sistema/actualizacion`, `sistema/red-local`, `setup/status`, `setup/export`, `stats` · POST `sistema/actualizar`, `setup/initialize`, `setup/reset` |
+| Configuración | GET/PUT `configuracion`, `configuracion/:clave` · GET/POST `configuracion/anfiteatro/estructura/:id` · GET/POST `anfiteatro/config` · POST `anfiteatro/auto-asignar` |
+| Ceremonias | GET `ceremonias`, `ceremonias/activa`, `ceremonias/autorizadas`, `ceremonias/en-estrado`, `ceremonias/:id/autorizados` · POST `ceremonias`, `ceremonias/en-estrado`, `ceremonias/:id/autorizar-todos`, `…/desautorizar-todos` · PUT `ceremonias/:id`, `…/activar`, `…/estado`, `…/autorizados/:usuarioId` · DELETE `ceremonias/:id` |
+| Graduados (egresados) | GET `egresados`, `egresados/:id`, `egresados/historial`, `egresados/coincidencias-dni/:dni`, `egresados/token/:token` · POST `egresados`, `egresados/bulk` (`importar`), `egresados/solicitar-otp`, `egresados/verificar-otp`, `egresados/:id/{enviar-invitacion,corroborar,enviar-credencial,wallet}` · PUT `egresados/:id`, `…/{presente,presente-grupo,finalizar-inscripcion,asientos,entregador,responder-invitacion}` · DELETE `egresados`, `egresados/:id` |
+| Invitados | GET `invitados`, `invitados/buscar/:q`, `invitados/egresado/:id` · POST `invitados`, `invitados/buscar` · PUT `invitados/:id`, `invitados/:id/presente`, `invitados/presente-masivo` · DELETE `invitados/:id` |
+| Docentes | GET/POST `profesores`, POST `profesores/importar` (`bulk`), PUT/DELETE `profesores/:id` · GET/POST `carreras`, `materias` · GET `estudiantes-habilitados` |
+| Entregadores | GET `entregadores/graduado/:id` · POST `entregadores` · DELETE `entregadores/:id` |
+| Usuarios del sistema | GET/POST `usuarios`, GET `usuarios/:id/token`, POST `usuarios/:id/enviar-invitacion`, PUT `usuarios/:id/{rol,estado}`, DELETE `usuarios/:id` |
+| Acreditación | GET `asistencia`, `acreditacion/manifiesto` · POST `acreditacion/sincronizar-lote` |
+| Dispositivos | GET `dispositivos` · POST `dispositivos/{registrar,desvincular,desvincular-admin}` |
+| Auditoría | GET `auditoria`, `seguridad/auditoria-integridad` |
+| Seguridad | GET `seguridad/estado-licencia`, `seguridad/qr-nfc/estado/:id` · POST `seguridad/{activar-serial,desbloquear-nfc,conmutar-bloqueo,configurar-alertas}`, `seguridad/nfc/{emitir-lote-equipo,emitir-gafete,revocar-gafete}`, `seguridad/qr-nfc/{crear-desafio,autorizar}`, `seguridad/fido2/registrar` |
+
+---
+
+## 9. Base de datos
+
+PostgreSQL. Esquema completo, diagrama ER y DDL en `docs/ESQUEMA_BASE_DE_DATOS.md` (versión interactiva en `/esquema`). Conexión en `src/lib/db.ts`, creación y migraciones en `src/lib/schema.ts`.
+
+| Grupo | Tablas |
+|---|---|
+| Ceremonia y padrón | `ceremonias`, `egresados`, `invitados`, `estudiantes_habilitados`, `carreras`, `materias` |
+| Entrega de diplomas | `profesores`, `entregadores` |
+| Auditorio | `configuracion_anfiteatro` |
+| Sistema | `configuracion_sistema`, `usuarios_sistema`, `ceremonias_usuarios_autorizados`, `dispositivos_moviles` |
+| Autenticación | `otp_historial`, `tokens_recuperacion_contrasena`, `auth_rate_limits`, `desafios_login_qr_nfc`, `llaves_seguridad_fido`, `gafetes_nfc_autorizados` |
+| Auditoría y licencia | `logs_auditoria`, `auditoria_sistema`, `alertas_seguridad_licencia` |
+
+Notas:
+- La mayoría de las tablas se crean **en dos lugares** (`lib/schema.ts` y `inicializarTablasAdicionales` del catch-all, y algunas en un tercero). La fuente única debería ser `lib/schema.ts` (ver §13).
+- Los nombres de tablas y columnas ya están en español y **no se tocan**.
+
+---
+
+## 10. Estética y sistema de diseño
+
+Resumen de `DESIGN.md` más lo que usa el código hoy:
+
+- **Identidad Beltrán:** azul institucional `#002038`, azul marca `#0E1E45`, acento `#1662D6` / `#0EA5E9` (sky), cian `#22D3EE`. Fondos nocturnos `#070E17`, `#0B1320`, `#111A2E`.
+- **Modo claro / oscuro:** la clase `dark` en `<html>`, la cambia `SelectorTemaAnimado`. Los componentes la leen con `useModoOscuro()` (`compartido/ganchos/useModoOscuro.js`).
+- **Temas de fondo:** `compartido/datos/fondos-pantalla.js` (10 fondos institucionales en `public/wallpapers/`), con `obtenerTemaActual` y `aplicarTemaGlobal`. El marco usa `tema.tipo`, `tema.colores` y `tema.colorPrincipal`.
+- **Paleta del encabezado y del inicio** (la referencia para pantallas nuevas):
+
+| Token | Claro | Oscuro |
+|---|---|---|
+| superficie | `#FFFFFF` | `#111A2E` |
+| borde | `#E2E8F0` | `#1E2C47` |
+| texto | `#0E1E45` | `#F1F5F9` |
+| texto secundario | `#2A3756` | `#CBD5E1` |
+| apagado | `#5A6680` | `#94A3B8` |
+| suave (fondos de ícono) | `#E6F0FD` | `rgba(22,98,214,.18)` |
+| entrada | `#F8FAFC` | `#0E1729` |
+
+- **Forma:** tarjetas `rounded-2xl` a `rounded-[22px]`, borde de 1 px, sombras suaves. Botones `h-10`/`h-11`, `rounded-xl`. Ancho máximo `max-w-7xl`.
+- **Tipografía:** sans moderna, títulos `font-black` con tracking ajustado, números con `tabular-nums`.
+- **Accesibilidad:** foco visible (`focus-visible:ring-2 ring-sky-400`), selección `selection:bg-sky-500`.
+- **Inconsistencias actuales para resolver al rehacer pantallas:**
+  - Cada pantalla define su propia paleta (`const c = oscuro ? {...} : {...}`, `DARK`, `ACCENT`, `BG`). Hace falta **una sola fuente de tokens** (ver §13, etapa 4).
+  - Varias pantallas siguen siendo sólo claras (tarjeta blanca fija `bg-white`), por lo que en modo oscuro quedan como un bloque blanco sobre fondo oscuro.
+  - Hay tres estilos de título de módulo: sin título (lo da el encabezado), `h2` dentro de la tarjeta, y banners oscuros grandes (Reportes).
+  - Las pantallas de acceso (selección, login, login de graduado) tienen su propio lenguaje visual: claro con degradado y diseño partido oscuro/claro.
+
+---
+
+## 11. Convenciones de código
+
+**Idioma.** Todo en español. Ejemplos: `obtenerGraduados`, `ceremoniaActiva`, `onVolver`, `sinEncabezado`, `EncabezadoGlobal`. Las únicas excepciones son:
+1. Nombres que exige una herramienta: `page.tsx`, `layout.tsx`, `route.ts`, `middleware.ts`, `not-found.tsx`, `globals.css`; los ganchos de React deben empezar con `use` (`useModoOscuro`); los props nativos de React y del DOM (`onClick`, `className`, `children`).
+2. Contratos con datos existentes: tablas, columnas, rutas de API, claves de `localStorage` y valores guardados (`'dashboard'`, `'bienvenida'`, roles en mayúsculas).
+
+**Nombres.**
+- Componentes y sus archivos: `PascalCase.jsx` (`GestionCeremonias.jsx`).
+- Utilidades y datos: `kebab-case.js` (`fondos-pantalla.js`). Ganchos: `useAlgo.js`.
+- Props de evento: `onAccion` (`onVolver`, `onNavegar`, `onCerrarSesion`). Booleanos: `mostrarX`, `esX`, `sinX`, `conX`.
+- Carpetas de módulos: `kebab-case` (`en-vivo`, `portal-graduado`).
+
+**Importaciones.** Entre carpetas, con el alias `@/` (`@/compartido/componentes/ModalConfirmacion`). Dentro de un módulo, relativas (`./ModalEnlaceRegistro`).
+
+**Límites entre módulos.**
+- Un módulo **no importa archivos internos de otro módulo**. Si dos módulos necesitan lo mismo, se mueve a `compartido/`.
+- Hoy hay dos excepciones: `ModalResumenDemostracion` (demostración) lo usan ingreso y preparación, y `EditorAnfiteatro` lo usa ajustes.
+
+**Tamaño.** Objetivo: componentes de **menos de 400 líneas**, archivos de servidor de **menos de 500**. Si una pantalla pasa ese límite, se divide (ver §13).
+
+**Estado y datos.** Las llamadas a la API van por funciones de `@/servicios/api` (no `fetch` suelto con `BASE`). La lógica con estado se saca a ganchos `useAlgo` dentro del módulo.
+
+**Verificación.** `npm run build` tiene que pasar. `npx eslint src` hoy da unos 730 problemas heredados: no hay que sumar nuevos en los archivos que se tocan.
+
+---
+
+## 12. Diagnóstico de archivos grandes
+
+Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. Los que más pesan:
+
+| # | Archivo | Líneas | Problema principal |
+|---|---|---|---|
+| 1 | `app/api/[...slug]/route.ts` | 5.553 | Toda la API en 4 funciones gigantes con `if` encadenados. También crea tablas al vuelo y despacha credenciales. Imposible de testear por partes. |
+| 2 | `App.jsx` | 2.261 | Mezcla sesiones (admin y graduado), modo demo, setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
+| 3 | `modulos/manual/ManualUsuarioWeb.jsx` | 2.077 | Contenido del manual (textos) mezclado con 20 subcomponentes `Screen*` de capturas simuladas y el visor tipo libro. |
+| 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | 1.710 | Filtros, narrativa de eventos, inspector JSON y tabla en un solo archivo. |
+| 5 | `modulos/porteria/GestionPorteria.jsx` | 1.644 | 40 `useState` en un componente: personal, dispositivos, NFC, gafetes y alertas mezclados. |
+| 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
+| 7 | `modulos/ingreso/ControlIngreso.jsx` | 1.627 | Escáner, búsqueda manual, sonidos, modo offline, estadísticas y modales juntos (36 `useState`). |
+| 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | 1.547 | Pestañas de butacas, credenciales y presencialidad en un solo componente (32 `useState`). |
+| 9 | `modulos/demostracion/CursorVirtualDemo.jsx` | 1.533 | Guion de la demo (datos) mezclado con el motor del cursor. |
+| 10 | `lib/email.ts` | 1.477 | Plantillas HTML de cada correo dentro del mismo archivo que el envío. |
+| 11 | `modulos/graduados/GestionGraduados.jsx` | 1.466 | Tabla/tarjetas, filtros, importación y `ModalEditarGraduado` en el mismo archivo. |
+| 12 | `modulos/demostracion/GuiaDemostracionAutomatica.jsx` | 1.365 | Pasos de la demo (datos) más el orquestador (14 `useEffect`). |
+| 13 | `modulos/infraestructura/CentroControl.jsx` | 1.221 | Pestañas técnicas (usuarios, BD, red, licencia) en un componente. |
+| 14 | `lib/api.ts` | 1.185 | Unas 110 funciones de cliente de todos los recursos en un archivo. |
+| 15 | `modulos/convocatoria/GestionConvocatoria.jsx` | 999 | Pestañas de invitación, seguimiento y reenvíos juntas. |
+| 16 | `modulos/docentes/GestionProfesores.jsx` | 940 | Docentes, carreras/materias y padrinos juntos. |
+| 17 | `modulos/ceremonias/GestionCeremonias.jsx` | 826 | Lista, formulario, autorizaciones y plazos juntos. |
+| 18 | `modulos/ajustes/PanelAjustes.jsx` | 819 | Todas las secciones de ajustes en un componente. |
+| 19 | `lib/seguridad-licencia.ts` | 787 | Licencia, NFC, FIDO y alertas juntos. |
+| 20 | `app/acreditacion/page.tsx` | 773 | Lector móvil web con lógica duplicada de `ControlIngreso`. |
+
+Patrones que se repiten:
+- **Paletas y detección de modo oscuro copiadas** en cada pantalla.
+- **Datos estáticos dentro de componentes** (pasos de demo, textos del manual, plantillas de correo, carreras predeterminadas).
+- **`fetch` directo** a `${BASE}/...` en vez de usar `lib/api.ts`.
+- **Modales internos** definidos al final de pantallas grandes (`ModalEditarGraduado`).
+- **Lógica duplicada** entre `ControlIngreso`, `app/acreditacion/page.tsx` y la app Flutter.
+
+---
+
+## 13. Plan de reorganización en módulos
+
+Cada etapa es un PR independiente que compila y no cambia comportamiento, salvo donde se indica.
+
+### Etapa 1 — Hecha (PR #2)
+`src/modulos/` + `registro.js` + `compartido/` + `MarcoAdministrativo`, pantalla inicial unificada, nombres de interfaz en español y código muerto eliminado.
+
+### Etapa 2 — `lib/` al español y por dominio
+```text
+src/servidor/                       (hoy src/lib/)
+├── base-datos/      conexion.ts (db.ts), esquema.ts (schema.ts), cache.ts → cache-memoria.ts
+├── autenticacion/   tokens.ts, middleware-autenticacion.ts (auth-middleware.ts), otp.ts,
+│                    limite-intentos.ts (rate-limit.ts), usuarios-seguridad.ts
+├── seguridad/       licencia.ts, nfc.ts, fido.ts, alertas.ts  (dividir seguridad-licencia.ts)
+├── correo/          envio.ts + plantillas/{invitacion,credencial,otp,recuperacion,...}.ts  (dividir email.ts)
+├── auditoria/       auditoria.ts
+├── origen/          origen-solicitud.ts (request-origin), origen-publico.ts (public-origin), origen-graduado.ts (graduate-origin)
+├── billetera/       google-wallet.ts → billetera-google.ts
+└── utilidades/      ayudantes-api.ts (api-helpers.ts)
+src/cliente/api/                    (hoy lib/api.ts, dividido por recurso)
+├── sesion.ts  ceremonias.ts  graduados.ts  invitados.ts  docentes.ts  usuarios.ts
+├── acreditacion.ts  configuracion.ts  seguridad.ts  sistema.ts
+└── indice.ts        reexporta todo (servicios/api.ts apunta acá para no romper imports)
+```
+También: `sync.ts`/`offline-sync.ts` → `cliente/sincronizacion/`, y `demo-sandbox.js`/`generador-datos-demo.js` → `modulos/demostracion/`.
+
+### Etapa 3 — API dividida por recurso, sin cambiar URLs
+```text
+src/servidor/api/
+├── enrutador.ts          tabla { metodo, patron: 'egresados/:id/presente', manejador }
+├── ceremonias.ts  egresados.ts  invitados.ts  docentes.ts  entregadores.ts
+├── usuarios.ts  acreditacion.ts  dispositivos.ts  configuracion.ts  anfiteatro.ts
+├── seguridad.ts  sistema.ts  auditoria.ts
+└── credenciales.ts       (despacharCredencialEgresado)
+src/app/api/[...slug]/route.ts   ← queda en unas 40 líneas: busca la ruta en el enrutador y la ejecuta
+```
+- `inicializarTablasAdicionales` se mueve a `servidor/base-datos/esquema.ts` (una sola fuente de DDL).
+- Se agregan pruebas por recurso en `tests/` usando PGlite.
+- Mismo contrato de respuestas, verificado contra `movil_flutter/lib/servicios/servicio_api.dart`.
+
+### Etapa 4 — Sistema de diseño compartido
+```text
+src/compartido/diseno/
+├── tokens.js             paleta claro/oscuro de §10, radios, sombras
+├── useTema.js            devuelve los tokens según useModoOscuro()
+└── componentes/          Boton, Tarjeta, Insignia, CampoTexto, Selector, Pestanas, Tabla,
+                          EncabezadoModulo, EstadoVacio, Cargando, Modal (base de todos los modales)
+```
+Todas las pantallas nuevas o rehechas usan sólo estos componentes y tokens. Se elimina `const c = oscuro ? …` de cada archivo.
+
+### Etapa 5 — Dividir pantallas grandes (una o dos por PR)
+Patrón por módulo:
+```text
+modulos/<modulo>/
+├── modulo.jsx
+├── <PantallaPrincipal>.jsx     sólo composición (< 300 líneas)
+├── componentes/                piezas visuales del módulo
+├── ganchos/                    useDatos<Modulo>.js, useFiltros.js… (estado y llamadas a la API)
+└── datos/                      constantes, textos y configuraciones estáticas
+```
+Propuesta concreta:
+
+| Módulo | Dividir en |
+|---|---|
+| `graduados` | `TablaGraduados`, `TarjetasGraduados`, `BarraHerramientasPadron`, `ModalEditarGraduado`, `useGraduados`, `useFiltrosPadron` |
+| `ingreso` | `EscanerQr`, `BusquedaManual`, `TarjetaResultadoAcreditacion`, `PanelEstadisticasIngreso`, `useAcreditacion`, `useColaOffline`, `sonidos.js`. Compartir la lógica con `app/acreditacion/page.tsx`. |
+| `porteria` | `PersonalPorteria`, `DispositivosVinculados`, `GafetesNfc`, `AlertasSeguridad`, un gancho por sección |
+| `preparacion` | Una carpeta por pestaña: `butacas/`, `credenciales/`, `presencialidad/` |
+| `infraestructura` | `CentroControl` por pestañas; `auditoria/` con `FiltrosAuditoria`, `ListaMovimientos`, `InspectorJson`, `narrativa.js` |
+| `manual` | `datos/capitulos.js` (textos), `componentes/capturas/*` (los 20 `Screen*`), `VisorManual` |
+| `demostracion` | `datos/pasos-demo.js` y `datos/guion-cursor.js` separados de los motores |
+| `convocatoria`, `docentes`, `ceremonias`, `ajustes` | Un componente por pestaña o sección más un gancho de datos |
+
+### Etapa 6 — `App.jsx` liviano
+```text
+src/aplicacion/
+├── Aplicacion.jsx            (App.jsx) < 300 líneas: sólo decide qué proveedor/pantalla mostrar
+├── proveedores/              ProveedorSesionAdmin, ProveedorSesionGraduado, ProveedorModoDemo, ProveedorTema
+├── ganchos/                  useSesionAdmin, useSesionGraduado, useConfiguracionInicial, useInterceptor401, useActualizadorTauri
+└── resolverVista.js          los CASOS 0…E de §4.4 como función pura y testeable
+modulos/escritorio/           EscritorioSigic (sale de App.jsx), AdminDock, ventanas
+```
+
+### Etapa 7 — CSS por módulo
+`globals.css` queda con la base, los temas y las variables. Lo específico se mueve a `modulos/escritorio/escritorio.css`, `modulos/portal-institucional/portal.css`, `compartido/componentes/mapa-asientos.css` e `ingreso/acreditacion.css`.
+
+---
+
+## 14. Guía para rehacer una pantalla
+
+1. **Ubicar el módulo** en `src/modulos/<modulo>/` y leer su `modulo.jsx` para ver qué recibe del `contexto`.
+2. **No dibujar encabezado, fondo ni pie:** los pone `MarcoAdministrativo`. El módulo sólo dibuja su contenido.
+   - Si el módulo necesita ocupar todo el ancho sin la tarjeta blanca, marcar `sinTarjeta: true` en `modulo.jsx`.
+3. **Usar los tokens y componentes compartidos** (§10, y §13 etapa 4 cuando exista). Soportar claro y oscuro con `useModoOscuro()`.
+4. **Datos con ganchos:** `ganchos/useDatos<Modulo>.js` usando las funciones de `@/servicios/api`.
+5. **Dividir desde el principio:** pantalla principal de menos de 300 líneas, una carpeta `componentes/` para lo demás.
+6. **Navegación:** `contexto.navegar('id-del-modulo')` y `contexto.volverAlInicio()`. Nunca `window.location` para moverse entre módulos.
+7. **Permisos:** si el módulo es nuevo, agregarlo a `VISTAS_POR_ROL`.
+8. **Probar** en modo demo (`/?demo=1`) en claro y oscuro, con un usuario `ADMINISTRATIVO` y uno `PORTERIA`. Correr `npm run build`.
+
+Para probar logueado en local sin base de datos: en `localStorage`, `sesion_admin = "true"` y `admin_user = {"nombre":"Demo","correo":"admin@demo.com","rol":"ADMINISTRATIVO"}`, y abrir `/?demo=1&modulo=<id>`.
+
+---
+
+## 15. Entorno, compilación y despliegue
+
+**Variables** (`codigo/plataforma/.env.example`): `DATABASE_URL`, `JWT_SECRET` (32+ caracteres, obligatorio para compilar en modo producción), `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASS`, `DEMO_MODE`, `NEXT_PUBLIC_DEMO_MODE`, `SIGIC_SETUP_KEY`, `SIGIC_ALLOWED_ORIGINS`.
+
+**Comandos** (en `codigo/plataforma`):
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Next en desarrollo (necesita `DATABASE_URL`) |
+| `npm run dev:local` | Levanta PGlite en el puerto 5432, crea `.env.local` y arranca Next. No hace falta PostgreSQL. |
+| `npm run build` / `npm start` | Compilar y servir |
+| `npm run lint` | ESLint (con reglas del React Compiler) |
+| `npm run test:security` | Pruebas de seguridad (`tests/seguridad.test.cjs`) |
+| `npm run tauri:dev` / `tauri:build` | App de escritorio |
+
+**Despliegue:** Vercel, con tres proyectos: `sigic` (plataforma), `sigic-demo` (misma base de código en modo demo) y `sigic-landing` (`codigo/landing`). Cada PR genera vistas previas. La base es Neon con `sslmode=require`. Hay un espejo GitHub → GitLab con pipeline propio.
+
+**Nota:** `xlsx` se instala desde `cdn.sheetjs.com`. En entornos que bloquean ese dominio, `npm ci` falla.
+
+---
+
+## 16. Otras aplicaciones del repositorio
+
+### App móvil `codigo/movil_flutter` (portería)
+- Flutter 3.29, actualizaciones OTA con Shorebird. El APK se compila con `.github/workflows/build-apk.yml` y se publica en Releases.
+- `lib/`: `main.dart`, `aplicacion_sigic.dart`, `nucleo/tema/`, `modelos/` (ceremonia, usuario_sesion, resultado_escaneo, grupo_asistencia…), `servicios/` (api, offline, almacenamiento, feedback, release, shorebird), `pantallas/` (inicio del sistema, principal, `pestanas/{escaner,asistencia,ajustes}`), `widgets/`.
+- Archivos grandes: `pestana_escaner.dart` (2.457), `pestana_ajustes.dart` (1.784), `modales_autenticacion.dart` (1.056). Siguen el mismo criterio de división de §13 (escáner → cámara, resultado, cola offline; ajustes → una sección por archivo).
+- Consume la API de §8: **cualquier cambio de contrato rompe la app**.
+
+### Landing `codigo/landing`
+HTML/CSS/JS estático (`index.html`, `landing.js` 822, `styles.css` 431, `pantalla-sigic.html` 1.575, `manual.html`, `api.html`) con capturas en `assets/`. Se despliega aparte en Vercel.
+
+### Escritorio `codigo/escritorio`
+`SiGIC_GUI.py` (CustomTkinter, 1.095) y `SiGICLauncher.cs` (941): el Centro de Control de Windows que levanta el servidor local y da acceso a la nube y la documentación. Se distribuye como `SiGIC.exe`. Aparte está la app Tauri en `codigo/plataforma/src-tauri`.
+
+---
+
+## 17. Deudas técnicas conocidas
+
+- **"Versión Pro / Clásica":** la opción sigue en el menú y en el escritorio virtual, pero desde la etapa 1 todas las pantallas usan el marco común. Hay que quitarla o darle un sentido nuevo.
+- **Tablas creadas en más de un lugar** (`schema.ts` y el catch-all).
+- **`middleware.ts`:** en Next 16 se llama *Proxy*. Hay que revisar la guía de migración del framework.
+- **Lint heredado:** unos 730 problemas (sobre todo `set-state-in-effect`, `no-explicit-any` y comillas sin escapar).
+- **Lógica de acreditación triplicada:** web, `/acreditacion` y Flutter.
+- **Fetch directo** con `BASE` en pantallas (por ejemplo, el inicio llama a `/stats` y `/egresados`).
+- **Pantallas que sólo existen en claro** dentro de un marco que soporta oscuro.
+- **Módulos que importan de otros módulos:** `ModalResumenDemostracion` y `EditorAnfiteatro` (pasar a `compartido/`).
+- **`docs/CONTEXTO_SIGIC.md`** menciona una ISO con scripts de actualización (`sigic-actualizar`). Hay que verificar si sigue vigente.
