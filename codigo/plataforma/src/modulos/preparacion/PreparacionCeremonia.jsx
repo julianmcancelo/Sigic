@@ -7,15 +7,10 @@ import {
   AlertTriangle, CheckCheck, Filter, Lock, Unlock, Eye, PanelRightClose, PanelRightOpen,
   UserX, RotateCcw as ReincorporarIcon, HeartHandshake
 } from 'lucide-react'
-import {
-  BASE,
-  obtenerCeremoniaActiva,
-  obtenerGraduados,
-  obtenerInvitados,
-  autoAsignarButacas,
-  actualizarGraduado,
-  cabeceras
-} from '@/servicios/api'
+import { BASE_API, cabeceras } from '@/cliente/api/base'
+import { obtenerCeremoniaActiva, autoAsignarButacas } from '@/cliente/api/ceremonias'
+import { obtenerGraduados, actualizarGraduado } from '@/cliente/api/graduados'
+import { obtenerInvitados } from '@/cliente/api/invitados'
 import { SeleccionAsientos } from '@/compartido/componentes/SeleccionAsientos'
 import { ModalAsignarAsientos } from '@/compartido/componentes/ModalAsignarAsientos'
 import { ModalAsignacionAutomatica } from '@/modulos/preparacion/ModalAsignacionAutomatica'
@@ -23,7 +18,7 @@ import { ModalDespachoCredenciales } from '@/modulos/preparacion/ModalDespachoCr
 import { FormularioGraduado } from '@/compartido/componentes/FormularioGraduado'
 import { ModalImportar } from '@/compartido/componentes/ModalImportar'
 import { ModalGestionPresencialGraduado } from '@/compartido/componentes/ModalGestionPresencialGraduado'
-import { emitirCambioSync, useSincronizacion } from '@/lib/sync'
+import { emitirCambioSincronizacion, useSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 
 export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: ceremoniaProp }) {
   const [ceremonia, setCeremonia] = useState(ceremoniaProp || null)
@@ -93,7 +88,7 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
       setInvitados(invs)
 
       if (cerActiva?.id) {
-        const res = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${cerActiva.id}`, {
+        const res = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${cerActiva.id}`, {
           headers: cabeceras()
         })
         if (res.ok) {
@@ -150,7 +145,7 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
     setMensaje(null)
     try {
       // La asignación debe trabajar sobre el mismo plano que está viendo el operador.
-      const guardado = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${ceremonia.id}`, {
+      const guardado = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${ceremonia.id}`, {
         method: 'POST',
         headers: cabeceras(),
         body: JSON.stringify({ estructura, mapaRoles })
@@ -164,7 +159,7 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
         texto: res.mensaje || '¡Distribución inteligente completada con éxito! Todos los alumnos y acompañantes fueron ubicados.' 
       })
       setMostrarModalAutoAsignar(false)
-      emitirCambioSync('BUTACAS')
+      emitirCambioSincronizacion('BUTACAS')
       await cargarDatos()
     } catch (err) {
       setMensaje({ tipo: 'error', texto: err.message || 'No se pudo completar la auto-asignación.' })
@@ -178,7 +173,7 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
     if (!ceremonia?.id) return
     setGuardando(true)
     try {
-      const res = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${ceremonia.id}`, {
+      const res = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${ceremonia.id}`, {
         method: 'POST',
         headers: cabeceras(),
         body: JSON.stringify({ estructura, mapaRoles })
@@ -187,7 +182,7 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
         setMensaje({ tipo: 'exito', texto: 'Estructura y sectores del anfiteatro guardados exitosamente.' })
         setEstructuraOriginal(JSON.parse(JSON.stringify(estructura)))
         setMapaRolesOriginal(JSON.parse(JSON.stringify(mapaRoles)))
-        emitirCambioSync('BUTACAS')
+        emitirCambioSincronizacion('BUTACAS')
         setTimeout(() => setMensaje(null), 3000)
       } else {
         throw new Error('No se pudo guardar la configuración')
@@ -308,7 +303,7 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
     if (!window.confirm(`¿Deseas reincorporar a ${egresado.nombre}? Su estado pasará a Aceptado/Confirmado para que pueda recibir butaca y registrar acompañantes.`)) return
     try {
       await actualizarGraduado(egresado.id, { estado: 'ACEPTADO', estado_flujo: 'COMPLETO' })
-      emitirCambioSync('EGRESADOS', { id: egresado.id })
+      emitirCambioSincronizacion('EGRESADOS', { id: egresado.id })
       setMensaje({ tipo: 'exito', texto: `${egresado.nombre} reincorporado exitosamente como graduado confirmado.` })
       await cargarDatos()
       setTimeout(() => setMensaje(null), 4000)
@@ -1470,12 +1465,12 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
                   // Si se abrió haciendo clic en una butaca vacía, sentarlo directamente allí
                   if (asientoDestinoNuevo && nuevoGraduado?.id) {
                     try {
-                      await fetch(`${BASE}/egresados/${nuevoGraduado.id}/asiento`, {
+                      await fetch(`${BASE_API}/egresados/${nuevoGraduado.id}/asiento`, {
                         method: 'PUT',
                         headers: cabeceras(),
                         body: JSON.stringify({ asientoId: asientoDestinoNuevo })
                       })
-                      emitirCambioSync('BUTACAS', { asientoId: asientoDestinoNuevo })
+                      emitirCambioSincronizacion('BUTACAS', { asientoId: asientoDestinoNuevo })
                       setMensaje({ tipo: 'exito', texto: `Graduado ${nuevoGraduado.nombre} registrado y asignado a la butaca ${asientoDestinoNuevo}.` })
                     } catch (e) {
                       setMensaje({ tipo: 'advertencia', texto: `Graduado registrado, pero no se pudo vincular a la butaca ${asientoDestinoNuevo}.` })

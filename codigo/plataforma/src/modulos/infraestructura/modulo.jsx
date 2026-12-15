@@ -1,6 +1,6 @@
 import { Server } from 'lucide-react'
 import { CentroControl } from './CentroControl'
-import { esAdministrativo } from '@/lib/permisos'
+import { esAdministrativo } from '@/compartido/permisos'
 
 /** Módulo «Infraestructura»: definición que usa el registro de módulos. */
 export const moduloInfraestructura = {

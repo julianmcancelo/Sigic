@@ -10,13 +10,11 @@ import {
   GraduationCap, Armchair,
   CalendarDays, MapPin, Check, ArrowLeft, ScrollText
 } from 'lucide-react'
-import { 
-  obtenerInvitadosDeEgresado, eliminarInvitado, actualizarInvitado, 
-  cargarInvitados, obtenerProfesores, obtenerEntregadoresDeGraduado,
-  asignarEntregador, eliminarEntregador, finalizarInscripcionGraduado, obtenerAjustes,
-  obtenerGraduadoPorId
-} from '@/servicios/api'
-import { useSincronizacion, emitirCambioSync } from '@/lib/sync'
+import { obtenerInvitadosDeEgresado, eliminarInvitado, actualizarInvitado, cargarInvitados } from '@/cliente/api/invitados'
+import { obtenerProfesores } from '@/cliente/api/academico'
+import { obtenerEntregadoresDeGraduado, asignarEntregador, eliminarEntregador, finalizarInscripcionGraduado, obtenerGraduadoPorId } from '@/cliente/api/graduados'
+import { obtenerAjustes } from '@/cliente/api/ajustes'
+import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 import { ModalCredencial } from '@/compartido/componentes/ModalCredencial'
 import { ModalConfirmacionFinalGraduado } from '@/modulos/portal-graduado/ModalConfirmacionFinalGraduado'
 import { ListaHistorialGraduado } from '@/modulos/portal-graduado/HistorialGraduado'
@@ -163,7 +161,7 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
         setInvitados(prev => prev.map(i => i.id === editandoId ? actualizado : i))
         setEntregadores(prev => prev.map(e => e.invitado_id === editandoId ? { ...e, nombre: actualizado.nombre } : e))
         setMensaje({ tipo: 'exito', texto: 'Acompañante actualizado correctamente.' })
-        emitirCambioSync('INVITADOS', { egresadoId: graduadoSesion.id })
+        emitirCambioSincronizacion('INVITADOS', { egresadoId: graduadoSesion.id })
       } else {
         const [creado] = await cargarInvitados(null, [datosForm], graduadoSesion.id)
         setInvitados(prev => [...prev, creado])
@@ -173,8 +171,8 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
         } else {
           setMensaje({ tipo: 'exito', texto: 'Acompañante añadido con éxito.' })
         }
-        emitirCambioSync('INVITADOS', { egresadoId: graduadoSesion.id })
-        emitirCambioSync('EGRESADOS', { egresadoId: graduadoSesion.id })
+        emitirCambioSincronizacion('INVITADOS', { egresadoId: graduadoSesion.id })
+        emitirCambioSincronizacion('EGRESADOS', { egresadoId: graduadoSesion.id })
       }
       setTimeout(limpiarForm, 1000)
     } catch (err) {
@@ -205,9 +203,9 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
       if (graduado.estado_asignacion_butacas === 'CONFIRMADA' || tieneButaca) {
         setGraduado(prev => ({ ...prev, estado_asignacion_butacas: 'PENDIENTE_REVISION' }))
       }
-      emitirCambioSync('INVITADOS', { egresadoId: graduadoSesion.id })
-      emitirCambioSync('EGRESADOS', { egresadoId: graduadoSesion.id })
-      emitirCambioSync('BUTACAS', { egresadoId: graduadoSesion.id })
+      emitirCambioSincronizacion('INVITADOS', { egresadoId: graduadoSesion.id })
+      emitirCambioSincronizacion('EGRESADOS', { egresadoId: graduadoSesion.id })
+      emitirCambioSincronizacion('BUTACAS', { egresadoId: graduadoSesion.id })
       setMensaje({ tipo: 'exito', texto: `Acompañante eliminado${tieneButaca ? ' y su butaca fue liberada.' : '.'}` })
       setTimeout(() => setMensaje({ tipo: '', texto: '' }), 4000)
     } catch (err) {
@@ -224,7 +222,7 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
     try {
       const resultado = await finalizarInscripcionGraduado(graduado.id)
       setGraduado(valor => ({ ...valor, ...resultado.graduado }))
-      emitirCambioSync('EGRESADOS', { egresadoId: graduado.id })
+      emitirCambioSincronizacion('EGRESADOS', { egresadoId: graduado.id })
       setMostrarModalRevision(false)
       setPestana('credencial')
       setMensaje({ tipo: 'exito', texto: resultado.mensaje })
@@ -253,7 +251,7 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
       const creado = await asignarEntregador(datos)
       setEntregadores(prev => [...prev, creado])
       setMostrarSelectorEntregador(false)
-      emitirCambioSync('ENTREGADORES', { egresadoId: graduadoSesion.id })
+      emitirCambioSincronizacion('ENTREGADORES', { egresadoId: graduadoSesion.id })
       setMensaje({ tipo: 'exito', texto: `${referencia.nombre} agregado como padrino` })
       setTimeout(() => setMensaje({ tipo: '', texto: '' }), 2000)
     } catch (err) {
@@ -275,7 +273,7 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
     try {
       await eliminarEntregador(id)
       setEntregadores(prev => prev.filter(e => e.id !== id))
-      emitirCambioSync('ENTREGADORES', { egresadoId: graduadoSesion.id })
+      emitirCambioSincronizacion('ENTREGADORES', { egresadoId: graduadoSesion.id })
     } catch (err) { alert(err.message) }
   }
 

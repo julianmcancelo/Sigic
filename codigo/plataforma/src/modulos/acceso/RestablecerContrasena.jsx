@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, KeyRound, Lock, Eye, EyeOff, ShieldCheck, ArrowRight, ShieldAlert, Sparkles, Check, X } from 'lucide-react'
 import { DisenoAutenticacion } from '@/modulos/acceso/DisenoAutenticacion'
-import { restablecerContrasena } from '@/servicios/api'
+import { restablecerContrasena } from '@/cliente/api/sesion'
 
 export function RestablecerContrasena() {
   const [password, setPassword] = useState('')

@@ -9,30 +9,19 @@ import {
   ExternalLink, Layers, Laptop, Activity, Zap, Trash2, Server, HelpCircle,
   CheckCircle, Signal, BatteryCharging, Info, Sliders, ChevronDown, Sun, Moon
 } from 'lucide-react'
+import { buscarAcreditacion, acreditarEgresado, acreditarInvitado, acreditarGrupo, obtenerAsistenciaOperativa, descargarManifiestoAcreditacion, sincronizarLoteAcreditacion } from '@/cliente/api/acreditacion'
+import { obtenerCeremoniaActiva, obtenerCeremonias, activarCeremonia } from '@/cliente/api/ceremonias'
+import { obtenerDispositivosMoviles, obtenerRedLocal } from '@/cliente/api/ajustes'
+import { desvincularDispositivoAdmin } from '@/cliente/api/usuarios'
 import { 
-  buscarAcreditacion, 
-  acreditarEgresado, 
-  acreditarInvitado, 
-  acreditarGrupo, 
-  obtenerCeremoniaActiva,
-  obtenerCeremonias,
-  activarCeremonia,
-  obtenerAsistenciaOperativa,
-  descargarManifiestoAcreditacion,
-  sincronizarLoteAcreditacion,
-  obtenerDispositivosMoviles,
-  desvincularDispositivoAdmin,
-  obtenerRedLocal
-} from '@/servicios/api'
-import { 
-  guardarManifiestoOffline, 
-  obtenerManifiestoOffline, 
-  buscarEnManifiestoOffline, 
-  encolarAcreditacionOffline, 
-  obtenerColaAcreditacionOffline, 
-  limpiarColaAcreditacionOffline 
-} from '@/lib/offline-sync'
-import { useSincronizacion, emitirCambioSync } from '@/lib/sync'
+  guardarManifiestoSinConexion, 
+  obtenerManifiestoSinConexion, 
+  buscarEnManifiestoSinConexion, 
+  encolarAcreditacionSinConexion, 
+  obtenerColaAcreditacionSinConexion, 
+  limpiarColaAcreditacionSinConexion 
+} from '@/cliente/sincronizacion/sincronizacion-sin-conexion'
+import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 import { QRCodeSVG } from 'qrcode.react'
 
 // Helper para reproducir sonidos con Web Audio API sin dependencias de audio externas
@@ -116,9 +105,9 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
 
   // Estado de conexión y modo offline
   const [estaOnline, setEstaOnline] = useState(() => typeof navigator !== 'undefined' ? navigator.onLine : true)
-  const [pendientesOffline, setPendientesOffline] = useState(() => obtenerColaAcreditacionOffline().length)
+  const [pendientesOffline, setPendientesOffline] = useState(() => obtenerColaAcreditacionSinConexion().length)
   const [sincronizandoLote, setSincronizandoLote] = useState(false)
-  const [manifiestoDescargado, setManifiestoDescargado] = useState(() => Boolean(obtenerManifiestoOffline()))
+  const [manifiestoDescargado, setManifiestoDescargado] = useState(() => Boolean(obtenerManifiestoSinConexion()))
 
   // Estado de la cámara y hardware
   const [camaraActiva, setCamaraActiva] = useState(false)
@@ -258,7 +247,7 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
 
   // Sincronizar cola offline acumulada
   async function sincronizarPendientes() {
-    const cola = obtenerColaAcreditacionOffline()
+    const cola = obtenerColaAcreditacionSinConexion()
     if (!cola || cola.length === 0) {
       setPendientesOffline(0)
       return
@@ -266,7 +255,7 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     setSincronizandoLote(true)
     try {
       await sincronizarLoteAcreditacion(cola)
-      limpiarColaAcreditacionOffline()
+      limpiarColaAcreditacionSinConexion()
       setPendientesOffline(0)
       setMensajeAccion({ tipo: 'exito', texto: `Se sincronizaron ${cola.length} ingreso(s) registrados sin conexión.` })
       if (sonidoHabilitado) reproducirSonido('exito')
@@ -284,7 +273,7 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     try {
       const data = await descargarManifiestoAcreditacion(cerId)
       if (data && data.egresados) {
-        guardarManifiestoOffline(data)
+        guardarManifiestoSinConexion(data)
       }
     } catch (e) {
       console.warn('Manifiesto no disponible online, usando local:', e)
@@ -317,7 +306,7 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     setCambiandoCeremonia(true)
     try {
       await activarCeremonia(nuevaId)
-      emitirCambioSync('CEREMONIAS', { id: nuevaId })
+      emitirCambioSincronizacion('CEREMONIAS', { id: nuevaId })
       await cargarEntorno()
       precargarManifiesto(nuevaId)
       limpiarResultado()
@@ -480,11 +469,11 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
           data = await buscarAcreditacion(codigo.trim())
         } catch (fetchErr) {
           // Si falló por desconexión en vuelo, intentar búsqueda offline
-          data = buscarEnManifiestoOffline(codigo.trim())
+          data = buscarEnManifiestoSinConexion(codigo.trim())
           if (!data) throw fetchErr
         }
       } else {
-        data = buscarEnManifiestoOffline(codigo.trim())
+        data = buscarEnManifiestoSinConexion(codigo.trim())
         if (!data) throw new Error('Código no encontrado en el padrón local descargado.')
       }
 
@@ -521,8 +510,8 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     const invIds = resultado.invitados?.map((i) => i.id) || []
 
     if (!estaOnline) {
-      encolarAcreditacionOffline(resultado.egresado.id, invIds, true, usuario?.nombre)
-      setPendientesOffline(obtenerColaAcreditacionOffline().length)
+      encolarAcreditacionSinConexion(resultado.egresado.id, invIds, true, usuario?.nombre)
+      setPendientesOffline(obtenerColaAcreditacionSinConexion().length)
       setResultado((prev) => ({
         ...prev,
         egresado: { ...prev.egresado, presente: true, fecha_presente: new Date().toISOString() },
@@ -548,13 +537,13 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
 
       agregarAlHistorial(resultado.egresado.nombre, 'Graduado y grupo', resultado.egresado.asiento_id)
 
-      emitirCambioSync('EGRESADOS', { id: resultado.egresado.id })
-      emitirCambioSync('INVITADOS', { egresadoId: resultado.egresado.id })
+      emitirCambioSincronizacion('EGRESADOS', { id: resultado.egresado.id })
+      emitirCambioSincronizacion('INVITADOS', { egresadoId: resultado.egresado.id })
       cargarEntorno()
     } catch (err) {
       // Fallback a offline si falló la conexión
-      encolarAcreditacionOffline(resultado.egresado.id, invIds, true, usuario?.nombre)
-      setPendientesOffline(obtenerColaAcreditacionOffline().length)
+      encolarAcreditacionSinConexion(resultado.egresado.id, invIds, true, usuario?.nombre)
+      setPendientesOffline(obtenerColaAcreditacionSinConexion().length)
       setResultado((prev) => ({
         ...prev,
         egresado: { ...prev.egresado, presente: true, fecha_presente: new Date().toISOString() },
@@ -574,8 +563,8 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     setProcesandoAcreditacion(true)
 
     if (!estaOnline) {
-      encolarAcreditacionOffline(resultado.egresado.id, [], true, usuario?.nombre)
-      setPendientesOffline(obtenerColaAcreditacionOffline().length)
+      encolarAcreditacionSinConexion(resultado.egresado.id, [], true, usuario?.nombre)
+      setPendientesOffline(obtenerColaAcreditacionSinConexion().length)
       setResultado((prev) => ({
         ...prev,
         egresado: { ...prev.egresado, presente: true, fecha_presente: new Date().toISOString() }
@@ -597,11 +586,11 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
       if (sonidoHabilitado) reproducirSonido('exito')
 
       agregarAlHistorial(resultado.egresado.nombre, 'Graduado', resultado.egresado.asiento_id)
-      emitirCambioSync('EGRESADOS', { id: resultado.egresado.id })
+      emitirCambioSincronizacion('EGRESADOS', { id: resultado.egresado.id })
       cargarEntorno()
     } catch (err) {
-      encolarAcreditacionOffline(resultado.egresado.id, [], true, usuario?.nombre)
-      setPendientesOffline(obtenerColaAcreditacionOffline().length)
+      encolarAcreditacionSinConexion(resultado.egresado.id, [], true, usuario?.nombre)
+      setPendientesOffline(obtenerColaAcreditacionSinConexion().length)
       setResultado((prev) => ({
         ...prev,
         egresado: { ...prev.egresado, presente: true, fecha_presente: new Date().toISOString() }
@@ -620,8 +609,8 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     setProcesandoAcreditacion(true)
 
     if (!estaOnline) {
-      encolarAcreditacionOffline(resultado.egresado.id, [invitadoId], false, usuario?.nombre)
-      setPendientesOffline(obtenerColaAcreditacionOffline().length)
+      encolarAcreditacionSinConexion(resultado.egresado.id, [invitadoId], false, usuario?.nombre)
+      setPendientesOffline(obtenerColaAcreditacionSinConexion().length)
       setResultado((prev) => ({
         ...prev,
         invitados: prev.invitados?.map((i) => i.id === invitadoId ? { ...i, presente: true, fecha_presente: new Date().toISOString() } : i),
@@ -652,11 +641,11 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
       if (sonidoHabilitado) reproducirSonido('exito')
 
       agregarAlHistorial(nombre, 'Acompañante', asientoId)
-      emitirCambioSync('INVITADOS', { id: invitadoId })
+      emitirCambioSincronizacion('INVITADOS', { id: invitadoId })
       cargarEntorno()
     } catch (err) {
-      encolarAcreditacionOffline(resultado.egresado.id, [invitadoId], false, usuario?.nombre)
-      setPendientesOffline(obtenerColaAcreditacionOffline().length)
+      encolarAcreditacionSinConexion(resultado.egresado.id, [invitadoId], false, usuario?.nombre)
+      setPendientesOffline(obtenerColaAcreditacionSinConexion().length)
       setResultado((prev) => ({
         ...prev,
         invitados: prev.invitados?.map((i) => i.id === invitadoId ? { ...i, presente: true, fecha_presente: new Date().toISOString() } : i),

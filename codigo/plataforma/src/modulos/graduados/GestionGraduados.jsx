@@ -1,4 +1,4 @@
-import { origenPortalGraduados } from '@/lib/graduate-origin'
+import { origenPortalGraduados } from '@/servidor/origen/origen-graduados'
 import { useState, useEffect } from 'react'
 import { 
   Users, Search, Upload, Trash2, X, Link2, CreditCard,
@@ -8,15 +8,10 @@ import {
 } from 'lucide-react'
 import * as XLSX from 'xlsx'
 
-import { 
-  obtenerGraduados,
-  eliminarGraduado,
-  vaciarGraduados,
-  obtenerInvitados, 
-  corroborarGraduado, actualizarGraduado, buscarHistorialGraduados,
-  obtenerCarreras
-} from '@/servicios/api'
-import { useSincronizacion, emitirCambioSync } from '@/lib/sync'
+import { obtenerGraduados, eliminarGraduado, vaciarGraduados, corroborarGraduado, actualizarGraduado, buscarHistorialGraduados } from '@/cliente/api/graduados'
+import { obtenerInvitados } from '@/cliente/api/invitados'
+import { obtenerCarreras } from '@/cliente/api/academico'
+import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 
 import { ModalEnlaceRegistro } from '@/modulos/graduados/ModalEnlaceRegistro'
 import { ModalCredencial } from '@/compartido/componentes/ModalCredencial'
@@ -205,8 +200,8 @@ export function GestionGraduados({
     if (!confirmado) return
     try {
       await eliminarGraduado(id)
-      emitirCambioSync('EGRESADOS', { id })
-      emitirCambioSync('BUTACAS')
+      emitirCambioSincronizacion('EGRESADOS', { id })
+      emitirCambioSincronizacion('BUTACAS')
       cargarDatos(undefined, false)
     } catch (err) {
       alert(err.message)
@@ -223,8 +218,8 @@ export function GestionGraduados({
     if (!confirmado) return
     try {
       await vaciarGraduados()
-      emitirCambioSync('EGRESADOS')
-      emitirCambioSync('BUTACAS')
+      emitirCambioSincronizacion('EGRESADOS')
+      emitirCambioSincronizacion('BUTACAS')
       cargarDatos(undefined, false)
     } catch (err) {
       alert(err.message)
@@ -297,7 +292,7 @@ export function GestionGraduados({
       setGraduados(actuales => actuales.map(item => item.id === grad.id ? {
         ...item, identidad_corrobada_en: respuesta.graduado.identidad_corrobada_en
       } : item))
-      emitirCambioSync('EGRESADOS', { id: grad.id })
+      emitirCambioSincronizacion('EGRESADOS', { id: grad.id })
     } catch (err) {
       alert(err.message)
     } finally {
@@ -310,7 +305,7 @@ export function GestionGraduados({
     setGraduados(actuales => actuales.map(item => item.id === actualizado.id ? { ...item, ...actualizado } : item))
     setGraduadoEditar(null)
     setAltaExitosa(`Datos de ${actualizado.nombre} actualizados correctamente.`)
-    emitirCambioSync('EGRESADOS', { id: actualizado.id })
+    emitirCambioSincronizacion('EGRESADOS', { id: actualizado.id })
     setTimeout(() => setAltaExitosa(''), 4000)
   }
 
@@ -1164,12 +1159,12 @@ export function GestionGraduados({
           graduadosExistentes={graduados}
           onActualizarPadron={() => {
             cargarDatos()
-            emitirCambioSync('EGRESADOS')
+            emitirCambioSincronizacion('EGRESADOS')
           }}
           onCompletado={() => {
             setMostrarImportar(false)
             cargarDatos()
-            emitirCambioSync('EGRESADOS')
+            emitirCambioSincronizacion('EGRESADOS')
           }} 
         />
       )}

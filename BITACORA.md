@@ -14,7 +14,7 @@
 | 1. Pantalla inicial unificada + `src/modulos/` | `refactor/modulos-en-espanol` · PR #2 | Hecha, esperando revisión |
 | CONTEXTO.md | `refactor/modulos-en-espanol` · PR #2 | Hecha |
 | 2a. Borrar modo demo y "Versión Pro/Clásica" | `refactor/etapa-2-3-servidor-api` | Hecha |
-| 2b. `src/lib` → `src/servidor` y `src/cliente` en español | `refactor/etapa-2-3-servidor-api` | Pendiente |
+| 2b. `src/lib` → `src/servidor` y `src/cliente` en español | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 3. API dividida por recurso | `refactor/etapa-2-3-servidor-api` | Pendiente |
 | 4 a 7. Diseño compartido, dividir pantallas grandes, `App.jsx` liviano, CSS por módulo | — | Pendiente (ver CONTEXTO.md §13) |
 
@@ -135,7 +135,14 @@ Además:
 Build, pruebas de seguridad (con las rutas nuevas en `tests/seguridad.test.cjs`) y búsqueda de `@/lib/` sin resultados.
 
 ### Estado
-Pendiente.
+**Hecha** (15/12/2026). Cómo quedó, distinto del plan original:
+- **Sin archivo índice:** `lib/api.ts` se dividió en `cliente/api/{base,sesion,graduados,invitados,ceremonias,academico,usuarios,acreditacion,ajustes,sistema,seguridad}.ts` y cada pantalla importa directo del recurso que usa. Un índice que reexporta todo vuelve a juntar lo que se quería separar.
+- Los imports internos ahora son siempre con alias (`@/servidor/...`), nunca relativos (`./db`). Las pruebas simulan módulos por ese nombre.
+- `obtenerGoogleWalletPass` → `obtenerPaseGoogleWallet`, `obtenerEstadoSetup` → `obtenerEstadoConfiguracionInicial`, `resetearSistema` → `reiniciarSistema`, `actualizarEntregadorLegacy` → `actualizarEntregadorAnterior`, `parsearCodigoAcreditacion` → `interpretarCodigoAcreditacion`, `AuthResult` → `ResultadoAutenticacion`, `PayloadLicencia`/`PayloadGafeteNFC` → `DatosLicencia`/`DatosGafeteNFC`, y los de la lista de arriba. `query` → `consultar` sólo para la función propia; `cliente.query(...)` de `pg` no cambia.
+- `auth-middleware.ts` quedó como `servidor/autenticacion/verificar-sesion.ts`; `usuarios-seguridad.ts` como `acceso-usuarios.ts`.
+
+Verificación: `npm run build` compila; `npx tsc --noEmit` da los mismos 10 errores de tipos previos (ninguno de nombres o módulos faltantes); `npx eslint src` 704 problemas (igual que tras 2a); pruebas de seguridad 5 de 7 como en la línea de base. La prueba 5 falla en `esPersonalValido(portero) === false`: el código actual acepta PORTERÍA por defecto (`ROLES_LECTURA`), es una diferencia previa entre la prueba y el código, no de este cambio. Capturas logueado de 5 módulos sin errores de página.
+
 
 ---
 

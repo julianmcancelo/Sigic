@@ -10,26 +10,12 @@ import {
   Info, Laptop, Tablet, Clock, Activity, ShieldCheck, ChevronRight,
   Maximize2, Minimize2, ChevronDown, ChevronUp, SlidersHorizontal
 } from 'lucide-react'
-import { 
-  obtenerUsuarios, 
-  crearUsuario, 
-  actualizarUsuarioEstado, 
-  actualizarUsuarioRol,
-  eliminarUsuario,
-  obtenerUsuarioToken,
-  enviarInvitacionUsuario,
-  obtenerCeremonias,
-  obtenerCeremoniaActiva,
-  obtenerAutorizacionesCeremonia,
-  actualizarAutorizacionCeremonia,
-  autorizarTodosEnCeremonia,
-  desautorizarTodosEnCeremonia,
-  obtenerDispositivosMoviles,
-  desvincularDispositivoAdmin,
-  BASE_CLASSIC
-} from '@/servicios/api'
+import { obtenerUsuarios, crearUsuario, actualizarUsuarioEstado, actualizarUsuarioRol, eliminarUsuario, obtenerUsuarioToken, enviarInvitacionUsuario, desvincularDispositivoAdmin } from '@/cliente/api/usuarios'
+import { obtenerCeremonias, obtenerCeremoniaActiva, obtenerAutorizacionesCeremonia, actualizarAutorizacionCeremonia, autorizarTodosEnCeremonia, desautorizarTodosEnCeremonia } from '@/cliente/api/ceremonias'
+import { obtenerDispositivosMoviles } from '@/cliente/api/ajustes'
+import { BASE_API } from '@/cliente/api/base'
 import { QRCodeSVG } from 'qrcode.react'
-import { useSincronizacion, emitirCambioSync } from '@/lib/sync'
+import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 // Los estilos de esta pantalla usan clases nativas de Tailwind CSS.
 const DARK = '#0F172A'
 const normalizarBusqueda = valor => String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -221,7 +207,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
         return { ...u, ceremoniasAutorizadas: auths }
       }))
 
-      emitirCambioSync('USUARIOS', { id: userId })
+      emitirCambioSincronizacion('USUARIOS', { id: userId })
     } catch (err) {
       setError(err.message || 'No se pudo actualizar la autorización.')
     } finally {
@@ -240,7 +226,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
       setExito('Todo el personal activo ha sido autorizado en esta ceremonia.')
       await cargarAutorizaciones(ceremoniaSeleccionadaId)
       await cargarUsuarios(false)
-      emitirCambioSync('USUARIOS')
+      emitirCambioSincronizacion('USUARIOS')
       setTimeout(() => setExito(null), 3500)
     } catch (err) {
       setError(err.message || 'No se pudieron autorizar a todos los usuarios.')
@@ -261,7 +247,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
       setExito('Se han revocado las autorizaciones de esta ceremonia.')
       setAutorizadosMap({})
       await cargarUsuarios(false)
-      emitirCambioSync('USUARIOS')
+      emitirCambioSincronizacion('USUARIOS')
       setTimeout(() => setExito(null), 3500)
     } catch (err) {
       setError(err.message || 'No se pudieron revocar los accesos.')
@@ -294,7 +280,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
       await actualizarUsuarioRol(userId, nuevoRol)
       setUsuarios(prev => prev.map(u => u.id === userId ? { ...u, rol: nuevoRol } : u))
       setExito('Rol del usuario actualizado correctamente.')
-      emitirCambioSync('USUARIOS', { id: userId })
+      emitirCambioSincronizacion('USUARIOS', { id: userId })
       setTimeout(() => setExito(null), 3000)
     } catch (err) {
       setError(err.message || 'No se pudo actualizar el rol.')
@@ -313,7 +299,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
       await eliminarUsuario(userId)
       setUsuarios(prev => prev.filter(u => u.id !== userId))
       setExito(`Usuario "${userNombre}" eliminado correctamente.`)
-      emitirCambioSync('USUARIOS', { id: userId })
+      emitirCambioSincronizacion('USUARIOS', { id: userId })
       setTimeout(() => setExito(null), 3500)
     } catch (err) {
       setError(err.message || 'No se pudo eliminar el usuario.')
@@ -375,7 +361,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
       await actualizarUsuarioEstado(id, nuevoEstado)
       setUsuarios(prev => prev.map(u => u.id === id ? { ...u, activo: nuevoEstado } : u))
       setExito(nuevoEstado === 1 ? 'Cuenta reactivada correctamente.' : 'Cuenta bloqueada correctamente.')
-      emitirCambioSync('USUARIOS', { id })
+      emitirCambioSincronizacion('USUARIOS', { id })
       setTimeout(() => setExito(null), 3000)
     } catch (err) {
       setError(err.message || 'No se pudo actualizar el estado del usuario.')
@@ -390,7 +376,7 @@ export function GestionPorteria({ usuario, onVolver, onCerrarSesion }) {
       await desvincularDispositivoAdmin(dispositivoId)
       setDispositivos(prev => prev.map(d => d.dispositivoId === dispositivoId ? { ...d, sesionActiva: 0, enLinea: false } : d))
       setExito('Sesión del dispositivo cerrada correctamente.')
-      emitirCambioSync('DISPOSITIVOS')
+      emitirCambioSincronizacion('DISPOSITIVOS')
       setTimeout(() => setExito(null), 3000)
     } catch (err) {
       setError(err.message || 'No se pudo desvincular el dispositivo.')

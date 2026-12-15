@@ -21,13 +21,13 @@ function cargar(nombre, mocks = {}, env = {}) {
   return module.exports;
 }
 
-const tokens = cargar('lib/tokens.ts');
+const tokens = cargar('servidor/autenticacion/tokens.ts');
 test('Portal graduados: enlaces por entorno y redirección sin romper preview ni API', () => {
-  const portal = cargar('lib/graduate-origin.ts');
+  const portal = cargar('servidor/origen/origen-graduados.ts');
   assert.equal(portal.origenPortalGraduados('https://app.sigic.com.ar'), 'https://graduados.sigic.com.ar');
   assert.equal(portal.origenPortalGraduados('https://sigic-git-rama.vercel.app'), 'https://sigic-git-rama.vercel.app');
   assert.equal(portal.origenPortalGraduados('http://localhost:3000'), 'http://localhost:3000');
-  const { middleware } = cargar('middleware.ts', { './lib/request-origin': cargar('lib/request-origin.ts') });
+  const { middleware } = cargar('middleware.ts', { '@/servidor/origen/origen-solicitud': cargar('servidor/origen/origen-solicitud.ts') });
   const req = path => new NextRequest(`https://app.sigic.com.ar${path}`, { headers: { host: 'app.sigic.com.ar' } });
   assert.equal(middleware(req('/?token=abc&otro=1')).headers.get('location'), 'https://graduados.sigic.com.ar/?token=abc&otro=1');
   assert.equal(middleware(req('/?token=abc&vista=preview')).headers.get('location'), null);
@@ -38,18 +38,18 @@ const request = (token, cookie) => new NextRequest('https://app.sigic.com.ar/api
 });
 
 test('JWT: rechaza todos los bypass aun con DEMO_MODE, firmas alteradas y expirados', () => {
-  const demo = cargar('lib/tokens.ts', {}, { DEMO_MODE: 'true' });
+  const demo = cargar('servidor/autenticacion/tokens.ts', {}, { DEMO_MODE: 'true' });
   for (const token of ['bypass-admin-token', 'bypass-support-token', 'bypass-egresado-123']) assert.equal(demo.verificar(token).valido, false);
   const token = tokens.firmar({ tipo: 'egresado', id: '123' });
   assert.equal(tokens.verificar(token).valido, true);
   assert.equal(tokens.verificar(token + 'x').valido, false);
   assert.equal(tokens.verificar(tokens.firmar({ tipo: 'egresado', id: '123' }, 0)).valido, false);
   assert.equal(tokens.verificar(tokens.firmar({ tipo: 'otro', id: '123' })).valido, false);
-  assert.throws(() => cargar('lib/tokens.ts', {}, { NODE_ENV: 'production', JWT_SECRET: '' }), /JWT_SECRET/);
+  assert.throws(() => cargar('servidor/autenticacion/tokens.ts', {}, { NODE_ENV: 'production', JWT_SECRET: '' }), /JWT_SECRET/);
 });
 
 test('OTP: código de seis dígitos, hash, error y vencimiento', () => {
-  const otp = cargar('lib/otp.ts');
+  const otp = cargar('servidor/autenticacion/otp.ts');
   const generado = otp.generar();
   assert.match(generado.codigo, /^\d{6}$/);
   assert.equal(otp.verificar(generado.codigo, generado.hash, generado.expiracion), 'VALIDO');
@@ -58,7 +58,7 @@ test('OTP: código de seis dígitos, hash, error y vencimiento', () => {
 });
 
 test('Origen: mismo sitio y lista explícita, rechaza null y sitios externos', () => {
-  const { origenPermitido } = cargar('lib/request-origin.ts', {}, { SIGIC_ALLOWED_ORIGINS: 'https://permitido.example' });
+  const { origenPermitido } = cargar('servidor/origen/origen-solicitud.ts', {}, { SIGIC_ALLOWED_ORIGINS: 'https://permitido.example' });
   for (const origin of ['https://app.sigic.com.ar', 'https://permitido.example']) {
     assert.equal(origenPermitido(new NextRequest('https://app.sigic.com.ar/api', { headers: { origin } })), true);
   }
@@ -82,7 +82,7 @@ test('PostgreSQL: migración de roles, revocación, permisos, último administra
       CREATE TABLE sesiones_porteria (usuario_id TEXT);
       CREATE TABLE dispositivos_moviles (usuario_id TEXT);
       INSERT INTO ceremonias VALUES ('evento',1);`);
-    const schema = fs.readFileSync(path.join(__dirname, '../src/lib/schema.ts'), 'utf8');
+    const schema = fs.readFileSync(path.join(__dirname, '../src/servidor/base-datos/esquema.ts'), 'utf8');
     const migration = schema.match(/await client.query\(`\s*(ALTER TABLE usuarios_sistema ADD COLUMN IF NOT EXISTS session_version[\s\S]*?)`\);/)[1];
     await db.exec(migration);
     await db.exec(migration); // Reejecutar no vuelve a invalidar sesiones.
@@ -92,8 +92,8 @@ test('PostgreSQL: migración de roles, revocación, permisos, último administra
     ]);
     await assert.rejects(db.query("UPDATE usuarios_sistema SET rol = 'SUPER_ADMIN' WHERE id = 'a'"));
     const query = async (sql, params) => { const result = await db.query(sql, params); return { ...result, rowCount: result.affectedRows }; };
-    const database = { query, pool: { connect: async () => ({ query, release() {} }) } };
-    const auth = cargar('lib/auth-middleware.ts', { './tokens': tokens, './db': database, './schema': { inicializarBaseDatos: async () => {} } });
+    const database = { consultar: query, pool: { connect: async () => ({ query, release() {} }) } };
+    const auth = cargar('servidor/autenticacion/verificar-sesion.ts', { '@/servidor/autenticacion/tokens': tokens, '@/servidor/base-datos/conexion': database, '@/servidor/base-datos/esquema': { inicializarBaseDatos: async () => {} } });
     const administrativo = tokens.firmar({ tipo: 'personal', id: 'a', rol: 'PORTERIA', sessionVersion: 2 });
     assert.equal((await auth.obtenerUsuarioAutenticado(request(administrativo), ['ADMINISTRATIVO'])).valido, true, 'Usa el rol de la base');
     assert.equal((await auth.obtenerUsuarioAutenticado(request('bypass-admin-token', administrativo), ['ADMINISTRATIVO'])).valido, false, 'No hereda cookie ante Bearer inválido');
@@ -103,9 +103,9 @@ test('PostgreSQL: migración de roles, revocación, permisos, último administra
     assert.equal((await auth.obtenerUsuarioAutenticado(request(administrativo))).valido, false);
     await query("UPDATE usuarios_sistema SET activo=1,session_version=3 WHERE id='a'");
     assert.equal((await auth.obtenerUsuarioAutenticado(request(administrativo))).valido, false);
-    const helpers = cargar('lib/api-helpers.ts', {
-      '@/lib/db': database, '@/lib/auth-middleware': auth, '@jcancelo/google-wallet': {},
-      './rate-limit': {}, './request-origin': cargar('lib/request-origin.ts')
+    const helpers = cargar('servidor/api/ayudantes.ts', {
+      '@/servidor/base-datos/conexion': database, '@/servidor/autenticacion/verificar-sesion': auth, '@jcancelo/google-wallet': {},
+      '@/servidor/autenticacion/limite-intentos': {}, '@/servidor/origen/origen-solicitud': cargar('servidor/origen/origen-solicitud.ts')
     });
     const portero = tokens.firmar({ tipo: 'personal', id: 'p', rol: 'ADMINISTRATIVO', sessionVersion: 1 });
     assert.equal((await auth.obtenerUsuarioAutenticado(request(portero), ['ADMINISTRATIVO'])).valido, false);
@@ -113,8 +113,8 @@ test('PostgreSQL: migración de roles, revocación, permisos, último administra
     const bcrypt = require('bcryptjs');
     await query('UPDATE usuarios_sistema SET email=$1, password_hash=$2 WHERE id=$3', ['portero@example.test', await bcrypt.hash('PasswordDePrueba', 4), 'p']);
     const login = cargar('app/api/auth/login/route.ts', {
-      '@/lib/db': database, '@/lib/tokens': tokens, '@/lib/schema': { inicializarBaseDatos: async () => {} },
-      '@/lib/rate-limit': cargar('lib/rate-limit.ts', { './db': database }), '@/lib/auth-middleware': auth
+      '@/servidor/base-datos/conexion': database, '@/servidor/autenticacion/tokens': tokens, '@/servidor/base-datos/esquema': { inicializarBaseDatos: async () => {} },
+      '@/servidor/autenticacion/limite-intentos': cargar('servidor/autenticacion/limite-intentos.ts', { '@/servidor/base-datos/conexion': database }), '@/servidor/autenticacion/verificar-sesion': auth
     });
     const solicitudLogin = () => new NextRequest('https://app.sigic.com.ar/api/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'portero@example.test', password: 'PasswordDePrueba' }) });
     assert.equal((await login.POST(solicitudLogin())).status, 403);
@@ -130,19 +130,19 @@ test('PostgreSQL: migración de roles, revocación, permisos, último administra
     assert.equal(await helpers.esAutorizadoPersonalOEgresado(request(graduado), 'g'), true);
     assert.equal(await helpers.esAutorizadoPersonalOEgresado(request(graduado), 'otro'), false);
     assert.equal((await auth.obtenerUsuarioAutenticado(request(graduado), ['ADMINISTRATIVO'])).valido, false);
-    const seguridad = cargar('lib/usuarios-seguridad.ts', { './db': database });
+    const seguridad = cargar('servidor/autenticacion/acceso-usuarios.ts', { '@/servidor/base-datos/conexion': database });
     assert.equal((await seguridad.cambiarAccesoUsuario('a', { activo: 0 })).status, 200);
     assert.equal((await seguridad.cambiarAccesoUsuario('b', { rol: 'PORTERIA' })).status, 200);
     for (const cambio of [{ activo: 0 }, { rol: 'PORTERIA' }, { eliminar: true }]) {
       assert.equal((await seguridad.cambiarAccesoUsuario('c', cambio)).status, 409);
     }
     assert.equal((await seguridad.cambiarAccesoUsuario('p', { eliminar: true })).status, 200);
-    const uno = cargar('lib/rate-limit.ts', { './db': database });
-    const dos = cargar('lib/rate-limit.ts', { './db': database });
-    const resultados = await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? uno : dos).verificarRateLimit('prueba', 3, 60000)));
+    const uno = cargar('servidor/autenticacion/limite-intentos.ts', { '@/servidor/base-datos/conexion': database });
+    const dos = cargar('servidor/autenticacion/limite-intentos.ts', { '@/servidor/base-datos/conexion': database });
+    const resultados = await Promise.all(Array.from({ length: 8 }, (_, i) => (i % 2 ? uno : dos).verificarLimiteIntentos('prueba', 3, 60000)));
     assert.equal(resultados.filter(r => r.permitido).length, 3);
     await query("UPDATE auth_rate_limits SET reinicio = CURRENT_TIMESTAMP - INTERVAL '1 second'");
-    assert.equal((await dos.verificarRateLimit('prueba', 3, 60000)).permitido, true);
+    assert.equal((await dos.verificarLimiteIntentos('prueba', 3, 60000)).permitido, true);
   } finally {
     await db.close();
   }
@@ -161,9 +161,9 @@ test('Excel: importa y exporta el padrón con la biblioteca actualizada', () => 
 
 
 test('Ciberseguridad Ed25519, NFC, TOTP RFC 6238 y Cadena SHA-256 de Auditoria', () => {
-  const seg = cargar('lib/seguridad-licencia.ts', {
-    '@/lib/db': { query: async () => ({ rows: [] }) },
-    '@/lib/email': { enviarCorreo: async () => {} },
+  const seg = cargar('servidor/seguridad/licencia.ts', {
+    '@/servidor/base-datos/conexion': { consultar: async () => ({ rows: [] }) },
+    '@/servidor/correo/correo': { enviarCorreo: async () => {} },
   });
 
   // 1. Verificar licencia inicial firmada con Ed25519 en dominios autorizados
@@ -200,8 +200,8 @@ test('Ciberseguridad Ed25519, NFC, TOTP RFC 6238 y Cadena SHA-256 de Auditoria',
   assert.equal(seg.verificarCodigoTOTP('000000'), codigoActual === '000000');
 
   // 6. Verificar encadenamiento hash SHA-256 de auditoria
-  const aud = cargar('lib/auditoria.ts', {
-    '@/lib/db': { query: async () => ({ rows: [] }) },
+  const aud = cargar('servidor/auditoria/auditoria.ts', {
+    '@/servidor/base-datos/conexion': { consultar: async () => ({ rows: [] }) },
   });
   const h1 = aud.calcularHashEslabonAuditoria({
     id: '1',

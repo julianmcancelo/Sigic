@@ -6,7 +6,7 @@ import {
   Armchair, Users, Award, Check, AlertCircle,
   GraduationCap, Sparkles, QrCode, Lock, BadgeCheck
 } from 'lucide-react'
-import { obtenerGoogleWalletPass } from '@/servicios/api'
+import { obtenerPaseGoogleWallet } from '@/cliente/api/graduados'
 import '@/compartido/componentes/credencial-giro.css'
 
 const equipoCredencial = [
@@ -144,7 +144,7 @@ export function CredencialColgante3D({ egresado, onImprimir }) {
     setCargandoWallet(true)
     setMensajeWallet({ tipo: '', texto: '' })
     try {
-      const respuesta = await obtenerGoogleWalletPass(egresado.id)
+      const respuesta = await obtenerPaseGoogleWallet(egresado.id)
       if (respuesta?.url) {
         window.open(respuesta.url, '_blank')
       } else {

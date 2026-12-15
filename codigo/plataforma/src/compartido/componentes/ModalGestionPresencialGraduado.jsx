@@ -5,18 +5,10 @@ import {
   Award, ShieldCheck, Mail, Phone, Edit3, Check, HeartHandshake,
   ScrollText, Sparkles, UserCheck, Armchair, GraduationCap
 } from 'lucide-react'
-import {
-  obtenerInvitadosDeEgresado,
-  cargarInvitados,
-  eliminarInvitado,
-  obtenerEntregadoresDeGraduado,
-  obtenerProfesores,
-  asignarEntregador,
-  eliminarEntregador,
-  actualizarGraduado,
-  responderInvitacion
-} from '@/servicios/api'
-import { emitirCambioSync } from '@/lib/sync'
+import { obtenerInvitadosDeEgresado, cargarInvitados, eliminarInvitado } from '@/cliente/api/invitados'
+import { obtenerEntregadoresDeGraduado, asignarEntregador, eliminarEntregador, actualizarGraduado, responderInvitacion } from '@/cliente/api/graduados'
+import { obtenerProfesores } from '@/cliente/api/academico'
+import { emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 import { useConfirmacion } from '@/compartido/componentes/ModalConfirmacion'
 
 export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCerrar, onActualizado }) {
@@ -92,7 +84,7 @@ export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCe
       })
       setEgresado(prev => ({ ...prev, ...actualizados, ...formDatos }))
       setExito('Datos personales y académicos guardados correctamente.')
-      emitirCambioSync('EGRESADOS', { id: egresado.id })
+      emitirCambioSincronizacion('EGRESADOS', { id: egresado.id })
       if (onActualizado) onActualizado()
       setTimeout(() => setExito(''), 3500)
     } catch (err) {
@@ -130,7 +122,7 @@ export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCe
       setNuevoDni('')
       setEsPadrino(false)
       setExito('Acompañante registrado con éxito.')
-      emitirCambioSync('INVITADOS', { egresadoId: egresado.id })
+      emitirCambioSincronizacion('INVITADOS', { egresadoId: egresado.id })
       const listaActualizada = await obtenerInvitadosDeEgresado(egresado.id)
       setInvitados(Array.isArray(listaActualizada) ? listaActualizada : [])
       if (onActualizado) onActualizado()
@@ -156,7 +148,7 @@ export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCe
     setError('')
     try {
       await eliminarInvitado(inv.id)
-      emitirCambioSync('INVITADOS', { egresadoId: egresado.id })
+      emitirCambioSincronizacion('INVITADOS', { egresadoId: egresado.id })
       const listaActualizada = await obtenerInvitadosDeEgresado(egresado.id)
       setInvitados(Array.isArray(listaActualizada) ? listaActualizada : [])
       if (onActualizado) onActualizado()
@@ -189,7 +181,7 @@ export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCe
       const listaEnt = await obtenerEntregadoresDeGraduado(egresado.id)
       setEntregadores(Array.isArray(listaEnt) ? listaEnt : [])
       setExito(`Profesor ${prof.nombre} asignado como entregador de diploma.`)
-      emitirCambioSync('ENTREGADORES', { egresadoId: egresado.id })
+      emitirCambioSincronizacion('ENTREGADORES', { egresadoId: egresado.id })
       if (onActualizado) onActualizado()
       setTimeout(() => setExito(''), 3500)
     } catch (err) {
@@ -216,7 +208,7 @@ export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCe
       const listaEnt = await obtenerEntregadoresDeGraduado(egresado.id)
       setEntregadores(Array.isArray(listaEnt) ? listaEnt : [])
       setExito('Entregador quitado.')
-      emitirCambioSync('ENTREGADORES', { egresadoId: egresado.id })
+      emitirCambioSincronizacion('ENTREGADORES', { egresadoId: egresado.id })
       if (onActualizado) onActualizado()
       setTimeout(() => setExito(''), 3000)
     } catch (err) {
@@ -247,7 +239,7 @@ export function ModalGestionPresencialGraduado({ egresado: egresadoInicial, onCe
       await responderInvitacion(egresado.id, nuevoEstado)
       setEgresado(prev => ({ ...prev, estado: nuevoEstado, estado_flujo: nuevoEstado === 'ACEPTADO' ? 'COMPLETO' : nuevoEstado }))
       setExito(`Estado actualizado a ${nuevoEstado}.`)
-      emitirCambioSync('EGRESADOS', { id: egresado.id })
+      emitirCambioSincronizacion('EGRESADOS', { id: egresado.id })
       if (onActualizado) onActualizado()
       setTimeout(() => setExito(''), 3500)
     } catch (err) {

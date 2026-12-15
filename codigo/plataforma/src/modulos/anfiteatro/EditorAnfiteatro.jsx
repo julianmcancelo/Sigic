@@ -5,8 +5,10 @@ import {
   Save, Layout, ZoomIn, ZoomOut, ShieldCheck, AlertCircle, GraduationCap,
   Armchair, X, Maximize, Minimize, UserCheck, RotateCcw, Award, Move, Sparkles
 } from 'lucide-react';
-import { BASE, obtenerGraduados, obtenerInvitados, cabeceras } from '@/servicios/api';
-import { useSincronizacion, emitirCambioSync } from '@/lib/sync';
+import { BASE_API, cabeceras } from '@/cliente/api/base'
+import { obtenerGraduados } from '@/cliente/api/graduados'
+import { obtenerInvitados } from '@/cliente/api/invitados'
+import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion';
 import { SeleccionAsientos } from '@/compartido/componentes/SeleccionAsientos';
 
 export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
@@ -66,7 +68,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
   async function cargarConfiguracion() {
     setCargando(true);
     try {
-      const res = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${ceremoniaId}`);
+      const res = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${ceremoniaId}`);
       if (res.ok) {
         const data = await res.json();
         if (data.estructura) {
@@ -116,7 +118,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
   async function handleGuardar() {
     setGuardando(true);
     try {
-      const res = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${ceremoniaId}`, {
+      const res = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${ceremoniaId}`, {
         method: 'POST',
         headers: cabeceras(),
         body: JSON.stringify({ estructura, mapaRoles, usuarioId: null })
@@ -126,7 +128,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
         setMensaje({ tipo: 'exito', texto: 'Mapa de asientos guardado con éxito' });
         setEstructuraOriginal(JSON.parse(JSON.stringify(estructura)));
         setMapaRolesOriginal(JSON.parse(JSON.stringify(mapaRoles)));
-        emitirCambioSync('BUTACAS');
+        emitirCambioSincronizacion('BUTACAS');
         setTimeout(() => setMensaje(null), 3000);
       } else {
         throw new Error("Fallo al guardar");

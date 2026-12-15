@@ -1,7 +1,8 @@
-import { origenPortalGraduados } from '@/lib/graduate-origin'
+import { origenPortalGraduados } from '@/servidor/origen/origen-graduados'
 import React, { useState, useEffect } from 'react'
 import { flushSync } from 'react-dom'
-import { obtenerGraduadoPorId, obtenerInvitadosDeEgresado } from '@/servicios/api'
+import { obtenerGraduadoPorId } from '@/cliente/api/graduados'
+import { obtenerInvitadosDeEgresado } from '@/cliente/api/invitados'
 import Image from 'next/image'
 import { QRCodeSVG } from 'qrcode.react'
 import {

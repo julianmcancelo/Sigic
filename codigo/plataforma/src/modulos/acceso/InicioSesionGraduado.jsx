@@ -4,7 +4,7 @@
  * Versión actualizada con terminología "Graduado" en lugar de "Egresado".
  */
 import { useState, useEffect } from 'react'
-import { solicitarOTP, verificarOTP } from '@/servicios/api'
+import { solicitarOTP, verificarOTP } from '@/cliente/api/graduados'
 import { DisenoAutenticacion } from '@/modulos/acceso/DisenoAutenticacion'
 import { ArrowRight, ArrowLeft, CheckCircle2, AlertCircle, ShieldCheck, X, Code2, Heart, Clock, Mail, IdCard, BookOpen } from 'lucide-react'
 

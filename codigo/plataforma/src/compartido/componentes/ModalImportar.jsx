@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { X, FileSpreadsheet, Upload, AlertCircle, CheckCircle2, ShieldAlert, Download, Trash2, Check } from 'lucide-react'
 import * as XLSX from 'xlsx'
-import { importarGraduadosMasivo } from '@/servicios/api'
+import { importarGraduadosMasivo } from '@/cliente/api/graduados'
 
 export function ModalImportar({ onCerrar, onCompletado, onActualizarPadron, graduadosExistentes = [] }) {
   const [archivo, setArchivo] = useState(null)

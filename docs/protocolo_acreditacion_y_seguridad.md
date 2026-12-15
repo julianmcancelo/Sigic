@@ -19,7 +19,7 @@ El sistema fue diseñado para operar con máxima tolerancia a fallos, compatibil
 
 ## 2. Formatos de Credencial QR Soportados
 
-El backend unifica la decodificación en src/lib/api-helpers.ts (parsearCodigoAcreditacion), permitiendo que el mismo punto de lectura procese:
+El backend unifica la decodificación en src/servidor/api/ayudantes.ts (interpretarCodigoAcreditacion), permitiendo que el mismo punto de lectura procese:
 
 | Formato / Origen | Ejemplo de Carga Útil | Mecanismo de Resolución |
 |---|---|---|

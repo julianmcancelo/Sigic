@@ -26,8 +26,8 @@ import {
   BookOpen,
   Sliders,
 } from 'lucide-react'
-import { BASE, cabeceras } from '@/servicios/api'
-import { puedeAccederVista } from '@/lib/permisos'
+import { BASE_API, cabeceras } from '@/cliente/api/base'
+import { puedeAccederVista } from '@/compartido/permisos'
 import { useModoOscuro } from '@/compartido/ganchos/useModoOscuro'
 
 function obtenerSaludo(hora) {
@@ -72,8 +72,8 @@ export function PanelInicioAdministrativo({
     let activo = true
     const cerQuery = ceremoniaActiva?.id ? `?ceremoniaId=${ceremoniaActiva.id}` : ''
     Promise.all([
-      fetch(`${BASE}/stats${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch(`${BASE}/egresados${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+      fetch(`${BASE_API}/stats${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`${BASE_API}/egresados${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ]).then(([st, gr]) => {
       if (!activo) return
       if (st) setStatsLocal(st)

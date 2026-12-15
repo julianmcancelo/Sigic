@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { obtenerOrigenPublico, obtenerOrigenGraduados } from '@/lib/public-origin';
-import { cambiarAccesoUsuario } from '@/lib/usuarios-seguridad';
-import { query, pool } from '@/lib/db';
-import { firmar } from '@/lib/tokens';
-import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_OPERACION, ROLES_LECTURA } from '@/lib/auth-middleware';
-import * as GestorOTP from '@/lib/otp';
-import { enviarCorreo, generarPdfCredencial, generarPlantillaCierreInscripcion, generarPlantillaCredencialCeremonia, generarPlantillaInvitacion, generarPlantillaInvitacionEquipo, generarPlantillaOTP } from '@/lib/email';
+import { obtenerOrigenPublico, obtenerOrigenGraduados } from '@/servidor/origen/origen-publico';
+import { cambiarAccesoUsuario } from '@/servidor/autenticacion/acceso-usuarios';
+import { consultar, pool } from '@/servidor/base-datos/conexion';
+import { firmar } from '@/servidor/autenticacion/tokens';
+import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_OPERACION, ROLES_LECTURA } from '@/servidor/autenticacion/verificar-sesion';
+import * as GestorOTP from '@/servidor/autenticacion/otp';
+import { enviarCorreo, generarPdfCredencial, generarPlantillaCierreInscripcion, generarPlantillaCredencialCeremonia, generarPlantillaInvitacion, generarPlantillaInvitacionEquipo, generarPlantillaOTP } from '@/servidor/correo/correo';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import os from 'os';
-import { inicializarBaseDatos } from '@/lib/schema';
-import { generarPaseGoogleWallet } from '@/lib/google-wallet';
-import { obtenerCache, guardarCache, invalidarCache } from '@/lib/cache';
-import { registrarAuditoria, verificarIntegridadCadenaAuditoria } from '@/lib/auditoria';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
+import { generarPaseGoogleWallet } from '@/servidor/billetera/billetera-google';
+import { obtenerCache, guardarCache, invalidarCache } from '@/servidor/base-datos/cache-memoria';
+import { registrarAuditoria, verificarIntegridadCadenaAuditoria } from '@/servidor/auditoria/auditoria';
 import {
   obtenerEstadoLicenciaActual,
   verificarSerialLicencia,
@@ -26,7 +26,7 @@ import {
   asegurarTablasSeguridadLicencia,
   TOKEN_NFC_MAESTRO_FIRMADO,
   CLAVE_PUBLICA_ED25519_PEM,
-} from '@/lib/seguridad-licencia';
+} from '@/servidor/seguridad/licencia';
 
 import {
   RONDAS_BCRYPT,
@@ -34,19 +34,19 @@ import {
   ROLES_VALIDOS,
   prepararIdentificadorGraduado,
   ocultarCorreo,
-  corsHeaders,
-  verificarRateLimit,
+  cabecerasCors,
+  verificarLimiteIntentos,
   esAutorizadoPersonalOEgresado,
   esPersonalValido,
   registrarAuditoriaOTP,
-  parsearCodigoAcreditacion
-} from '@/lib/api-helpers';
+  interpretarCodigoAcreditacion
+} from '@/servidor/api/ayudantes';
 
 let inicializacionPromise: Promise<void> | null = null;
 
 async function inicializarTablasAdicionales() {
   try {
-    await query(`
+    await consultar(`
       INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
       VALUES (
         'mostrar_presentacion_inicial',
@@ -56,14 +56,14 @@ async function inicializarTablasAdicionales() {
       )
       ON CONFLICT (clave) DO NOTHING
     `);
-    await query(`
+    await consultar(`
       CREATE TABLE IF NOT EXISTS ceremonias_usuarios_autorizados (
         ceremonia_id VARCHAR(50) NOT NULL,
         usuario_id VARCHAR(50) NOT NULL,
         PRIMARY KEY (ceremonia_id, usuario_id)
       )
     `);
-    await query(`
+    await consultar(`
       CREATE TABLE IF NOT EXISTS auditoria_sistema (
         id VARCHAR(50) PRIMARY KEY,
         usuario_id VARCHAR(100),
@@ -77,9 +77,9 @@ async function inicializarTablasAdicionales() {
         creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       )
     `);
-    await query('CREATE INDEX IF NOT EXISTS idx_auditoria_entidad_creado ON auditoria_sistema (entidad, creado_en DESC)');
-    await query('CREATE INDEX IF NOT EXISTS idx_auditoria_usuario ON auditoria_sistema (usuario_id, creado_en DESC)');
-    await query(`
+    await consultar('CREATE INDEX IF NOT EXISTS idx_auditoria_entidad_creado ON auditoria_sistema (entidad, creado_en DESC)');
+    await consultar('CREATE INDEX IF NOT EXISTS idx_auditoria_usuario ON auditoria_sistema (usuario_id, creado_en DESC)');
+    await consultar(`
       CREATE TABLE IF NOT EXISTS dispositivos_moviles (
         dispositivo_id VARCHAR(100) PRIMARY KEY,
         usuario_id VARCHAR(100) NOT NULL,
@@ -99,8 +99,8 @@ async function inicializarTablasAdicionales() {
         sesion_activa SMALLINT DEFAULT 1
       )
     `);
-    await query('CREATE INDEX IF NOT EXISTS dispositivos_moviles_usuario_idx ON dispositivos_moviles (usuario_id)');
-    await query(`
+    await consultar('CREATE INDEX IF NOT EXISTS dispositivos_moviles_usuario_idx ON dispositivos_moviles (usuario_id)');
+    await consultar(`
       CREATE UNIQUE INDEX IF NOT EXISTS egresados_inscripcion_ceremonia_key
       ON egresados (
         ceremonia_id,
@@ -109,29 +109,29 @@ async function inicializarTablasAdicionales() {
         COALESCE(anio_inscripcion, 0)
       )
     `);
-    await query('ALTER TABLE otp_historial ALTER COLUMN otp_hash TYPE VARCHAR(64)');
-    await query('ALTER TABLE otp_historial ALTER COLUMN resultado TYPE VARCHAR(32)');
-    await query('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS entregador_asiento_id VARCHAR(100)');
-    await query('ALTER TABLE entregadores ADD COLUMN IF NOT EXISTS asiento_id VARCHAR(100)');
-    await query("ALTER TABLE egresados ADD COLUMN IF NOT EXISTS formula_juramento VARCHAR(50) DEFAULT 'PATRIA'");
-    await query('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS comentarios VARCHAR(500)');
-    await query('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS diploma_entregado BOOLEAN DEFAULT FALSE');
-    await query('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS menciones VARCHAR(200)');
-    await query('ALTER TABLE invitados ADD COLUMN IF NOT EXISTS menor_en_brazos BOOLEAN DEFAULT FALSE');
-    await query('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_limite_confirmacion TIMESTAMP');
-    await query('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_limite_respuesta TIMESTAMP');
-    await query('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_limite_grupo TIMESTAMP');
-    await query('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_cierre_butacas TIMESTAMP');
+    await consultar('ALTER TABLE otp_historial ALTER COLUMN otp_hash TYPE VARCHAR(64)');
+    await consultar('ALTER TABLE otp_historial ALTER COLUMN resultado TYPE VARCHAR(32)');
+    await consultar('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS entregador_asiento_id VARCHAR(100)');
+    await consultar('ALTER TABLE entregadores ADD COLUMN IF NOT EXISTS asiento_id VARCHAR(100)');
+    await consultar("ALTER TABLE egresados ADD COLUMN IF NOT EXISTS formula_juramento VARCHAR(50) DEFAULT 'PATRIA'");
+    await consultar('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS comentarios VARCHAR(500)');
+    await consultar('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS diploma_entregado BOOLEAN DEFAULT FALSE');
+    await consultar('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS menciones VARCHAR(200)');
+    await consultar('ALTER TABLE invitados ADD COLUMN IF NOT EXISTS menor_en_brazos BOOLEAN DEFAULT FALSE');
+    await consultar('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_limite_confirmacion TIMESTAMP');
+    await consultar('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_limite_respuesta TIMESTAMP');
+    await consultar('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_limite_grupo TIMESTAMP');
+    await consultar('ALTER TABLE ceremonias ADD COLUMN IF NOT EXISTS fecha_cierre_butacas TIMESTAMP');
 
     // Índices compuestos de alto rendimiento para consultas concurrentes
-    await query('CREATE INDEX IF NOT EXISTS idx_egresados_ceremonia_estado ON egresados (ceremonia_id, estado)');
-    await query('CREATE INDEX IF NOT EXISTS idx_invitados_egresado_id ON invitados (egresado_id)');
-    await query('CREATE INDEX IF NOT EXISTS idx_otp_historial_egresado ON otp_historial (egresado_id)');
-    await query('CREATE INDEX IF NOT EXISTS idx_entregadores_egresado ON entregadores (egresado_id)');
+    await consultar('CREATE INDEX IF NOT EXISTS idx_egresados_ceremonia_estado ON egresados (ceremonia_id, estado)');
+    await consultar('CREATE INDEX IF NOT EXISTS idx_invitados_egresado_id ON invitados (egresado_id)');
+    await consultar('CREATE INDEX IF NOT EXISTS idx_otp_historial_egresado ON otp_historial (egresado_id)');
+    await consultar('CREATE INDEX IF NOT EXISTS idx_entregadores_egresado ON entregadores (egresado_id)');
 
     // Asignar cualquier egresado huérfano (sin ceremonia_id) a la primera ceremonia activa
     // sólo si nunca tuvo ceremonia asignada (evita reasignar alumnos de otras ceremonias)
-    await query(`
+    await consultar(`
       UPDATE egresados
       SET ceremonia_id = (SELECT id FROM ceremonias WHERE activa = 1 ORDER BY fecha DESC, id DESC LIMIT 1)
       WHERE ceremonia_id IS NULL AND EXISTS (SELECT 1 FROM ceremonias WHERE activa = 1)
@@ -156,7 +156,7 @@ async function asegurarInicializacion() {
 
 
 async function despacharCredencialEgresado(graduadoId: string, req: NextRequest) {
-  const datos = await query(
+  const datos = await consultar(
     `SELECT e.*, 
             COALESCE(c.nombre, (SELECT nombre FROM ceremonias WHERE activa = 1 LIMIT 1), 'Ceremonia de Colación') AS ceremonia_nombre,
             COALESCE(c.fecha, (SELECT fecha FROM ceremonias WHERE activa = 1 LIMIT 1), '2026-08-27') AS ceremonia_fecha,
@@ -172,7 +172,7 @@ async function despacharCredencialEgresado(graduadoId: string, req: NextRequest)
   const acceso = `${hostBase}/?token=${graduado.token}`;
 
   // Consultar invitados con subconsulta para detectar padrinos
-  const invitadosRes = await query(
+  const invitadosRes = await consultar(
     `SELECT i.id, i.nombre, i.asiento_id, i.relacion,
             EXISTS (
               SELECT 1 FROM entregadores ent 
@@ -193,7 +193,7 @@ async function despacharCredencialEgresado(graduadoId: string, req: NextRequest)
   );
 
   // Consultar padrinos docentes en la tabla entregadores
-  const docentesRes = await query(
+  const docentesRes = await consultar(
     `SELECT ent.nombre as entregador_nombre, p.nombre as profesor_nombre
      FROM entregadores ent
      LEFT JOIN profesores p ON ent.profesor_id = p.id
@@ -272,7 +272,7 @@ async function despacharCredencialEgresado(graduadoId: string, req: NextRequest)
     [{ filename: `Credencial-SiGIC-${graduado.token}.pdf`, content: pdf, contentType: 'application/pdf' }]
   );
 
-  const actualizado = await query(
+  const actualizado = await consultar(
     `UPDATE egresados SET credencial_enviada_en = CURRENT_TIMESTAMP,
       credencial_envios_count = COALESCE(credencial_envios_count, 0) + 1,
       google_wallet_object_id = COALESCE($2, google_wallet_object_id),
@@ -296,7 +296,7 @@ async function despacharCredencialEgresado(graduadoId: string, req: NextRequest)
 // Tauri y los navegadores externos requieren responder el preflight antes de
 // realizar solicitudes autenticadas a la API.
 export async function OPTIONS(req: NextRequest) {
-  return new NextResponse(null, { status: 204, headers: corsHeaders(req) });
+  return new NextResponse(null, { status: 204, headers: cabecerasCors(req) });
 }
 
 // MAIN HANDLER FOR GET REQUESTS
@@ -304,7 +304,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string[] }> }
 ) {
-  const headers = corsHeaders(req);
+  const headers = cabecerasCors(req);
   try {
     await asegurarInicializacion();
   } catch (error: any) {
@@ -431,13 +431,13 @@ export async function GET(
       const cached = obtenerCache('setup:status');
       if (cached) return NextResponse.json(cached, { headers });
 
-      const usuarios = await query('SELECT COUNT(*)::int AS total FROM usuarios_sistema');
-      const ceremonias = await query('SELECT COUNT(*)::int AS total FROM ceremonias');
-      const egresados = await query('SELECT COUNT(*)::int AS total FROM egresados');
-      const invitados = await query('SELECT COUNT(*)::int AS total FROM invitados');
+      const usuarios = await consultar('SELECT COUNT(*)::int AS total FROM usuarios_sistema');
+      const ceremonias = await consultar('SELECT COUNT(*)::int AS total FROM ceremonias');
+      const egresados = await consultar('SELECT COUNT(*)::int AS total FROM egresados');
+      const invitados = await consultar('SELECT COUNT(*)::int AS total FROM invitados');
 
       const totalUsuarios = usuarios.rows[0]?.total ?? 0;
-      const flagSetup = await query(
+      const flagSetup = await consultar(
         "SELECT valor FROM configuracion_sistema WHERE clave = 'setup_inicial_completado' LIMIT 1"
       );
       const setupCompleto = flagSetup.rows[0]?.valor === '1';
@@ -465,12 +465,12 @@ export async function GET(
         return NextResponse.json({ error: 'No autorizado. Solo personal administrativo puede exportar la base de datos.' }, { status: 403, headers });
       }
 
-      const egresados = await query('SELECT * FROM egresados').catch(() => ({ rows: [] }));
-      const invitados = await query('SELECT * FROM invitados').catch(() => ({ rows: [] }));
-      const ceremonias = await query('SELECT * FROM ceremonias').catch(() => ({ rows: [] }));
-      const profesores = await query('SELECT * FROM profesores').catch(() => ({ rows: [] }));
-      const entregadores = await query('SELECT * FROM entregadores').catch(() => ({ rows: [] }));
-      const configuracion = await query('SELECT * FROM configuracion_sistema').catch(() => ({ rows: [] }));
+      const egresados = await consultar('SELECT * FROM egresados').catch(() => ({ rows: [] }));
+      const invitados = await consultar('SELECT * FROM invitados').catch(() => ({ rows: [] }));
+      const ceremonias = await consultar('SELECT * FROM ceremonias').catch(() => ({ rows: [] }));
+      const profesores = await consultar('SELECT * FROM profesores').catch(() => ({ rows: [] }));
+      const entregadores = await consultar('SELECT * FROM entregadores').catch(() => ({ rows: [] }));
+      const configuracion = await consultar('SELECT * FROM configuracion_sistema').catch(() => ({ rows: [] }));
 
       return NextResponse.json({
         exportadoEn: new Date().toISOString(),
@@ -491,7 +491,7 @@ export async function GET(
       const auth = await obtenerUsuarioAutenticado(req, ROLES_LECTURA);
       if (!auth.valido) return NextResponse.json({ error: auth.error }, { status: auth.statusCode, headers });
 
-      const ceremoniaRes = await query('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE activa = 1 LIMIT 1');
+      const ceremoniaRes = await consultar('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE activa = 1 LIMIT 1');
       if (ceremoniaRes.rowCount === 0) {
         return NextResponse.json({
           ceremonia: null, totalEgresados: 0, egresadosConfirmados: 0, egresadosPendientes: 0,
@@ -503,14 +503,14 @@ export async function GET(
       const ceremonia = ceremoniaRes.rows[0];
       const ceremoniaId = ceremonia.id;
 
-      const egresadosCount = await query(`
+      const egresadosCount = await consultar(`
         SELECT
           COUNT(*) as total,
           COUNT(*) FILTER (WHERE estado = 'ACEPTADO') as confirmados,
           COUNT(*) FILTER (WHERE estado IS NULL OR estado <> 'ACEPTADO') as pendientes
         FROM egresados WHERE ceremonia_id = $1
       `, [ceremoniaId]);
-      const invitadosStats = await query(`
+      const invitadosStats = await consultar(`
         SELECT 
           COUNT(*) as total,
           COUNT(*) FILTER (WHERE i.presente IS TRUE) as presentes
@@ -526,14 +526,14 @@ export async function GET(
       const presentes = parseInt(invitadosStats.rows[0].presentes || '0');
       const ausentes = totalInvitados - presentes;
       const porcentajeAsistencia = totalInvitados > 0 ? Math.round((presentes / totalInvitados) * 100) : 0;
-      const gruposRes = await query(`
+      const gruposRes = await consultar(`
         SELECT COUNT(DISTINCT e.id) as total
         FROM egresados e
         JOIN invitados i ON i.egresado_id = e.id
         WHERE e.ceremonia_id = $1 AND i.presente IS TRUE
       `, [ceremoniaId]);
       const gruposConIngreso = parseInt(gruposRes.rows[0].total || '0');
-      const ingresosPorHoraRes = await query(`
+      const ingresosPorHoraRes = await consultar(`
         SELECT EXTRACT(HOUR FROM i.fecha_presente)::int AS hora, COUNT(*)::int AS total
         FROM invitados i
         JOIN egresados e ON i.egresado_id = e.id
@@ -545,7 +545,7 @@ export async function GET(
         hora,
         total: ingresosPorHoraRes.rows.find((fila: any) => Number(fila.hora) === hora)?.total || 0,
       }));
-      const relacionesRes = await query(`
+      const relacionesRes = await consultar(`
         SELECT COALESCE(NULLIF(i.relacion, ''), 'Acompañante') AS relacion, COUNT(*)::int AS total
         FROM invitados i
         JOIN egresados e ON i.egresado_id = e.id
@@ -554,7 +554,7 @@ export async function GET(
         ORDER BY total DESC, relacion ASC
         LIMIT 4
       `, [ceremoniaId]);
-      const proximaCeremoniaRes = await query(`
+      const proximaCeremoniaRes = await consultar(`
         SELECT id, nombre, fecha, lugar
         FROM ceremonias
         WHERE id <> $1
@@ -571,7 +571,7 @@ export async function GET(
         ORDER BY i.fecha_presente DESC
         LIMIT 5
       `;
-      const ingresosRes = await query(ingresosQuery, [ceremoniaId]);
+      const ingresosRes = await consultar(ingresosQuery, [ceremoniaId]);
       
       const ultimosIngresos = ingresosRes.rows.map((inv: any) => ({
         id: inv.id,
@@ -611,7 +611,7 @@ export async function GET(
       const cached = obtenerCache('configuracion:global');
       if (cached) return NextResponse.json(cached, { headers });
 
-      const resGlobal = await query(
+      const resGlobal = await consultar(
         'SELECT clave, valor, descripcion, actualizado_en FROM configuracion_sistema ORDER BY clave'
       );
 
@@ -624,7 +624,7 @@ export async function GET(
         };
       });
 
-      const resActiva = await query('SELECT * FROM ceremonias WHERE activa = 1 LIMIT 1');
+      const resActiva = await consultar('SELECT * FROM ceremonias WHERE activa = 1 LIMIT 1');
       if (resActiva.rowCount && resActiva.rowCount > 0) {
         const c = resActiva.rows[0];
         ajustes['nombre_evento'] = { valor: c.nombre, descripcion: 'Nombre de la ceremonia actual' };
@@ -644,7 +644,7 @@ export async function GET(
       const cached = obtenerCache(cacheKey);
       if (cached) return NextResponse.json(cached, { headers });
 
-      const result = await query(
+      const result = await consultar(
         'SELECT * FROM configuracion_anfiteatro WHERE ceremonia_id = $1 ORDER BY actualizado_en DESC LIMIT 1',
         [ceremoniaId]
       );
@@ -688,10 +688,10 @@ export async function GET(
       const cached = obtenerCache('anfiteatro:config:activa');
       if (cached) return NextResponse.json(cached, { headers });
 
-      const ceremoniaActiva = await query('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
+      const ceremoniaActiva = await consultar('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
       const ceremoniaId = ceremoniaActiva.rows[0]?.id;
       if (!ceremoniaId) return NextResponse.json({ error: 'No hay una ceremonia activa' }, { status: 404, headers });
-      const result = await query(
+      const result = await consultar(
         'SELECT estructura, mapa_roles FROM configuracion_anfiteatro WHERE ceremonia_id = $1 ORDER BY actualizado_en DESC LIMIT 1',
         [ceremoniaId]
       );
@@ -742,7 +742,7 @@ export async function GET(
       const usuario = auth.datos!;
       const esGestion = Boolean(usuario.rol && ROLES_GESTION.includes(usuario.rol));
       if (esGestion) {
-        const result = await query(`
+        const result = await consultar(`
           SELECT c.*, TRUE AS autorizado
           FROM ceremonias c
           ORDER BY c.activa DESC, c.fecha DESC
@@ -750,7 +750,7 @@ export async function GET(
         return NextResponse.json(result.rows, { headers });
       }
 
-      const result = await query(`
+      const result = await consultar(`
             SELECT c.*, TRUE AS autorizado
             FROM ceremonias c
             INNER JOIN ceremonias_usuarios_autorizados cua ON cua.ceremonia_id = c.id
@@ -762,7 +762,7 @@ export async function GET(
     }
 
     if (path === 'ceremonias') {
-      const result = await query(`
+      const result = await consultar(`
         SELECT c.*,
           COUNT(DISTINCT e.id)::int AS total_egresados,
           COUNT(DISTINCT e.id) FILTER (WHERE e.invitacion_enviada)::int AS invitaciones_enviadas,
@@ -786,7 +786,7 @@ export async function GET(
       const cached = obtenerCache('ceremonias:activa');
       if (cached) return NextResponse.json(cached, { headers });
 
-      const result = await query('SELECT * FROM ceremonias WHERE activa = 1 LIMIT 1');
+      const result = await consultar('SELECT * FROM ceremonias WHERE activa = 1 LIMIT 1');
       if (result.rows.length === 0) {
         return NextResponse.json(null, { status: 200, headers });
       }
@@ -799,7 +799,7 @@ export async function GET(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(
+      const result = await consultar(
         'SELECT usuario_id FROM ceremonias_usuarios_autorizados WHERE ceremonia_id = $1',
         [ceremoniaId]
       );
@@ -813,7 +813,7 @@ export async function GET(
       const cached = obtenerCache('profesores:activos');
       if (cached) return NextResponse.json(cached, { headers });
 
-      const result = await query(`
+      const result = await consultar(`
         SELECT p.*,
                COALESCE(
                  JSON_AGG(
@@ -843,7 +843,7 @@ export async function GET(
     // CARRERAS Y MATERIAS (GESTIÓN ACADÉMICA)
     // -------------------------------------------------------------
     if (path === 'carreras') {
-      const result = await query(`
+      const result = await consultar(`
         SELECT c.*,
           COUNT(DISTINCT m.id)::int AS total_materias,
           COUNT(DISTINCT e.id)::int AS total_graduados
@@ -870,7 +870,7 @@ export async function GET(
         params.push(carreraId);
       }
       sql += ` ORDER BY m.anio_cursada ASC, m.nombre ASC`;
-      const result = await query(sql, params);
+      const result = await consultar(sql, params);
       return NextResponse.json(result.rows, { headers });
     }
 
@@ -885,7 +885,7 @@ export async function GET(
       const busqueda = req.nextUrl?.searchParams?.get('q')?.trim() || '';
 
       if (req.nextUrl?.searchParams?.get('limpiar') === 'true') {
-        await query('TRUNCATE TABLE estudiantes_habilitados');
+        await consultar('TRUNCATE TABLE estudiantes_habilitados');
         return NextResponse.json({ ok: true, mensaje: 'Padrón de estudiantes limpiado correctamente' }, { headers });
       }
 
@@ -906,7 +906,7 @@ export async function GET(
       }
 
       sql += ' ORDER BY carrera_id ASC, nombre ASC ';
-      const result = await query(sql, params);
+      const result = await consultar(sql, params);
       return NextResponse.json(result.rows, { headers });
     }
 
@@ -918,7 +918,7 @@ export async function GET(
       const esAutorizado = await esAutorizadoPersonalOEgresado(req, graduadoId, ROLES_LECTURA);
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(
+      const result = await consultar(
         'SELECT * FROM entregadores WHERE egresado_id = $1 ORDER BY orden',
         [graduadoId]
       );
@@ -932,7 +932,7 @@ export async function GET(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(
+      const result = await consultar(
         `SELECT u.id, u.nombre, u.email, u.rol, u.activo, u.ultimo_login, u.creado_en,
                 COALESCE(array_agg(cua.ceremonia_id) FILTER (WHERE cua.ceremonia_id IS NOT NULL), '{}') AS "ceremoniasAutorizadas"
          FROM usuarios_sistema u
@@ -953,10 +953,10 @@ export async function GET(
       const cerIdParam = slug[2];
       let ceremonia: any = null;
       if (cerIdParam) {
-        const cRes = await query('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE id = $1', [cerIdParam]);
+        const cRes = await consultar('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE id = $1', [cerIdParam]);
         ceremonia = cRes.rows[0];
       } else {
-        const cRes = await query('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE activa = 1 LIMIT 1');
+        const cRes = await consultar('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE activa = 1 LIMIT 1');
         ceremonia = cRes.rows[0];
       }
 
@@ -964,14 +964,14 @@ export async function GET(
         return NextResponse.json({ error: 'No se encontró la ceremonia' }, { status: 404, headers });
       }
 
-      const egresadosRes = await query(`
+      const egresadosRes = await consultar(`
         SELECT id, nombre, dni, legajo, carrera, token, asiento_id, presente, fecha_presente, estado
         FROM egresados
         WHERE ceremonia_id = $1 AND estado = 'ACEPTADO'
         ORDER BY nombre ASC
       `, [ceremonia.id]);
 
-      const invitadosRes = await query(`
+      const invitadosRes = await consultar(`
         SELECT i.id, i.egresado_id, i.nombre, i.dni, i.asiento_id, i.presente, i.fecha_presente, i.menor_en_brazos
         FROM invitados i
         JOIN egresados e ON e.id = i.egresado_id
@@ -1047,7 +1047,7 @@ export async function GET(
 
       querySql += ` ORDER BY creado_en DESC LIMIT ${limite}`;
 
-      const resAudit = await query(querySql, paramsSql);
+      const resAudit = await consultar(querySql, paramsSql);
       return NextResponse.json(resAudit.rows, { headers });
     }
 
@@ -1055,7 +1055,7 @@ export async function GET(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(`
+      const result = await consultar(`
         SELECT
           d.dispositivo_id AS "dispositivoId",
           d.usuario_id AS "usuarioId",
@@ -1134,7 +1134,7 @@ export async function GET(
         }
       }
 
-      const result = await query('SELECT * FROM usuarios_sistema WHERE id = $1', [userId]);
+      const result = await consultar('SELECT * FROM usuarios_sistema WHERE id = $1', [userId]);
       const usuario = result.rows[0];
 
       const rolesPermitidos = ['PORTERIA', 'ADMINISTRATIVO', 'SUPER_ADMIN', 'ADMIN', 'SOPORTE', 'SEGURIDAD'];
@@ -1183,7 +1183,7 @@ export async function GET(
         WHERE ${condicionCeremonia}
         ORDER BY i.creado_en DESC
       `;
-      const result = await query(queryStr, ceremoniaId ? [ceremoniaId] : []);
+      const result = await consultar(queryStr, ceremoniaId ? [ceremoniaId] : []);
       return NextResponse.json(result.rows, { headers });
     }
 
@@ -1199,13 +1199,13 @@ export async function GET(
         codigoDecodificado = codigoRaw;
       }
 
-      const parsed = parsearCodigoAcreditacion(codigoDecodificado);
+      const parsed = interpretarCodigoAcreditacion(codigoDecodificado);
       const valor = parsed.codigoLimpio || codigoDecodificado;
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
       // 1. Si coincide con UUID de un invitado individual
       if (uuidRegex.test(valor)) {
-        const invRes = await query(`
+        const invRes = await consultar(`
           SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
                  e.asiento_id as "egresadoAsiento",
                  c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
@@ -1217,8 +1217,8 @@ export async function GET(
 
         if (invRes.rows.length > 0) {
           const inv = invRes.rows[0];
-          const egrRes = await query('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-          const invsRes = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
+          const egrRes = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
+          const invsRes = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
           return NextResponse.json({
             tipo: 'individual',
             datos: inv,
@@ -1232,7 +1232,7 @@ export async function GET(
       }
 
       // 2. Búsqueda de egresado por Token, ID (UUID), DNI, Legajo o Google Wallet
-      const egrRes = await query(`
+      const egrRes = await consultar(`
         SELECT e.*, c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva", c.fecha as "ceremoniaFecha", c.lugar as "ceremoniaLugar"
         FROM egresados e
         JOIN ceremonias c ON e.ceremonia_id = c.id
@@ -1248,7 +1248,7 @@ export async function GET(
 
       if (egrRes.rows.length > 0) {
         const egr = egrRes.rows[0];
-        const invs = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egr.id]);
+        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egr.id]);
         return NextResponse.json({
           tipo: 'grupo',
           egresado: egr,
@@ -1264,7 +1264,7 @@ export async function GET(
       }
 
       // 3. Buscar si el código o DNI pertenece a un invitado registrado
-      const invDniRes = await query(`
+      const invDniRes = await consultar(`
         SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
                c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
         FROM invitados i
@@ -1277,8 +1277,8 @@ export async function GET(
 
       if (invDniRes.rows.length > 0) {
         const inv = invDniRes.rows[0];
-        const egr = await query('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-        const invs = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
+        const egr = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
+        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
         return NextResponse.json({
           tipo: 'individual',
           datos: inv,
@@ -1298,7 +1298,7 @@ export async function GET(
       const esAutorizado = await esAutorizadoPersonalOEgresado(req, egresadoId, ROLES_LECTURA);
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(`
+      const result = await consultar(`
         SELECT i.*,
                EXISTS (
                  SELECT 1 FROM entregadores ent 
@@ -1326,7 +1326,7 @@ export async function GET(
       const isPersonal = await esPersonalValido(req, ROLES_LECTURA);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(`
+      const result = await consultar(`
         SELECT
           e.id,
           e.nombre,
@@ -1380,7 +1380,7 @@ export async function GET(
         : "(e.nombre ILIKE $1 OR e.legajo ILIKE $1 OR e.correo ILIKE $1)";
       const valor = esDni ? dni : `%${termino}%`;
 
-      const result = await query(`
+      const result = await consultar(`
         SELECT e.id, e.nombre, e.dni, e.legajo, e.correo, e.carrera, e.estado,
                e.estado_flujo, e.ceremonia_id, c.nombre AS ceremonia_nombre,
                c.fecha AS ceremonia_fecha, c.lugar AS ceremonia_lugar, c.activa AS ceremonia_activa
@@ -1403,7 +1403,7 @@ export async function GET(
         return NextResponse.json({ error: 'Ingresá un DNI válido' }, { status: 400, headers });
       }
 
-      const coincidencias = await query(`
+      const coincidencias = await consultar(`
         SELECT e.id, e.nombre, e.dni, e.correo, e.legajo, e.carrera,
                e.anio_inscripcion, e.promedio, e.estado,
                c.id AS ceremonia_id, c.nombre AS ceremonia_nombre,
@@ -1455,13 +1455,13 @@ export async function GET(
         WHERE ${condicionCeremonia}
         ORDER BY e.nombre
       `;
-      const result = await query(queryStr, (!esPadronGeneral && ceremoniaId) ? [ceremoniaId] : []);
+      const result = await consultar(queryStr, (!esPadronGeneral && ceremoniaId) ? [ceremoniaId] : []);
       return NextResponse.json(result.rows, { headers });
     }
 
     if (slug[0] === 'egresados' && slug[1] === 'token' && slug[2]) {
       const token = slug[2];
-      const result = await query(`
+      const result = await consultar(`
         SELECT e.*, c.nombre AS ceremonia_nombre, c.fecha AS ceremonia_fecha, c.lugar AS ceremonia_lugar, c.activa AS ceremonia_activa, c.max_invitados AS ceremonia_max_invitados
         FROM egresados e
         JOIN ceremonias c ON e.ceremonia_id = c.id
@@ -1491,7 +1491,7 @@ export async function GET(
       const esAutorizado = await esAutorizadoPersonalOEgresado(req, id, ROLES_LECTURA);
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(`
+      const result = await consultar(`
         SELECT e.*, c.nombre AS ceremonia_nombre, c.fecha AS ceremonia_fecha, c.lugar AS ceremonia_lugar, c.activa AS ceremonia_activa, c.max_invitados AS ceremonia_max_invitados
         FROM egresados e
         LEFT JOIN ceremonias c ON e.ceremonia_id = c.id
@@ -1545,13 +1545,13 @@ export async function GET(
 
       await asegurarTablasSeguridadLicencia();
       const cadena = await verificarIntegridadCadenaAuditoria();
-      const alertasRes = await query(
+      const alertasRes = await consultar(
         'SELECT id, tipo_alerta, dominio_detectado, ip_origen, agente_usuario, detalles, creado_en FROM alertas_seguridad_licencia ORDER BY creado_en DESC LIMIT 25'
       ).catch(() => ({ rows: [] }));
-      const llavesRes = await query(
+      const llavesRes = await consultar(
         'SELECT credencial_id, nombre_llave, propietario, transporte, usos_count, ultimo_uso, creado_en FROM llaves_seguridad_fido2 ORDER BY creado_en DESC'
       ).catch(() => ({ rows: [] }));
-      const gafetesRes = await query(
+      const gafetesRes = await consultar(
         'SELECT uid_llave, propietario, correo, rol, token_nfc, url_nfc, activo, dispositivos_vinculados, ultimo_dispositivo, ultimo_uso, expira_en, creado_en FROM gafetes_nfc_autorizados ORDER BY creado_en DESC'
       ).catch(() => ({ rows: [] }));
 
@@ -1568,7 +1568,7 @@ export async function GET(
     if (slug[0] === 'seguridad' && slug[1] === 'qr-nfc' && slug[2] === 'estado' && slug[3]) {
       await asegurarTablasSeguridadLicencia();
       const challengeId = String(slug[3]).trim();
-      const resDesafio = await query(
+      const resDesafio = await consultar(
         'SELECT challenge_id, estado, token_jwt, usuario_json, uid_llave, expira_en, autorizado_en FROM desafios_login_qr_nfc WHERE challenge_id = $1',
         [challengeId]
       ).catch(() => ({ rows: [] }));
@@ -1579,13 +1579,13 @@ export async function GET(
       }
 
       if (fila.estado === 'PENDIENTE' && new Date(fila.expira_en).getTime() < Date.now()) {
-        await query("UPDATE desafios_login_qr_nfc SET estado = 'EXPIRADO' WHERE challenge_id = $1", [challengeId]).catch(() => {});
+        await consultar("UPDATE desafios_login_qr_nfc SET estado = 'EXPIRADO' WHERE challenge_id = $1", [challengeId]).catch(() => {});
         return NextResponse.json({ ok: true, estado: 'EXPIRADO' }, { headers });
       }
 
       if ((fila.estado === 'AUTORIZADO' || fila.estado === 'CONSUMIDO') && fila.token_jwt) {
         if (fila.estado === 'AUTORIZADO') {
-          await query("UPDATE desafios_login_qr_nfc SET estado = 'CONSUMIDO' WHERE challenge_id = $1", [challengeId]).catch(() => {});
+          await consultar("UPDATE desafios_login_qr_nfc SET estado = 'CONSUMIDO' WHERE challenge_id = $1", [challengeId]).catch(() => {});
         }
         const resp = NextResponse.json({
           ok: true,
@@ -1627,7 +1627,7 @@ export async function POST(
 ) {
   await asegurarInicializacion();
   const { slug } = await params;
-  const headers = corsHeaders(req);
+  const headers = cabecerasCors(req);
   const path = slug.join('/');
   
   let body: any = {};
@@ -1793,13 +1793,13 @@ export async function POST(
         }, { status: 403, headers });
       }
 
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('licencia_serial_ed25519', $1, 'Certificado de licencia criptografica Ed25519', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = CURRENT_TIMESTAMP`,
         [serial]
       );
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('licencia_bloqueo_remoto', 'false', 'Bloqueo de seguridad activado por el autor', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = 'false', actualizado_en = CURRENT_TIMESTAMP`
@@ -1844,7 +1844,7 @@ export async function POST(
 
       // Verificar si el gafete fue revocado en la tabla gafetes_nfc_autorizados
       const uidLlave = verifNfc.datos?.uid_llave || 'NFC-KEY';
-      const checkGafete = await query(
+      const checkGafete = await consultar(
         'SELECT activo, expira_en FROM gafetes_nfc_autorizados WHERE uid_llave = $1',
         [uidLlave]
       ).catch(() => ({ rows: [] }));
@@ -1862,7 +1862,7 @@ export async function POST(
           );
         }
         const ua = (req.headers.get('user-agent') || 'Celular / Navegador').slice(0, 220);
-        await query(
+        await consultar(
           `UPDATE gafetes_nfc_autorizados
            SET dispositivos_vinculados = dispositivos_vinculados + 1,
                ultimo_dispositivo = $1,
@@ -1873,7 +1873,7 @@ export async function POST(
       }
 
       const accionDeseada = body.bloquear === true ? 'true' : 'false';
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('licencia_bloqueo_remoto', $1, 'Bloqueo de seguridad activado por el autor', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = CURRENT_TIMESTAMP`,
@@ -1888,13 +1888,13 @@ export async function POST(
         const rolTarget = (verifNfc.datos?.rol || 'SUPER_ADMIN').toUpperCase().trim();
         const rolDb = rolTarget === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
         const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
-        await query(
+        await consultar(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
            ON CONFLICT (email) DO UPDATE SET activo = 1, nombre = EXCLUDED.nombre, ultimo_login = CURRENT_TIMESTAMP`,
           [nombreTarget, correoTarget, hashAuto, rolDb]
         ).catch(() => {});
-        const userRes = await query(
+        const userRes = await consultar(
           `SELECT id, nombre, email, rol, session_version
            FROM usuarios_sistema
            WHERE (LOWER(email) = $1 OR ($1 IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') AND LOWER(email) IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))
@@ -2006,7 +2006,7 @@ export async function POST(
 
       const rolDb = rol === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
       const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
-      await query(
+      await consultar(
         `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
          VALUES ($1, $2, $3, $4, 1)
          ON CONFLICT (email) DO UPDATE SET activo = 1, nombre = EXCLUDED.nombre`,
@@ -2022,7 +2022,7 @@ export async function POST(
         origenUrl,
       });
 
-      await query(
+      await consultar(
         `INSERT INTO gafetes_nfc_autorizados
           (uid_llave, propietario, correo, rol, token_nfc, url_nfc, activo, dispositivos_vinculados, expira_en)
          VALUES ($1, $2, $3, $4, $5, $6, TRUE, 0, $7)
@@ -2077,7 +2077,7 @@ export async function POST(
       }
       const uidLlave = String(body.uidLlave || '').trim();
       const activo = Boolean(body.activo);
-      await query('UPDATE gafetes_nfc_autorizados SET activo = $1 WHERE uid_llave = $2', [activo, uidLlave]);
+      await consultar('UPDATE gafetes_nfc_autorizados SET activo = $1 WHERE uid_llave = $2', [activo, uidLlave]);
       return NextResponse.json({
         ok: true,
         mensaje: activo ? 'Gafete NFC reactivado.' : 'Gafete NFC revocado.',
@@ -2086,14 +2086,14 @@ export async function POST(
 
     if (path === 'seguridad/qr-nfc/crear-desafio') {
       await asegurarTablasSeguridadLicencia();
-      await query("DELETE FROM desafios_login_qr_nfc WHERE expira_en < CURRENT_TIMESTAMP - INTERVAL '1 hour'").catch(() => {});
+      await consultar("DELETE FROM desafios_login_qr_nfc WHERE expira_en < CURRENT_TIMESTAMP - INTERVAL '1 hour'").catch(() => {});
       const challengeId = `SES-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
       const hostHeader = req.headers.get('x-forwarded-host') || req.headers.get('host') || 'localhost:3000';
       const proto = req.headers.get('x-forwarded-proto') || (hostHeader.includes('sigic.com.ar') ? 'https' : 'http');
       const origenUrl = String(body.origenUrl || `${proto}://${hostHeader}`).replace(/\/+$/, '');
       const ipPc = (req.headers.get('x-forwarded-for') || 'local').slice(0, 110);
 
-      await query(
+      await consultar(
         `INSERT INTO desafios_login_qr_nfc (challenge_id, estado, ip_pc, expira_en)
          VALUES ($1, 'PENDIENTE', $2, CURRENT_TIMESTAMP + INTERVAL '5 minutes')`,
         [challengeId, ipPc]
@@ -2120,7 +2120,7 @@ export async function POST(
         return NextResponse.json({ ok: false, error: 'Codigo de sesion QR requerido.' }, { status: 400, headers });
       }
 
-      const resDesafio = await query(
+      const resDesafio = await consultar(
         'SELECT challenge_id, estado, expira_en FROM desafios_login_qr_nfc WHERE challenge_id = $1',
         [challengeId]
       );
@@ -2143,7 +2143,7 @@ export async function POST(
           return NextResponse.json({ ok: false, error: verifNfc.motivo || 'Tag NFC invalido.' }, { status: 403, headers });
         }
         uidLlaveUsada = verifNfc.datos?.uid_llave || 'NFC-MASTER-JC-01';
-        const gafeteDb = await query('SELECT activo, expira_en FROM gafetes_nfc_autorizados WHERE uid_llave = $1', [uidLlaveUsada]);
+        const gafeteDb = await consultar('SELECT activo, expira_en FROM gafetes_nfc_autorizados WHERE uid_llave = $1', [uidLlaveUsada]);
         if (gafeteDb.rows.length > 0) {
           if (!gafeteDb.rows[0].activo) {
             return NextResponse.json({ ok: false, error: 'Este Tag NFC fue revocado por el administrador.' }, { status: 403, headers });
@@ -2151,7 +2151,7 @@ export async function POST(
           if (gafeteDb.rows[0].expira_en && new Date(gafeteDb.rows[0].expira_en).getTime() < Date.now()) {
             return NextResponse.json({ ok: false, error: 'Este Tag NFC ha expirado.' }, { status: 403, headers });
           }
-          await query(
+          await consultar(
             'UPDATE gafetes_nfc_autorizados SET dispositivos_vinculados = dispositivos_vinculados + 1, ultimo_uso = CURRENT_TIMESTAMP WHERE uid_llave = $1',
             [uidLlaveUsada]
           );
@@ -2180,13 +2180,13 @@ export async function POST(
         }, { status: 403, headers });
       }
 
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('licencia_bloqueo_remoto', 'false', 'Desbloqueado por Login QR + NFC', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = 'false', actualizado_en = CURRENT_TIMESTAMP`
       );
 
-      let userRes = await query(
+      let userRes = await consultar(
         `SELECT id, nombre, email, rol, session_version
          FROM usuarios_sistema
          WHERE (LOWER(email) = LOWER($1) OR ($1 IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') AND LOWER(email) IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))
@@ -2198,19 +2198,19 @@ export async function POST(
       if (userRes.rows.length === 0) {
         const rolDb = rolAutorizado === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
         const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
-        await query(
+        await consultar(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
            ON CONFLICT (email) DO UPDATE SET activo = 1, nombre = EXCLUDED.nombre`,
           [nombreAutorizado, correoAutorizado, hashAuto, rolDb]
         ).catch(() => {});
-        userRes = await query(
+        userRes = await consultar(
           'SELECT id, nombre, email, rol, session_version FROM usuarios_sistema WHERE LOWER(email) = LOWER($1) LIMIT 1',
           [correoAutorizado]
         );
       }
       if (userRes.rows.length === 0) {
-        userRes = await query("SELECT id, nombre, email, rol, session_version FROM usuarios_sistema WHERE activo = 1 ORDER BY id ASC LIMIT 1");
+        userRes = await consultar("SELECT id, nombre, email, rol, session_version FROM usuarios_sistema WHERE activo = 1 ORDER BY id ASC LIMIT 1");
       }
 
       const u = userRes.rows[0] || {
@@ -2241,7 +2241,7 @@ export async function POST(
         autorizadoPorNfc: uidLlaveUsada,
       };
 
-      await query(
+      await consultar(
         `UPDATE desafios_login_qr_nfc
          SET estado = 'AUTORIZADO',
              token_jwt = $1,
@@ -2280,10 +2280,10 @@ export async function POST(
       } else if (tokenNfc && verificarTokenNFC(tokenNfc).valido) {
         metodoAutorizado = 'TARJETA_NFC_ED25519';
       } else if (credencialFidoId) {
-        const fidoRes = await query('SELECT credencial_id FROM llaves_seguridad_fido2 WHERE credencial_id = $1', [credencialFidoId]);
+        const fidoRes = await consultar('SELECT credencial_id FROM llaves_seguridad_fido2 WHERE credencial_id = $1', [credencialFidoId]);
         if (fidoRes.rows.length > 0) {
           metodoAutorizado = 'PASSKEY_FIDO2_WEBAUTHN';
-          await query('UPDATE llaves_seguridad_fido2 SET usos_count = usos_count + 1, ultimo_uso = CURRENT_TIMESTAMP WHERE credencial_id = $1', [credencialFidoId]);
+          await consultar('UPDATE llaves_seguridad_fido2 SET usos_count = usos_count + 1, ultimo_uso = CURRENT_TIMESTAMP WHERE credencial_id = $1', [credencialFidoId]);
         }
       } else {
         const auth = await obtenerUsuarioAutenticado(req, ROLES_GESTION);
@@ -2299,7 +2299,7 @@ export async function POST(
         }, { status: 403, headers });
       }
 
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('licencia_bloqueo_remoto', $1, 'Bloqueo de seguridad activado por el autor', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = CURRENT_TIMESTAMP`,
@@ -2343,7 +2343,7 @@ export async function POST(
         return NextResponse.json({ error: 'Identificador de credencial WebAuthn requerido.' }, { status: 400, headers });
       }
 
-      await query(
+      await consultar(
         `INSERT INTO llaves_seguridad_fido2 (credencial_id, nombre_llave, propietario, clave_publica, transporte, usos_count, ultimo_uso)
          VALUES ($1, $2, $3, $4, $5, 1, CURRENT_TIMESTAMP)
          ON CONFLICT (credencial_id) DO UPDATE SET
@@ -2377,14 +2377,14 @@ export async function POST(
       const webhookAlertas = String(body.webhookAlertas || '').trim().slice(0, 350);
 
       if (correoAlertas) {
-        await query(
+        await consultar(
           `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
            VALUES ('licencia_correo_alertas', $1, 'Correo del autor para alertas forenses', CURRENT_TIMESTAMP)
            ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = CURRENT_TIMESTAMP`,
           [correoAlertas]
         );
       }
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('licencia_webhook_alertas', $1, 'Webhook SIEM/Telegram/Discord para alertas de licencia', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = EXCLUDED.valor, actualizado_en = CURRENT_TIMESTAMP`,
@@ -2413,7 +2413,7 @@ export async function POST(
       const ip = limpiar(req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip'), 120);
       const agente = limpiar(req.headers.get('user-agent'), 300);
 
-      await query(`
+      await consultar(`
         INSERT INTO dispositivos_moviles (
           dispositivo_id, usuario_id, marca, fabricante, modelo, nombre_dispositivo,
           sistema, version_sistema, tipo_dispositivo, version_app, es_dispositivo_real,
@@ -2459,14 +2459,14 @@ export async function POST(
         const fechaValida = timestamp || new Date().toISOString();
 
         if (acreditarEgresado && egresadoId) {
-          await query(
+          await consultar(
             'UPDATE egresados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, $1) WHERE id = $2',
             [fechaValida, egresadoId]
           );
         }
 
         if (Array.isArray(invitadoIds) && invitadoIds.length > 0) {
-          await query(
+          await consultar(
             'UPDATE invitados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, $1) WHERE id = ANY($2::text[])',
             [fechaValida, invitadoIds]
           );
@@ -2496,7 +2496,7 @@ export async function POST(
         return NextResponse.json({ error: auth.error || 'No autorizado' }, { status: auth.statusCode || 403, headers });
       }
       const dispositivoId = String(body.dispositivoId || '').trim().slice(0, 100);
-      await query(
+      await consultar(
         `UPDATE dispositivos_moviles
          SET sesion_activa = 0, ultimo_acceso = CURRENT_TIMESTAMP
          WHERE dispositivo_id = $1 AND usuario_id = $2`,
@@ -2514,13 +2514,13 @@ export async function POST(
         return NextResponse.json({ error: 'ID de dispositivo requerido' }, { status: 400, headers });
       }
 
-      await query(
+      await consultar(
         `UPDATE dispositivos_moviles
          SET sesion_activa = 0, ultimo_acceso = CURRENT_TIMESTAMP
          WHERE dispositivo_id = $1`,
         [dispositivoId]
       );
-      await query('UPDATE usuarios_sistema SET session_version = session_version + 1 WHERE id::text IN (SELECT usuario_id FROM dispositivos_moviles WHERE dispositivo_id = $1)', [dispositivoId]);
+      await consultar('UPDATE usuarios_sistema SET session_version = session_version + 1 WHERE id::text IN (SELECT usuario_id FROM dispositivos_moviles WHERE dispositivo_id = $1)', [dispositivoId]);
       return NextResponse.json({ ok: true, mensaje: 'Sesiones de la cuenta revocadas correctamente' }, { headers });
     }
 
@@ -2687,13 +2687,13 @@ export async function POST(
         'ceremonias',
       ];
       for (const t of tables) {
-        await query(`DELETE FROM ${t}`).catch((e) => {
+        await consultar(`DELETE FROM ${t}`).catch((e) => {
           console.error(`Error al limpiar tabla ${t}:`, e);
         });
       }
 
       // Reiniciar flag de setup_inicial_completado a '0'
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('setup_inicial_completado', '0', 'Indica si el asistente inicial ya fue completado', CURRENT_TIMESTAMP)
          ON CONFLICT (clave)
@@ -2733,7 +2733,7 @@ export async function POST(
 
       const { estructura, mapaRoles, usuarioId } = body;
       const modificadoPor = (typeof usuarioId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(usuarioId)) ? usuarioId : null;
-      await query(
+      await consultar(
         'INSERT INTO configuracion_anfiteatro (ceremonia_id, estructura, mapa_roles, modificado_por) VALUES ($1, $2, $3, $4)',
         [ceremoniaId, JSON.stringify(estructura), JSON.stringify(mapaRoles), modificadoPor]
       );
@@ -2768,10 +2768,10 @@ export async function POST(
         return NextResponse.json({ error: 'Formato de configuración inválido' }, { status: 400, headers });
       }
 
-      const ceremoniaActiva = await query('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
+      const ceremoniaActiva = await consultar('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
       const ceremoniaId = ceremoniaActiva.rows[0]?.id;
       if (!ceremoniaId) return NextResponse.json({ error: 'No hay una ceremonia activa' }, { status: 409, headers });
-      await query(
+      await consultar(
         'INSERT INTO configuracion_anfiteatro (ceremonia_id, estructura, mapa_roles, actualizado_en) VALUES ($1, $2, $3, CURRENT_TIMESTAMP)',
         [ceremoniaId, estructura, mapaRoles]
       );
@@ -2802,11 +2802,11 @@ export async function POST(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const ceremoniaRes = await query('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
+      const ceremoniaRes = await consultar('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
       const ceremoniaId = body?.ceremoniaId || ceremoniaRes.rows[0]?.id;
       if (!ceremoniaId) return NextResponse.json({ error: 'No hay ceremonia activa' }, { status: 400, headers });
 
-      const planoRes = await query(
+      const planoRes = await consultar(
         'SELECT estructura, mapa_roles FROM configuracion_anfiteatro WHERE ceremonia_id = $1 ORDER BY actualizado_en DESC LIMIT 1',
         [ceremoniaId]
       );
@@ -2822,7 +2822,7 @@ export async function POST(
 
       const estadosFiltro = incluirPendientes ? "('ACEPTADO', 'PENDIENTE', 'INVITADO')" : "('ACEPTADO')";
 
-      const egresadosRes = await query(
+      const egresadosRes = await consultar(
         `SELECT e.id, e.nombre, e.carrera, e.formula_juramento, e.estado,
                 (SELECT json_agg(json_build_object('id', i.id, 'nombre', i.nombre, 'discapacidad', i.discapacidad, 'menor_en_brazos', i.menor_en_brazos))
                  FROM invitados i WHERE i.egresado_id = e.id) as invitados
@@ -3017,7 +3017,7 @@ export async function POST(
       const limite = fecha_limite_confirmacion || fecha_limite_respuesta || null;
       const limiteSanitizado = (typeof limite === 'string' && limite.trim().length > 0) ? limite.trim() : null;
 
-      await query(
+      await consultar(
         'INSERT INTO ceremonias (id, nombre, fecha, lugar, max_invitados, max_entregadores, fecha_limite_confirmacion, activa) VALUES ($1, $2, $3, $4, $5, $6, $7, 0)',
         [
           id,
@@ -3141,14 +3141,14 @@ export async function POST(
         return NextResponse.json({ error: 'El nombre del profesor es obligatorio' }, { status: 400, headers });
       }
 
-      const result = await query(
+      const result = await consultar(
         'INSERT INTO profesores (nombre, dni, materia) VALUES ($1, $2, $3) RETURNING *',
         [nombre.trim(), dni ? dni.trim() : null, materia ? materia.trim() : null]
       );
       const nuevoProf = result.rows[0];
 
       if (Array.isArray(materias_ids) && materias_ids.length > 0) {
-        await query(
+        await consultar(
           'UPDATE materias SET profesor_titular_id = $1 WHERE id = ANY($2::text[])',
           [nuevoProf.id, materias_ids]
         );
@@ -3189,7 +3189,7 @@ export async function POST(
       }
 
       const duracion = parseInt(duracion_anios, 10) || 3;
-      const result = await query(
+      const result = await consultar(
         `INSERT INTO carreras (nombre, sigla, duracion_anios, activa)
          VALUES ($1, $2, $3, 1)
          ON CONFLICT (nombre) DO UPDATE SET sigla = EXCLUDED.sigla, duracion_anios = EXCLUDED.duracion_anios, activa = 1
@@ -3209,7 +3209,7 @@ export async function POST(
       }
 
       const anio = parseInt(anio_cursada, 10) || 1;
-      const result = await query(
+      const result = await consultar(
         `INSERT INTO materias (carrera_id, nombre, anio_cursada, profesor_titular_id, activa)
          VALUES ($1, $2, $3, $4, 1)
          ON CONFLICT (carrera_id, nombre) DO UPDATE SET anio_cursada = EXCLUDED.anio_cursada, profesor_titular_id = EXCLUDED.profesor_titular_id, activa = 1
@@ -3235,7 +3235,7 @@ export async function POST(
         return NextResponse.json({ error: 'El tipo debe ser PROFESOR o FAMILIAR' }, { status: 400, headers });
       }
 
-      const limiteRes = await query(
+      const limiteRes = await consultar(
         `SELECT c.max_entregadores 
          FROM ceremonias c 
          JOIN egresados e ON e.ceremonia_id = c.id 
@@ -3248,7 +3248,7 @@ export async function POST(
       }
 
       const maxEntregadores = limiteRes.rows[0].max_entregadores || 3;
-      const entregadoresRes = await query('SELECT id, orden, profesor_id, invitado_id FROM entregadores WHERE egresado_id = $1 ORDER BY orden ASC', [egresado_id]);
+      const entregadoresRes = await consultar('SELECT id, orden, profesor_id, invitado_id FROM entregadores WHERE egresado_id = $1 ORDER BY orden ASC', [egresado_id]);
       const entregadoresExistentes = entregadoresRes.rows;
 
       if (entregadoresExistentes.length >= maxEntregadores) {
@@ -3280,9 +3280,9 @@ export async function POST(
 
       try {
         // Eliminar cualquier colisión previa en ese slot de orden si existiese
-        await query('DELETE FROM entregadores WHERE egresado_id = $1 AND orden = $2', [egresado_id, ordenFinal]);
+        await consultar('DELETE FROM entregadores WHERE egresado_id = $1 AND orden = $2', [egresado_id, ordenFinal]);
 
-        const result = await query(
+        const result = await consultar(
           `INSERT INTO entregadores (egresado_id, tipo, profesor_id, invitado_id, nombre, orden) 
            VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
           [egresado_id, tipo, profId, invId, nombre.trim(), ordenFinal]
@@ -3341,7 +3341,7 @@ export async function POST(
         return NextResponse.json({ error: `La contraseña debe tener al menos ${LARGO_MINIMO_PASSWORD} caracteres` }, { status: 400, headers });
       }
 
-      const existe = await query('SELECT id FROM usuarios_sistema WHERE email = $1', [email.toLowerCase()]);
+      const existe = await consultar('SELECT id FROM usuarios_sistema WHERE email = $1', [email.toLowerCase()]);
       if (existe.rows.length > 0) {
         return NextResponse.json({ error: 'Ya existe un usuario con ese email' }, { status: 409, headers });
       }
@@ -3349,16 +3349,16 @@ export async function POST(
       const hash = await bcrypt.hash(claveFinal, RONDAS_BCRYPT);
       const id = crypto.randomUUID();
 
-      await query(
+      await consultar(
         `INSERT INTO usuarios_sistema (id, nombre, email, password_hash, rol, activo)
          VALUES ($1, $2, $3, $4, $5, 1)`,
         [id, nombre, email.toLowerCase(), hash, rolNormalizado]
       );
 
       if (rolNormalizado === 'PORTERIA') {
-        const activeCer = await query('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
+        const activeCer = await consultar('SELECT id FROM ceremonias WHERE activa = 1 LIMIT 1');
         if (activeCer.rows.length > 0) {
-          await query(
+          await consultar(
             'INSERT INTO ceremonias_usuarios_autorizados (ceremonia_id, usuario_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
             [activeCer.rows[0].id, id]
           );
@@ -3371,7 +3371,7 @@ export async function POST(
           const token = crypto.randomBytes(32).toString('hex');
           const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
           const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'desconocida').split(',')[0].trim();
-          await query(
+          await consultar(
             `INSERT INTO tokens_recuperacion_contrasena (usuario_id, token_hash, expira_en, solicitado_ip)
              VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '48 hours', $3)`,
             [id, tokenHash, ip]
@@ -3424,7 +3424,7 @@ export async function POST(
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const id = slug[1];
-      const userRes = await query<{ id: string; nombre: string; email: string; rol: string }>(
+      const userRes = await consultar<{ id: string; nombre: string; email: string; rol: string }>(
         'SELECT id, nombre, email, rol FROM usuarios_sistema WHERE id = $1',
         [id]
       );
@@ -3435,8 +3435,8 @@ export async function POST(
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
       const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'desconocida').split(',')[0].trim();
       
-      await query('DELETE FROM tokens_recuperacion_contrasena WHERE usuario_id = $1 OR expira_en < CURRENT_TIMESTAMP', [targetUser.id]);
-      await query(
+      await consultar('DELETE FROM tokens_recuperacion_contrasena WHERE usuario_id = $1 OR expira_en < CURRENT_TIMESTAMP', [targetUser.id]);
+      await consultar(
         `INSERT INTO tokens_recuperacion_contrasena (usuario_id, token_hash, expira_en, solicitado_ip)
          VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '48 hours', $3)`,
         [targetUser.id, tokenHash, ip]
@@ -3464,7 +3464,7 @@ export async function POST(
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const ceremoniaId = slug[1];
-      await query(
+      await consultar(
         `INSERT INTO ceremonias_usuarios_autorizados (ceremonia_id, usuario_id)
          SELECT $1, id FROM usuarios_sistema WHERE rol = 'PORTERIA' AND activo = 1
          ON CONFLICT (ceremonia_id, usuario_id) DO NOTHING`,
@@ -3478,7 +3478,7 @@ export async function POST(
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const ceremoniaId = slug[1];
-      await query(
+      await consultar(
         'DELETE FROM ceremonias_usuarios_autorizados WHERE ceremonia_id = $1',
         [ceremoniaId]
       );
@@ -3497,13 +3497,13 @@ export async function POST(
         return NextResponse.json({ error: 'Código de acreditación requerido' }, { status: 400, headers });
       }
 
-      const parsed = parsearCodigoAcreditacion(codigoRaw);
+      const parsed = interpretarCodigoAcreditacion(codigoRaw);
       const valor = parsed.codigoLimpio || codigoRaw;
       const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
       // 1. Si coincide con UUID de un invitado individual
       if (uuidRegex.test(valor)) {
-        const invRes = await query(`
+        const invRes = await consultar(`
           SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
                  e.asiento_id as "egresadoAsiento",
                  c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
@@ -3515,8 +3515,8 @@ export async function POST(
 
         if (invRes.rows.length > 0) {
           const inv = invRes.rows[0];
-          const egrRes = await query('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-          const invsRes = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
+          const egrRes = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
+          const invsRes = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
           return NextResponse.json({
             tipo: 'individual',
             datos: inv,
@@ -3530,7 +3530,7 @@ export async function POST(
       }
 
       // 2. Búsqueda de egresado por Token, ID (UUID), DNI, Legajo o Google Wallet
-      const egrRes = await query(`
+      const egrRes = await consultar(`
         SELECT e.*, c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva", c.fecha as "ceremoniaFecha", c.lugar as "ceremoniaLugar"
         FROM egresados e
         JOIN ceremonias c ON e.ceremonia_id = c.id
@@ -3546,7 +3546,7 @@ export async function POST(
 
       if (egrRes.rows.length > 0) {
         const egr = egrRes.rows[0];
-        const invs = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egr.id]);
+        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egr.id]);
         return NextResponse.json({
           tipo: 'grupo',
           egresado: egr,
@@ -3562,7 +3562,7 @@ export async function POST(
       }
 
       // 3. Buscar si el código o DNI pertenece a un invitado registrado
-      const invDniRes = await query(`
+      const invDniRes = await consultar(`
         SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
                c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
         FROM invitados i
@@ -3575,8 +3575,8 @@ export async function POST(
 
       if (invDniRes.rows.length > 0) {
         const inv = invDniRes.rows[0];
-        const egr = await query('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-        const invs = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
+        const egr = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
+        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
         return NextResponse.json({
           tipo: 'individual',
           datos: inv,
@@ -3714,13 +3714,13 @@ export async function POST(
 
       let ceremoniaIdFinal = ceremonia_id;
       if (ceremoniaIdFinal) {
-        const existeCer = await query('SELECT id FROM ceremonias WHERE id = $1 LIMIT 1', [ceremoniaIdFinal]);
+        const existeCer = await consultar('SELECT id FROM ceremonias WHERE id = $1 LIMIT 1', [ceremoniaIdFinal]);
         if (existeCer.rows.length === 0) {
           ceremoniaIdFinal = null;
         }
       }
       if (!ceremoniaIdFinal) {
-        const ceremoniaActiva = await query(
+        const ceremoniaActiva = await consultar(
           'SELECT id FROM ceremonias WHERE activa = 1 ORDER BY fecha DESC, id DESC LIMIT 1'
         );
         ceremoniaIdFinal = ceremoniaActiva.rows[0]?.id;
@@ -3732,7 +3732,7 @@ export async function POST(
       }
 
       const dniLimpio = String(dni).replace(/\D/g, '');
-      const identidadPrevia = await query(
+      const identidadPrevia = await consultar(
         `SELECT id, nombre, correo, carrera FROM egresados
          WHERE REGEXP_REPLACE(COALESCE(dni, ''), '[^0-9]', '', 'g') = $1
          ORDER BY id DESC LIMIT 1`,
@@ -3748,7 +3748,7 @@ export async function POST(
 
       // Una misma persona puede tener nuevas graduaciones. El duplicado sólo existe
       // dentro de la misma ceremonia, carrera y cohorte.
-      const existente = await query(
+      const existente = await consultar(
         `SELECT id FROM egresados
          WHERE ceremonia_id = $1
            AND UPPER(COALESCE(legajo,'')) = UPPER(COALESCE($2,''))
@@ -3760,7 +3760,7 @@ export async function POST(
         return NextResponse.json({ error: 'Esta inscripción ya existe para la misma ceremonia, carrera y año' }, { status: 409, headers });
       }
 
-      const identidadEnCeremonia = await query(
+      const identidadEnCeremonia = await consultar(
         `SELECT id FROM egresados
          WHERE ceremonia_id = $1
            AND REGEXP_REPLACE(COALESCE(dni, ''), '[^0-9]', '', 'g') = $2`,
@@ -3772,7 +3772,7 @@ export async function POST(
 
       // Validar que no se haya graduado ni registrado previamente en esa misma carrera
       if (carrera?.trim()) {
-        const graduacionPreviaEnCarrera = await query(
+        const graduacionPreviaEnCarrera = await consultar(
           `SELECT e.id, e.carrera, c.nombre as ceremonia_nombre
            FROM egresados e
            LEFT JOIN ceremonias c ON c.id = e.ceremonia_id
@@ -3798,7 +3798,7 @@ export async function POST(
       const correoPersonalLimpio = correo_personal ? String(correo_personal).trim().toLowerCase() : null;
       const telefonoLimpio = telefono ? String(telefono).trim() : null;
 
-      const result = await query(
+      const result = await consultar(
         `INSERT INTO egresados (
            nombre, legajo, dni, correo, correo_personal, telefono, token, ceremonia_id, carrera, anio_inscripcion, promedio,
            identidad_corrobada_en, estado, estado_flujo
@@ -3998,7 +3998,7 @@ export async function POST(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const graduadoRes = await query('SELECT * FROM egresados WHERE id = $1', [graduadoId]);
+      const graduadoRes = await consultar('SELECT * FROM egresados WHERE id = $1', [graduadoId]);
       const graduado = graduadoRes.rows[0];
       if (!graduado) return NextResponse.json({ error: 'Graduado no encontrado' }, { status: 404, headers });
       if (!graduado.correo) return NextResponse.json({ error: 'El graduado no tiene un correo configurado' }, { status: 400, headers });
@@ -4010,7 +4010,7 @@ export async function POST(
       const plantilla = generarPlantillaInvitacion(graduado.nombre, linkAcceso, hostBase);
       
       await enviarCorreo(graduado.correo, 'Invitación a Ceremonia de Colación - SiGIC', plantilla);
-      const actualizado = await query(
+      const actualizado = await consultar(
         `UPDATE egresados
          SET invitacion_enviada = TRUE,
              invitacion_ultimo_envio_en = CURRENT_TIMESTAMP,
@@ -4030,7 +4030,7 @@ export async function POST(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const actualizado = await query(
+      const actualizado = await consultar(
         `UPDATE egresados SET identidad_corrobada_en = CURRENT_TIMESTAMP
          WHERE id = $1
          RETURNING id, identidad_corrobada_en`,
@@ -4061,7 +4061,7 @@ export async function POST(
       const esAutorizado = await esAutorizadoPersonalOEgresado(req, id, ROLES_GESTION);
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const datos = await query(
+      const datos = await consultar(
         `SELECT e.*, 
                 COALESCE(c.nombre, (SELECT nombre FROM ceremonias WHERE activa = 1 LIMIT 1), 'Ceremonia de Colación') AS ceremonia_nombre,
                 COALESCE(c.fecha, (SELECT fecha FROM ceremonias WHERE activa = 1 LIMIT 1), '2026-08-27') AS ceremonia_fecha,
@@ -4089,7 +4089,7 @@ export async function POST(
         });
 
         if (paseGoogleWallet) {
-          await query(
+          await consultar(
             `UPDATE egresados SET google_wallet_object_id = COALESCE($2, google_wallet_object_id),
               google_wallet_actualizado_en = CURRENT_TIMESTAMP
              WHERE id = $1`,
@@ -4113,8 +4113,8 @@ export async function POST(
       }
 
       const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1';
-      const limiteAlumno = await verificarRateLimit(`otp-req-id-${normalizado}`, 5, 10 * 60 * 1000);
-      const limiteRed = await verificarRateLimit(`otp-req-ip-${ip}`, 30, 10 * 60 * 1000);
+      const limiteAlumno = await verificarLimiteIntentos(`otp-req-id-${normalizado}`, 5, 10 * 60 * 1000);
+      const limiteRed = await verificarLimiteIntentos(`otp-req-ip-${ip}`, 30, 10 * 60 * 1000);
       if (!limiteAlumno.permitido || !limiteRed.permitido) {
         const segundosRestantes = Math.max(limiteAlumno.segundosRestantes, limiteRed.segundosRestantes);
         return NextResponse.json({
@@ -4126,7 +4126,7 @@ export async function POST(
       const condicionAcceso = esCorreo
         ? 'LOWER(e.correo) = $1'
         : "REGEXP_REPLACE(COALESCE(e.dni, ''), '[^0-9]', '', 'g') = $1";
-      const result = await query(`
+      const result = await consultar(`
         SELECT e.*, c.nombre AS ceremonia_nombre, c.fecha AS ceremonia_fecha,
                c.lugar AS ceremonia_lugar, c.activa AS ceremonia_activa
         FROM egresados e
@@ -4161,7 +4161,7 @@ export async function POST(
 
       // El vencimiento se calcula en la base de datos para evitar diferencias de zona horaria
       // entre el servidor, PostgreSQL y el navegador del graduado.
-      await query(
+      await consultar(
         `UPDATE egresados
          SET otp = $1, otp_expira = CURRENT_TIMESTAMP + INTERVAL '10 minutes'
          WHERE id = $2`,
@@ -4187,8 +4187,8 @@ export async function POST(
       if (!identificador || !normalizado || !otpStr) return NextResponse.json({ error: 'Correo o DNI y código OTP requeridos' }, { status: 400, headers });
 
       const ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1';
-      const limiteAlumno = await verificarRateLimit(`otp-ver-id-${normalizado}`, 10, 10 * 60 * 1000);
-      const limiteRed = await verificarRateLimit(`otp-ver-ip-${ip}`, 60, 10 * 60 * 1000);
+      const limiteAlumno = await verificarLimiteIntentos(`otp-ver-id-${normalizado}`, 10, 10 * 60 * 1000);
+      const limiteRed = await verificarLimiteIntentos(`otp-ver-ip-${ip}`, 60, 10 * 60 * 1000);
       if (!limiteAlumno.permitido || !limiteRed.permitido) {
         const segundosRestantes = Math.max(limiteAlumno.segundosRestantes, limiteRed.segundosRestantes);
         return NextResponse.json({
@@ -4200,7 +4200,7 @@ export async function POST(
       const condicionAcceso = esCorreo
         ? 'LOWER(e.correo) = $1'
         : "REGEXP_REPLACE(COALESCE(e.dni, ''), '[^0-9]', '', 'g') = $1";
-      const result = await query(`
+      const result = await consultar(`
         SELECT e.*, c.nombre AS ceremonia_nombre, c.fecha AS ceremonia_fecha,
                c.lugar AS ceremonia_lugar, c.activa AS ceremonia_activa,
                COALESCE(EXTRACT(EPOCH FROM (e.otp_expira - CURRENT_TIMESTAMP)), -1) AS otp_segundos_restantes
@@ -4226,7 +4226,7 @@ export async function POST(
       if (estadoOTP === 'CODIGO_INVALIDO') return NextResponse.json({ error: 'Código incorrecto' }, { status: 400, headers });
 
       // Un único consumo incluso con verificaciones concurrentes.
-      const consumido = await query(
+      const consumido = await consultar(
         'UPDATE egresados SET otp = NULL, otp_expira = NULL WHERE id = $1 AND otp = $2 AND otp_expira > CURRENT_TIMESTAMP RETURNING id',
         [graduado.id, graduado.otp]
       );
@@ -4236,7 +4236,7 @@ export async function POST(
 
       const tokenSesion = firmar({ tipo: 'egresado', id: graduado.id, nombre: graduado.nombre }, 4 * 60 * 60);
       const dniHistorial = String(graduado.dni || '').replace(/\D/g, '');
-      const historial = await query(`
+      const historial = await consultar(`
         SELECT e.id, e.nombre, e.legajo, e.dni, e.correo, e.carrera, e.anio_inscripcion,
                e.promedio, e.estado, e.ceremonia_id, c.nombre AS ceremonia_nombre,
                c.fecha AS ceremonia_fecha, c.lugar AS ceremonia_lugar, c.activa AS ceremonia_activa
@@ -4272,7 +4272,7 @@ export async function PUT(
 ) {
   await asegurarInicializacion();
   const { slug } = await params;
-  const headers = corsHeaders(req);
+  const headers = cabecerasCors(req);
   const path = slug.join('/');
 
   let body: any = {};
@@ -4313,7 +4313,7 @@ export async function PUT(
       }
 
       valores.push(slug[1]);
-      const actualizado = await query(
+      const actualizado = await consultar(
         `UPDATE egresados SET ${campos.join(', ')} WHERE id = $${i} RETURNING *`,
         valores
       );
@@ -4357,10 +4357,10 @@ export async function PUT(
           'lugar_evento': 'lugar' 
         };
         
-        await query(`UPDATE ceremonias SET ${mapeo[clave]} = $1 WHERE activa = 1`, [valor]);
+        await consultar(`UPDATE ceremonias SET ${mapeo[clave]} = $1 WHERE activa = 1`, [valor]);
         
         if (clave === 'max_invitados' || clave === 'max_invitados_por_egresado') {
-          await query(
+          await consultar(
             `INSERT INTO configuracion_sistema (clave, valor, actualizado_en)
              VALUES ('max_invitados_por_egresado', $1, CURRENT_TIMESTAMP)
              ON CONFLICT (clave)
@@ -4374,7 +4374,7 @@ export async function PUT(
         return NextResponse.json({ ok: true, mensaje: `Hábitat actualizado (${clave})` }, { headers });
       }
 
-      const result = await query(
+      const result = await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, actualizado_en)
          VALUES ($1, $2, CURRENT_TIMESTAMP)
          ON CONFLICT (clave)
@@ -4416,12 +4416,12 @@ export async function PUT(
       const esGestion = usuario.rol && ROLES_GESTION.includes(usuario.rol);
       if (!esGestion) {
         // Si no es de gestión administrativa, verificar si el usuario tiene restricciones asignadas
-        const tieneAsignaciones = await query(
+        const tieneAsignaciones = await consultar(
           'SELECT 1 FROM ceremonias_usuarios_autorizados WHERE usuario_id = $1',
           [usuario.id]
         );
         if (tieneAsignaciones.rowCount && tieneAsignaciones.rowCount > 0) {
-          const asignado = await query(
+          const asignado = await consultar(
             'SELECT 1 FROM ceremonias_usuarios_autorizados WHERE ceremonia_id = $1 AND usuario_id = $2',
             [id, usuario.id]
           );
@@ -4480,7 +4480,7 @@ export async function PUT(
       const permitidos = ['BORRADOR', 'CONFIGURACION', 'CONVOCATORIA', 'PREPARACION', 'EN_VIVO', 'FINALIZADA'];
       if (!permitidos.includes(siguiente)) return NextResponse.json({ error: 'Estado operativo inválido' }, { status: 400, headers });
 
-      const indicadores = await query(`
+      const indicadores = await consultar(`
         SELECT COUNT(e.id)::int AS egresados,
           COUNT(e.id) FILTER (WHERE e.invitacion_enviada)::int AS invitaciones,
           COUNT(e.id) FILTER (
@@ -4498,7 +4498,7 @@ export async function PUT(
       if (siguiente === 'EN_VIVO' && !Number(info.graduados_aceptados)) return NextResponse.json({ error: 'No hay graduados aceptados para abrir la acreditación' }, { status: 409, headers });
       if (siguiente === 'EN_VIVO' && Number(info.grupos_sin_ubicacion_confirmada)) return NextResponse.json({ error: `Faltan confirmar las butacas de ${info.grupos_sin_ubicacion_confirmada} grupo(s) antes de abrir la acreditación` }, { status: 409, headers });
 
-      const result = await query(`
+      const result = await consultar(`
         UPDATE ceremonias SET estado_operativo = $1::varchar,
           finalizada_en = CASE WHEN $1::varchar = 'FINALIZADA' THEN CURRENT_TIMESTAMP ELSE finalizada_en END,
           activa = CASE WHEN $1::varchar = 'FINALIZADA' THEN 0 ELSE activa END
@@ -4528,14 +4528,14 @@ export async function PUT(
 
       const { autorizado } = body;
       if (autorizado) {
-        await query(
+        await consultar(
           `INSERT INTO ceremonias_usuarios_autorizados (ceremonia_id, usuario_id)
            VALUES ($1, $2)
            ON CONFLICT (ceremonia_id, usuario_id) DO NOTHING`,
           [ceremoniaId, userId]
         );
       } else {
-        await query(
+        await consultar(
           'DELETE FROM ceremonias_usuarios_autorizados WHERE ceremonia_id = $1 AND usuario_id = $2',
           [ceremoniaId, userId]
         );
@@ -4550,7 +4550,7 @@ export async function PUT(
 
       const { nombre, fecha, lugar, max_invitados, max_entregadores, fecha_limite_confirmacion, fecha_limite_respuesta, fecha_limite_grupo, fecha_cierre_butacas } = body;
       const limite = fecha_limite_confirmacion !== undefined ? fecha_limite_confirmacion : fecha_limite_respuesta;
-      const result = await query(
+      const result = await consultar(
         `UPDATE ceremonias SET nombre = COALESCE($1, nombre), fecha = COALESCE($2, fecha), lugar = COALESCE($3, lugar),
           max_invitados = COALESCE($4, max_invitados), max_entregadores = COALESCE($5, max_entregadores),
           fecha_limite_confirmacion = $6, fecha_limite_respuesta = $6, fecha_limite_grupo = $7, fecha_cierre_butacas = $8
@@ -4597,7 +4597,7 @@ export async function PUT(
         return NextResponse.json({ error: 'El nombre del profesor es obligatorio' }, { status: 400, headers });
       }
 
-      const result = await query(
+      const result = await consultar(
         'UPDATE profesores SET nombre = $1, dni = $2, materia = $3 WHERE id = $4 RETURNING *',
         [nombre.trim(), dni ? dni.trim() : null, materia ? materia.trim() : null, id]
       );
@@ -4608,9 +4608,9 @@ export async function PUT(
 
       if (Array.isArray(materias_ids)) {
         // Desvincular las que ya no tenga y vincular las nuevas
-        await query('UPDATE materias SET profesor_titular_id = NULL WHERE profesor_titular_id = $1', [id]);
+        await consultar('UPDATE materias SET profesor_titular_id = NULL WHERE profesor_titular_id = $1', [id]);
         if (materias_ids.length > 0) {
-          await query(
+          await consultar(
             'UPDATE materias SET profesor_titular_id = $1 WHERE id = ANY($2::text[])',
             [id, materias_ids]
           );
@@ -4703,7 +4703,7 @@ export async function PUT(
       const { acreditarEgresado = true, invitadoIds = [] } = body || {};
 
       if (acreditarEgresado) {
-        await query(
+        await consultar(
           'UPDATE egresados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, CURRENT_TIMESTAMP) WHERE id = $1',
           [egresadoId]
         );
@@ -4712,22 +4712,22 @@ export async function PUT(
       let invitadosAcreditados = 0;
       if (Array.isArray(invitadoIds) && invitadoIds.length > 0) {
         const placeholders = invitadoIds.map((_, i) => `$${i + 2}`).join(',');
-        const resInvs = await query(
+        const resInvs = await consultar(
           `UPDATE invitados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, CURRENT_TIMESTAMP) 
            WHERE egresado_id = $1 AND id IN (${placeholders})`,
           [egresadoId, ...invitadoIds]
         );
         invitadosAcreditados = resInvs.rowCount || 0;
       } else {
-        const resInvs = await query(
+        const resInvs = await consultar(
           'UPDATE invitados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, CURRENT_TIMESTAMP) WHERE egresado_id = $1',
           [egresadoId]
         );
         invitadosAcreditados = resInvs.rowCount || 0;
       }
 
-      const egrActual = await query('SELECT * FROM egresados WHERE id = $1', [egresadoId]);
-      const invsActual = await query('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egresadoId]);
+      const egrActual = await consultar('SELECT * FROM egresados WHERE id = $1', [egresadoId]);
+      const invsActual = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egresadoId]);
 
       const auth = await obtenerUsuarioAutenticado(req, ROLES_OPERACION);
       await registrarAuditoria({
@@ -4766,12 +4766,12 @@ export async function PUT(
       const isPersonal = await esPersonalValido(req, ROLES_OPERACION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(
+      const result = await consultar(
         'UPDATE egresados SET presente = TRUE, fecha_presente = CURRENT_TIMESTAMP WHERE id = $1 AND COALESCE(presente, FALSE) = FALSE RETURNING *',
         [id]
       );
       if (result.rowCount === 0) {
-        const existente = await query('SELECT presente, fecha_presente FROM egresados WHERE id = $1', [id]);
+        const existente = await consultar('SELECT presente, fecha_presente FROM egresados WHERE id = $1', [id]);
         if (existente.rows[0]?.presente === true) {
           return NextResponse.json({
             ok: true,
@@ -4798,12 +4798,12 @@ export async function PUT(
       const isPersonal = await esPersonalValido(req, ROLES_OPERACION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(
+      const result = await consultar(
         "UPDATE invitados SET presente = TRUE, fecha_presente = CURRENT_TIMESTAMP WHERE id = $1 AND presente = FALSE RETURNING *",
         [id]
       );
       if (result.rowCount === 0) {
-        const existente = await query('SELECT presente, fecha_presente FROM invitados WHERE id = $1', [id]);
+        const existente = await consultar('SELECT presente, fecha_presente FROM invitados WHERE id = $1', [id]);
         if (existente.rows[0]?.presente === true) {
           return NextResponse.json({
             ok: true,
@@ -4825,7 +4825,7 @@ export async function PUT(
       if (!Array.isArray(ids) || ids.length === 0) return NextResponse.json({ error: 'IDs requeridos' }, { status: 400, headers });
 
       const placeholders = ids.map((_, index) => `$${index + 1}`).join(',');
-      const result = await query(
+      const result = await consultar(
         `UPDATE invitados SET presente = TRUE, fecha_presente = CURRENT_TIMESTAMP WHERE id IN (${placeholders}) AND presente = FALSE`,
         ids
       );
@@ -4861,7 +4861,7 @@ export async function PUT(
       const id = slug[1];
       
       // lookup egresado owner for invitados
-      const checkRes = await query('SELECT egresado_id FROM invitados WHERE id = $1', [id]);
+      const checkRes = await consultar('SELECT egresado_id FROM invitados WHERE id = $1', [id]);
       const egresadoId = checkRes.rows[0]?.egresado_id;
       if (!egresadoId) return NextResponse.json({ error: 'Invitado no encontrado' }, { status: 404, headers });
 
@@ -4869,14 +4869,14 @@ export async function PUT(
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const { nombre, dni, telefono, correo, relacion, discapacidad } = body;
-      const result = await query(
+      const result = await consultar(
         `UPDATE invitados 
          SET nombre = $1, dni = $2, telefono = $3, correo = $4, relacion = $5, discapacidad = $6
          WHERE id = $7 RETURNING *`,
         [nombre, dni, String(telefono || '').trim() || null, String(correo || '').trim() || null, relacion, discapacidad ? 1 : 0, id]
       );
       if (nombre) {
-        await query('UPDATE entregadores SET nombre = $1 WHERE invitado_id = $2', [nombre, id]);
+        await consultar('UPDATE entregadores SET nombre = $1 WHERE invitado_id = $2', [nombre, id]);
       }
       return NextResponse.json(result.rows[0], { headers });
     }
@@ -4889,7 +4889,7 @@ export async function PUT(
       const autorizado = await esAutorizadoPersonalOEgresado(req, id, ROLES_GESTION);
       if (!autorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const resultado = await query(
+      const resultado = await consultar(
         `SELECT e.id, e.nombre, e.correo, e.perfil_finalizado_en, e.aviso_edicion_enviado_en,
                 e.formula_juramento, c.nombre AS ceremonia_nombre, c.fecha AS ceremonia_fecha,
                 c.lugar AS ceremonia_lugar, c.fecha_limite_confirmacion, c.fecha_limite_grupo
@@ -4901,11 +4901,11 @@ export async function PUT(
       const graduado = resultado.rows[0];
       if (!graduado) return NextResponse.json({ error: 'Graduado no encontrado' }, { status: 404, headers });
 
-      const invitadosRes = await query(
+      const invitadosRes = await consultar(
         'SELECT nombre, relacion, discapacidad FROM invitados WHERE egresado_id = $1 ORDER BY creado_en ASC',
         [id]
       );
-      const entregadoresRes = await query(
+      const entregadoresRes = await consultar(
         `SELECT ent.nombre as entregador_nombre, ent.tipo, ent.orden, p.nombre as profesor_nombre
          FROM entregadores ent
          LEFT JOIN profesores p ON ent.profesor_id = p.id
@@ -4944,7 +4944,7 @@ export async function PUT(
         }
       }
 
-      const actualizado = await query(
+      const actualizado = await consultar(
         `UPDATE egresados
          SET estado_flujo = 'COMPLETO',
              perfil_finalizado_en = COALESCE(perfil_finalizado_en, CURRENT_TIMESTAMP),
@@ -5178,7 +5178,7 @@ export async function PUT(
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const { nombre } = body;
-      await query('UPDATE egresados SET entregador_nombre = $1 WHERE id = $2', [nombre, id]);
+      await consultar('UPDATE egresados SET entregador_nombre = $1 WHERE id = $2', [nombre, id]);
       return NextResponse.json({ ok: true, entregador_nombre: nombre }, { headers });
     }
 
@@ -5287,7 +5287,7 @@ export async function DELETE(
 ) {
   await asegurarInicializacion();
   const { slug } = await params;
-  const headers = corsHeaders(req);
+  const headers = cabecerasCors(req);
   const path = slug.join('/');
 
   try {
@@ -5300,9 +5300,9 @@ export async function DELETE(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const ceremoniaPrevia = (await query('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE id = $1', [id])).rows[0];
+      const ceremoniaPrevia = (await consultar('SELECT id, nombre, fecha, lugar, activa FROM ceremonias WHERE id = $1', [id])).rows[0];
 
-      const result = await query('DELETE FROM ceremonias WHERE id = $1', [id]);
+      const result = await consultar('DELETE FROM ceremonias WHERE id = $1', [id]);
       if (result.rowCount === 0) {
         return NextResponse.json({ error: 'Ceremonia no encontrada' }, { status: 404, headers });
       }
@@ -5334,7 +5334,7 @@ export async function DELETE(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const usuarioPrevio = (await query('SELECT id, nombre, email, rol FROM usuarios_sistema WHERE id = $1', [id])).rows[0];
+      const usuarioPrevio = (await consultar('SELECT id, nombre, email, rol FROM usuarios_sistema WHERE id = $1', [id])).rows[0];
 
       const resultado = await cambiarAccesoUsuario(id, { eliminar: true });
       if (resultado.ok) {
@@ -5361,7 +5361,7 @@ export async function DELETE(
       const isPersonal = await esPersonalValido(req, ROLES_GESTION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query(
+      const result = await consultar(
         'UPDATE profesores SET activo = 0 WHERE id = $1 RETURNING *',
         [id]
       );
@@ -5393,14 +5393,14 @@ export async function DELETE(
     if (slug[0] === 'entregadores' && slug[1] && !slug[2]) {
       const id = slug[1];
       
-      const checkRes = await query('SELECT egresado_id FROM entregadores WHERE id = $1', [id]);
+      const checkRes = await consultar('SELECT egresado_id FROM entregadores WHERE id = $1', [id]);
       const egresadoId = checkRes.rows[0]?.egresado_id;
       if (!egresadoId) return NextResponse.json({ error: 'Entregador no encontrado' }, { status: 404, headers });
 
       const esAutorizado = await esAutorizadoPersonalOEgresado(req, egresadoId, ROLES_GESTION);
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      const result = await query('DELETE FROM entregadores WHERE id = $1 RETURNING *', [id]);
+      const result = await consultar('DELETE FROM entregadores WHERE id = $1 RETURNING *', [id]);
 
       const auth = await obtenerUsuarioAutenticado(req);
       const esAdmin = auth.valido && auth.datos?.tipo === 'personal';
@@ -5431,7 +5431,7 @@ export async function DELETE(
     if (slug[0] === 'invitados' && slug[1] && !slug[2]) {
       const id = slug[1];
       
-      const checkRes = await query('SELECT egresado_id, asiento_id, asiento_solicitado_id FROM invitados WHERE id = $1', [id]);
+      const checkRes = await consultar('SELECT egresado_id, asiento_id, asiento_solicitado_id FROM invitados WHERE id = $1', [id]);
       const invitado = checkRes.rows[0];
       if (!invitado) return NextResponse.json({ error: 'Invitado no encontrado' }, { status: 404, headers });
       const egresadoId = invitado.egresado_id;
@@ -5439,13 +5439,13 @@ export async function DELETE(
       const esAutorizado = await esAutorizadoPersonalOEgresado(req, egresadoId, ROLES_GESTION);
       if (!esAutorizado) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
-      await query('DELETE FROM entregadores WHERE invitado_id = $1', [id]);
-      await query('DELETE FROM invitados WHERE id = $1', [id]);
+      await consultar('DELETE FROM entregadores WHERE invitado_id = $1', [id]);
+      await consultar('DELETE FROM invitados WHERE id = $1', [id]);
 
       // Si el grupo estaba CONFIRMADA o si el invitado eliminado tenía asiento asignado, pasar a PENDIENTE_REVISION
-      const egresadoRes = await query('SELECT estado_asignacion_butacas FROM egresados WHERE id = $1', [egresadoId]);
+      const egresadoRes = await consultar('SELECT estado_asignacion_butacas FROM egresados WHERE id = $1', [egresadoId]);
       if (egresadoRes.rows[0]?.estado_asignacion_butacas === 'CONFIRMADA' || invitado.asiento_id || invitado.asiento_solicitado_id) {
-        await query("UPDATE egresados SET estado_asignacion_butacas = 'PENDIENTE_REVISION' WHERE id = $1", [egresadoId]);
+        await consultar("UPDATE egresados SET estado_asignacion_butacas = 'PENDIENTE_REVISION' WHERE id = $1", [egresadoId]);
       }
 
       const auth = await obtenerUsuarioAutenticado(req);
@@ -5485,7 +5485,7 @@ export async function DELETE(
       const auth = await obtenerUsuarioAutenticado(req, ROLES_GESTION);
 
       // Vacia los egresados de la ceremonia activa
-      await query('DELETE FROM egresados WHERE ceremonia_id IN (SELECT id FROM ceremonias WHERE activa = 1)');
+      await consultar('DELETE FROM egresados WHERE ceremonia_id IN (SELECT id FROM ceremonias WHERE activa = 1)');
 
       await registrarAuditoria({
         usuarioId: auth.datos?.id,
@@ -5507,9 +5507,9 @@ export async function DELETE(
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const auth = await obtenerUsuarioAutenticado(req, ROLES_GESTION);
-      const egrExistente = await query('SELECT id, nombre, dni, legajo FROM egresados WHERE id = $1', [id]);
+      const egrExistente = await consultar('SELECT id, nombre, dni, legajo FROM egresados WHERE id = $1', [id]);
 
-      const result = await query('DELETE FROM egresados WHERE id = $1', [id]);
+      const result = await consultar('DELETE FROM egresados WHERE id = $1', [id]);
       if (result.rowCount === 0) {
         return NextResponse.json({ error: 'Graduado no encontrado' }, { status: 404, headers });
       }

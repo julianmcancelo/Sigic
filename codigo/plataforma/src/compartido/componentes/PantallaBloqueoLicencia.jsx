@@ -11,14 +11,8 @@ import {
   Unlock,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
-import {
-  activarSerialLicenciaCriptografica,
-  desbloquearConTarjetaNFC,
-  conmutarBloqueoSeguridad,
-  crearDesafioLoginQrNfc,
-  consultarEstadoDesafioQrNfc,
-  guardarTokenSesion,
-} from '@/servicios/api';
+import { activarSerialLicenciaCriptografica, desbloquearConTarjetaNFC, conmutarBloqueoSeguridad, crearDesafioLoginQrNfc, consultarEstadoDesafioQrNfc } from '@/cliente/api/seguridad'
+import { guardarTokenSesion } from '@/cliente/api/base'
 import { obtenerTemaActual } from '@/compartido/datos/fondos-pantalla';
 
 export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado, onLoginExitoso }) {

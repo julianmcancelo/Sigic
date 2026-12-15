@@ -8,7 +8,7 @@ import {
   ZoomIn, ZoomOut, Maximize2, Minimize2, Accessibility, Smartphone, FileText,
   Badge, Download, Printer, X, Settings, Power, RefreshCw
 } from 'lucide-react'
-import { actualizarAjuste, obtenerAjustes } from '@/servicios/api'
+import { actualizarAjuste, obtenerAjustes } from '@/cliente/api/ajustes'
 
 // ==========================================
 // CREDENCIAL IMPRIMIBLE DE ACCESO AL MANUAL

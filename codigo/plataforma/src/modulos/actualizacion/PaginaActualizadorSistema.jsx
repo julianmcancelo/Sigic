@@ -5,7 +5,7 @@ import {
   Layers, Check, Upload, FileArchive, Globe, Settings, ArrowLeft,
   Server, Monitor, Zap, ExternalLink, ChevronRight
 } from 'lucide-react'
-import { consultarActualizacionSistema, ejecutarActualizacionSistema } from '@/lib/api'
+import { consultarActualizacionSistema, ejecutarActualizacionSistema } from '@/cliente/api/sistema'
 
 export function PaginaActualizadorSistema({ onVolver, usuario }) {
   const [cargando, setCargando] = useState(false)

@@ -4,8 +4,10 @@ import {
   LockKeyhole, Users, ChevronRight, RotateCcw, Award, GraduationCap, Accessibility
 } from 'lucide-react'
 import { SeleccionAsientos } from '@/compartido/componentes/SeleccionAsientos'
-import { BASE, asignarAsientos, obtenerAjustes, obtenerEntregadoresDeGraduado } from '@/servicios/api'
-import { emitirCambioSync } from '@/lib/sync'
+import { BASE_API } from '@/cliente/api/base'
+import { asignarAsientos, obtenerEntregadoresDeGraduado } from '@/cliente/api/graduados'
+import { obtenerAjustes } from '@/cliente/api/ajustes'
+import { emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 import { useConfirmacion } from '@/compartido/componentes/ModalConfirmacion'
 
 export function ModalAsignarAsientos({
@@ -62,7 +64,7 @@ export function ModalAsignarAsientos({
   useEffect(() => {
     async function cargarMapa() {
       try {
-        const res = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${ceremoniaId}`)
+        const res = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${ceremoniaId}`)
         if (res.ok) {
           const data = await res.json()
           if (data.estructura) setEstructura(data.estructura)
@@ -320,8 +322,8 @@ export function ModalAsignarAsientos({
         egresadoAsiento: asignaciones.egresadoAsiento,
         invitadosAsientos: asignaciones.invitadosAsientos
       })
-      emitirCambioSync('BUTACAS', { ceremoniaId, egresadoId: graduado.id })
-      emitirCambioSync('EGRESADOS', { ceremoniaId, egresadoId: graduado.id })
+      emitirCambioSincronizacion('BUTACAS', { ceremoniaId, egresadoId: graduado.id })
+      emitirCambioSincronizacion('EGRESADOS', { ceremoniaId, egresadoId: graduado.id })
       await onAsignado(resultado)
     } catch (err) {
       setError(err.message || 'Error al guardar la asignación')

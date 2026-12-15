@@ -5,7 +5,7 @@ import {
   ClipboardList, UserPlus, Armchair, ScanLine, BarChart3, PlayCircle, LoaderCircle, Clock,
   Edit3, Search, Sparkles, Check, AlertCircle, Archive, ShieldCheck
 } from 'lucide-react'
-import { obtenerCeremonias, crearCeremonia, activarCeremonia, actualizarCeremonia, eliminarCeremonia, actualizarEstadoCeremonia } from '@/lib/api'
+import { obtenerCeremonias, crearCeremonia, activarCeremonia, actualizarCeremonia, eliminarCeremonia, actualizarEstadoCeremonia } from '@/cliente/api/ceremonias'
 import { useConfirmacion } from '@/compartido/componentes/ModalConfirmacion'
 
 const ACCENT = '#0EA5E9'

@@ -4,7 +4,7 @@ import {
   Cloud, Sparkles, X, ArrowRight, ShieldCheck, DownloadCloud,
   Layers, Check, Upload, FileArchive, Globe, Settings, ArrowUpCircle
 } from 'lucide-react'
-import { consultarActualizacionSistema, ejecutarActualizacionSistema } from '@/lib/api'
+import { consultarActualizacionSistema, ejecutarActualizacionSistema } from '@/cliente/api/sistema'
 
 export function ModalActualizarSigic({ abierto, onCerrar }) {
   const esEntornoNube = typeof window !== 'undefined' && (window.location.hostname.includes('vercel.app') || window.location.hostname.includes('sigic.com.ar'));

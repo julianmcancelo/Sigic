@@ -5,7 +5,9 @@ import {
   TrendingUp, Award, Calendar, CheckSquare, Square, RefreshCw, FileText
 } from 'lucide-react'
 import { EncabezadoGlobal } from '@/compartido/componentes/EncabezadoGlobal'
-import { obtenerGraduados, obtenerInvitados, marcarPresente, obtenerCeremoniaActiva } from '@/servicios/api'
+import { obtenerGraduados } from '@/cliente/api/graduados'
+import { obtenerInvitados, marcarPresente } from '@/cliente/api/invitados'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
 import { ModalActaCierre } from '@/compartido/componentes/ModalActaCierre'
 
 // ─── Colores del sistema (Identical to Version 1) ─────────────────

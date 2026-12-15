@@ -1,4 +1,4 @@
-import { pool } from '@/lib/db';
+import { pool } from '@/servidor/base-datos/conexion';
 
 let inicializacion: Promise<void> | null = null;
 

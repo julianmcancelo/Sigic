@@ -1,24 +1,24 @@
 'use client'
 import React, { useState } from 'react'
 import { GitBranch, Database, Check, Copy } from 'lucide-react'
-import { APP_VERSION, BUILD_COMMIT } from '@/lib/version'
+import { VERSION_APP, COMMIT_COMPILACION } from '@/compartido/version'
 import { ModalActualizarSigic } from '@/compartido/componentes/ModalActualizarSigic'
 import { FormularioInicioSesion } from '@/modulos/acceso/FormularioInicioSesion'
-import { obtenerTokenSesion } from '@/lib/api'
+import { obtenerTokenSesion } from '@/cliente/api/base'
 
 export function InsigniaVersion() {
   const [copiado, setCopiado] = useState(false)
   const [mostrarActualizador, setMostrarActualizador] = useState(false)
   const [mostrarModalLogin, setMostrarModalLogin] = useState(false)
 
-  const commitUrl = BUILD_COMMIT !== 'local'
-    ? `https://github.com/julianmcancelo/Sigic/commit/${BUILD_COMMIT}`
+  const commitUrl = COMMIT_COMPILACION !== 'local'
+    ? `https://github.com/julianmcancelo/Sigic/commit/${COMMIT_COMPILACION}`
     : 'https://github.com/julianmcancelo/Sigic'
 
   const copiarHash = (e) => {
     e.stopPropagation()
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(BUILD_COMMIT)
+      navigator.clipboard.writeText(COMMIT_COMPILACION)
       setCopiado(true)
       setTimeout(() => setCopiado(false), 2000)
     }
@@ -54,7 +54,7 @@ export function InsigniaVersion() {
           title="Ver y gestionar actualizaciones de SiGIC"
           className="font-bold text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer inline-flex items-center gap-0.5"
         >
-          <span>v{APP_VERSION}</span>
+          <span>v{VERSION_APP}</span>
         </button>
 
         <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -64,11 +64,11 @@ export function InsigniaVersion() {
           href={commitUrl}
           target="_blank"
           rel="noopener noreferrer"
-          title={`Ver commit ${BUILD_COMMIT} en GitHub`}
+          title={`Ver commit ${COMMIT_COMPILACION} en GitHub`}
           className="flex items-center gap-1 hover:text-sky-600 dark:hover:text-sky-400 font-semibold transition-colors"
         >
           <GitBranch size={11} className="text-slate-400 group-hover:text-sky-500" />
-          <span>{BUILD_COMMIT}</span>
+          <span>{COMMIT_COMPILACION}</span>
         </a>
 
         {/* Botón copiar hash */}

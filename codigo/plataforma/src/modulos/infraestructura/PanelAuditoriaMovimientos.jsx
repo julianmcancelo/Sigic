@@ -43,7 +43,8 @@ import {
   Maximize2,
   X,
 } from 'lucide-react'
-import { obtenerRegistrosAuditoria, obtenerIntegridadAuditoriaYAlertas } from '@/servicios/api'
+import { obtenerRegistrosAuditoria } from '@/cliente/api/sistema'
+import { obtenerIntegridadAuditoriaYAlertas } from '@/cliente/api/seguridad'
 
 // Filtros predefinidos para acciones y entidades
 const FILTROS_ACCION = [

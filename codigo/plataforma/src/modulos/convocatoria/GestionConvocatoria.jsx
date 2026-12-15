@@ -1,4 +1,4 @@
-﻿import { origenPortalGraduados } from '@/lib/graduate-origin'
+﻿import { origenPortalGraduados } from '@/servidor/origen/origen-graduados'
 import React, { useEffect, useState, useMemo } from 'react'
 import {
   AlertCircle, ArrowLeft, Check, CheckCircle2, Clock3, Copy, CreditCard, Edit3, ExternalLink,
@@ -6,15 +6,9 @@ import {
   PhoneCall, ArrowRight, Armchair, Search, Filter, CheckSquare, Square, Eye,
   FileSpreadsheet, MessageCircle, ChevronDown, CheckCheck
 } from 'lucide-react'
-import {
-  enviarCredencialCeremonia,
-  enviarInvitacion,
-  obtenerGraduados,
-  obtenerCeremoniaActiva,
-  responderInvitacion,
-  actualizarGraduado
-} from '@/servicios/api'
-import { useSincronizacion } from '@/lib/sync'
+import { enviarCredencialCeremonia, enviarInvitacion, obtenerGraduados, responderInvitacion, actualizarGraduado } from '@/cliente/api/graduados'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
+import { useSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 import { useConfirmacion } from '@/compartido/componentes/ModalConfirmacion'
 import { ModalVistaPreviaCorreo } from '@/modulos/convocatoria/ModalVistaPreviaCorreo'
 import { ModalDespachoMasivo } from '@/modulos/convocatoria/ModalDespachoMasivo'

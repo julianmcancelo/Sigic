@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
-import { firmar } from '@/lib/tokens';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { firmar } from '@/servidor/autenticacion/tokens';
 import bcrypt from 'bcryptjs';
-import { inicializarBaseDatos } from '@/lib/schema';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
 
-import { verificarRateLimit } from '@/lib/rate-limit';
-import { ROLES_OPERACION } from '@/lib/auth-middleware';
-import { registrarAuditoria } from '@/lib/auditoria';
+import { verificarLimiteIntentos } from '@/servidor/autenticacion/limite-intentos';
+import { ROLES_OPERACION } from '@/servidor/autenticacion/verificar-sesion';
+import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
 
 /**
  * POST /api/auth/login
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || '127.0.0.1').split(',')[0].trim();
 
     // Verificar rate limit
-    const control = await verificarRateLimit(`login-ip:${ip}`, 8, 10 * 60 * 1000);
+    const control = await verificarLimiteIntentos(`login-ip:${ip}`, 8, 10 * 60 * 1000);
     if (!control.permitido) {
       return NextResponse.json(
         {
@@ -41,7 +41,7 @@ export async function POST(req: NextRequest) {
     }
 
     const emailLimpio = String(email).toLowerCase().trim();
-    const controlCuenta = await verificarRateLimit(`login-cuenta:${emailLimpio}`, 5, 10 * 60 * 1000);
+    const controlCuenta = await verificarLimiteIntentos(`login-cuenta:${emailLimpio}`, 5, 10 * 60 * 1000);
     if (!controlCuenta.permitido) {
       return NextResponse.json(
         { error: 'Demasiados intentos de inicio de sesión. Esperá unos minutos y volvé a intentar.', segundosRestantes: controlCuenta.segundosRestantes },
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 1. Buscar usuario en base de datos PostgreSQL
-    let result = await query(
+    let result = await consultar(
       'SELECT id, nombre, email, password_hash, rol, activo, session_version FROM usuarios_sistema WHERE email = $1 AND activo = 1',
       [emailLimpio]
     );
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       };
       const posibles = ALIASES_DEV[emailLimpio];
       if (posibles) {
-        const fallbackRes = await query(
+        const fallbackRes = await consultar(
           'SELECT id, nombre, email, password_hash, rol, activo, session_version FROM usuarios_sistema WHERE email = ANY($1::text[]) AND activo = 1 ORDER BY ultimo_login DESC NULLS LAST LIMIT 1',
           [posibles]
         );
@@ -88,7 +88,7 @@ export async function POST(req: NextRequest) {
     // El personal de portería puede iniciar sesión si tiene al menos una ceremonia
     // asignada. Las operaciones de acreditación validan aparte la ceremonia activa.
     if (usuario.rol === 'PORTERIA') {
-      const authCheck = await query(
+      const authCheck = await consultar(
         'SELECT 1 FROM ceremonias_usuarios_autorizados WHERE usuario_id = $1 LIMIT 1',
         [usuario.id]
       );
@@ -98,7 +98,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Actualizar fecha del último login y registrar auditoría
-    await query('UPDATE usuarios_sistema SET ultimo_login = CURRENT_TIMESTAMP WHERE id = $1', [usuario.id]);
+    await consultar('UPDATE usuarios_sistema SET ultimo_login = CURRENT_TIMESTAMP WHERE id = $1', [usuario.id]);
     await registrarAuditoria({
       usuarioId: usuario.id,
       usuarioCorreo: usuario.email,
