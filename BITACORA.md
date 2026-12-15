@@ -1051,3 +1051,11 @@ Tres ganchos nuevos en `aplicacion/ganchos/`: `useSesionAdmin` (iniciar y cerrar
 
 ### Estado
 Hecha. `App.jsx` baja de 687 a 507 líneas (desde 2.261). Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores. Probado: prueba nueva `prueba_401.js` (una respuesta 401 con la sesión del personal abierta cierra la sesión y vuelve a `/`), más panel, inicio de sesión del personal, ingreso del graduado, pantalla de inicio, portal del graduado y cierre entre pestañas, sin errores de página.
+
+## Entrada 37 — Etapa 6j: enlace de invitación, menú global y lecturas de navegación salen de `App.jsx`
+
+### Plan
+`useEnlaceInvitacion` (aislar la sesión previa al entrar por `?token=` y validar el enlace; se borra `datosToken`, que nadie leía), `useMenuGlobal` (menú Ctrl K y modal «Acerca de») y, en `lecturaInicial.js`, `leerPantallaAdminInicial` y `leerVistaLoginInicial`. Mismo comportamiento.
+
+### Estado
+Hecha. `App.jsx` baja de 507 a 402 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con 1 error de los 2 de antes (el otro se fue con el efecto movido). Probado con Playwright: prueba nueva `prueba_invitacion.js` (enlace `?token=` válido abre la aceptación de la invitación; inválido muestra el error), más 401, panel, inicio de sesión, pantalla de inicio, cierre entre pestañas y portal del graduado, sin errores de página.
