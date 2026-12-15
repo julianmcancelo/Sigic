@@ -3,227 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SiGIC — Sistema de Gestión Institucional de Colaciones</title>
-  <meta name="description" content="Plataforma integral para organizar actos de colación, autogestión de egresados, mapa de anfiteatro y acreditación QR en puerta. Instituto Tecnológico Beltrán." />
+  <title>Próximamente · SiGIC</title>
+  <meta name="description" content="SiGIC — Sistema de Gestión Institucional de Colaciones. Invitaciones, confirmaciones, ubicaciones y acceso en puerta desde un mismo lugar." />
   <link rel="icon" type="image/png" href="logo-oficial.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Navegación -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#inicio" class="brand">
-        <img src="logo-oficial.png" alt="SiGIC" width="28" height="28" />
-        <span>SiGIC</span>
-      </a>
+  <div class="page">
+    <div class="grid-bg" aria-hidden="true"></div>
 
-      <nav class="nav-links" aria-label="Navegación principal">
-        <a href="#flujo">Cómo funciona</a>
-        <a href="#modulos">Módulos</a>
-        <a href="#capturas">Vistas reales</a>
-        <a href="#comparativa">Impacto</a>
-        <a href="manual.html">Manual</a>
-      </nav>
-
-      <a href="http://localhost:3000" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
-        Abrir Plataforma ↗
-      </a>
-    </div>
-  </header>
-
-  <main id="inicio">
-    <!-- Hero Minimalista -->
-    <section class="hero">
-      <div class="container hero-inner">
-        <div class="badge">
-          <span class="badge-dot"></span>
-          Instituto Tecnológico Beltrán · Tecnicatura Superior en Analista de Sistemas
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">
+          <img src="logo-oficial.png" alt="Logo SiGIC" width="24" height="24" />
         </div>
+        <span class="brand-name">SiGIC</span>
+      </div>
+      <a href="https://app.sigic.com.ar" data-app-link class="btn btn-outline-sm">Ingresar</a>
+    </header>
 
-        <h1>Tu acto de colación,<br />organizado de punta a punta.</h1>
+    <main class="hero">
+      <div class="hero-inner">
+        <span class="up d1 status-pill">
+          <span class="pulse" aria-hidden="true"></span>
+          Estamos terminando los últimos detalles
+        </span>
 
-        <p class="hero-lead">
-          Centralizá el padrón de egresados, confirmaciones sin contraseñas, mapa interactivo del auditorio y acreditación QR en puerta desde una sola plataforma.
+        <h1 aria-label="El día de tu graduación, sin complicaciones.">
+          <span class="h1-ghost" aria-hidden="true">El día de tu graduación, sin complicaciones.|</span>
+          <span id="typedLayer" class="h1-typed" aria-hidden="true">
+            <span id="typedA"></span><span id="typedB" class="accent"></span><span id="caretWrap"><span class="caret"></span></span>
+          </span>
+          <span class="h1-eraser-layer" aria-hidden="true">
+            <span id="eraserBox" class="eraser-box">
+              <span class="rub eraser-body">
+                <span class="eraser-pink"></span>
+                <span class="eraser-blue"></span>
+              </span>
+            </span>
+          </span>
+        </h1>
+
+        <p class="up d3 lead">
+          Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar. Muy pronto disponible para tu institución.
         </p>
 
-        <div class="hero-actions">
-          <a href="http://localhost:3000" target="_blank" rel="noopener" class="btn btn-primary">
-            Abrir Demo en Vivo ↗
+        <div class="up d4 actions">
+          <a href="https://app.sigic.com.ar" data-app-link class="btn btn-dark">
+            Consultar mi pase <span aria-hidden="true">→</span>
           </a>
-          <a href="#flujo" class="btn btn-ghost">
-            Ver cómo funciona ↓
+          <a href="https://app.sigic.com.ar" data-app-link class="btn btn-light">
+            Soy organizador
           </a>
         </div>
 
-        <figure class="hero-preview">
-          <div class="window-bar">
-            <span></span><span></span><span></span>
-            <small>sigic · panel administrativo</small>
+        <div class="up d5 steps-wrap">
+          <div class="steps-track" aria-hidden="true">
+            <div class="line"></div>
           </div>
-          <img src="panel_admin.png" alt="Panel administrativo de SiGIC" />
-        </figure>
-      </div>
-    </section>
-
-    <!-- Flujo en 4 pasos -->
-    <section class="section" id="flujo">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Flujo operativo</span>
-          <h2>De la planilla al diploma en cuatro pasos</h2>
-        </div>
-
-        <div class="grid-4">
-          <article class="card">
-            <span class="step-num">01</span>
-            <h3>Padrón Excel</h3>
-            <p>Importación masiva de egresados, carreras y legajos sin carga manual repetitiva.</p>
-          </article>
-
-          <article class="card">
-            <span class="step-num">02</span>
-            <h3>Acceso OTP</h3>
-            <p>Cada graduado confirma asistencia y carga sus acompañantes sin recordar contraseñas.</p>
-          </article>
-
-          <article class="card">
-            <span class="step-num">03</span>
-            <h3>Mapa de butacas</h3>
-            <p>Distribución visual del auditorio, sectores especiales y docentes entregadores.</p>
-          </article>
-
-          <article class="card">
-            <span class="step-num">04</span>
-            <h3>Portería QR</h3>
-            <p>Credencial grupal escaneable en segundos desde el celular el día de la ceremonia.</p>
-          </article>
+          <ol class="steps-grid">
+            <li class="bob step-card" style="animation-delay: 0s;">
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+              </span>
+              <span>Invitación enviada</span>
+            </li>
+            <li class="bob step-card" style="animation-delay: -1.2s;">
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+              </span>
+              <span>Asistencia confirmada</span>
+            </li>
+            <li class="bob step-card" style="animation-delay: -2.4s;">
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"></path><path d="M3 11h18v5H3zM6 16v3M18 16v3"></path></svg>
+              </span>
+              <span>Ubicación asignada</span>
+            </li>
+            <li class="bob step-card is-dark" style="animation-delay: -3.6s;">
+              <span class="step-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 20h1M17 20h1"></path></svg>
+              </span>
+              <span>Acceso con QR</span>
+            </li>
+          </ol>
         </div>
       </div>
-    </section>
+    </main>
 
-    <!-- 3 Módulos -->
-    <section class="section section-alt" id="modulos">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Arquitectura</span>
-          <h2>Tres entornos sincronizados en tiempo real</h2>
-        </div>
-
-        <div class="grid-3">
-          <article class="card">
-            <span class="pill">Web · Staff</span>
-            <h3>Panel Administrativo</h3>
-            <p>Gestión de ceremonias, importación de egresados, despacho de correos, diseño del anfiteatro y reportes institucionales.</p>
-          </article>
-
-          <article class="card">
-            <span class="pill">Web · Autogestión</span>
-            <h3>Portal del Egresado</h3>
-            <p>Ingreso por enlace o código OTP, confirmación de asistencia, registro de familiares, selección de butacas y credencial digital.</p>
-          </article>
-
-          <article class="card">
-            <span class="pill">Móvil · Flutter</span>
-            <h3>App de Portería</h3>
-            <p>Escaneo rápido de credenciales QR en el ingreso para validar egresados, acompañantes y asistencia en tiempo real.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Vistas Reales con Pestañas -->
-    <section class="section" id="capturas">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Producto real</span>
-          <h2>Capturas del sistema en funcionamiento</h2>
-        </div>
-
-        <div class="tabs" role="tablist" aria-label="Capturas de SiGIC">
-          <button class="tab is-active" role="tab" aria-selected="true" data-img="panel_admin.png" data-caption="Dashboard institucional con métricas de confirmación y estado de la ceremonia.">Panel Admin</button>
-          <button class="tab" role="tab" aria-selected="false" data-img="diseno_anfiteatro.png" data-caption="Editor interactivo del anfiteatro con sectores y asignación de butacas.">Anfiteatro</button>
-          <button class="tab" role="tab" aria-selected="false" data-img="gestion_graduados.png" data-caption="Padrón centralizado de graduados, estados de invitación e importación Excel.">Graduados</button>
-          <button class="tab" role="tab" aria-selected="false" data-img="portal_otp.png" data-caption="Portal de autogestión del egresado con acceso seguro por código OTP.">Portal Egresado</button>
-          <button class="tab" role="tab" aria-selected="false" data-img="credencial_digital.png" data-caption="Credencial grupal con código QR lista para presentar en puerta.">Credencial QR</button>
-        </div>
-
-        <figure class="viewer">
-          <img id="viewerImg" src="panel_admin.png" alt="Captura del sistema SiGIC" />
-          <figcaption id="viewerCaption">Dashboard institucional con métricas de confirmación y estado de la ceremonia.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <!-- Comparativa minimalista -->
-    <section class="section section-alt" id="comparativa">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow">Antes y después</span>
-          <h2>Menos fricción administrativa, mejor experiencia</h2>
-        </div>
-
-        <div class="grid-2">
-          <article class="card card-muted">
-            <h3>Sin SiGIC</h3>
-            <ul class="clean-list">
-              <li>Planillas Excel desactualizadas y correos manuales uno por uno.</li>
-              <li>Incertidumbre sobre cuántos acompañantes asisten realmente.</li>
-              <li>Asignación de asientos propensa a duplicados o errores.</li>
-              <li>Filas lentas en puerta verificando listas en papel.</li>
-            </ul>
-          </article>
-
-          <article class="card card-highlight">
-            <h3>Con SiGIC</h3>
-            <ul class="clean-list">
-              <li>Padrón único sincronizado con invitaciones automáticas.</li>
-              <li>Confirmaciones y acompañantes actualizados al instante.</li>
-              <li>Mapa visual del auditorio con control real de aforo.</li>
-              <li>Ingreso ágil en puerta escaneando la credencial QR.</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div>
-        <strong>SiGIC</strong> · Sistema de Gestión Institucional de Colaciones<br />
-        <small>Instituto Tecnológico Beltrán · Tecnicatura Superior en Analista de Sistemas</small>
-      </div>
-      <div class="footer-links">
-        <a href="manual.html">Manual de Usuario</a>
-        <a href="api.html">Referencia API</a>
-        <a href="http://localhost:3000" target="_blank" rel="noopener">Plataforma ↗</a>
-      </div>
-    </div>
-  </footer>
+    <footer class="footer">
+      SiGIC · Sistema de Gestión Institucional de Colaciones · Instituto Tecnológico Beltrán
+    </footer>
+  </div>
 
   <script>
-    const tabs = document.querySelectorAll('.tab');
-    const viewerImg = document.getElementById('viewerImg');
-    const viewerCaption = document.getElementById('viewerCaption');
-
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        tabs.forEach((t) => {
-          t.classList.remove('is-active');
-          t.setAttribute('aria-selected', 'false');
-        });
-        tab.classList.add('is-active');
-        tab.setAttribute('aria-selected', 'true');
-        viewerImg.src = tab.dataset.img;
-        viewerCaption.textContent = tab.dataset.caption;
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
+      document.querySelectorAll('[data-app-link]').forEach((a) => {
+        a.href = 'http://localhost:3000';
       });
-    });
+    }
+
+    (function () {
+      const A = 'El día de tu graduación, ';
+      const typo = A + 'sin complicasiones';
+      const fix = A + 'sin complica';
+      const good = A + 'sin complicaciones.';
+
+      const elLayer = document.getElementById('typedLayer');
+      const elA = document.getElementById('typedA');
+      const elB = document.getElementById('typedB');
+      const elCaret = document.getElementById('caretWrap');
+      const elEraser = document.getElementById('eraserBox');
+
+      let s = '';
+      let x = 100;
+      let eraser = false;
+      let steps = [];
+      let idx = 0;
+
+      function render() {
+        const erasing = eraser || x < 100;
+        const clampedX = Math.max(x, -4).toFixed(1);
+        const x0 = (erasing ? x - 4 : x).toFixed(1);
+        const mask = 'linear-gradient(90deg, #000 ' + x0 + '%, transparent ' + clampedX + '%)';
+
+        elA.textContent = s.slice(0, A.length);
+        elB.textContent = s.length > A.length ? s.slice(A.length) : '';
+        elLayer.style.webkitMaskImage = mask;
+        elLayer.style.maskImage = mask;
+        elCaret.style.opacity = erasing ? '0' : '1';
+        elEraser.style.left = clampedX + '%';
+        elEraser.style.opacity = eraser ? '1' : '0';
+      }
+
+      function build() {
+        const st = [{ wait: 700 }];
+        const type = (str, from) => {
+          for (let i = from + 1; i <= str.length; i++) {
+            st.push({ s: str.slice(0, i), wait: 50 + Math.random() * 70 });
+          }
+        };
+        type(typo, 0);
+        st.push({ wait: 550 });
+        for (let i = typo.length - 1; i >= fix.length; i--) {
+          st.push({ s: typo.slice(0, i), wait: 55 });
+        }
+        st.push({ wait: 250 });
+        type(good, fix.length);
+        st.push({ wait: 2800 });
+        st.push({ eraser: true, x: 100, wait: 300 });
+        for (let k = 1; k <= 45; k++) {
+          st.push({ x: 100 - k * (104 / 45), wait: 32 });
+        }
+        st.push({ eraser: false, wait: 250 });
+        st.push({ s: '', x: 100, wait: 700 });
+        steps = st;
+        idx = 0;
+      }
+
+      function tick() {
+        if (idx >= steps.length) build();
+        const step = steps[idx++];
+        if ('s' in step) s = step.s;
+        if ('x' in step) x = step.x;
+        if ('eraser' in step) eraser = step.eraser;
+        render();
+        setTimeout(tick, step.wait || 0);
+      }
+
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) {
+        s = good;
+        render();
+      } else {
+        build();
+        tick();
+      }
+    })();
   </script>
 </body>
 </html>
