@@ -507,3 +507,14 @@ modulos/ceremonias/
 ### Estado
 **Hecha.** `GestionCeremonias.jsx` pasa de 826 a 115 líneas. El botón «Avanzar» ya no rompe la pantalla. `Aviso` (mensaje de éxito, advertencia o error) pasa a `compartido/diseno/componentes/Aviso.jsx` y lo usan Preparación y Ceremonias. Prueba con API simulada: editar (`PUT ceremonias/2` con los mismos campos), activar, terminar (`PUT ceremonias/1/estado {estado:'FINALIZADA'}`), eliminar y crear + activar; sin errores de página.
 - Pendiente detectado: la barra «Circuito operativo institucional» del marco queda blanca en modo oscuro y por encima del fondo de los modales; se trata aparte, en el marco común.
+
+## Entrada 11 — Marco común: barra de pasos y recordatorio flotante
+
+**Pedido:** mismo criterio en toda la plataforma.
+
+### Problema
+La barra «Circuito Operativo Institucional · Flujo Guiado» que se ve arriba de cada pantalla usaba colores fijos (quedaba blanca en modo oscuro) y jerga («Padrón», «Convocar», «Despachar correos», «Acreditación»). El recordatorio «Guía Operativa» aparecía a los 12 s en cada pantalla, cada vez, y por encima de los modales.
+
+### Plan y resultado (**Hecha**)
+- `CircuitoOperativoPasosCompacto`: «Pasos de la ceremonia», pasos 1 a 5 (Ceremonia, Graduados, Invitaciones, Butacas, Ingreso) con detalle simple; tokens; `nav` + `aria-current="step"`. Se conserva la clave `sigic_circuito_comprimido`.
+- `SugerenciaFlotantePaso`: pregunta corta («¿Ya mandaste las invitaciones?») y botón «Sí, …»; aparece a los 20 s, una sola vez por pantalla y sesión (se recuerda en `sessionStorage`), debajo de los modales (`z-30`). Se quitó el paso 5, que no ofrecía nada.

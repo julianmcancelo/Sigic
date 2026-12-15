@@ -1125,8 +1125,6 @@ function App() {
         <SugerenciaFlotantePaso
           vistaActual={pantallaAdmin}
           onNavegar={setPantallaAdmin}
-          ceremonia={ceremoniaActiva}
-          segundosEspera={12}
         />
       )}
 
