@@ -583,3 +583,35 @@ modulos/docentes/
 - Corregido: al cambiar de carrera en el formulario no aparecían materias, porque se comparaba el id numérico con el texto del selector.
 - Prueba con datos simulados: mismos pedidos que antes (`POST profesores`, `PUT profesores/:id`, `DELETE profesores/:id`, `POST profesores/importar`) y sin errores en la página.
 
+
+---
+
+## Entrada 14 — Ajustes pensada para el administrativo
+
+### Problema
+`modulos/ajustes/PanelAjustes.jsx` (817 líneas): siete pestañas mezclan lo que usa el administrativo (datos de la institución, carreras y materias, auditorio, apariencia) con cosas técnicas (modo mantenimiento, ruta `/admin`, acceso oculto con 5 clics, formato del identificador `{CARRERA}-{LEGAJO}-{AÑO}`, «servidor SMTP o Resend»). Cada dato de la institución tiene su propio botón Guardar. Los modales de carrera y materia usan `alert` para los errores. Colores fijos (no se ve en modo oscuro).
+
+### Plan
+```text
+modulos/ajustes/
+├── PanelAjustes.jsx            sólo composición: encabezado, pestañas y aviso
+├── componentes/
+│   ├── SeccionInstitucion.jsx    datos de la institución y acompañantes por graduado, un solo «Guardar cambios»
+│   ├── SeccionCarreras.jsx       carreras y sus materias por año
+│   ├── ModalCarrera.jsx          nueva carrera (Modal del sistema)
+│   ├── ModalMateria.jsx          nueva materia (Modal del sistema)
+│   ├── SeccionApariencia.jsx     fondo, día/noche, cuadrícula y marca de agua
+│   └── SeccionSoporte.jsx        lo técnico, separado y avisado: interruptores, identificador y prueba de correo
+├── ganchos/
+│   ├── useAjustes.js             carga, guardar varios, interruptores (mismos eventos y claves de localStorage)
+│   ├── useCarreras.js            carreras, materias y docentes
+│   └── useApariencia.js          fondo, cuadrícula y marca de agua
+└── datos/ajustes.js              pestañas, campos con textos simples, interruptores
+```
+- Nuevo componente compartido `compartido/diseno/componentes/Interruptor.jsx` (switch accesible).
+- Pestañas: Institución, Carreras y materias, Auditorio, Apariencia, Soporte técnico (con la aclaración «Estas opciones las maneja el equipo técnico»).
+- Se quita el pie con «Diseñar auditorio» (ya es una pestaña) y «Cerrar sesión» (está en el menú del usuario).
+- No cambian: claves de ajustes, llamadas a la API (`obtenerAjustes`, `actualizarAjuste`, `enviarCorreoPrueba`, `obtenerCarreras`, `crearCarrera`, `obtenerMaterias`, `crearMateria`, `obtenerProfesores`), eventos `sigic-*-cambiado(a)` y claves de localStorage.
+
+### Estado
+En curso.
