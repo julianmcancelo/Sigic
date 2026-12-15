@@ -312,11 +312,12 @@ Fuente: `src/compartido/permisos.ts` (frontend) y `src/servidor/autenticacion/ve
 ### 8.1 Organización actual
 
 - **Rutas dedicadas:** `api/auth/{login,logout,sesion,recuperar-contrasena,restablecer-contrasena}`, `api/ceremonias/autorizadas`, `api/correo/{buzon,prueba}`, `api/estado`, `api/sistema/{acceso-os,primer-inicio}`.
-- **Todo lo demás** pasa por un único catch-all: `src/app/api/[...slug]/route.ts` (**5.553 líneas**). Exporta `GET` (línea 304), `POST` (1635), `PUT` (4284) y `DELETE` (5299). Cada uno es una cadena de `if (path === '...')` / `if (slug[0] === '...' && ...)`. También crea tablas al vuelo (`inicializarTablasAdicionales`).
+- **Todo lo demás** entra por `src/app/api/[...slug]/route.ts` (unas 60 líneas): prepara `slug`, `path`, cabeceras CORS y `body`, y llama a `despachar()` de `src/servidor/api/enrutador.ts`. Las 101 rutas están en `src/servidor/api/rutas/<recurso>.ts` como listas `{ metodo, coincide, manejar }`. Dentro de cada archivo **el orden importa** (gana la primera que coincide y responde). La creación de tablas al vuelo está en `servidor/api/inicializacion.ts` y el envío de credenciales en `servidor/api/credenciales.ts`.
+- **Para agregar un endpoint:** sumarlo al archivo de su primer tramo de URL (por ejemplo `egresados/...` va en `rutas/egresados.ts`). Si el tramo es nuevo, crear el archivo y sumarlo a `RUTAS` en `enrutador.ts`.
 - **Cliente:** `src/cliente/api/<recurso>.ts` (11 archivos, unas 110 funciones como `obtenerGraduados`, `crearCeremonia`, `acreditarGrupo`). `base.ts` tiene el token, `cabeceras()`, `pedidoSinDuplicar()` y `BASE_API`. Algunas pantallas además hacen `fetch(`${BASE_API}/...`)` directo.
 - **Contrato:** las URLs son públicas para la app móvil Flutter (`servicio_api.dart`). **No cambiar rutas ni formas de respuesta.**
 
-### 8.2 Endpoints por recurso (catch-all)
+### 8.2 Endpoints por recurso (`servidor/api/rutas/`)
 
 | Recurso | Endpoints (método · ruta) |
 |---|---|
@@ -349,7 +350,7 @@ PostgreSQL. Esquema completo, diagrama ER y DDL en `docs/ESQUEMA_BASE_DE_DATOS.m
 | Auditoría y licencia | `logs_auditoria`, `auditoria_sistema`, `alertas_seguridad_licencia` |
 
 Notas:
-- La mayoría de las tablas se crean **en dos lugares** (`servidor/base-datos/esquema.ts` y `inicializarTablasAdicionales` del catch-all, y algunas en un tercero). La fuente única debería ser `servidor/base-datos/esquema.ts` (ver §13).
+- La mayoría de las tablas se crean **en dos lugares** (`servidor/base-datos/esquema.ts` y `inicializarTablasAdicionales` de `servidor/api/inicializacion.ts`, y algunas en un tercero). La fuente única debería ser `servidor/base-datos/esquema.ts` (ver §13).
 - Los nombres de tablas y columnas ya están en español y **no se tocan**.
 
 ---
@@ -416,7 +417,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 
 | # | Archivo | Líneas | Problema principal |
 |---|---|---|---|
-| 1 | `app/api/[...slug]/route.ts` | 5.553 | Toda la API en 4 funciones gigantes con `if` encadenados. También crea tablas al vuelo y despacha credenciales. Imposible de testear por partes. |
+| 1 | ~~`app/api/[...slug]/route.ts`~~ | 5.553 | **Resuelto en la etapa 3.** Antes: toda la API en 4 funciones gigantes con `if` encadenados. También crea tablas al vuelo y despacha credenciales. Imposible de testear por partes. |
 | 2 | `App.jsx` | 2.261 | Mezcla sesiones (admin y graduado), setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
 | 3 | `modulos/manual/ManualUsuarioWeb.jsx` | 2.077 | Contenido del manual (textos) mezclado con 20 subcomponentes `Screen*` de capturas simuladas y el visor tipo libro. |
 | 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | 1.710 | Filtros, narrativa de eventos, inspector JSON y tabla en un solo archivo. |
@@ -457,19 +458,23 @@ Cada etapa es un PR independiente que compila y no cambia comportamiento, salvo 
 - Renombres: `query` → `consultar`, `fetchDeduplicado` → `pedidoSinDuplicar`, `corsHeaders` → `cabecerasCors`, `verificarRateLimit` → `verificarLimiteIntentos`, `BASE`/`BASE_LOCAL`/`BASE_CLASSIC` → `BASE_API`, `*Offline` → `*SinConexion`, `*Sync` → `*Sincronizacion`, `APP_VERSION` → `VERSION_APP`, `BUILD_COMMIT` → `COMMIT_COMPILACION`. Detalle completo en `BITACORA.md`.
 - Queda para más adelante: dividir `correo.ts` (plantillas) y `licencia.ts` (NFC, FIDO, alertas).
 
-### Etapa 3 — API dividida por recurso, sin cambiar URLs
+### Etapa 3 — Hecha (rama `refactor/etapa-2-3-servidor-api`)
 ```text
 src/servidor/api/
-├── enrutador.ts          tabla { metodo, patron: 'egresados/:id/presente', manejador }
-├── ceremonias.ts  egresados.ts  invitados.ts  docentes.ts  entregadores.ts
-├── usuarios.ts  acreditacion.ts  dispositivos.ts  configuracion.ts  anfiteatro.ts
-├── seguridad.ts  sistema.ts  auditoria.ts
-└── credenciales.ts       (despacharCredencialEgresado)
-src/app/api/[...slug]/route.ts   ← queda en unas 40 líneas: busca la ruta en el enrutador y la ejecuta
+├── enrutador.ts       RUTAS + despachar(metodo, contexto): 404 y 500 como antes
+├── inicializacion.ts  asegurarInicializacion + tablas adicionales
+├── credenciales.ts    despacharCredencialEgresado
+├── ayudantes.ts       cabecerasCors, esPersonalValido, etc.
+└── rutas/             sistema, estadisticas, configuracion, ceremonias, academico, entregadores,
+                       usuarios, acreditacion, auditoria, dispositivos, invitados, egresados, seguridad
+src/app/api/[...slug]/route.ts   ← unas 60 líneas
 ```
-- `inicializarTablasAdicionales` se mueve a `servidor/base-datos/esquema.ts` (una sola fuente de DDL).
-- Se agregan pruebas por recurso en `tests/` usando PGlite.
-- Mismo contrato de respuestas, verificado contra `movil_flutter/lib/servicios/servicio_api.dart`.
+Extracción mecánica con el compilador de TypeScript: mismas condiciones, cuerpos idénticos y mismo orden dentro de cada tramo de URL (verificado con un script, ver `BITACORA.md`). URLs y respuestas sin cambios.
+
+Queda para después:
+- `inicializarTablasAdicionales` → unificar con `servidor/base-datos/esquema.ts` (una sola fuente de DDL).
+- Dividir `rutas/egresados.ts` (1.366 líneas) y `rutas/seguridad.ts` (789) en archivos más chicos, y renombrar las variables internas (`path`, `body`, `headers`) al español.
+- Pruebas por recurso en `tests/` usando PGlite.
 
 ### Etapa 4 — Sistema de diseño compartido
 ```text
@@ -574,7 +579,7 @@ HTML/CSS/JS estático (`index.html`, `landing.js` 822, `styles.css` 431, `pantal
 ## 17. Deudas técnicas conocidas
 
 - **"Versión Pro / Clásica":** la opción sigue en el menú y en el escritorio virtual, pero desde la etapa 1 todas las pantallas usan el marco común. Hay que quitarla o darle un sentido nuevo.
-- **Tablas creadas en más de un lugar** (`schema.ts` y el catch-all).
+- **Tablas creadas en más de un lugar** (`esquema.ts` y `servidor/api/inicializacion.ts`).
 - **`middleware.ts`:** en Next 16 se llama *Proxy*. Hay que revisar la guía de migración del framework.
 - **Lint heredado:** unos 730 problemas (sobre todo `set-state-in-effect`, `no-explicit-any` y comillas sin escapar).
 - **Lógica de acreditación triplicada:** web, `/acreditacion` y Flutter.
