@@ -699,4 +699,7 @@ modulos/infraestructura/
 - No cambian: llamadas a la API de seguridad y sistema, valores por defecto, `permitido` del módulo.
 
 ### Estado
-En curso.
+**Hecha.** `CentroControl.jsx` pasó de 1.193 a 61 líneas; el contenido de cada pestaña se movió tal cual y los colores fijos se cambiaron por los del sistema de diseño. Prueba con datos simulados: las cinco pestañas abren sin errores y la carga hace los mismos pedidos (`seguridad/estado-licencia`, `seguridad/auditoria-integridad`, `setup/status`, `auditoria`).
+
+Para revisar (no se cambió): el cliente tiene valores de respaldo sensibles, un código TOTP fijo para «Sincronizar los 5 Tags» cuando no se escribe uno y una URI `otpauth://` con secreto fijo si el servidor no manda la suya, además de correos personales como valores por defecto del formulario NFC.
+

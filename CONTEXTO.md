@@ -282,7 +282,7 @@ export const moduloCeremonias = {
 | `gestion-porteria` | `porteria/` | `GestionPorteria` | 1.644 |
 | `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
 | `ajustes` | `ajustes/` | `PanelAjustes` (+ `componentes/`, `ganchos/`, `datos/`) | 49 |
-| `centro-control` | `infraestructura/` | `CentroControl` (+ `PanelAuditoriaMovimientos`) | 1.221 + 1.710 |
+| `centro-control` | `infraestructura/` | `CentroControl` (+ `componentes/`, `ganchos/useCentroControl`, `PanelAuditoriaMovimientos`) | 61 + 1.710 |
 | `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `MotorLibroManual`) | 2.077 |
 | `actualizar-sigic` | `actualizacion/` | `PaginaActualizadorSistema` | 491 |
 | `asistente-operativo` | `asistente-operativo/` | `AsistenteOperativoCeremonia` | 187 |
@@ -433,7 +433,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | ~~1.547~~ 203 | **Hecha** (entrada 8): componentes, ganchos y datos; textos simples para el administrativo. |
 | 10 | `servidor/correo/correo.ts` | 1.477 | Plantillas HTML de cada correo dentro del mismo archivo que el envío. |
 | 11 | `modulos/graduados/GestionGraduados.jsx` | 1.466 | Tabla/tarjetas, filtros, importación y `ModalEditarGraduado` en el mismo archivo. |
-| 13 | `modulos/infraestructura/CentroControl.jsx` | 1.221 | Pestañas técnicas (usuarios, BD, red, licencia) en un componente. |
+| 13 | `modulos/infraestructura/CentroControl.jsx` | ~~1.221~~ 61 | **Hecha** (entrada 17): una pestaña por archivo y `ganchos/useCentroControl`. |
 | 14 | `cliente/api/*.ts` | 1.185 | Unas 110 funciones de cliente de todos los recursos en un archivo. |
 | 15 | `modulos/convocatoria/GestionConvocatoria.jsx` | ~~999~~ 161 | **Hecha** (entrada 12): «Qué hacer ahora», grupos con nombres simples y menú «Más» por graduado. |
 | 16 | `modulos/docentes/GestionProfesores.jsx` | ~~940~~ 84 | **Hecha** (entrada 13): tarjetas simples, alta y edición en un modal, importación con vista previa. |
