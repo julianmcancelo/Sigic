@@ -59,18 +59,18 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #19 | `refactor/portal-graduado-panel` | Panel del graduado | 20 |
 | #20 | `hotfix/secretos-fuera-del-codigo` → **master** | Secretos fuera del código (urgente) | — |
 | #21 | `refactor/seguridad-secretos` | Lo mismo que #20, en la versión nueva | 21 |
+| #22 | `refactor/portal-graduado-pantallas` | Portal del graduado: aceptación, historial y pase | 22 |
 
-**La punta de la pila es `refactor/seguridad-secretos` (#21).** El próximo trabajo sale de esa rama.
+**La punta de la pila es `refactor/portal-graduado-pantallas` (#22).** El próximo trabajo sale de esa rama.
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
 ## 4. Qué sigue (en orden)
 
-1. **Portal del graduado, resto** (BITACORA 22): `PantallaCredencialConfirmada`, `PantallaAceptacion` e `HistorialGraduado`, en `modulos/portal-graduado/`. Lo usa el graduado desde el celular, así que tiene que ser simple y amable.
-2. **Acceso / inicio de sesión**: dividir y simplificar con el mismo criterio.
-3. **Etapa 6**: `App.jsx` liviano (ver `CONTEXTO.md` §13).
-4. **Etapa 7**: CSS por módulo.
-5. Deudas conocidas:
+1. **Acceso / inicio de sesión** (BITACORA 23): dividir y simplificar con el mismo criterio.
+2. **Etapa 6**: `App.jsx` liviano (ver `CONTEXTO.md` §13).
+3. **Etapa 7**: CSS por módulo.
+4. Deudas conocidas:
    - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;
    - `react-pageflip` sigue en `package.json` aunque ya no se usa;
    - dividir `servidor/api/rutas/egresados.ts` y `seguridad.ts`;

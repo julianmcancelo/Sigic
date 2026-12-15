@@ -804,3 +804,39 @@ El repositorio es público y tenía escritos el PIN maestro, el secreto del cód
 
 ### Estado
 Hecha.
+
+## Entrada 22 — Portal del graduado: aceptación, historial y pase confirmado
+
+### Problema
+- `PantallaAceptacion.jsx` (282 líneas): muestra errores con `alert()`, arma su propio modal y su propio historial, y usa colores fijos.
+- `HistorialGraduado.jsx` (132 líneas): mezcla la lista, el estado de cada participación y la pantalla, con colores fijos.
+- `PantallaCredencialConfirmada.jsx` (646 líneas): junta en un archivo la barra, la confirmación, el calendario, el grupo con butacas, compartir, el panel de fotos y la hoja para imprimir. Además, **los enlaces de calendario (Google, Outlook y .ics) tienen fija la fecha 27/08/2026** sin importar la ceremonia real, y si la ceremonia no tiene fecha se inventa una.
+
+### Plan
+Lo usa el graduado desde el celular: simple y amable. Se conserva todo lo que hace.
+```text
+modulos/portal-graduado/
+├── PantallaAceptacion.jsx          sólo compone
+├── HistorialGraduado.jsx           sólo compone (sigue exportando ListaHistorialGraduado)
+├── PantallaCredencialConfirmada.jsx sólo compone
+├── componentes/
+│   ├── DetallesInvitacion.jsx       carrera, ceremonia, fecha, lugar y plazo
+│   ├── ModalRechazo.jsx             con el Modal compartido
+│   ├── TarjetaParticipacion.jsx / ListaHistorialGraduado.jsx
+│   ├── EncabezadoPase.jsx / ConfirmacionPase.jsx / AgregarCalendario.jsx
+│   ├── GrupoYButacas.jsx / CompartirPase.jsx / PanelCelebracion.jsx
+│   └── HojaImprimiblePase.jsx       (queda en blanco y negro: es para papel)
+├── ganchos/usePaseGraduado.js      copiar enlace, imprimir con datos frescos, .ics
+└── datos/participacion.js, datos/paseGraduado.js
+```
+- Colores del sistema de diseño (también en `pantalla-credencial.css`, con `var(--sg-*)`), menos la hoja para imprimir.
+- Los errores al aceptar o rechazar se muestran en un `Aviso`, no con `alert()`.
+- Los enlaces de calendario usan la fecha de la ceremonia (18 a 21 h, hora argentina). Si no hay fecha, no se ofrece el calendario y se lee «Fecha a confirmar».
+- No cambian las llamadas al servidor, el contenido del QR ni el enlace para compartir.
+
+### Estado
+Hecha. Las tres pantallas quedaron en 21 a 100 líneas cada una, con colores del sistema de diseño (la hoja para imprimir sigue en blanco y negro). Se probó en celular con datos simulados contra la versión anterior: aceptación, historial y pase muestran lo mismo y hacen los mismos pedidos al servidor (`PUT /api/egresados/7/responder-invitacion`; en el pase, `invitados`, `profesores`, `entregadores` y `egresados/7`), sin errores. Cambios a la vista:
+- un error al responder ahora aparece en la pantalla (antes era un `alert()`);
+- el enlace a Google Calendar pasó de la fecha fija 27/08/2026 a la de la ceremonia (por ejemplo, 20/12/2026 de 18 a 21 h);
+- los botones dicen «Ahora sí quiero participar», «Volver» y «Sí, no voy a participar».
+
