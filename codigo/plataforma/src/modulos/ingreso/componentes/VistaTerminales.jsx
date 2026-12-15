@@ -1,9 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { Smartphone, Activity, CheckCircle, CheckCheck, Copy, ExternalLink, Wifi, Radio, RefreshCw } from 'lucide-react'
-import {
-  URL_APK_OFICIAL, URL_APK_ESPEJO, URL_GITHUB_RELEASES, NOMBRE_ARCHIVO_APK,
-  VERSION_APK, VERSION_APK_COMPLETA, TAMANO_APK, aforoTotal,
-} from '@/modulos/ingreso/datos/constantes'
+import { URL_APK_OFICIAL, URL_APK_ESPEJO, URL_GITHUB_RELEASES, NOMBRE_ARCHIVO_APK, VERSION_APK, VERSION_APK_COMPLETA, TAMANO_APK } from '@/compartido/datos/app-porteria'
+import { aforoTotal } from '@/modulos/ingreso/datos/constantes'
 import { EditorUrlServidor } from './EditorUrlServidor'
 import { TarjetaTerminal } from './TarjetaTerminal'
 import { BarraEstado } from './VistaLectorWeb'
