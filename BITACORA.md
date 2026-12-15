@@ -1095,3 +1095,11 @@ Hecha (junto con la entrada 41). `package.json` y `package-lock.json` sin `react
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, sin errores de página en claro y oscuro. Limitación: con la API simulada el editor se queda en «Cargando» (necesita una ceremonia real), así que la vista cargada se verificó sólo por el reemplazo mecánico de clases, no por captura.
+
+## Entrada 42 — App móvil: se saca el ingreso de demostración
+
+### Plan
+La app Flutter tenía dos botones («Entrar en Modo Demostración» en Ajustes e «Ingreso de Demostración» en el modal de ingreso) que guardaban un token falso (`bypass-demo-porteria`). El servidor ya no acepta ese bypass desde la etapa 2a, así que sólo quedaban botones que no sirven. Se borran los dos botones, `_iniciarDemo`, `_ejecutarLoginDemo` y `iniciarSesionDemo`. No se toca el selector de servidor (`urlBaseDemo`/`esEntornoDemo`), que es sólo una dirección.
+
+### Estado
+Hecha. **No se pudo compilar:** en este entorno no hay Flutter ni Dart, así que el cambio se revisó a mano (sin referencias sueltas a lo borrado). Hay que correr `flutter analyze` antes de publicar la app.
