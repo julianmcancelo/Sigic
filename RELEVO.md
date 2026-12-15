@@ -67,8 +67,9 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #27 | `refactor/etapa-6-escritorio` | Etapa 6a: se borra el modo escritorio de `App.jsx` | 27 |
 | #28 | `refactor/etapa-6-sesiones` | Etapa 6b–6k: `App.jsx` pasa a `aplicacion/Aplicacion.jsx` (ganchos y vistas); actualizador de la app BORRADO | 28–38 |
 | #29 | `refactor/etapa-7-css` | Etapa 7: se borra el CSS sin uso y el que queda se reparte por módulo | 39 |
+| #30 | `refactor/deudas-1` | Se saca `react-pageflip`; modo oscuro de asientos y del editor del anfiteatro | 40–41 |
 
-**La punta de la pila es `refactor/etapa-7-css` (#29).** El próximo trabajo sale de esa rama.
+**La punta de la pila es `refactor/deudas-1` (#30).** El próximo trabajo sale de esa rama.
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
