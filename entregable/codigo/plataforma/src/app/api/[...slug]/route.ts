@@ -5115,18 +5115,27 @@ export async function PUT(
           await client.query('UPDATE invitados SET asiento_solicitado_id = NULL WHERE egresado_id = $1', [id]);
         }
 
-        const estadoGraduado = await client.query(
-          `SELECT id, asiento_id, asiento_solicitado_id, estado_asignacion_butacas
-           FROM egresados WHERE id = $1`,
-          [id]
-        );
-        const estadoInvitados = await client.query(
-          `SELECT id, asiento_id, asiento_solicitado_id
-           FROM invitados WHERE egresado_id = $1 ORDER BY creado_en ASC`,
-          [id]
-        );
+        let graduadoConfirmado: any = null;
+        let invitadosConfirmados: any[] = [];
+        try {
+          const estadoGraduado = await client.query(
+            `SELECT id, asiento_id, asiento_solicitado_id, estado_asignacion_butacas
+             FROM egresados WHERE id = $1`,
+            [id]
+          );
+          const estadoInvitados = await client.query(
+            `SELECT id, asiento_id, asiento_solicitado_id
+             FROM invitados WHERE egresado_id = $1 ORDER BY creado_en ASC`,
+            [id]
+          );
+          graduadoConfirmado = estadoGraduado.rows[0];
+          invitadosConfirmados = estadoInvitados.rows;
 
-        await client.query('COMMIT');
+          await client.query('COMMIT');
+        } catch (errCommit: any) {
+          throw errCommit;
+        }
+        client.release();
 
         const auth = await obtenerUsuarioAutenticado(req);
         const esAdmin = auth.valido && auth.datos?.tipo === 'personal';
@@ -5166,17 +5175,16 @@ export async function PUT(
         return NextResponse.json({
           ok: true,
           asignados: asignaciones.length,
-          graduado: estadoGraduado.rows[0],
-          invitados: estadoInvitados.rows,
+          graduado: graduadoConfirmado,
+          invitados: invitadosConfirmados,
           credencialEnviada: Boolean(resultadoCredencial?.ok && resultadoCredencial?.credencialEnviada),
           mensajeCredencial: resultadoCredencial?.mensaje || (resultadoCredencial?.error ? `Aviso de correo: ${resultadoCredencial.error}` : null),
         }, { headers });
       } catch (error: any) {
-        await client.query('ROLLBACK');
+        try { await client.query('ROLLBACK'); } catch {}
+        try { client.release(); } catch {}
         console.error('Error al asignar butacas:', error);
         return NextResponse.json({ error: 'No se pudo guardar la asignación de butacas', detalle: error.message }, { status: 500, headers });
-      } finally {
-        client.release();
       }
     }
 
