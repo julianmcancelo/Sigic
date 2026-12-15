@@ -9,6 +9,8 @@
 
 ## Estado actual (resumen rápido)
 
+> **Desactualizado desde la entrada 5.** El estado vigente de todos los PR y lo que sigue está en [`RELEVO.md`](RELEVO.md).
+
 | Etapa | Rama / PR | Estado |
 |---|---|---|
 | 1. Pantalla inicial unificada + `src/modulos/` | `refactor/modulos-en-espanol` · PR #2 | Hecha, esperando revisión |
