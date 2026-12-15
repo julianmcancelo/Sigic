@@ -5,7 +5,8 @@ import {
   Armchair, Ticket, ShieldCheck, Wallet, Loader2, Info, AlertTriangle,
   Sparkles, Award, Users, Check
 } from 'lucide-react'
-import { obtenerGoogleWalletPass, obtenerInvitadosDeEgresado } from '@/servicios/api'
+import { obtenerPaseGoogleWallet } from '@/cliente/api/graduados'
+import { obtenerInvitadosDeEgresado } from '@/cliente/api/invitados'
 import { CredencialColgante3D } from '@/compartido/componentes/CredencialColgante3D'
 
 export function ModalCredencial({ egresado: egresadoBase, onCerrar }) {
@@ -112,7 +113,7 @@ export function ModalCredencial({ egresado: egresadoBase, onCerrar }) {
     setCargandoWallet(true)
     setWalletMensaje({ tipo: '', texto: '' })
     try {
-      const res = await obtenerGoogleWalletPass(egresado.id)
+      const res = await obtenerPaseGoogleWallet(egresado.id)
       if (res.url) {
         window.open(res.url, '_blank')
       } else if (res.noConfigurado) {

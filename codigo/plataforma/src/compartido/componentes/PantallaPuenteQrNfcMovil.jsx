@@ -15,7 +15,7 @@ import {
   Radio,
   Lock,
 } from 'lucide-react';
-import { autorizarDesafioLoginQrNfc } from '@/servicios/api';
+import { autorizarDesafioLoginQrNfc } from '@/cliente/api/seguridad'
 import { obtenerTemaActual, aplicarTemaGlobal } from '@/compartido/datos/fondos-pantalla';
 
 export default function PantallaPuenteQrNfcMovil({

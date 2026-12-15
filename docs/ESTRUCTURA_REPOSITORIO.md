@@ -20,7 +20,8 @@ Este documento define los proyectos vigentes y evita que archivos generados vuel
 | `compartido/componentes/` | Componentes usados por más de un módulo (encabezado global, modales comunes, selector de tema, etc.). |
 | `compartido/marco/MarcoAdministrativo.jsx` | Marco común a todas las pantallas administrativas, incluida la inicial: fondo según tema, encabezado, circuito operativo y pie. |
 | `compartido/ganchos/`, `compartido/datos/` | Ganchos de React y datos compartidos. |
-| `lib/`, `servicios/` | Acceso a datos, API y utilidades del servidor (pendiente de pasar al español en la etapa 2). |
+| `servidor/` | Código que corre sólo en el servidor: base de datos, autenticación, correo, seguridad, auditoría. |
+| `cliente/` | Código del navegador: cliente HTTP por recurso (`cliente/api/`) y sincronización. |
 | `app/` | Rutas de Next.js (los nombres `page.tsx`, `route.ts`, `layout.tsx` los exige el framework). |
 
 Todo el código nuevo se escribe en español: archivos, componentes, funciones, variables y comentarios. Las únicas excepciones son los nombres que exige una herramienta (archivos de Next.js, ganchos de React que deben empezar con `use`) y los nombres de tablas, columnas, rutas de la API y claves de `localStorage`, que se mantienen para no romper datos ni la app móvil.

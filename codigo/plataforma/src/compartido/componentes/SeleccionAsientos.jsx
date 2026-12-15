@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { MapaAsientos, ROLES } from '@jcancelo/mapa-asientos-sigic';
 import { Award } from 'lucide-react';
-import { BASE, obtenerCeremoniaActiva } from '@/servicios/api';
+import { BASE_API } from '@/cliente/api/base'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
 
 if (ROLES && !ROLES.padrino) {
   ROLES.padrino = {
@@ -78,7 +79,7 @@ export function SeleccionAsientos({
         }
         if (!id || cancelado) return;
 
-        const res = await fetch(`${BASE}/configuracion/anfiteatro/estructura/${id}`);
+        const res = await fetch(`${BASE_API}/configuracion/anfiteatro/estructura/${id}`);
         if (!res.ok) return;
         const data = await res.json();
         if (cancelado) return;

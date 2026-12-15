@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Check, CheckCircle2, Flag, LoaderCircle, ScrollText, Sparkles, BookOpen, MessageSquare } from 'lucide-react'
-import { actualizarJuramentoGraduado } from '@/servicios/api'
+import { actualizarJuramentoGraduado } from '@/cliente/api/graduados'
 
 export const FORMULAS_JURAMENTO = {
   DIOS_Y_PATRIA: {

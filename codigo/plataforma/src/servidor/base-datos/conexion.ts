@@ -60,7 +60,7 @@ pool = global.pgPool;
 /**
  * Orquestador principal de consultas SQL para PostgreSQL (Neon en Vercel / PGlite en local)
  */
-export async function query<T extends QueryResultRow = any>(
+export async function consultar<T extends QueryResultRow = any>(
   text: string,
   params: any[] = []
 ): Promise<QueryResult<T>> {

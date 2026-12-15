@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { origenPermitido } from './lib/request-origin';
+import { origenPermitido } from '@/servidor/origen/origen-solicitud';
 
 export function middleware(request: NextRequest) {
   // Manejo inmediato de preflight OPTIONS para peticiones de API

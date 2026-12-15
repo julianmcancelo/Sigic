@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Activity, CalendarDays, ChevronRight, CircleAlert, Clock3, GraduationCap, MapPin, Radio, RefreshCw, TrendingUp, UsersRound, UserRoundCheck, UserRoundX, FileText } from 'lucide-react'
-import { BASE, cabeceras, obtenerGraduados } from '@/servicios/api'
+import { BASE_API, cabeceras } from '@/cliente/api/base'
+import { obtenerGraduados } from '@/cliente/api/graduados'
 import { ModalActaCierre } from '@/compartido/componentes/ModalActaCierre'
 
 const intervaloActualizacion = 15000
@@ -86,7 +87,7 @@ export function EstadoCeremonia({ onVolver, onNavegar }) {
     setActualizando(true)
     try {
       const [respuestaStats, datosGraduados] = await Promise.all([
-        fetch(`${BASE}/stats`, { headers: cabeceras() }),
+        fetch(`${BASE_API}/stats`, { headers: cabeceras() }),
         obtenerGraduados().catch(() => [])
       ])
       const datos = await respuestaStats.json()

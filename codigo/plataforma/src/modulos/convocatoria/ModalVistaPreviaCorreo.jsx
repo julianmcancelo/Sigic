@@ -1,10 +1,10 @@
-import { origenPortalGraduados } from '@/lib/graduate-origin'
+import { origenPortalGraduados } from '@/servidor/origen/origen-graduados'
 import React, { useState } from 'react'
 import { 
   X, Monitor, Smartphone, Mail, Sparkles, Send, Check, 
   ExternalLink, Calendar, MapPin, Award, QrCode, Copy, RefreshCw 
 } from 'lucide-react'
-import { enviarCorreoPrueba } from '@/servicios/api'
+import { enviarCorreoPrueba } from '@/cliente/api/ajustes'
 
 export function ModalVistaPreviaCorreo({ 
   graduadoEjemplo, 

@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import { Settings, Users, GraduationCap, BookOpen, ChevronRight, Info, LogIn, Sparkles, Play } from 'lucide-react'
 import { ModalRecorridoVideo } from '@/modulos/acceso/ModalRecorridoVideo'
-import { VERSION_LABEL } from '@/lib/version'
+import { VERSION_LABEL } from '@/compartido/version'
 
 export function PantallaSeleccionAcceso({ onSeleccionarAdmin, onSeleccionarEgresado, onSeleccionarManual, onSeleccionarLanding, enMantenimiento, accesoOculto }) {
   const [clickCount, setClickCount] = useState(0)

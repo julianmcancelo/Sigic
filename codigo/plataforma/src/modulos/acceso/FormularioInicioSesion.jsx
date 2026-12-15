@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { iniciarSesionAdmin, solicitarRestablecimientoContrasena } from '@/servicios/api'
+import { iniciarSesionAdmin, solicitarRestablecimientoContrasena } from '@/cliente/api/sesion'
 import { validarFormularioLogin } from '@/modulos/acceso/validar-formulario-inicio-sesion'
 import { CampoFormulario } from '@/modulos/acceso/CampoFormulario'
 import { AlertTriangle, ArrowRight, BookOpen, Check, GraduationCap, LifeBuoy, LockKeyhole, Mail, ArrowLeft, Shield } from 'lucide-react'

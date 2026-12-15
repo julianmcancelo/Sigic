@@ -3,7 +3,7 @@ import {
   Send, CheckCircle2, XCircle, RefreshCw, X, AlertTriangle, 
   Clock, ShieldCheck, Mail, Check 
 } from 'lucide-react'
-import { enviarInvitacion, enviarCredencialCeremonia } from '@/servicios/api'
+import { enviarInvitacion, enviarCredencialCeremonia } from '@/cliente/api/graduados'
 
 export function ModalDespachoMasivo({ 
   graduados = [], 

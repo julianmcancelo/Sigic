@@ -5,7 +5,7 @@ import {
   ExternalLink, Mail, Award, Check, Sparkles, ChevronRight, Eye, Maximize2, Minimize2,
   AlertTriangle, CheckCheck
 } from 'lucide-react'
-import { BASE, cabeceras } from '@/servicios/api'
+import { BASE_API, cabeceras } from '@/cliente/api/base'
 import { ModalCredencial } from '@/compartido/componentes/ModalCredencial'
 
 export function ModalDespachoCredenciales({
@@ -68,7 +68,7 @@ export function ModalDespachoCredenciales({
     if (!graduado.id) return
     setEnviandoId(graduado.id)
     try {
-      const res = await fetch(`${BASE}/egresados/${graduado.id}/enviar-credencial`, {
+      const res = await fetch(`${BASE_API}/egresados/${graduado.id}/enviar-credencial`, {
         method: 'POST',
         headers: cabeceras()
       })
@@ -111,7 +111,7 @@ export function ModalDespachoCredenciales({
       setProgresoEnvio({ actual: i + 1, total: destinatarios.length, actualNombre: g.nombre })
 
       try {
-        const res = await fetch(`${BASE}/egresados/${g.id}/enviar-credencial`, {
+        const res = await fetch(`${BASE_API}/egresados/${g.id}/enviar-credencial`, {
           method: 'POST',
           headers: cabeceras()
         })

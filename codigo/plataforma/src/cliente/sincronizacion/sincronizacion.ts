@@ -2,10 +2,10 @@
 
 import { useEffect, useRef } from 'react'
 
-export type TipoSync = 'BUTACAS' | 'EGRESADOS' | 'INVITADOS' | 'ENTREGADORES' | 'CEREMONIAS' | 'TODOS'
+export type TipoSincronizacion = 'BUTACAS' | 'EGRESADOS' | 'INVITADOS' | 'ENTREGADORES' | 'CEREMONIAS' | 'TODOS'
 
-export interface EventoSync {
-  tipo: TipoSync
+export interface EventoSincronizacion {
+  tipo: TipoSincronizacion
   payload?: any
   timestamp: number
   origenId?: string
@@ -34,10 +34,10 @@ function obtenerCanal(): BroadcastChannel | null {
 /**
  * Emite un evento en tiempo real a todas las pestañas, ventanas y dispositivos locales.
  */
-export function emitirCambioSync(tipo: TipoSync, payload?: any) {
+export function emitirCambioSincronizacion(tipo: TipoSincronizacion, payload?: any) {
   if (typeof window === 'undefined') return
 
-  const evento: EventoSync = {
+  const evento: EventoSincronizacion = {
     tipo,
     payload,
     timestamp: Date.now(),
@@ -74,8 +74,8 @@ interface OpcionesSincronizacion {
  * Hook de React para escuchar cambios en vivo y sincronizar datos automáticamente.
  */
 export function useSincronizacion(
-  tipos: TipoSync[],
-  callback: (evento: EventoSync) => void,
+  tipos: TipoSincronizacion[],
+  callback: (evento: EventoSincronizacion) => void,
   opciones: OpcionesSincronizacion = {}
 ) {
   const callbackRef = useRef(callback)
@@ -87,7 +87,7 @@ export function useSincronizacion(
   useEffect(() => {
     if (typeof window === 'undefined') return
 
-    const procesarEvento = (evento: EventoSync) => {
+    const procesarEvento = (evento: EventoSincronizacion) => {
       if (!evento || !evento.tipo) return
       if (tiposSet.current.has(evento.tipo) || tiposSet.current.has('TODOS')) {
         callbackRef.current(evento)
@@ -96,7 +96,7 @@ export function useSincronizacion(
 
     // 1. Escuchar BroadcastChannel
     const canal = obtenerCanal()
-    const manejarMensajeCanal = (ev: MessageEvent<EventoSync>) => {
+    const manejarMensajeCanal = (ev: MessageEvent<EventoSincronizacion>) => {
       if (ev.data && ev.data.origenId !== ID_SESION_LOCAL) {
         procesarEvento(ev.data)
       }
@@ -109,7 +109,7 @@ export function useSincronizacion(
     const manejarStorage = (ev: StorageEvent) => {
       if (ev.key === CLAVE_STORAGE && ev.newValue) {
         try {
-          const parsed = JSON.parse(ev.newValue) as EventoSync
+          const parsed = JSON.parse(ev.newValue) as EventoSincronizacion
           if (parsed.origenId !== ID_SESION_LOCAL) {
             procesarEvento(parsed)
           }
@@ -120,7 +120,7 @@ export function useSincronizacion(
 
     // 3. Escuchar CustomEvent local
     const manejarCustomEvent = (ev: Event) => {
-      const customEv = ev as CustomEvent<EventoSync>
+      const customEv = ev as CustomEvent<EventoSincronizacion>
       if (customEv.detail) {
         procesarEvento(customEv.detail)
       }

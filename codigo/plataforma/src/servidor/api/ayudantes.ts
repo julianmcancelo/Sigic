@@ -1,10 +1,10 @@
 import { NextRequest } from 'next/server';
-import { query } from '@/lib/db';
-import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_LECTURA } from '@/lib/auth-middleware';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_LECTURA } from '@/servidor/autenticacion/verificar-sesion';
 import { decodificarCodigoGoogleWallet } from '@jcancelo/google-wallet';
-import { verificarRateLimit } from './rate-limit';
-import { origenPermitido } from './request-origin';
-export { verificarRateLimit };
+import { verificarLimiteIntentos } from '@/servidor/autenticacion/limite-intentos';
+import { origenPermitido } from '@/servidor/origen/origen-solicitud';
+export { verificarLimiteIntentos };
 
 export const RONDAS_BCRYPT = 12;
 export const LARGO_MINIMO_PASSWORD = 8;
@@ -23,7 +23,7 @@ export function ocultarCorreo(correo: string) {
   return `${visible}${'*'.repeat(Math.max(3, usuario.length - visible.length))}@${dominio}`;
 }
 
-export function corsHeaders(req: NextRequest) {
+export function cabecerasCors(req: NextRequest) {
   const origin = req.headers.get('origin');
   return {
     ...(origin && origenPermitido(req) ? { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Credentials': 'true' } : {}),
@@ -77,7 +77,7 @@ export async function registrarAuditoriaOTP(
   resultado: string
 ) {
   try {
-    await query(
+    await consultar(
       `INSERT INTO otp_historial (egresado_id, otp_hash, ip_origen, resultado)
        VALUES ($1, $2, $3, $4)`,
       [egresadoId, otpHash, ip, resultado]
@@ -101,7 +101,7 @@ export interface ParametrosBusquedaAcreditacion {
 /**
  * Decodificador universal de códigos QR, tokens de Wallet, URLs, JSON de credenciales y DNI.
  */
-export function parsearCodigoAcreditacion(codigoRaw: string): ParametrosBusquedaAcreditacion {
+export function interpretarCodigoAcreditacion(codigoRaw: string): ParametrosBusquedaAcreditacion {
   let codigo = String(codigoRaw || '').trim();
   const formatoOriginal = codigo;
 

@@ -1,4 +1,4 @@
-import { query } from '@/lib/db';
+import { consultar } from '@/servidor/base-datos/conexion';
 import crypto from 'crypto';
 import { NextRequest } from 'next/server';
 
@@ -28,7 +28,7 @@ let columnasHashVerificadas = false;
 async function asegurarColumnasCadenaHash(): Promise<void> {
   if (columnasHashVerificadas) return;
   try {
-    await query(`
+    await consultar(`
       ALTER TABLE auditoria_sistema
       ADD COLUMN IF NOT EXISTS hash_previo VARCHAR(64),
       ADD COLUMN IF NOT EXISTS hash_integridad VARCHAR(64)
@@ -109,7 +109,7 @@ export async function registrarAuditoria({
     // Obtener el ultimo hash_integridad registrado
     let hashPrevio = HASH_GENESIS;
     try {
-      const ultimoRes = await query(
+      const ultimoRes = await consultar(
         `SELECT hash_integridad FROM auditoria_sistema WHERE hash_integridad IS NOT NULL ORDER BY creado_en DESC, id DESC LIMIT 1`
       );
       if (ultimoRes.rows.length > 0 && ultimoRes.rows[0].hash_integridad) {
@@ -129,7 +129,7 @@ export async function registrarAuditoria({
       hashPrevio,
     });
 
-    await query(
+    await consultar(
       `
       INSERT INTO auditoria_sistema (
         id, usuario_id, usuario_correo, rol, accion, entidad, entidad_id, detalles, ip, hash_previo, hash_integridad, creado_en
@@ -162,7 +162,7 @@ export async function registrarAuditoria({
 export async function verificarIntegridadCadenaAuditoria(): Promise<ResultadoVerificacionAuditoria> {
   try {
     await asegurarColumnasCadenaHash();
-    const res = await query(
+    const res = await consultar(
       `SELECT id, usuario_correo, rol, accion, entidad, entidad_id, detalles, ip, hash_previo, hash_integridad
        FROM auditoria_sistema
        WHERE hash_integridad IS NOT NULL

@@ -23,20 +23,10 @@ import {
   Activity,
 } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
-import { VERSION_LABEL } from '@/lib/version'
-import {
-  obtenerEstadoSetup,
-  exportarBaseDatos,
-  resetearSistema,
-  obtenerEstadoLicenciaSeguridad,
-  obtenerIntegridadAuditoriaYAlertas,
-  activarSerialLicenciaCriptografica,
-  conmutarBloqueoSeguridad,
-  configurarAlertasSeguridad,
-  emitirGafeteNfcAutorizacion,
-  revocarGafeteNfcAutorizacion,
-  emitirLoteNfcEquipoOficial,
-} from '@/servicios/api'
+import { VERSION_LABEL } from '@/compartido/version'
+import { obtenerEstadoConfiguracionInicial } from '@/cliente/api/ajustes'
+import { exportarBaseDatos, reiniciarSistema } from '@/cliente/api/sistema'
+import { obtenerEstadoLicenciaSeguridad, obtenerIntegridadAuditoriaYAlertas, activarSerialLicenciaCriptografica, conmutarBloqueoSeguridad, configurarAlertasSeguridad, emitirGafeteNfcAutorizacion, revocarGafeteNfcAutorizacion, emitirLoteNfcEquipoOficial } from '@/cliente/api/seguridad'
 import { useConfirmacion } from '@/compartido/componentes/ModalConfirmacion'
 import { obtenerTemaActual } from '@/compartido/datos/fondos-pantalla'
 import { PanelAuditoriaMovimientos } from '@/modulos/infraestructura/PanelAuditoriaMovimientos'
@@ -156,7 +146,7 @@ export function CentroControl({ usuario, onVolver }) {
   async function cargarDiagnostico() {
     const inicio = performance.now()
     try {
-      const res = await obtenerEstadoSetup()
+      const res = await obtenerEstadoConfiguracionInicial()
       const fin = performance.now()
       setApiLatency(Math.round(fin - inicio))
       setMetricas(res.metricas || { usuarios: 0, ceremonias: 0, egresados: 0, invitados: 0 })
@@ -170,7 +160,7 @@ export function CentroControl({ usuario, onVolver }) {
     setEjecutandoAccion('probar')
     const inicio = performance.now()
     try {
-      const res = await obtenerEstadoSetup()
+      const res = await obtenerEstadoConfiguracionInicial()
       const fin = performance.now()
       setApiLatency(Math.round(fin - inicio))
       setMetricas(res.metricas || { usuarios: 0, ceremonias: 0, egresados: 0, invitados: 0 })
@@ -374,7 +364,7 @@ export function CentroControl({ usuario, onVolver }) {
 
     setEjecutandoAccion('reset')
     try {
-      await resetearSistema()
+      await reiniciarSistema()
       setTimeout(() => {
         window.location.reload()
       }, 1500)

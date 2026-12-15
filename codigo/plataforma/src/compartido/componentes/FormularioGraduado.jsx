@@ -5,7 +5,10 @@ import {
   Search, ShieldCheck, AlertTriangle, History, Phone, Sparkles, X, Plus,
   Hash, BookOpen, Layers
 } from 'lucide-react'
-import { buscarGraduadoPorDNI, crearGraduado, obtenerAjustes, obtenerCeremoniaActiva, obtenerCarreras } from '@/servicios/api'
+import { buscarGraduadoPorDNI, crearGraduado } from '@/cliente/api/graduados'
+import { obtenerAjustes } from '@/cliente/api/ajustes'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
+import { obtenerCarreras } from '@/cliente/api/academico'
 import { CampoEntrada } from '@/compartido/componentes/CampoEntrada'
 
 const CARRERAS_PREDETERMINADAS = [

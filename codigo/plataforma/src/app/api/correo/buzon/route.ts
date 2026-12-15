@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { obtenerUsuarioAutenticado, ROLES_LECTURA } from '@/lib/auth-middleware';
-import { obtenerBuzonVirtual, limpiarBuzonVirtual } from '@/lib/email';
+import { obtenerUsuarioAutenticado, ROLES_LECTURA } from '@/servidor/autenticacion/verificar-sesion';
+import { obtenerBuzonVirtual, limpiarBuzonVirtual } from '@/servidor/correo/correo';
 
 export async function GET(req: NextRequest) {
   const auth = await obtenerUsuarioAutenticado(req, ROLES_LECTURA);

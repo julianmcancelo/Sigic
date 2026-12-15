@@ -1,12 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-import { 
-  obtenerProfesores, 
-  crearProfesor, 
-  editarProfesor, 
-  eliminarProfesor,
-  obtenerCarreras,
-  obtenerMaterias
-} from '@/servicios/api'
+import { obtenerProfesores, crearProfesor, editarProfesor, eliminarProfesor, obtenerCarreras, obtenerMaterias } from '@/cliente/api/academico'
 import { 
   PlusCircle, Search, Edit3, Trash2, CheckCircle2, X, Award, BookOpen, 
   UserCheck, FileSpreadsheet, Check, GraduationCap, ChevronDown, ChevronUp,

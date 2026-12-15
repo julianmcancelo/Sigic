@@ -1,4 +1,4 @@
-import { pool } from './db';
+import { pool } from '@/servidor/base-datos/conexion';
 
 export async function cambiarAccesoUsuario(id: string, cambio: { rol?: string; activo?: number; eliminar?: boolean }) {
   const client = await pool.connect();

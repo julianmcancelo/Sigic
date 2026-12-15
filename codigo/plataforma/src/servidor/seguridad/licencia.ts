@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { query } from '@/lib/db';
-import { enviarCorreo } from '@/lib/email';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { enviarCorreo } from '@/servidor/correo/correo';
 
 /**
  * CLAVE PUBLICA ASIMETRICA ED25519 (RFC 8032)
@@ -41,7 +41,7 @@ const HASH_CODIGO_MAESTRO_SHA256 = crypto
   .update(process.env.SIGIC_MASTER_PIN || '04051990', 'utf8')
   .digest();
 
-export interface PayloadLicencia {
+export interface DatosLicencia {
   serial_id: string;
   institucion: string;
   carrera?: string;
@@ -65,7 +65,7 @@ export interface ResultadoVerificacionLicencia {
     | 'BLOQUEO_REMOTO_SEGURIDAD';
   mensaje: string;
   dominioDetectado: string;
-  licencia?: PayloadLicencia;
+  licencia?: DatosLicencia;
   diasRestantes?: number;
 }
 
@@ -158,7 +158,7 @@ export function verificarSerialLicencia(
     }
 
     const payloadJson = Buffer.from(payloadB64, 'base64url').toString('utf8');
-    const licencia: PayloadLicencia = JSON.parse(payloadJson);
+    const licencia: DatosLicencia = JSON.parse(payloadJson);
 
     if (bloqueoForzado) {
       return {
@@ -349,7 +349,7 @@ const CLAVE_PRIVADA_ED25519_PEM =
 MC4CAQAwBQYDK2VwBCIEIA9GAqGPi5rfIkudpeU8NGFEo78lhYkka90+EXph8sHx
 -----END PRIVATE KEY-----`;
 
-export interface PayloadGafeteNFC {
+export interface DatosGafeteNFC {
   uid_llave: string;
   propietario: string;
   correo: string;
@@ -438,11 +438,11 @@ export function emitirGafeteNFC({
   tokenNfc: string;
   urlNfc: string;
   urlProduccion: string;
-  payload: PayloadGafeteNFC;
+  payload: DatosGafeteNFC;
 } {
   const ahora = new Date();
   const expira = new Date(ahora.getTime() + Math.max(1, Number(diasValidez || 365)) * 24 * 60 * 60 * 1000);
-  const payload: PayloadGafeteNFC = {
+  const payload: DatosGafeteNFC = {
     uid_llave: uidLlave || `NFC-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
     propietario: propietario.trim(),
     correo: correo.trim().toLowerCase(),
@@ -491,7 +491,7 @@ let tablasSeguridadInicializadas = false;
 export async function asegurarTablasSeguridadLicencia(): Promise<void> {
   if (tablasSeguridadInicializadas) return;
   try {
-    await query(`
+    await consultar(`
       CREATE TABLE IF NOT EXISTS alertas_seguridad_licencia (
         id VARCHAR(60) PRIMARY KEY,
         tipo_alerta VARCHAR(80) NOT NULL,
@@ -540,7 +540,7 @@ export async function asegurarTablasSeguridadLicencia(): Promise<void> {
       );
     `);
 
-    await query(`
+    await consultar(`
       INSERT INTO configuracion_sistema (clave, valor, descripcion)
       VALUES
         ('licencia_serial_ed25519', $1, 'Certificado de licencia criptografica Ed25519'),
@@ -572,7 +572,7 @@ export async function sembrarGafetesEquipoOficial(
 
   for (const integrante of EQUIPO_OFICIAL_SIGIC) {
     // 1. Asegurar que la cuenta del integrante exista en usuarios_sistema (rol ADMINISTRATIVO en DB)
-    await query(
+    await consultar(
       `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
        VALUES ($1, $2, $3, 'ADMINISTRATIVO', 1)
        ON CONFLICT (email) DO UPDATE SET activo = 1, nombre = EXCLUDED.nombre`,
@@ -590,7 +590,7 @@ export async function sembrarGafetesEquipoOficial(
     });
 
     if (forzarActualizacionUrl) {
-      await query(
+      await consultar(
         `INSERT INTO gafetes_nfc_autorizados
           (uid_llave, propietario, correo, rol, token_nfc, url_nfc, activo, dispositivos_vinculados, expira_en)
          VALUES ($1, $2, $3, $4, $5, $6, TRUE, 0, $7)
@@ -613,7 +613,7 @@ export async function sembrarGafetesEquipoOficial(
         ]
       ).catch(() => {});
     } else {
-      await query(
+      await consultar(
         `INSERT INTO gafetes_nfc_autorizados
           (uid_llave, propietario, correo, rol, token_nfc, url_nfc, activo, dispositivos_vinculados, expira_en)
          VALUES ($1, $2, $3, $4, $5, $6, TRUE, 0, $7)
@@ -665,7 +665,7 @@ export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): P
   let webhookAlertas = '';
 
   try {
-    const resConfig = await query(`
+    const resConfig = await consultar(`
       SELECT clave, valor FROM configuracion_sistema
       WHERE clave IN ('licencia_serial_ed25519', 'licencia_bloqueo_remoto', 'licencia_correo_alertas', 'licencia_webhook_alertas')
     `);
@@ -682,9 +682,9 @@ export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): P
   let llavesFidoRegistradas = 0;
   let alertasRecientesCount = 0;
   try {
-    const resFido = await query('SELECT COUNT(*)::int AS total FROM llaves_seguridad_fido2');
+    const resFido = await consultar('SELECT COUNT(*)::int AS total FROM llaves_seguridad_fido2');
     llavesFidoRegistradas = resFido.rows[0]?.total || 0;
-    const resAlertas = await query('SELECT COUNT(*)::int AS total FROM alertas_seguridad_licencia');
+    const resAlertas = await consultar('SELECT COUNT(*)::int AS total FROM alertas_seguridad_licencia');
     alertasRecientesCount = resAlertas.rows[0]?.total || 0;
   } catch {}
 
@@ -719,14 +719,14 @@ export async function registrarAlertaForense({
   const idIncidente = `INC-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 
   try {
-    await query(
+    await consultar(
       `INSERT INTO alertas_seguridad_licencia (id, tipo_alerta, dominio_detectado, ip_origen, agente_usuario, detalles, notificado)
        VALUES ($1, $2, $3, $4, $5, $6, FALSE)`,
       [idIncidente, tipoAlerta, dominioDetectado, ipOrigen, agenteUsuario, JSON.stringify(detalles)]
     );
 
     // Obtener configuracion de destino de alerta
-    const resDestino = await query(
+    const resDestino = await consultar(
       `SELECT clave, valor FROM configuracion_sistema WHERE clave IN ('licencia_correo_alertas', 'licencia_webhook_alertas')`
     );
     let correoDestino = 'jcancelo.dev@gmail.com';

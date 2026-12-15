@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AlertCircle, ArrowLeft, ArrowRight, CalendarClock, CheckCircle2, Clock3, FileSpreadsheet, LayoutTemplate, LoaderCircle, Plus, Radio, Send, Users, X } from 'lucide-react'
-import { actualizarPlazosCeremonia, buscarGraduadoPorDNI, crearGraduado, obtenerCeremonias } from '@/lib/api'
+import { actualizarPlazosCeremonia, obtenerCeremonias } from '@/cliente/api/ceremonias'
+import { buscarGraduadoPorDNI, crearGraduado } from '@/cliente/api/graduados'
 import { ModalImportar } from '@/compartido/componentes/ModalImportar'
 
 const ETAPAS = ['Ceremonia', 'Padrón', 'Anfiteatro', 'Convocatoria', 'Respuestas', 'Grupos', 'Preparación', 'En vivo']

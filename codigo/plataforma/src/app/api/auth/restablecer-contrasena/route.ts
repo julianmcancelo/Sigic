@@ -1,8 +1,8 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
-import { pool } from '@/lib/db';
-import { inicializarBaseDatos } from '@/lib/schema';
+import { pool } from '@/servidor/base-datos/conexion';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
 
 const LARGO_MINIMO = 8;
 

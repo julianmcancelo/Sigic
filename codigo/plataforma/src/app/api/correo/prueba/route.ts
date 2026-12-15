@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/lib/auth-middleware';
-import { enviarCorreo } from '@/lib/email';
+import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/servidor/autenticacion/verificar-sesion';
+import { enviarCorreo } from '@/servidor/correo/correo';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

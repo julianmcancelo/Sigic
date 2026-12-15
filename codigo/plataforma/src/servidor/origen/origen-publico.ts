@@ -1,5 +1,5 @@
 import type { NextRequest } from 'next/server';
-import { origenPortalGraduados } from './graduate-origin';
+import { origenPortalGraduados } from '@/servidor/origen/origen-graduados';
 
 export function obtenerOrigenGraduados(req: NextRequest) {
   return origenPortalGraduados(obtenerOrigenPublico(req));

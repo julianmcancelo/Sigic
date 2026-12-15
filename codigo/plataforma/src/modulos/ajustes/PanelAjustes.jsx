@@ -5,10 +5,8 @@ import {
   Fingerprint, CheckCircle2, Mail, Send, CircleCheck, CircleAlert,
   Palette, Check, Grid, Layers, Sparkles, GraduationCap, BookOpen, Plus, Trash2, Edit3, Award, X, Armchair, Phone
 } from 'lucide-react'
-import { 
-  obtenerAjustes, actualizarAjuste, enviarCorreoPrueba,
-  obtenerCarreras, crearCarrera, obtenerMaterias, crearMateria, obtenerProfesores
-} from '@/servicios/api'
+import { obtenerAjustes, actualizarAjuste, enviarCorreoPrueba } from '@/cliente/api/ajustes'
+import { obtenerCarreras, crearCarrera, obtenerMaterias, crearMateria, obtenerProfesores } from '@/cliente/api/academico'
 import { FONDOS_DISPONIBLES } from '@/compartido/datos/fondos-pantalla'
 import { SelectorTemaAnimado } from '@/compartido/componentes/SelectorTemaAnimado'
 import { EditorAnfiteatro } from '@/modulos/anfiteatro/EditorAnfiteatro'

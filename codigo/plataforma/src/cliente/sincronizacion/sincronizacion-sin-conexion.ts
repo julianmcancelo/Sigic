@@ -50,7 +50,7 @@ const STORAGE_COLA_KEY = 'sigic_cola_acreditacion_offline';
 /**
  * Guarda el manifiesto completo de la ceremonia en el almacenamiento local.
  */
-export function guardarManifiestoOffline(manifiesto: ManifiestoCeremonia): void {
+export function guardarManifiestoSinConexion(manifiesto: ManifiestoCeremonia): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(STORAGE_MANIFIESTO_KEY, JSON.stringify(manifiesto));
@@ -62,7 +62,7 @@ export function guardarManifiestoOffline(manifiesto: ManifiestoCeremonia): void 
 /**
  * Obtiene el manifiesto guardado localmente.
  */
-export function obtenerManifiestoOffline(): ManifiestoCeremonia | null {
+export function obtenerManifiestoSinConexion(): ManifiestoCeremonia | null {
   if (typeof window === 'undefined') return null;
   try {
     const raw = localStorage.getItem(STORAGE_MANIFIESTO_KEY);
@@ -75,8 +75,8 @@ export function obtenerManifiestoOffline(): ManifiestoCeremonia | null {
 /**
  * Busca un egresado o invitado en el manifiesto offline por QR, Token, DNI o ID.
  */
-export function buscarEnManifiestoOffline(codigo: string): any | null {
-  const manifiesto = obtenerManifiestoOffline();
+export function buscarEnManifiestoSinConexion(codigo: string): any | null {
+  const manifiesto = obtenerManifiestoSinConexion();
   if (!manifiesto || !manifiesto.egresados) return null;
 
   const limpio = codigo.trim().toUpperCase();
@@ -131,7 +131,7 @@ export function buscarEnManifiestoOffline(codigo: string): any | null {
 /**
  * Encola una acreditación para ser enviada al servidor cuando haya conexión.
  */
-export function encolarAcreditacionOffline(
+export function encolarAcreditacionSinConexion(
   egresadoId: string,
   invitadoIds: string[] = [],
   acreditarEgresado: boolean = true,
@@ -148,12 +148,12 @@ export function encolarAcreditacionOffline(
 
   if (typeof window !== 'undefined') {
     try {
-      const colaActual = obtenerColaAcreditacionOffline();
+      const colaActual = obtenerColaAcreditacionSinConexion();
       colaActual.push(accion);
       localStorage.setItem(STORAGE_COLA_KEY, JSON.stringify(colaActual));
 
       // Actualizar estado en el manifiesto offline local para feedback visual inmediato
-      const manifiesto = obtenerManifiestoOffline();
+      const manifiesto = obtenerManifiestoSinConexion();
       if (manifiesto) {
         const egresado = manifiesto.egresados.find((e) => e.id === egresadoId);
         if (egresado) {
@@ -169,7 +169,7 @@ export function encolarAcreditacionOffline(
               }
             });
           }
-          guardarManifiestoOffline(manifiesto);
+          guardarManifiestoSinConexion(manifiesto);
         }
       }
     } catch (error) {
@@ -183,7 +183,7 @@ export function encolarAcreditacionOffline(
 /**
  * Obtiene la lista de acreditaciones pendientes de sincronización.
  */
-export function obtenerColaAcreditacionOffline(): AccionAcreditacionPendiente[] {
+export function obtenerColaAcreditacionSinConexion(): AccionAcreditacionPendiente[] {
   if (typeof window === 'undefined') return [];
   try {
     const raw = localStorage.getItem(STORAGE_COLA_KEY);
@@ -196,7 +196,7 @@ export function obtenerColaAcreditacionOffline(): AccionAcreditacionPendiente[] 
 /**
  * Limpia la cola de acreditaciones procesadas.
  */
-export function limpiarColaAcreditacionOffline(): void {
+export function limpiarColaAcreditacionSinConexion(): void {
   if (typeof window === 'undefined') return;
   try {
     localStorage.removeItem(STORAGE_COLA_KEY);

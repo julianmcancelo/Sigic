@@ -81,14 +81,15 @@ plataforma/
 │   │   ├── componentes/          # Encabezado global, modales y piezas reutilizables
 │   │   ├── ganchos/              # Ganchos de React compartidos
 │   │   └── datos/                # Temas y fondos de pantalla
-│   ├── lib/
-│   │   ├── auth-middleware.ts    # Verificador de JWT y validación de roles
-│   │   ├── db.ts                 # Pool de conexión PostgreSQL (Neon)
-│   │   ├── email.ts              # Envío de invitaciones y credenciales (Nodemailer)
-│   │   ├── otp.ts                # Generación y validación de OTP
-│   │   ├── schema.ts             # Inicialización y migración de tablas
-│   │   └── tokens.ts             # Firma y verificación JWT
-│   └── servicios/api.ts          # Cliente de la API para el navegador
+│   ├── cliente/
+│   │   ├── api/                  # Cliente HTTP del navegador, un archivo por recurso
+│   │   └── sincronizacion/       # Eventos entre pestañas y modo sin conexión
+│   └── servidor/
+│       ├── base-datos/           # Conexión PostgreSQL (consultar) y esquema
+│       ├── autenticacion/        # JWT, verificación de sesión, OTP y límite de intentos
+│       ├── correo/               # Envío de invitaciones y credenciales
+│       ├── seguridad/            # Licencia, NFC y TOTP
+│       └── ...                   # auditoría, origen, billetera, ayudantes de la API
 ├── next.config.ts
 └── package.json
 ```

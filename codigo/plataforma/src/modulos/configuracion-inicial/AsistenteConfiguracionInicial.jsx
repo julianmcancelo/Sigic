@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { AlertCircle, ArrowRight, ArrowLeft, KeyRound, Calendar, MapPin, Building2, User, Mail, Lock, CheckCircle2, Phone, Globe, GraduationCap, ShieldCheck, Sparkles } from 'lucide-react'
-import { inicializarSistema, iniciarSesionAdmin } from '@/servicios/api'
+import { inicializarSistema } from '@/cliente/api/ajustes'
+import { iniciarSesionAdmin } from '@/cliente/api/sesion'
 
 export function AsistenteConfiguracionInicial({ onFinalizado }) {
   const [paso, setPaso] = useState(1) // 1: Institución, 2: Info Evento, 3: Info Admin

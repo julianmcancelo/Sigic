@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo } from 'react'
 import { ArrowLeft, Search, ChevronDown, LogOut, Settings, BookOpen } from 'lucide-react'
 import { SelectorTemaAnimado } from '@/compartido/componentes/SelectorTemaAnimado'
-import { normalizarRol, puedeAccederVista } from '@/lib/permisos'
+import { normalizarRol, puedeAccederVista } from '@/compartido/permisos'
 
 export function EncabezadoGlobal({
   titulo = 'Panel de Control',

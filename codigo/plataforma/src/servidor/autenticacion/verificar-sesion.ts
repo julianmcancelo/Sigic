@@ -1,9 +1,9 @@
 import { NextRequest } from 'next/server';
-import { verificar, DatosToken } from './tokens';
-import { query } from './db';
-import { inicializarBaseDatos } from './schema';
+import { verificar, DatosToken } from '@/servidor/autenticacion/tokens';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
 
-export interface AuthResult {
+export interface ResultadoAutenticacion {
   valido: boolean;
   datos?: DatosToken;
   error?: string;
@@ -21,7 +21,7 @@ export const ROLES_LECTURA = [...ROLES_OPERACION, 'AUDITOR'];
 export async function obtenerUsuarioAutenticado(
   req: NextRequest,
   rolesPermitidos?: string[]
-): Promise<AuthResult> {
+): Promise<ResultadoAutenticacion> {
   const cabecera = req.headers.get('authorization') || '';
   const tokenCabecera = cabecera.startsWith('Bearer ') ? cabecera.slice(7) : '';
   const tokenCookie = req.cookies.get('sigic_admin_session')?.value || '';
@@ -53,7 +53,7 @@ export async function obtenerUsuarioAutenticado(
 
   if (datos.tipo === 'personal') {
     await inicializarBaseDatos();
-    const resultadoUsuario = await query(
+    const resultadoUsuario = await consultar(
       'SELECT rol, activo, session_version, nombre, email FROM usuarios_sistema WHERE id = $1',
       [datos.id]
     );

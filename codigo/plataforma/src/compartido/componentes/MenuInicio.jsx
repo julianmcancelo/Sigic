@@ -2,7 +2,7 @@
 
 import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { Search, X, CalendarDays, LogOut, ChevronRight, LayoutGrid } from 'lucide-react'
-import { puedeAccederVista, normalizarRol } from '@/lib/permisos'
+import { puedeAccederVista, normalizarRol } from '@/compartido/permisos'
 
 const DESCRIPCIONES = {
   bienvenida: ['Panel Principal', 'Resumen y circuito guiado', 'inicio home dashboard'],

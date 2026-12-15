@@ -39,10 +39,15 @@ import { PantallaCargaInicial } from '@/compartido/componentes/PantallaCargaInic
 import { MenuInicio } from '@/compartido/componentes/MenuInicio'
 import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLicencia'
 import PantallaPuenteQrNfcMovil from '@/compartido/componentes/PantallaPuenteQrNfcMovil'
-import { obtenerVistaInicial, puedeAccederVista, esPorteria, esAdministrativo } from './lib/permisos'
+import { obtenerVistaInicial, puedeAccederVista, esPorteria, esAdministrativo } from '@/compartido/permisos'
 
 // Servicios
-import { validarToken, obtenerCeremoniaActiva, obtenerEstadoSetup, responderInvitacion, limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion, obtenerAjustes, actualizarAjuste, cerrarSesionServidor, validarSesionLocal, obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesafioLoginQrNfc } from './servicios/api'
+import { validarToken, responderInvitacion } from '@/cliente/api/graduados'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
+import { obtenerEstadoConfiguracionInicial, obtenerAjustes, actualizarAjuste } from '@/cliente/api/ajustes'
+import { limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion } from '@/cliente/api/base'
+import { cerrarSesionServidor, validarSesionLocal } from '@/cliente/api/sesion'
+import { obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesafioLoginQrNfc } from '@/cliente/api/seguridad'
 
 function normalizarCorreoInstitucional(correo) {
   return typeof correo === 'string'
@@ -448,7 +453,7 @@ function App() {
           const lic = await obtenerEstadoLicenciaSeguridad()
           setEstadoLicenciaSeguridad(lic)
         } catch (_) {}
-        const estado = await obtenerEstadoSetup()
+        const estado = await obtenerEstadoConfiguracionInicial()
         setRequiereSetup(estado.requiereConfiguracionInicial)
         
         if (!estado.requiereConfiguracionInicial) {

@@ -7,9 +7,12 @@ import {
   ExternalLink, Mail, Award, Check, Sparkles, ChevronRight, Eye, ArrowLeft,
   AlertTriangle, Info, CheckCheck
 } from 'lucide-react'
-import { BASE, cabeceras, obtenerCeremoniaActiva, obtenerGraduados, obtenerInvitados } from '@/servicios/api'
+import { BASE_API, cabeceras } from '@/cliente/api/base'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
+import { obtenerGraduados } from '@/cliente/api/graduados'
+import { obtenerInvitados } from '@/cliente/api/invitados'
 import { ModalCredencial } from '@/compartido/componentes/ModalCredencial'
-import { useSincronizacion, emitirCambioSync } from '@/lib/sync'
+import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 
 export function DespachoCredenciales({
   onNavegar,
@@ -99,7 +102,7 @@ export function DespachoCredenciales({
     if (!graduado.id) return
     setEnviandoId(graduado.id)
     try {
-      const res = await fetch(`${BASE}/egresados/${graduado.id}/enviar-credencial`, {
+      const res = await fetch(`${BASE_API}/egresados/${graduado.id}/enviar-credencial`, {
         method: 'POST',
         headers: cabeceras()
       })
@@ -108,7 +111,7 @@ export function DespachoCredenciales({
         setGraduados(prev => prev.map(item => 
           item.id === graduado.id ? { ...item, credencial_enviada_en: new Date().toISOString(), credencial_envios_count: (item.credencial_envios_count || 0) + 1 } : item
         ))
-        emitirCambioSync('EGRESADOS', { id: graduado.id })
+        emitirCambioSincronizacion('EGRESADOS', { id: graduado.id })
         setMensajeResultado({ tipo: 'exito', texto: `Credencial enviada con éxito a ${graduado.nombre} (${graduado.correo})` })
       } else {
         throw new Error(data.error || 'No se pudo enviar la credencial.')
@@ -143,7 +146,7 @@ export function DespachoCredenciales({
       setProgresoEnvio({ actual: i + 1, total: destinatarios.length, actualNombre: g.nombre })
 
       try {
-        const res = await fetch(`${BASE}/egresados/${g.id}/enviar-credencial`, {
+        const res = await fetch(`${BASE_API}/egresados/${g.id}/enviar-credencial`, {
           method: 'POST',
           headers: cabeceras()
         })
@@ -164,7 +167,7 @@ export function DespachoCredenciales({
     }
 
     setEnviandoMasivo(false)
-    emitirCambioSync('EGRESADOS', { masivo: true })
+    emitirCambioSincronizacion('EGRESADOS', { masivo: true })
     setMensajeResultado({
       tipo: 'exito',
       texto: `Despacho masivo completado: ${exitosos} credenciales enviadas correctamente${fallidos > 0 ? ', ' + fallidos + ' con advertencia' : ''}.`
