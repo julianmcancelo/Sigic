@@ -269,6 +269,9 @@ async function ejecutarInicializacion() {
 
     // El teléfono es útil para la operación, pero no debe impedir registrar un acompañante.
     await client.query('ALTER TABLE invitados ALTER COLUMN telefono DROP NOT NULL');
+    await client.query('ALTER TABLE invitados ADD COLUMN IF NOT EXISTS menor_en_brazos BOOLEAN DEFAULT FALSE');
+    await client.query('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS formula_juramento VARCHAR(80)');
+    await client.query('ALTER TABLE egresados ADD COLUMN IF NOT EXISTS comentarios TEXT');
     await client.query(`
       UPDATE egresados
       SET estado_flujo = CASE WHEN invitacion_enviada THEN 'PENDIENTE' ELSE 'SIN_INVITAR' END

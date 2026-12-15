@@ -231,6 +231,7 @@ namespace SiGICLauncher
         private BotonRedondeado _btnReiniciar;
         private BotonRedondeado _btnAbrirWeb;
         private BotonRedondeado _btnResetDb;
+        private BotonRedondeado _btnActualizar;
         private BotonRedondeado _btnAbrirCarpeta;
         private BotonRedondeado _btnLimpiarLog;
         private CheckBox _chkModoDemo;
@@ -406,19 +407,23 @@ namespace SiGICLauncher
             };
             _chkModoDemo.CheckedChanged += (s, e) => GuardarModoDemo();
 
-            _btnResetDb = new BotonRedondeado { Text = "Reiniciar BD Local", Size = new Size(130, 30), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 1, 8, 0) };
+            _btnActualizar = new BotonRedondeado { Text = "⬇ Actualizar (git pull)", Size = new Size(148, 30), Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(0, 1, 8, 0) };
+            _btnActualizar.ConfigurarColores(Color.FromArgb(239, 246, 255), Color.FromArgb(219, 234, 254), AcentoWin11, Color.FromArgb(191, 219, 254));
+            _btnActualizar.Click += (s, e) => ActualizarDesdeGit();
+
+            _btnResetDb = new BotonRedondeado { Text = "Reiniciar BD", Size = new Size(100, 30), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 1, 8, 0) };
             _btnResetDb.ConfigurarColores(Color.FromArgb(248, 250, 252), Color.FromArgb(241, 245, 249), TextoPrimario, BordeSuave);
             _btnResetDb.Click += (s, e) => ReiniciarBaseDatos();
 
-            _btnAbrirCarpeta = new BotonRedondeado { Text = "Abrir Carpeta", Size = new Size(105, 30), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 1, 8, 0) };
+            _btnAbrirCarpeta = new BotonRedondeado { Text = "Carpeta", Size = new Size(76, 30), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 1, 8, 0) };
             _btnAbrirCarpeta.ConfigurarColores(Color.FromArgb(248, 250, 252), Color.FromArgb(241, 245, 249), TextoPrimario, BordeSuave);
             _btnAbrirCarpeta.Click += (s, e) => Process.Start(new ProcessStartInfo { FileName = _dirPlataforma, UseShellExecute = true });
 
-            _btnLimpiarLog = new BotonRedondeado { Text = "Limpiar Log", Size = new Size(92, 30), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 1, 0, 0) };
+            _btnLimpiarLog = new BotonRedondeado { Text = "Limpiar", Size = new Size(72, 30), Font = new Font("Segoe UI", 8.5f), Margin = new Padding(0, 1, 0, 0) };
             _btnLimpiarLog.ConfigurarColores(Color.FromArgb(248, 250, 252), Color.FromArgb(241, 245, 249), TextoSecundario, BordeSuave);
             _btnLimpiarLog.Click += (s, e) => _txtLog.Clear();
 
-            flowOpciones.Controls.AddRange(new Control[] { _chkModoDemo, _btnResetDb, _btnAbrirCarpeta, _btnLimpiarLog });
+            flowOpciones.Controls.AddRange(new Control[] { _chkModoDemo, _btnActualizar, _btnResetDb, _btnAbrirCarpeta, _btnLimpiarLog });
             cardOpciones.Controls.Add(flowOpciones);
 
             // 5. Consola de actividad
@@ -726,6 +731,78 @@ namespace SiGICLauncher
             DetenerServidor();
             Thread.Sleep(500);
             IniciarServidor(false);
+        }
+
+        private string EncontrarRaizGit()
+        {
+            var dir = new DirectoryInfo(_dirPlataforma);
+            while (dir != null)
+            {
+                if (Directory.Exists(Path.Combine(dir.FullName, ".git"))) return dir.FullName;
+                dir = dir.Parent;
+            }
+            return null;
+        }
+
+        private void ActualizarDesdeGit()
+        {
+            string raizGit = EncontrarRaizGit();
+            if (raizGit == null)
+            {
+                MessageBox.Show("No se encontró un repositorio Git (.git) en esta carpeta.", "Actualizar SiGIC", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            bool estabaCorriendo = (_procesoServidor != null && !_procesoServidor.HasExited);
+            if (estabaCorriendo) DetenerServidor();
+
+            _btnActualizar.Enabled = false;
+            AgregarLog("Actualizando repositorio desde GitHub (git pull)...");
+
+            var hilo = new Thread(() =>
+            {
+                try
+                {
+                    var psi = new ProcessStartInfo
+                    {
+                        FileName = "cmd.exe",
+                        Arguments = "/c git pull",
+                        WorkingDirectory = raizGit,
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true
+                    };
+                    using (var p = new Process { StartInfo = psi })
+                    {
+                        p.OutputDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) AgregarLog("[git] " + e.Data); };
+                        p.ErrorDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) AgregarLog("[git] " + e.Data); };
+                        p.Start();
+                        p.BeginOutputReadLine();
+                        p.BeginErrorReadLine();
+                        p.WaitForExit();
+                        AgregarLog(p.ExitCode == 0 ? "Actualización completada." : "git pull terminó con código " + p.ExitCode);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AgregarLog("Error al ejecutar git pull: " + ex.Message);
+                }
+                finally
+                {
+                    try
+                    {
+                        BeginInvoke(new Action(() =>
+                        {
+                            _btnActualizar.Enabled = true;
+                            if (estabaCorriendo) IniciarServidor(false);
+                        }));
+                    }
+                    catch { }
+                }
+            });
+            hilo.IsBackground = true;
+            hilo.Start();
         }
 
         private void ReiniciarBaseDatos()
