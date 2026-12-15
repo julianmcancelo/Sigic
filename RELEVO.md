@@ -73,7 +73,7 @@ Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURID
 
 ## 4. Qué sigue (en orden)
 
-1. **Etapa 6** (casi terminada): `App.jsx` liviano (ver `CONTEXTO.md` §13). Hechos, todos en `src/aplicacion/`: 6a modo escritorio borrado; 6b `lecturaInicial.js`; 6d actualizador de la app borrado por pedido del dueño (15/12/2026, no reponerlo); 6e `useAparienciaGlobal` y `useModoMantenimiento`; 6f `useArranqueApp`; 6g `useSincronizacionPestanas`; 6h `resolverVista.js` y `vistas/`; 6i `useSesionAdmin`, `useSesionGraduado` y `useInterceptor401`. `App.jsx` quedó en 507 líneas. Falta: pasar a `Aplicacion.jsx` (< 300 líneas) sacando la navegación del personal (`pantallaAdmin`, `vistaLogin`, menú Ctrl K, modal «Acerca de») y el efecto del enlace de invitación (`?token=`) a ganchos.
+1. **Etapa 6** (casi terminada): `App.jsx` liviano (ver `CONTEXTO.md` §13). Hechos, todos en `src/aplicacion/`: 6a modo escritorio borrado; 6b `lecturaInicial.js`; 6d actualizador de la app borrado por pedido del dueño (15/12/2026, no reponerlo); 6e `useAparienciaGlobal` y `useModoMantenimiento`; 6f `useArranqueApp`; 6g `useSincronizacionPestanas`; 6h `resolverVista.js` y `vistas/`; 6i `useSesionAdmin`, `useSesionGraduado` y `useInterceptor401`. 6j `useEnlaceInvitacion`, `useMenuGlobal` y `leerPantallaAdminInicial`/`leerVistaLoginInicial`. `App.jsx` quedó en 402 líneas. Falta: bajar de 300 y renombrar a `Aplicacion.jsx`.
 2. **Etapa 7**: CSS por módulo. Incluye borrar de `globals.css` las clases del modo escritorio que ya no existe (`.sigic-window`, `.sigic-taskbar`, `.sigic-os-*`, `.sigic-start-*`), revisando antes que ninguna pantalla las use.
 3. Deudas conocidas:
    - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;

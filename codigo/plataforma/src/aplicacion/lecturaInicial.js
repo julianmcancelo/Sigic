@@ -68,3 +68,36 @@ export function leerUsuarioGraduadoInicial() {
   }
   return JSON.parse(localStorage.getItem('graduado_usuario') || 'null')
 }
+
+/** Sección que se abre al entrar: `?modulo=`, o el control de ingreso para portería y seguridad. */
+export function leerPantallaAdminInicial() {
+  if (enNavegador()) {
+    const moduloSolicitado = parametros().get('modulo')
+    if (moduloSolicitado && /^[a-z-]+$/.test(moduloSolicitado)) {
+      return moduloSolicitado
+    }
+    try {
+      const usuario = JSON.parse(localStorage.getItem('admin_user') || 'null')
+      if (usuario && (usuario.rol === 'PORTERIA' || usuario.rol === 'SEGURIDAD')) {
+        return 'control-ingreso'
+      }
+    } catch {
+      // Dato guardado ilegible: se abre la pantalla de bienvenida.
+    }
+  }
+  return 'bienvenida'
+}
+
+/** Pantalla de acceso que pide la dirección (`/admin`, `/graduado`, `/manual`, `/landing`…). */
+export function leerVistaLoginInicial() {
+  if (!enNavegador()) return null
+  const ruta = window.location.pathname
+  if (ruta === '/landing' || ruta === '/evento' || ruta === '/nerd' || parametros().get('vista') === 'landing') return 'landing'
+  if (ruta === '/manual') return 'manual'
+  if (ruta === '/admin') {
+    return localStorage.getItem('acceso_directo_admin') === 'false' ? null : 'admin'
+  }
+  if (ruta === '/egresado' || ruta === '/graduado' || ruta === '/carga') return 'graduado'
+  return null
+}
+

@@ -526,7 +526,8 @@ Propuesta concreta:
 **6d hecha** (BITACORA 30): el actualizador de la app (módulo `actualizar-sigic`, modal, plugin de Tauri) se borró por pedido del dueño. No reponerlo.
 **6e, 6f, 6g y 6h hechas** (BITACORA 31–34): apariencia, modo mantenimiento, arranque y sincronización entre pestañas están en ganchos; el ruteo de vistas es la función pura `resolverVista.js` con tres vistas en `aplicacion/vistas/`. `App.jsx` llegó a ~690 líneas (era 2.261).
 **6i hecha** (BITACORA 36): `useSesionAdmin`, `useSesionGraduado` y `useInterceptor401`. `App.jsx` ~510 líneas.
-**Falta:** la navegación del personal (`pantallaAdmin`, `vistaLogin`, menú Ctrl K, «Acerca de») y el efecto del enlace `?token=`, que siguen en `App.jsx`.
+**6j hecha** (BITACORA 37): `useEnlaceInvitacion`, `useMenuGlobal` y las lecturas de navegación en `lecturaInicial.js`. `App.jsx` ~400 líneas.
+**Falta:** bajar de 300 líneas y renombrar a `Aplicacion.jsx`.
 ```text
 src/aplicacion/
 ├── lecturaInicial.js         lecturas de URL y almacenamiento (hecho)

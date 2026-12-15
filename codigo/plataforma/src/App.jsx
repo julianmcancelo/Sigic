@@ -22,6 +22,8 @@ import { VistaAdministrador } from '@/aplicacion/vistas/VistaAdministrador'
 import { useSesionAdmin } from '@/aplicacion/ganchos/useSesionAdmin'
 import { useSesionGraduado } from '@/aplicacion/ganchos/useSesionGraduado'
 import { useInterceptor401 } from '@/aplicacion/ganchos/useInterceptor401'
+import { useEnlaceInvitacion } from '@/aplicacion/ganchos/useEnlaceInvitacion'
+import { useMenuGlobal } from '@/aplicacion/ganchos/useMenuGlobal'
 import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
 
 // Importación de Páginas
@@ -44,12 +46,11 @@ import { obtenerVistaInicial, puedeAccederVista, esPorteria } from '@/compartido
 import {
   leerTokenInvitacion, leerDesafioQrNfc, leerModoPreview, leerSesionAdminInicial,
   leerUsuarioAdminInicial, leerSesionGraduadoInicial, leerUsuarioGraduadoInicial,
+  leerPantallaAdminInicial, leerVistaLoginInicial,
 } from '@/aplicacion/lecturaInicial'
 
 // Servicios
-import { validarToken } from '@/cliente/api/graduados'
 import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
-import { limpiarTokenSesion, obtenerTokenSesion } from '@/cliente/api/base'
 
 
 function App() {
@@ -58,9 +59,6 @@ function App() {
   const [tokenURL, setTokenURL] = useState(leerTokenInvitacion)
   const [qrNfcChallengeURL, setQrNfcChallengeURL] = useState(leerDesafioQrNfc)
   const [esModoPreview, setEsModoPreview] = useState(leerModoPreview)
-  const [datosToken, setDatosToken] = useState(null)
-  const [errorToken, setErrorToken] = useState(null)
-  const [validandoToken, setValidandoToken] = useState(!!tokenURL)
 
   // ─── 1. SESIÓN DE ADMINISTRADOR ───
   const [adminActivo, setAdminActivo] = useState(leerSesionAdminInicial)
@@ -72,23 +70,7 @@ function App() {
 
   // ─── 3. ESTADO DE NAVEGACIÓN Y DISEÑO ───
 
-  const [pantallaAdmin, setPantallaAdmin] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const moduloSolicitado = new URLSearchParams(window.location.search).get('modulo')
-      if (moduloSolicitado && /^[a-z-]+$/.test(moduloSolicitado)) {
-        return moduloSolicitado
-      }
-      try {
-        const u = JSON.parse(localStorage.getItem('admin_user') || 'null');
-        if (u && (u.rol === 'PORTERIA' || u.rol === 'SEGURIDAD')) {
-          return 'control-ingreso';
-        }
-      } catch (e) {
-        // Ignorar
-      }
-    }
-    return 'bienvenida';
-  })
+  const [pantallaAdmin, setPantallaAdmin] = useState(leerPantallaAdminInicial)
 
     useEffect(() => {
     if (!adminActivo || !adminUser) return
@@ -99,41 +81,13 @@ function App() {
 
 
 
-  const [vistaLogin, setVistaLogin] = useState(() => {
-    const p = window.location.pathname
-    const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
-    if (p === '/landing' || p === '/evento' || p === '/nerd' || params?.get('vista') === 'landing') return 'landing'
-    if (p === '/manual') return 'manual'
-    if (p === '/admin') {
-      if (typeof window !== 'undefined' && localStorage.getItem('acceso_directo_admin') === 'false') {
-        return null
-      }
-      return 'admin'
-    }
-    if (p === '/egresado' || p === '/graduado' || p === '/carga') return 'graduado'
-    return null
-  })
+  const [vistaLogin, setVistaLogin] = useState(leerVistaLoginInicial)
 
   const [ceremoniaActiva, setCeremoniaActiva] = useState(null)
-  const [menuInicioGlobalAbierto, setMenuInicioGlobalAbierto] = useState(false)
-  const [mostrarModalAcercaDeGlobal, setMostrarModalAcercaDeGlobal] = useState(false)
-
-  // Escuchar eventos globales de Ctrl+K y apertura de menú en cualquier pantalla
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setMenuInicioGlobalAbierto(abierto => !abierto)
-      }
-    }
-    const handleAbrirMenu = () => setMenuInicioGlobalAbierto(abierto => !abierto)
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('sigic-abrir-menu', handleAbrirMenu)
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('sigic-abrir-menu', handleAbrirMenu)
-    }
-  }, [])
+  const {
+    menuInicioGlobalAbierto, setMenuInicioGlobalAbierto,
+    mostrarModalAcercaDeGlobal, setMostrarModalAcercaDeGlobal,
+  } = useMenuGlobal()
 
   const { cuadriculaActivaGlobal, marcaAguaActivaGlobal, temaConfigGlobal } = useAparienciaGlobal()
 
@@ -221,70 +175,11 @@ function App() {
   }, [graduadoActivo, graduadoUsuario])
 
 
-  // Limpiar cualquier sesión previa si ingresamos por URL con un token
-  useEffect(() => {
-    if (tokenURL) {
-      const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null
-      const esAdmin = typeof window !== 'undefined' && localStorage.getItem('sesion_admin') === 'true'
-      const esPreview = params?.get('vista') === 'preview' || 
-                        params?.get('admin_preview') === '1' || 
-                        esAdmin || 
-                        esModoPreview
-
-      if (esPreview) {
-        setEsModoPreview(true)
-        if (typeof window !== 'undefined') {
-          sessionStorage.setItem('sigic_admin_preview', '1')
-        }
-        console.log("Acceso a token en modo vista previa de administración: preservando sesión de admin.")
-      } else {
-        console.log("Detectado token de acceso en URL. Limpiando sesiones previas para evitar conflictos...")
-        localStorage.removeItem('sesion_admin')
-        localStorage.removeItem('admin_user')
-        setAdminActivo(false)
-        setAdminUser({ nombre: '', correo: '' })
-        limpiarTokenSesion()
-      }
-      
-      // Siempre aislamos el estado previo del graduado
-      setGraduadoActivo(false)
-      setGraduadoUsuario(null)
-    }
-  }, [tokenURL, esModoPreview])
-
-  // ─── 3.1 VALIDACIÓN DE TOKEN ───
-  useEffect(() => {
-    async function validar() {
-      if (!tokenURL) return
-      
-      setValidandoToken(true)
-      try {
-        // En modo preview de admin, guardar el JWT real antes de que validarToken lo sobrescriba
-        const esAdmin = typeof window !== 'undefined' && localStorage.getItem('sesion_admin') === 'true'
-        const tokenAdminActual = esAdmin ? obtenerTokenSesion() : null
-
-        const datos = await validarToken(tokenURL)
-
-        // El portal usa la sesión del graduado recién validada. El token anterior
-        // se reserva exclusivamente para volver a la administración al cerrar.
-        if (tokenAdminActual) {
-          sessionStorage.setItem('sigic_admin_token_backup', tokenAdminActual)
-        }
-
-        setDatosToken(datos)
-        // El token personal incluido en la invitación ya fue validado por el
-        // servidor y genera una sesión segura. Abrimos directamente la decisión
-        // de asistencia, sin pedir un segundo inicio de sesión por OTP.
-        manejarLoginGraduadoExitoso(datos.egresado)
-      } catch (err) {
-        console.error("Token inválido:", err.message)
-        setErrorToken(err.message || 'Este link de invitación ya no es válido o está mal escrito.')
-      } finally {
-        setValidandoToken(false)
-      }
-    }
-    validar()
-  }, [tokenURL])
+  const { errorToken, validandoToken } = useEnlaceInvitacion({
+    tokenURL, esModoPreview, setEsModoPreview,
+    setAdminActivo, setAdminUser, setGraduadoActivo, setGraduadoUsuario,
+    manejarLoginGraduadoExitoso,
+  })
 
   // Escucha eventos globales para cambiar de vista
   useEffect(() => {
