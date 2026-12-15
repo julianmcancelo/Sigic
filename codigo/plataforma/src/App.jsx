@@ -8,29 +8,28 @@
  * 2. Si acepta → PanelGraduado (cargar invitados, elegir entregadores)
  * 3. Si rechaza → Inhabilitado, se cierra sesión automáticamente
  */
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect } from 'react'
 import { Info } from 'lucide-react'
 
 import { ModalAcercaDe } from '@/compartido/componentes/ModalAcercaDe'
 import { useAparienciaGlobal } from '@/aplicacion/ganchos/useAparienciaGlobal'
 import { useArranqueApp } from '@/aplicacion/ganchos/useArranqueApp'
 import { useSincronizacionPestanas } from '@/aplicacion/ganchos/useSincronizacionPestanas'
+import { resolverVista } from '@/aplicacion/resolverVista'
+import { VistaInvitacion } from '@/aplicacion/vistas/VistaInvitacion'
+import { VistaGraduado } from '@/aplicacion/vistas/VistaGraduado'
+import { VistaAdministrador } from '@/aplicacion/vistas/VistaAdministrador'
 import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
 
 // Importación de Páginas
 import { PaginaInicioSesion } from '@/modulos/acceso/PaginaInicioSesion'
-import { PanelGraduado } from '@/modulos/portal-graduado/PanelGraduado'
-import { HistorialGraduado } from '@/modulos/portal-graduado/HistorialGraduado'
 import { InicioSesionGraduado } from '@/modulos/acceso/InicioSesionGraduado'
 import { PantallaSeleccionAcceso } from '@/modulos/acceso/PantallaSeleccionAcceso'
 import { AsistenteConfiguracionInicial } from '@/modulos/configuracion-inicial/AsistenteConfiguracionInicial'
-import { PantallaAceptacion } from '@/modulos/portal-graduado/PantallaAceptacion'
 import { ManualUsuarioWeb } from '@/modulos/manual/ManualUsuarioWeb'
 import { PortalInstitucionalBeltran } from '@/modulos/portal-institucional/PortalInstitucionalBeltran'
 import { SugerenciaFlotantePaso } from '@/compartido/componentes/SugerenciaFlotantePaso'
-import { MarcoAdministrativo } from '@/compartido/marco/MarcoAdministrativo'
-import { AccesoDenegado } from '@/compartido/componentes/AccesoDenegado'
-import { ID_MODULO_INICIO, MODULOS_DEL_MENU, obtenerModulo } from '@/modulos/registro'
+import { MODULOS_DEL_MENU } from '@/modulos/registro'
 
 
 // Componentes Globales
@@ -482,15 +481,27 @@ function App() {
   // ──────────────────────────────────────────────────────────────
   // ─── 6. RENDERIZADO DINÁMICO (Orquestador de Vistas) ───
   // ──────────────────────────────────────────────────────────────
-  let contenido = null
+  const enNavegador = typeof window !== 'undefined'
+  const vista = resolverVista({
+    ruta: enNavegador ? window.location.pathname : '',
+    host: enNavegador ? window.location.hostname : '',
+    desafioQrNfc: qrNfcChallengeURL,
+    licenciaBloqueada: Boolean(estadoLicenciaSeguridad?.bloqueado),
+    cargando: cargandoSetup,
+    requiereConfiguracion: requiereSetup,
+    tokenInvitacion: tokenURL,
+    graduadoActivo, graduadoUsuario, adminActivo, vistaLogin,
+  })
+  const hostGraduados = enNavegador && window.location.hostname === 'graduados.sigic.com.ar'
+  const hostApp = enNavegador && window.location.hostname === 'app.sigic.com.ar'
 
-  // CASO EXPLICITO: Acceso directo y libre al Manual de Usuario
-  if (typeof window !== 'undefined' && window.location.pathname === '/manual') {
+  // Pantallas que ocupan todo y no llevan menú ni asistente encima.
+  if (vista === 'manual-directo') {
     return <ManualUsuarioWeb onVolver={() => window.location.href = '/'} />
   }
 
-  // CASO PUENTE QR + NFC MOVIL: Cuando el celular escanea el QR de una PC para autorizarla con Tag NFC
-  if (qrNfcChallengeURL) {
+  // El celular escanea el QR de una PC para autorizarla con la tarjeta NFC.
+  if (vista === 'puente-qr-nfc') {
     return (
       <PantallaPuenteQrNfcMovil
         challengeId={qrNfcChallengeURL}
@@ -506,8 +517,8 @@ function App() {
     )
   }
 
-  // CASO SEGURIDAD CRIPTOGRAFICA: Licencia bloqueada o dominio no autorizado
-  if (estadoLicenciaSeguridad?.bloqueado) {
+  // Licencia bloqueada o dominio no autorizado.
+  if (vista === 'licencia-bloqueada') {
     return (
       <PantallaBloqueoLicencia
         estadoLicencia={estadoLicenciaSeguridad}
@@ -519,17 +530,14 @@ function App() {
     )
   }
 
-  // CASO 0: Cargando estado inicial
-  if (cargandoSetup) {
-    // Si ya vio el splash en esta sesión de navegación (ej: tocó F5), no volvemos a mostrar el splash a pantalla completa
-    if (yaMostroSplashSesion) {
-      return null
-    }
-    return <PantallaCargaInicial />
+  // Cargando el estado inicial. Si ya vio la pantalla de carga en esta sesión
+  // del navegador (por ejemplo tocó F5), no se vuelve a mostrar completa.
+  if (vista === 'cargando') {
+    return yaMostroSplashSesion ? null : <PantallaCargaInicial />
   }
 
-  // CASO 0.1: Sistema Virgen (Requiere Asistente de Configuración)
-  if (requiereSetup) {
+  // Sistema virgen: requiere el asistente de configuración.
+  if (vista === 'configuracion-inicial') {
     return (
       <AsistenteConfiguracionInicial
         onFinalizado={(res) => {
@@ -546,211 +554,86 @@ function App() {
     )
   }
 
-  // CASO A: El usuario entró por un Link Directo (?token=...)
-  if (tokenURL) {
-    if (validandoToken) {
+  let contenido = null
+  switch (vista) {
+    case 'invitacion':
+      contenido = <VistaInvitacion validando={validandoToken} error={errorToken} onVolver={limpiarTodo} />
+      break
+    case 'graduado':
       contenido = (
-        <div className="flex min-h-screen items-center justify-center bg-[#F0F4F8]">
-          <div className="text-center">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-[#29ABE2] border-t-transparent mx-auto mb-3" />
-            <p className="text-[10px] font-bold uppercase tracking-widest text-[#29ABE2]">Verificando Acceso</p>
-          </div>
-        </div>
-      )
-    } else if (errorToken) {
-      contenido = (
-        <div className="flex min-h-screen items-center justify-center bg-[#F0F4F8] p-4">
-          <div className="max-w-md w-full rounded-[32px] bg-white p-10 text-center shadow-xl border border-red-100/50">
-            <h2 className="text-lg font-black text-red-500 mb-2">Acceso denegado</h2>
-            <p className="text-xs text-slate-600 font-bold leading-relaxed">{errorToken}</p>
-            {errorToken && errorToken.includes('inasistencia') && (
-              <div className="mt-5 pt-4 border-t border-slate-100/80">
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Contacto de Soporte</p>
-                <a href="mailto:soporte@ibeltran.com.ar" className="text-xs font-black text-[#0EA5E9] hover:underline">
-                  soporte@ibeltran.com.ar
-                </a>
-              </div>
-            )}
-            <button 
-              onClick={limpiarTodo}
-              className="mt-6 w-full py-4 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-slate-800 transition-all active:scale-95 shadow-lg shadow-slate-900/10"
-            >
-              Volver al inicio
-            </button>
-          </div>
-        </div>
-      )
-    } else if (datosToken) {
-      contenido = <div className="flex min-h-screen bg-[#F0F4F8]" />
-    } else {
-      contenido = <div className="flex min-h-screen bg-[#F0F4F8]" />
-    }
-  }
-
-  // CASO B: Hay una sesión de Graduado activa
-  else if (graduadoActivo && graduadoUsuario) {
-    const ceremoniaSeleccionadaActiva = graduadoUsuario.ceremonia_activa === true || graduadoUsuario.ceremonia_activa === 1
-    // Subcase B.1: Estado PENDIENTE → Pantalla de Aceptación
-    if (graduadoUsuario.estado === 'PENDIENTE' && ceremoniaSeleccionadaActiva) {
-      contenido = (
-        <PantallaAceptacion
+        <VistaGraduado
           graduado={graduadoUsuario}
+          esModoPreview={esModoPreview}
           onAceptar={manejarAceptarInvitacion}
           onRechazar={manejarRechazarInvitacion}
-        />
-      )
-    }
-    // Subcase B.2: Estado ACEPTADO → Panel completo del graduado
-    else if ((graduadoUsuario.estado === 'ACEPTADO' || graduadoUsuario.estado === 'CONFIRMADO') && ceremoniaSeleccionadaActiva) {
-      contenido = <PanelGraduado key={graduadoUsuario.id} graduadoSesion={graduadoUsuario} onCerrarSesion={cerrarSesionGraduado} />
-    }
-    // Rechazadas y ceremonias anteriores: consulta histórica protegida.
-    else {
-      contenido = (
-        <HistorialGraduado
-          graduado={graduadoUsuario}
           onCerrarSesion={cerrarSesionGraduado}
-          onRevertirRechazo={manejarAceptarInvitacion}
           onCambiarCeremonia={() => {
             cerrarSesionGraduado()
             setVistaLogin('graduado')
           }}
         />
       )
-    }
-
-    if (esModoPreview) {
+      break
+    case 'administrador':
       contenido = (
-        <div className="min-h-screen flex flex-col bg-[#F0F4F8]">
-          <div className="sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md text-white px-4 sm:px-6 py-2.5 flex items-center justify-between border-b border-sky-500/40 shadow-lg">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <span className="flex h-2.5 w-2.5 shrink-0 rounded-full bg-sky-400 animate-pulse" />
-              <span className="bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider border border-sky-500/30 shrink-0">
-                Vista Previa Admin
-              </span>
-              <span className="text-slate-400 text-xs font-bold hidden sm:inline">|</span>
-              <span className="text-xs font-bold text-slate-200 truncate">
-                Visualizando portal de {graduadoUsuario.nombre} {graduadoUsuario.dni ? `(${graduadoUsuario.dni})` : ''}
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={cerrarSesionGraduado}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-rose-600 text-white text-[11px] font-bold transition-all cursor-pointer border border-white/10 shrink-0 ml-3"
-            >
-              Cerrar Vista Previa
-            </button>
-          </div>
-          <div className="flex-1">
-            {contenido}
-          </div>
-        </div>
+        <VistaAdministrador
+          usuario={adminUser}
+          ceremoniaActiva={ceremoniaActiva}
+          pantalla={pantallaAdmin}
+          onNavegar={setPantallaAdmin}
+          tema={temaConfigGlobal}
+          cuadriculaActiva={cuadriculaActivaGlobal}
+          marcaAguaActiva={marcaAguaActivaGlobal}
+          onCerrarSesion={cerrarSesionAdmin}
+          onSincronizarCeremonia={sincronizarEntornoCeremonia}
+          onIrAlPortalGraduado={() => setVistaLogin('graduado')}
+        />
       )
-    }
-  }
-
-  // CASO C: El usuario es Administrador logueado.
-  // Cada sección es un módulo independiente (ver src/modulos/registro.js) y todas,
-  // incluida la pantalla inicial, se dibujan dentro del mismo MarcoAdministrativo.
-  else if (adminActivo) {
-    const esRolPorteria = adminUser?.rol === 'PORTERIA' || adminUser?.rol === 'SEGURIDAD'
-    const contextoModulo = {
-      usuario: adminUser,
-      ceremoniaActiva,
-      esRolPorteria,
-      navegar: setPantallaAdmin,
-      volverAlInicio: () => setPantallaAdmin(ID_MODULO_INICIO),
-      cerrarSesion: cerrarSesionAdmin,
-      sincronizarCeremonia: sincronizarEntornoCeremonia,
-      irAlPortalGraduado: () => setVistaLogin('graduado'),
-    }
-
-    // El personal de portería y seguridad sólo trabaja en el control de ingreso.
-    let moduloActual = obtenerModulo(esRolPorteria ? 'control-ingreso' : pantallaAdmin)
-    if (moduloActual.disponible && !moduloActual.disponible(contextoModulo)) {
-      moduloActual = obtenerModulo(ID_MODULO_INICIO)
-    }
-
-    contenido = moduloActual.permitido && !moduloActual.permitido(adminUser)
-      ? <AccesoDenegado onVolver={contextoModulo.volverAlInicio} />
-      : moduloActual.renderizar(contextoModulo)
-
-    // Todas las pantallas comparten el mismo marco visual.
-    contenido = (
-      <MarcoAdministrativo
-        modulo={moduloActual}
-        usuario={adminUser}
-        ceremoniaActiva={ceremoniaActiva}
-        tema={temaConfigGlobal}
-        cuadriculaActiva={cuadriculaActivaGlobal}
-        marcaAguaActiva={marcaAguaActivaGlobal}
-        mostrarCircuito={!esPorteria(adminUser)}
-        onNavegar={setPantallaAdmin}
-        onVolverAlInicio={contextoModulo.volverAlInicio}
-        onCerrarSesion={cerrarSesionAdmin}
-      >
-        {contenido}
-      </MarcoAdministrativo>
-    )
-  }
-
-  // CASO D: Login Manual
-  else if (window.location.hostname !== 'graduados.sigic.com.ar' && (vistaLogin === 'admin' || (window.location.hostname === 'app.sigic.com.ar' && !vistaLogin))) {
-    contenido = (
-      <PaginaInicioSesion 
-        onInicioSesionExitoso={manejarLoginAdminExitoso} 
-        onVolver={() => setVistaLogin(null)}
-        onIrAEgresado={() => window.location.hostname === 'app.sigic.com.ar' ? window.location.assign('https://graduados.sigic.com.ar') : setVistaLogin('graduado')}
-        onIrAManual={() => setVistaLogin('manual')}
-      />
-    )
-  } else if (vistaLogin === 'graduado' || window.location.hostname === 'graduados.sigic.com.ar') {
-    contenido = (
-      <InicioSesionGraduado 
-        onLoginExitoso={manejarLoginGraduadoExitoso} 
-        onVolver={() => window.location.hostname === 'graduados.sigic.com.ar' ? window.location.assign('https://sigic.com.ar') : setVistaLogin(null)}
-      />
-    )
-  } else if (vistaLogin === 'manual') {
-    contenido = (
-      <ManualUsuarioWeb 
-        onVolver={() => setVistaLogin(null)} 
-      />
-    )
-  } else if (vistaLogin === 'landing') {
-    contenido = (
-      <PortalInstitucionalBeltran
-        onIrAEgresado={() => setVistaLogin('graduado')}
-        onIrAAdmin={() => setVistaLogin('admin')}
-        onIrAManual={() => setVistaLogin('manual')}
-        onVolver={() => setVistaLogin(null)}
-      />
-    )
-  }
-
-  // CASO E.1: acceso administrativo directo, sin portada de bienvenida
-  else if (false && !mostrarPresentacionInicial) {
-    contenido = (
-      <PaginaInicioSesion
-        onInicioSesionExitoso={manejarLoginAdminExitoso}
-      />
-    )
-  }
-
-  // CASO E.2: Selección Inicial
-  else {
-    contenido = (
-      <PantallaSeleccionAcceso 
-        enMantenimiento={enMantenimiento}
-        accesoOculto={accesoOculto}
-        onSeleccionarAdmin={() => setVistaLogin('admin')}
-        onSeleccionarEgresado={() => setVistaLogin('graduado')}
-        onSeleccionarManual={() => setVistaLogin('manual')}
-        onSeleccionarLanding={() => setVistaLogin('landing')}
-        onLoginAdminExitoso={manejarLoginAdminExitoso}
-        onLoginGraduadoExitoso={manejarLoginGraduadoExitoso}
-      />
-    )
+      break
+    case 'acceso-personal':
+      contenido = (
+        <PaginaInicioSesion
+          onInicioSesionExitoso={manejarLoginAdminExitoso}
+          onVolver={() => setVistaLogin(null)}
+          onIrAEgresado={() => hostApp ? window.location.assign('https://graduados.sigic.com.ar') : setVistaLogin('graduado')}
+          onIrAManual={() => setVistaLogin('manual')}
+        />
+      )
+      break
+    case 'acceso-graduado':
+      contenido = (
+        <InicioSesionGraduado
+          onLoginExitoso={manejarLoginGraduadoExitoso}
+          onVolver={() => hostGraduados ? window.location.assign('https://sigic.com.ar') : setVistaLogin(null)}
+        />
+      )
+      break
+    case 'manual':
+      contenido = <ManualUsuarioWeb onVolver={() => setVistaLogin(null)} />
+      break
+    case 'portal-institucional':
+      contenido = (
+        <PortalInstitucionalBeltran
+          onIrAEgresado={() => setVistaLogin('graduado')}
+          onIrAAdmin={() => setVistaLogin('admin')}
+          onIrAManual={() => setVistaLogin('manual')}
+          onVolver={() => setVistaLogin(null)}
+        />
+      )
+      break
+    default:
+      contenido = (
+        <PantallaSeleccionAcceso
+          enMantenimiento={enMantenimiento}
+          accesoOculto={accesoOculto}
+          onSeleccionarAdmin={() => setVistaLogin('admin')}
+          onSeleccionarEgresado={() => setVistaLogin('graduado')}
+          onSeleccionarManual={() => setVistaLogin('manual')}
+          onSeleccionarLanding={() => setVistaLogin('landing')}
+          onLoginAdminExitoso={manejarLoginAdminExitoso}
+          onLoginGraduadoExitoso={manejarLoginGraduadoExitoso}
+        />
+      )
   }
 
   return (

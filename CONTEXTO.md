@@ -528,7 +528,8 @@ src/aplicacion/
 ├── Aplicacion.jsx            (App.jsx) < 300 líneas: sólo decide qué proveedor/pantalla mostrar
 ├── proveedores/              ProveedorSesionAdmin, ProveedorSesionGraduado, ProveedorTema
 ├── ganchos/                  useSesionAdmin, useSesionGraduado, useConfiguracionInicial, useInterceptor401
-└── resolverVista.js          los CASOS 0…E de §4.4 como función pura y testeable
+└── resolverVista.js          los CASOS 0…E de §4.4 como función pura (hecho)
+└── vistas/                   VistaInvitacion, VistaGraduado, VistaAdministrador
 ```
 
 ### Etapa 7 — CSS por módulo

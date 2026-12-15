@@ -1032,3 +1032,11 @@ Los efectos que mantienen al día las sesiones (personal y graduado) y la presen
 
 ### Estado
 Hecha. `App.jsx` baja de 855 a 804 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores y el panel sin errores de página. Prueba nueva (`prueba_pestanas.js`): al cerrar la sesión en una segunda pestaña, la primera vuelve a la pantalla de acceso.
+
+## Entrada 34 — Etapa 6h: el ruteo de vistas sale de `App.jsx`
+
+### Plan
+La decisión de qué pantalla mostrar (los CASOS de CONTEXTO §4.4) pasa a una función pura, `aplicacion/resolverVista.js`, que devuelve un nombre de vista a partir de la URL, el host y el estado. Las tres vistas grandes con lógica propia salen a `aplicacion/vistas/`: `VistaInvitacion` (enlace con `?token=`), `VistaGraduado` (sesión del graduado, con la franja de vista previa) y `VistaAdministrador` (módulo dentro del marco). `App.jsx` queda con el estado, los manejadores y un `switch` corto. Se quita además la rama muerta `else if (false && …)` del caso E.1. Mismo orden de prioridades que antes.
+
+### Estado
+Hecha. `App.jsx` baja de 804 a 687 líneas (desde 1.123 al empezar la etapa 6b). Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores. Probado con Playwright: panel del personal, inicio de sesión del personal, ingreso del graduado, pantalla de inicio (portada, mantenimiento, menú), restablecer contraseña, pantallas del portal del graduado y cierre de sesión entre pestañas, todos sin errores de página (el único aviso, en la prueba del graduado a 1280 px, viene del guion de prueba y no de la app).
