@@ -518,3 +518,31 @@ La barra «Circuito Operativo Institucional · Flujo Guiado» que se ve arriba d
 ### Plan y resultado (**Hecha**)
 - `CircuitoOperativoPasosCompacto`: «Pasos de la ceremonia», pasos 1 a 5 (Ceremonia, Graduados, Invitaciones, Butacas, Ingreso) con detalle simple; tokens; `nav` + `aria-current="step"`. Se conserva la clave `sigic_circuito_comprimido`.
 - `SugerenciaFlotantePaso`: pregunta corta («¿Ya mandaste las invitaciones?») y botón «Sí, …»; aparece a los 20 s, una sola vez por pantalla y sesión (se recuerda en `sessionStorage`), debajo de los modales (`z-30`). Se quitó el paso 5, que no ofrecía nada.
+
+## Entrada 12 — Invitaciones (Convocatoria) pensada para el administrativo
+
+### Problema
+`modulos/convocatoria/GestionConvocatoria.jsx` (993 líneas): ocho tarjetas de números que también son pestañas, dos botones que llevan a butacas, seis botones de íconos por fila sin texto, textos como «Fase 3 · Convocatoria Masiva», «Despachar», «Nómina», «Subsanar Rechazo». `enviarCredencialIndividual` no se usa. La etiqueta «Confirmado» de la fila mira sólo `ACEPTADO` aunque el filtro también cuenta `CONFIRMADO`.
+
+### Plan
+```text
+modulos/convocatoria/
+├── GestionConvocatoria.jsx        sólo composición
+├── componentes/
+│   ├── EncabezadoConvocatoria.jsx   título, ver el correo, siguiente paso
+│   ├── QueHacerAhora.jsx            las acciones en lote que tocan ahora (invitar a los que faltan, recordar, credenciales)
+│   ├── FiltrosConvocatoria.jsx      grupos con cantidad, búsqueda, carrera, descargar lista
+│   ├── BarraSeleccion.jsx           acciones para los marcados
+│   ├── FilaGraduado.jsx             datos, estado, acción principal y menú «Más»
+│   ├── ModalCorreo.jsx              cargar o corregir el correo (Modal del sistema de diseño)
+│   ├── ModalDespachoMasivo.jsx      (se mueve acá)
+│   └── ModalVistaPreviaCorreo.jsx   (se mueve acá)
+├── ganchos/useConvocatoria.js     carga, invitar, confirmar, corregir correo
+└── datos/convocatoria.js          grupos, filtros, CSV, enlace del portal, mensaje de WhatsApp
+```
+- Grupos con nombres simples: Todos, Falta invitar, Sin responder, Confirmaron, No asisten, Faltan acompañantes, Credencial para enviar, Sin correo.
+- Se quita el botón «Actualizar» (los datos se sincronizan solos) y la función sin uso.
+- No cambian: llamadas a la API, enlaces del portal, texto de WhatsApp, ids `btn-template-studio`, `btn-paso4-preparacion`, `btn-despachar-pendientes`, `tab-convocatoria-*`.
+
+### Estado
+En curso.
