@@ -463,3 +463,20 @@ modulos/preparacion/
 - `Buscador` pasa a `compartido/diseno/componentes/Buscador.jsx` y lo usan Graduados, Portería y Preparación (antes había dos copias).
 - Verificación: compila; ESLint de la carpeta 24 → 4 avisos (quedan los de efectos que cargan datos, como en los otros módulos). La misma prueba con la API simulada contra la versión vieja y la nueva envía los mismos pedidos (guardar plano con la butaca pintada, reincorporar graduado `{estado:'ACEPTADO',estado_flujo:'COMPLETO'}`, guardar estructura con la plantilla Beltrán y 9 filas, auto-asignar con `criterio/prioridadJuramento/incluirPendientes/ubicarInvitados`). Sin errores de página en modo claro y oscuro.
 - Pendiente fuera de esta pantalla: el plano (`SeleccionAsientos`) sigue siendo blanco en modo oscuro; el aviso flotante «Guía operativa» queda por encima de los modales.
+
+## Entrada 9 — Portería pensada para el administrativo
+
+**Pedido:** "que dividas cada sección y emprolijes y hagas todo lo más administrativo posible… lo más accesible, simple, funcional y amigable, sin cosas raras como tokens o configuraciones… si es necesario reconstruir algo hacelo". Vale para toda la plataforma.
+
+### Plan
+- La pantalla responde dos preguntas: quién puede controlar el ingreso en cada ceremonia y desde qué celular. Dos pestañas: **Equipo** y **Celulares**.
+- Fuera de la vista: tarjetas de métricas y su botón, modo comprimido (`usePreferencia`), botón «Actualizar» (los datos se sincronizan solos), texto del token, ID de telemetría, IP.
+- Equipo: selector «Permisos para la ceremonia» con «N de M pueden controlar el ingreso», «Habilitar a todos» / «Quitar a todos», filtro simple (Todos, Pueden trabajar, Sin permiso, Suspendidos), interruptor por persona, «Conectar celular» y «Más opciones» (tarea, ceremonias, reenviar correo, suspender, eliminar).
+- «Conectar celular»: código QR con tres pasos. La configuración del servidor queda plegada como «Para soporte técnico».
+- Celulares: estado en palabras («Conectado ahora», «Sesión abierta», «Desconectado»), quién lo usa, último uso, «Desconectar» y «Ver datos del celular».
+- Alta de persona: por defecto **Portería** (antes Administrativo, que da acceso a todo). La opción de habilitarla en la ceremonia sólo aparece para Portería.
+- Mensajes y confirmaciones reescritos en lenguaje común. El módulo pasa a llamarse «Portería» (antes «Seguridad y Portería» / «Seguridad»).
+- No cambian: llamadas a la API, eventos de sincronización, formato de los QR (`sigic-login:` y `sigic-config:`, los lee la app Flutter), id del módulo `gestion-porteria`.
+
+### Estado
+**Hecha.** La misma prueba con API simulada envía los mismos 8 pedidos que la versión anterior (permiso por ceremonia, cambio de tarea, suspender, reenviar correo, alta con `rol: PORTERIA`, habilitar al nuevo, desconectar celular). Compila; ESLint de la carpeta sin cambios (3 avisos de efectos de carga).

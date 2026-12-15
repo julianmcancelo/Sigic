@@ -1298,7 +1298,7 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
     { id: 'estado-ceremonia', titulo: 'En vivo', icono: Activity, color: 'bg-teal-500', escritorio: true },
     { id: 'panel-reportes', titulo: 'Reportes', icono: BarChart3, color: 'bg-purple-500', escritorio: true },
     { id: 'gestion-profesores', titulo: 'Docentes', icono: Award, color: 'bg-indigo-500', escritorio: false },
-    { id: 'gestion-porteria', titulo: 'Seguridad', icono: Shield, color: 'bg-violet-500', escritorio: false },
+    { id: 'gestion-porteria', titulo: 'Portería', icono: Shield, color: 'bg-violet-500', escritorio: false },
     { id: 'ajustes', titulo: 'Ajustes', icono: Settings, color: 'bg-slate-500', escritorio: esAdministrativo },
     { id: 'seleccion-asientos', titulo: 'Anfiteatro', icono: MapPin, color: 'bg-orange-500', escritorio: false },
     { id: 'manual-usuario', titulo: 'Manual Oficial', icono: BookOpen, color: 'bg-sky-600', escritorio: true },
@@ -1947,7 +1947,7 @@ function AdminDock({ pantallaActual, onNavegar, posicion, setPosicion, usuario }
     { id: 'estado-ceremonia', titulo: 'En vivo', icono: Activity },
     { id: 'panel-reportes', titulo: 'Reportes', icono: BarChart3 },
     ...(esSoporte ? [
-      { id: 'gestion-porteria', titulo: 'Seguridad', icono: Shield },
+      { id: 'gestion-porteria', titulo: 'Portería', icono: Shield },
       ...(esAdministrativo(usuario) ? [{ id: 'centro-control', titulo: 'Control', icono: Server }] : [])
     ] : [
       { id: 'ajustes', titulo: 'Ajustes', icono: Settings }
