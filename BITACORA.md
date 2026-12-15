@@ -643,4 +643,5 @@ modulos/reportes/
 - No cambian: llamadas a la API (`obtenerGraduados`, `obtenerInvitados`, `obtenerCeremoniaActiva`, `marcarPresente`), columnas y nombres de los CSV, `ModalActaCierre`.
 
 ### Estado
-En curso.
+**Hecha.** `PanelReportes.jsx` pasó de 656 a 61 líneas. «Marcar que llegó» pide confirmación y los errores van al aviso de la pantalla. Prueba con datos simulados, vieja contra nueva: mismos porcentajes y el mismo pedido (`PUT invitados/:id/presente`), sin errores en la página.
+
