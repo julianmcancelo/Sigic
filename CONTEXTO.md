@@ -282,7 +282,7 @@ export const moduloCeremonias = {
 | `gestion-porteria` | `porteria/` | `GestionPorteria` | 1.644 |
 | `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
 | `ajustes` | `ajustes/` | `PanelAjustes` (+ `componentes/`, `ganchos/`, `datos/`) | 49 |
-| `centro-control` | `infraestructura/` | `CentroControl` (+ `componentes/`, `ganchos/useCentroControl`, `PanelAuditoriaMovimientos`) | 61 + 1.710 |
+| `centro-control` | `infraestructura/` | `CentroControl` (+ `componentes/`, `ganchos/useCentroControl`, `PanelAuditoriaMovimientos` + `ganchos/useAuditoria`, `datos/auditoria`) | 61 + 15 |
 | `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `MotorLibroManual`) | 2.077 |
 | `actualizar-sigic` | `actualizacion/` | `PaginaActualizadorSistema` | 491 |
 | `asistente-operativo` | `asistente-operativo/` | `AsistenteOperativoCeremonia` | 187 |
@@ -426,7 +426,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 1 | ~~`app/api/[...slug]/route.ts`~~ | 5.553 | **Resuelto en la etapa 3.** Antes: toda la API en 4 funciones gigantes con `if` encadenados. También crea tablas al vuelo y despacha credenciales. Imposible de testear por partes. |
 | 2 | `App.jsx` | 2.261 | Mezcla sesiones (admin y graduado), setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
 | 3 | `modulos/manual/ManualUsuarioWeb.jsx` | 2.077 | Contenido del manual (textos) mezclado con 20 subcomponentes `Screen*` de capturas simuladas y el visor tipo libro. |
-| 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | 1.710 | Filtros, narrativa de eventos, inspector JSON y tabla en un solo archivo. |
+| 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | ~~1.710~~ 15 | Hecho: dividido en vistas, gancho y datos (BITÁCORA 18). |
 | 5 | `modulos/porteria/GestionPorteria.jsx` | ~~1.644~~ 121 | **Hecha** (entrada 7): componentes, ganchos y datos. |
 | 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
 | 7 | `modulos/ingreso/ControlIngreso.jsx` | 1.627 | Escáner, búsqueda manual, sonidos, modo offline, estadísticas y modales juntos (36 `useState`). |

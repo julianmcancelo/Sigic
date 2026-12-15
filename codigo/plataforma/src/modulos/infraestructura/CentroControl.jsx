@@ -48,7 +48,7 @@ export function CentroControl() {
       <Aviso mensaje={mensaje} alCerrar={() => c.setMensajeSeguridad(null)} />
 
       <div role="tabpanel">
-        {c.pestanaActiva === 'auditoria' && <PanelAuditoriaMovimientos acento={c.acento} />}
+        {c.pestanaActiva === 'auditoria' && <PanelAuditoriaMovimientos />}
         {c.pestanaActiva === 'acceso' && <PestanaAcceso c={c} />}
         {c.pestanaActiva === 'gafetes-nfc' && <PestanaGafetes c={c} />}
         {c.pestanaActiva === 'certificado' && <PestanaLicencia c={c} />}
