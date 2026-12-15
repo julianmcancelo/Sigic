@@ -1024,3 +1024,11 @@ Todo el efecto `inicializarApp` (tarjeta NFC en la URL, licencia, configuración
 
 ### Estado
 Hecha. `App.jsx` baja de 994 a 855 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores de antes y el panel (inicio, graduados, ceremonias) sin errores de página.
+
+## Entrada 33 — Etapa 6g: la sincronización entre pestañas sale de `App.jsx`
+
+### Plan
+Los efectos que mantienen al día las sesiones (personal y graduado) y la presentación inicial cuando cambia `localStorage` en otra pestaña, más los dos `ref` que usan, pasan a `aplicacion/ganchos/useSincronizacionPestanas.js`. El gancho devuelve `adminActivoRef` y `graduadoActivoRef` porque el interceptor de 401 de `App.jsx` los sigue usando. Se mueve tal cual, sin cambiar el comportamiento.
+
+### Estado
+Hecha. `App.jsx` baja de 855 a 804 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores y el panel sin errores de página. Prueba nueva (`prueba_pestanas.js`): al cerrar la sesión en una segunda pestaña, la primera vuelve a la pantalla de acceso.
