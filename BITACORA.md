@@ -1016,3 +1016,11 @@ Dos ganchos nuevos en `aplicacion/ganchos/`: `useAparienciaGlobal` (fondo, cuadr
 
 ### Estado
 Hecha. `App.jsx` baja a 994 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores de antes, y el panel (inicio, graduados, ceremonias) sin errores de página.
+
+## Entrada 32 — Etapa 6f: el arranque de la aplicación sale de `App.jsx`
+
+### Plan
+Todo el efecto `inicializarApp` (tarjeta NFC en la URL, licencia, configuración inicial, validación de la sesión guardada, ceremonia activa, ajustes del servidor y pausa del splash) pasa a `aplicacion/ganchos/useArranqueApp.js`. Se mueve tal cual, con los mismos pasos y en el mismo orden. Los tres estados que sólo él maneja (`requiereSetup`, `estadoLicenciaSeguridad`, `cargandoSetup`) viven en el gancho; `App.jsx` le pasa los setters del resto.
+
+### Estado
+Hecha. `App.jsx` baja de 994 a 855 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores de antes y el panel (inicio, graduados, ceremonias) sin errores de página.
