@@ -981,3 +981,14 @@ Hecha. `App.jsx` pasa de 2.027 a 1.198 líneas.
 - `App.jsx` queda en 1.168 líneas.
 - eslint: mismos 4 errores que antes, ahora repartidos 2 en `App.jsx` y 2 en el escritorio. `tsc` sin errores nuevos.
 - Probado con Playwright: inicio, graduados y ceremonias con sesión administrativa muestran lo mismo que antes y sin errores de página.
+
+## Entrada 28 — Etapa 6b: lectura de la sesión y de la URL fuera de `App.jsx`
+
+### Problema
+`App.jsx` (1.168 líneas) lee de `localStorage`, `sessionStorage` y la URL con funciones anónimas dentro de los `useState`. Eso lo vuelve difícil de leer y imposible de probar.
+
+### Plan
+Paso chico y sin cambiar comportamiento: esas lecturas iniciales pasan a funciones con nombre en `aplicacion/lecturaInicial.js` (`leerTokenInvitacion`, `leerDesafioQrNfc`, `leerModoPreview`, `leerSesionAdminInicial`, `leerUsuarioAdminInicial`, `leerSesionGraduadoInicial`, `leerUsuarioGraduadoInicial`). `App.jsx` las llama. Los efectos, el cierre de sesión y el ruteo (CASOS de CONTEXTO §4.4) quedan para entradas siguientes.
+
+### Estado
+Hecha. `App.jsx` pasa de 1.168 a 1.123 líneas. Mismo comportamiento: eslint con los mismos 2 errores de antes en `App.jsx`, `tsc` sin errores nuevos, y las pruebas de Playwright del panel y del login dan lo mismo.

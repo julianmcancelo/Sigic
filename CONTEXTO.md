@@ -524,6 +524,7 @@ Propuesta concreta:
 
 ### Etapa 6 — `App.jsx` liviano
 **6a hecha** (BITACORA 27): se borró el modo escritorio (`EscritorioSIGIC`, `AdminDock`, `estiloInterfaz`) por decisión del dueño; el tablero con `MarcoAdministrativo` es la única forma. `normalizarCorreoInstitucional` está en `compartido/datos/correo.js`. `App.jsx` quedó en ~1.170 líneas.
+**6b hecha** (BITACORA 28): las lecturas iniciales de URL y almacenamiento están en `aplicacion/lecturaInicial.js`. `App.jsx` ~1.120 líneas.
 ```text
 src/aplicacion/
 ├── Aplicacion.jsx            (App.jsx) < 300 líneas: sólo decide qué proveedor/pantalla mostrar

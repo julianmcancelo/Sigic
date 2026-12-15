@@ -39,6 +39,10 @@ import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLic
 import PantallaPuenteQrNfcMovil from '@/compartido/componentes/PantallaPuenteQrNfcMovil'
 import { obtenerVistaInicial, puedeAccederVista, esPorteria } from '@/compartido/permisos'
 import { normalizarCorreoInstitucional } from '@/compartido/datos/correo'
+import {
+  leerTokenInvitacion, leerDesafioQrNfc, leerModoPreview, leerSesionAdminInicial,
+  leerUsuarioAdminInicial, leerSesionGraduadoInicial, leerUsuarioGraduadoInicial,
+} from '@/aplicacion/lecturaInicial'
 
 // Servicios
 import { validarToken, responderInvitacion } from '@/cliente/api/graduados'
@@ -59,69 +63,20 @@ function App() {
     }).catch(() => {})
   }, [])
   // ─── 0. DETECCIÓN DE CONTEXTO (URL) ───
-  const [tokenURL, setTokenURL] = useState(
-    () => typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('token') : null
-  )
-  const [qrNfcChallengeURL, setQrNfcChallengeURL] = useState(
-    () => {
-      if (typeof window === 'undefined') return null
-      const params = new URLSearchParams(window.location.search)
-      return params.get('qr_nfc') || params.get('challenge') || null
-    }
-  )
-  const [esModoPreview, setEsModoPreview] = useState(() => {
-    if (typeof window === 'undefined') return false
-    const params = new URLSearchParams(window.location.search)
-    return params.get('vista') === 'preview' || 
-           params.get('admin_preview') === '1' ||
-           Boolean(sessionStorage.getItem('sigic_admin_preview'))
-  })
+  const [tokenURL, setTokenURL] = useState(leerTokenInvitacion)
+  const [qrNfcChallengeURL, setQrNfcChallengeURL] = useState(leerDesafioQrNfc)
+  const [esModoPreview, setEsModoPreview] = useState(leerModoPreview)
   const [datosToken, setDatosToken] = useState(null)
   const [errorToken, setErrorToken] = useState(null)
   const [validandoToken, setValidandoToken] = useState(!!tokenURL)
 
   // ─── 1. SESIÓN DE ADMINISTRADOR ───
-  const [adminActivo, setAdminActivo] = useState(() => {
-    if (typeof window === 'undefined') return false
-    const params = new URLSearchParams(window.location.search)
-    const adminToken = params.get('admin_token')
-    if (adminToken) {
-      guardarTokenSesion(adminToken)
-      localStorage.setItem('sesion_admin', 'true')
-      return true
-    }
-    return localStorage.getItem('sesion_admin') === 'true'
-  })
-  const [adminUser, setAdminUser] = useState(
-    () => {
-      if (typeof window === 'undefined') return { nombre: '', correo: '' }
-      const usuario = JSON.parse(localStorage.getItem('admin_user') || 'null')
-      if (usuario?.correo) {
-        const actualizado = { ...usuario, correo: normalizarCorreoInstitucional(usuario.correo) }
-        localStorage.setItem('admin_user', JSON.stringify(actualizado))
-        return actualizado
-      }
-      return usuario ?? { nombre: '', correo: '' }
-    },
-  )
+  const [adminActivo, setAdminActivo] = useState(leerSesionAdminInicial)
+  const [adminUser, setAdminUser] = useState(leerUsuarioAdminInicial)
 
   // ─── 2. SESIÓN DE GRADUADO (OTP) ───
-  const [graduadoActivo, setGraduadoActivo] = useState(
-    () => {
-      if (typeof window === 'undefined') return false
-      return localStorage.getItem('sesion_graduado') === 'true' || Boolean(sessionStorage.getItem('preview_graduado_usuario'))
-    }
-  )
-  const [graduadoUsuario, setGraduadoUsuario] = useState(
-    () => {
-      if (typeof window === 'undefined') return null
-      const preview = sessionStorage.getItem('preview_graduado_usuario')
-      if (preview) {
-        try { return JSON.parse(preview) } catch (_) {}
-      }
-      return JSON.parse(localStorage.getItem('graduado_usuario') || 'null')
-    }
-  )
+  const [graduadoActivo, setGraduadoActivo] = useState(leerSesionGraduadoInicial)
+  const [graduadoUsuario, setGraduadoUsuario] = useState(leerUsuarioGraduadoInicial)
 
   // ─── 3. ESTADO DE NAVEGACIÓN Y DISEÑO ───
 
