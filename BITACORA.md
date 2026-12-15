@@ -251,3 +251,50 @@ Build, lint sin problemas nuevos, capturas del inicio en claro y oscuro antes y 
 - Hallazgo previo, no tocado: en el inicio con tema claro y fondo de pantalla oscuro, el saludo ("Buenos días…") queda oscuro sobre fondo oscuro. Se resuelve al rehacer el inicio con los tokens.
 
 
+
+---
+
+## Entrada 5 — Dividir pantallas grandes: graduados
+
+**Pedido:** "arranca con todo hace lo que tengas q hacer" (seguir con la etapa 5, empezando por graduados, como se propuso).
+
+### Problema
+`modulos/graduados/GestionGraduados.jsx` tiene 1.461 líneas: estado, llamadas a la API, filtros, barra de herramientas, tarjetas, tabla, padrón histórico y el modal de edición, todo en un archivo. Usa colores fijos (`bg-white`, `text-slate-900`) que no responden al modo oscuro.
+
+### Plan
+Seguir el patrón de CONTEXTO.md §13 (etapa 5):
+```text
+modulos/graduados/
+├── modulo.jsx                      (sin cambios)
+├── GestionGraduados.jsx            sólo composición
+├── componentes/
+│   ├── BarraHerramientasPadron.jsx   título, vista, importar, nuevo, menú
+│   ├── PestanasPadron.jsx            ceremonia en curso / padrón general
+│   ├── AvisoConvocatoria.jsx         banner "Paso 3"
+│   ├── FiltrosPadron.jsx             buscador, resumen y filtros por estado
+│   ├── HistorialInstitucional.jsx    participaciones en otras ceremonias
+│   ├── PadronVacio.jsx               estado vacío guiado (Excel o manual)
+│   ├── InsigniaEstado.jsx            estado del flujo con ícono
+│   ├── MenuAccionesGraduado.jsx      menú "…" de cada graduado
+│   ├── TarjetasGraduados.jsx         vista en cuadrícula
+│   ├── TablaGraduados.jsx            vista en lista
+│   ├── PadronGeneral.jsx             pestaña del histórico
+│   └── ModalEditarGraduado.jsx       con el Modal y los campos del sistema de diseño
+├── ganchos/
+│   ├── useGraduados.js               carga, sincronización y acciones (eliminar, vaciar, verificar, editar)
+│   ├── useFiltrosPadron.js           búsqueda, filtro por estado, contadores, historial
+│   └── useModoVista.js               tarjetas/lista guardado en localStorage
+└── datos/
+    ├── estados.js                    ESTADOS_FLUJO, FILTROS_ESTADO, siguientePaso
+    ├── carreras.js                   carreras predeterminadas del modal
+    └── plantilla.js                  descarga de la plantilla Excel
+```
+- Los colores fijos pasan a tokens (`bg-superficie`, `border-borde`, `text-texto`, `text-apagado`…) para que la pantalla funcione en modo oscuro. Los colores de estado (ámbar, verde, rojo) se mantienen porque comunican significado.
+- No cambia el comportamiento: mismas llamadas a la API, mismos eventos de sincronización, misma clave `sigic_vista_graduados` en localStorage, mismos `id` de elementos (`btn-importar-excel`, `buscador-graduados`, `btn-paso3-convocatoria`).
+- Los modales compartidos (`ModalCredencial`, `ModalImportar`, `ModalAsignarAsientos`, `FormularioGraduado`) no se tocan acá.
+
+### Cómo verificar
+Build, lint sin problemas nuevos, y capturas antes/después en claro y oscuro con datos simulados: vista tarjetas, vista lista, padrón general, búsqueda con historial y modal de edición.
+
+### Estado
+En curso.
