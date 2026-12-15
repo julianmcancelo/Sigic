@@ -958,3 +958,25 @@ Hecha.
 - Las animaciones de temblor y levitación usan `translate`/`rotate` sueltos para no pisar el giro 3D del logo.
 - Probado con Playwright (escritorio y celular): portada, 5 clics con la animación y el menú, volver, modal del proyecto, «Ingresar»; mantenimiento → ingreso del personal; acceso visible → «Soy graduado». Sin errores de página.
 - Con esto queda terminado todo `modulos/acceso/`.
+
+## Entrada 27 — Etapa 6a: el escritorio sale de `App.jsx`
+
+### Problema
+`App.jsx` tiene 2.027 líneas. Más de un tercio no es el orquestador sino el modo «escritorio» (`EscritorioSIGIC`, ~725 líneas: ventanas, barra de tareas, menú contextual, fondos) y un `AdminDock` (~90 líneas) que no se usa en ningún lado.
+
+### Plan
+Primer paso de la etapa 6, mecánico y sin cambiar comportamiento:
+```text
+modulos/escritorio/EscritorioSigic.jsx    EscritorioSIGIC movido tal cual (exportado como EscritorioSigic)
+compartido/datos/correo.js                normalizarCorreoInstitucional (lo usan App y el escritorio)
+```
+- Se borra `AdminDock` (código muerto).
+- Se ajustan sólo los `import` de cada archivo; el cuerpo de `EscritorioSIGIC` no cambia.
+- Lo que sigue de la etapa 6 (ganchos de sesión, `resolverVista.js`, `src/aplicacion/`) va en entradas siguientes.
+
+### Estado
+Hecha. `App.jsx` pasa de 2.027 a 1.198 líneas.
+- También se borró el estado `dockPosicion` (sólo lo usaba `AdminDock`) y los imports que quedaron sin uso.
+- **Ojo:** el modo escritorio hoy no se puede abrir. `estiloInterfaz` arranca en `'dashboard'` y nada lo pasa a `'escritorio'` (sólo hay botones para volver al tablero). Se movió igual, sin tocarlo; queda para que el dueño decida si se rehabilita o se borra.
+- eslint: mismos 4 errores que antes, ahora repartidos 2 en `App.jsx` y 2 en el escritorio. `tsc` sin errores nuevos.
+- Probado con Playwright: inicio, graduados y ceremonias con sesión administrativa muestran lo mismo que antes y sin errores de página.
