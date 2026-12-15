@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react'
-import { puedeAccederVista } from '../../lib/permisos'
 import {
   GraduationCap,
   Calendar,
@@ -19,7 +18,12 @@ import {
   Check,
   LayoutGrid,
   List,
+  Search,
+  LogOut,
+  ChevronDown,
 } from 'lucide-react'
+import { BASE, cabeceras } from '../../servicios/api'
+import { puedeAccederVista, normalizarRol } from '../../lib/permisos'
 
 function obtenerSaludo(hora) {
   if (hora < 12) return 'Buenos días'
@@ -30,14 +34,43 @@ function obtenerSaludo(hora) {
 export function PanelInicioAdministrativo({
   usuario,
   ceremoniaActiva,
-  stats,
-  graduados = [],
+  stats: statsProp,
+  graduados: graduadosProp,
   onNavegar,
+  onCerrarSesion,
+  onAbrirBuscador,
+  mostrarHeader = false,
 }) {
   const [ahora, setAhora] = useState(() => new Date())
   const [pasoSeleccionado, setPasoSeleccionado] = useState(0)
   const [mostrarResumen, setMostrarResumen] = useState(true)
   const [modoVista, setModoVista] = useState('tarjetas') // 'tarjetas' | 'lista'
+  const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false)
+  const [statsLocal, setStatsLocal] = useState(null)
+  const [graduadosLocal, setGraduadosLocal] = useState([])
+
+  const stats = statsProp ?? statsLocal
+  const graduados = graduadosProp ?? graduadosLocal
+
+  useEffect(() => {
+    if (statsProp !== undefined && graduadosProp !== undefined) return
+    let activo = true
+    const cerQuery = ceremoniaActiva?.id ? `?ceremoniaId=${ceremoniaActiva.id}` : ''
+    Promise.all([
+      fetch(`${BASE}/stats${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch(`${BASE}/egresados${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
+    ]).then(([st, gr]) => {
+      if (!activo) return
+      if (st) setStatsLocal(st)
+      if (Array.isArray(gr)) setGraduadosLocal(gr)
+    })
+    return () => { activo = false }
+  }, [ceremoniaActiva?.id, statsProp, graduadosProp])
+
+  const iniciales = useMemo(() => {
+    const partes = String(usuario?.nombre || 'SG').trim().split(/\s+/)
+    return partes.slice(0, 2).map((p) => p[0]?.toUpperCase() || '').join('') || 'SG'
+  }, [usuario])
 
   useEffect(() => {
     const t = setInterval(() => setAhora(new Date()), 30000)
@@ -171,7 +204,90 @@ export function PanelInicioAdministrativo({
     .filter((g) => g.items.length > 0)
 
   return (
-    <div className="w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7 text-[#0E1E45]">
+    <div className={mostrarHeader ? 'min-h-dvh bg-[#F5F7FA] text-[#0E1E45]' : ''}>
+      {mostrarHeader && (
+        <header className="sticky top-0 z-30 bg-white border-b border-[#E2E8F0]">
+          <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-4">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-[10px] bg-[#E6F0FD] flex items-center justify-center p-1.5">
+                <img src="/logo.png" alt="SiGIC" className="w-full h-full object-contain" />
+              </div>
+              <span className="text-lg font-black tracking-tight text-[#0E1E45]">SiGIC</span>
+            </div>
+
+            {onAbrirBuscador && (
+              <button
+                type="button"
+                onClick={onAbrirBuscador}
+                className="hidden sm:flex flex-1 max-w-[400px] items-center gap-2.5 h-10 px-3.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-sm text-[#5A6680] hover:border-[#CBD5E1] transition-colors cursor-pointer"
+              >
+                <Search size={16} />
+                <span>Buscar una sección…</span>
+                <span className="ml-auto text-[11px] font-bold text-[#8A95A8] border border-[#E2E8F0] bg-white px-1.5 py-0.5 rounded-md">
+                  Ctrl K
+                </span>
+              </button>
+            )}
+
+            <div className="ml-auto relative">
+              <button
+                type="button"
+                onClick={() => setMenuUsuarioAbierto((v) => !v)}
+                className="flex items-center gap-2.5 h-10 pl-1.5 pr-3 rounded-full border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+              >
+                <span className="w-7 h-7 rounded-full bg-[#0E1E45] text-white text-xs font-extrabold flex items-center justify-center">
+                  {iniciales}
+                </span>
+                <span className="hidden sm:inline text-sm font-extrabold text-[#0E1E45] max-w-[160px] truncate">
+                  {usuario?.nombre || 'Organizador'}
+                </span>
+                <ChevronDown size={15} className="text-[#5A6680]" />
+              </button>
+
+              {menuUsuarioAbierto && (
+                <div className="absolute right-0 top-12 w-64 bg-white border border-[#E2E8F0] rounded-2xl shadow-xl p-2 z-40">
+                  <div className="px-3 py-2.5 border-b border-[#EEF2F6] mb-1">
+                    <p className="text-sm font-extrabold text-[#0E1E45] truncate">{usuario?.nombre || 'Organizador'}</p>
+                    <p className="text-xs text-[#5A6680] truncate">{normalizarRol(usuario)} · Gestión institucional</p>
+                  </div>
+                  {puedeAccederVista(usuario, 'ajustes') && (
+                    <button
+                      type="button"
+                      onClick={() => { setMenuUsuarioAbierto(false); onNavegar('ajustes') }}
+                      className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-[#2A3756] hover:bg-[#F4F8FE] cursor-pointer"
+                    >
+                      <Settings size={16} />
+                      <span>Configuración</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => { setMenuUsuarioAbierto(false); onNavegar('manual-usuario') }}
+                    className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-semibold text-[#2A3756] hover:bg-[#F4F8FE] cursor-pointer"
+                  >
+                    <HelpCircle size={16} />
+                    <span>Ayuda y manual</span>
+                  </button>
+                  {onCerrarSesion && (
+                    <>
+                      <div className="h-px bg-[#EEF2F6] my-1" />
+                      <button
+                        type="button"
+                        onClick={() => { setMenuUsuarioAbierto(false); onCerrarSesion() }}
+                        className="w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                      >
+                        <LogOut size={16} />
+                        <span>Cerrar sesión</span>
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+      )}
+      <div className="w-full max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7 text-[#0E1E45]">
       {/* Saludo y ceremonia activa */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
@@ -440,6 +556,7 @@ export function PanelInicioAdministrativo({
           </div>
         ))}
       </section>
+      </div>
     </div>
   )
 }
