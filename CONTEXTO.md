@@ -495,6 +495,7 @@ src/app/diseno/    catálogo visual en /diseno
 
 ### Etapa 5 — Dividir pantallas grandes (una o dos por PR)
 **Graduados: hecha** (ver BITACORA entrada 5). Es el ejemplo a copiar: `GestionGraduados.jsx` sólo compone; `componentes/`, `ganchos/`, `datos/`; tokens en vez de colores fijos; `sinTarjeta: true` en `modulo.jsx` para que la tarjeta exterior también use tokens.
+**Ingreso: hecha** (BITACORA entrada 6). Se borró el código muerto de acreditación; la acreditación real sigue en `app/acreditacion/page.tsx`.
 
 Patrón por módulo:
 ```text
