@@ -15,7 +15,9 @@ export async function iniciarSesionAdmin(email: string, password: string) {
       const mins = Math.floor(segundos / 60);
       const secs = segundos % 60;
       const tiempoStr = mins > 0 ? `${mins} min y ${secs} seg` : `${secs} segundos`;
-      throw new Error(`Demasiados intentos. Por favor, esperá ${tiempoStr} para volver a intentar.`);
+      const error = new Error(`Demasiados intentos. Esperá ${tiempoStr} para volver a intentar.`) as Error & { segundosRestantes?: number };
+      error.segundosRestantes = segundos; // la pantalla muestra la cuenta regresiva en el botón
+      throw error;
     }
     throw new Error(json.error || 'Credenciales inválidas');
   }
