@@ -402,5 +402,15 @@ modulos/porteria/
 - Los tres modales usan `Modal` del sistema de diseño; tokens en vez de colores fijos; `sinTarjeta: true`.
 - No cambian: llamadas a la API, eventos de sincronización, claves `sigic_porteria_comprimido` y `sigic_porteria_stats`, contenido de los QR (`sigic-login:` y `sigic-config:`).
 
+### Cómo verificar
+- `npm run build` compila.
+- Con `/api/**` simulado: en la versión vieja y en la nueva se hicieron los mismos pasos (habilitar, matriz de ceremonias, cambiar rol, bloquear, invitar, alta de personal, cerrar sesión remota) y salieron **las mismas 8 llamadas con los mismos cuerpos**.
+- Capturas claro y oscuro de las dos pestañas y los tres modales, sin errores de página.
+
 ### Estado
-En curso.
+**Hecha.** `GestionPorteria.jsx` pasó de 1.630 a 121 líneas.
+- Además del plan: `BarraCeremonia.jsx`, `DetallePersonal.jsx` y `Buscador.jsx` (separados de la pestaña y de la fila para que cada archivo haga una cosa) y `ganchos/useTokenAcceso.js` (token del pase QR; el pase se monta con `key` por persona).
+- `useCopiar` pasó de `modulos/ingreso/ganchos/` a `compartido/ganchos/` porque lo usan Ingreso y Portería.
+- Cambio visible chico: los errores del alta de personal ahora se muestran dentro del modal (antes quedaban detrás, en la pantalla).
+- El QR va siempre sobre un recuadro blanco para que la cámara lo lea en modo oscuro.
+- ESLint en `modulos/porteria`: de 20 problemas a 3 (los `set-state-in-effect` de carga inicial se dejan igual que en Ingreso).

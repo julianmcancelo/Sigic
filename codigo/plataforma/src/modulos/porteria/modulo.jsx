@@ -9,11 +9,11 @@ export const moduloPorteria = {
   icono: Shield,
   color: 'bg-violet-500',
   alias: ['seguridad', 'porteria'],
+  sinTarjeta: true,
   renderizar: (contexto) => (
     <GestionPorteria
       usuario={contexto.usuario}
       onVolver={contexto.volverAlInicio}
-      onCerrarSesion={contexto.cerrarSesion}
     />
   ),
 }

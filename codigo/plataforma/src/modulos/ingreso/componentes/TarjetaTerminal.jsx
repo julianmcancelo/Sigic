@@ -1,5 +1,5 @@
 import { Smartphone, Trash2 } from 'lucide-react'
-import { VERSION_APK_COMPLETA } from '@/modulos/ingreso/datos/constantes'
+import { VERSION_APK_COMPLETA } from '@/compartido/datos/app-porteria'
 
 /** Un celular de portería vinculado, con su estado y el botón para desvincularlo. */
 export function TarjetaTerminal({ dispositivo, desvinculando, alDesvincular }) {

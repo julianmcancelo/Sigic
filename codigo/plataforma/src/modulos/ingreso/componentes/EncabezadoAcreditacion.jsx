@@ -1,5 +1,5 @@
 import { ShieldCheck, CalendarDays, Smartphone, Volume2, VolumeX } from 'lucide-react'
-import { URL_APK_OFICIAL, VERSION_APK, VERSION_APK_COMPLETA } from '@/modulos/ingreso/datos/constantes'
+import { URL_APK_OFICIAL, VERSION_APK, VERSION_APK_COMPLETA } from '@/compartido/datos/app-porteria'
 
 /** Título, ceremonia en curso (con selector de puesto) y acciones del turno. */
 export function EncabezadoAcreditacion({ entorno, sonidoHabilitado, alAlternarSonido, onVolver, onCerrarSesion }) {

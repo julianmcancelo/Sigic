@@ -427,7 +427,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 2 | `App.jsx` | 2.261 | Mezcla sesiones (admin y graduado), setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
 | 3 | `modulos/manual/ManualUsuarioWeb.jsx` | 2.077 | Contenido del manual (textos) mezclado con 20 subcomponentes `Screen*` de capturas simuladas y el visor tipo libro. |
 | 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | 1.710 | Filtros, narrativa de eventos, inspector JSON y tabla en un solo archivo. |
-| 5 | `modulos/porteria/GestionPorteria.jsx` | 1.644 | 40 `useState` en un componente: personal, dispositivos, NFC, gafetes y alertas mezclados. |
+| 5 | `modulos/porteria/GestionPorteria.jsx` | ~~1.644~~ 121 | **Hecha** (entrada 7): componentes, ganchos y datos. |
 | 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
 | 7 | `modulos/ingreso/ControlIngreso.jsx` | 1.627 | Escáner, búsqueda manual, sonidos, modo offline, estadísticas y modales juntos (36 `useState`). |
 | 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | 1.547 | Pestañas de butacas, credenciales y presencialidad en un solo componente (32 `useState`). |
@@ -496,6 +496,7 @@ src/app/diseno/    catálogo visual en /diseno
 ### Etapa 5 — Dividir pantallas grandes (una o dos por PR)
 **Graduados: hecha** (ver BITACORA entrada 5). Es el ejemplo a copiar: `GestionGraduados.jsx` sólo compone; `componentes/`, `ganchos/`, `datos/`; tokens en vez de colores fijos; `sinTarjeta: true` en `modulo.jsx` para que la tarjeta exterior también use tokens.
 **Ingreso: hecha** (BITACORA entrada 6). Se borró el código muerto de acreditación; la acreditación real sigue en `app/acreditacion/page.tsx`.
+**Portería: hecha** (BITACORA entrada 7). Datos del APK en `compartido/datos/app-porteria.js`; `useCopiar` en `compartido/ganchos/`.
 
 Patrón por módulo:
 ```text
