@@ -44,14 +44,14 @@ export function SeccionPadrinos({
             <HeartHandshake size={12} />
             Entrega de Diploma
           </span>
-          <span className="text-[11px] font-bold text-slate-400">
+          <span className="text-[11px] font-bold text-apagado">
             {entregadores.length}/3 asignados
           </span>
         </div>
-        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 mt-1">
+        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-texto mt-1">
           Elegí tus Padrinos
         </h2>
-        <p className="text-xs sm:text-sm font-medium text-slate-500 leading-relaxed max-w-2xl">
+        <p className="text-xs sm:text-sm font-medium text-apagado leading-relaxed max-w-2xl">
           Podés asignar hasta 3 personas para que suban al estrado a entregarte el título: tus docentes del Beltrán o tus acompañantes.
         </p>
       </div>
@@ -67,7 +67,7 @@ export function SeccionPadrinos({
               className={`relative overflow-hidden rounded-2xl border transition-all duration-200 ${
                 entregadorActual 
                   ? 'border-indigo-100 bg-gradient-to-b from-indigo-50/40 via-white to-white p-4 shadow-2xs' 
-                  : 'border-dashed border-slate-200 bg-slate-50/50 p-4 hover:border-indigo-300 hover:bg-indigo-50/20'
+                  : 'border-dashed border-borde bg-fondo p-4 hover:border-indigo-300 hover:bg-indigo-50/20'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
@@ -95,8 +95,8 @@ export function SeccionPadrinos({
                       {entregadorActual.nombre?.charAt(0)?.toUpperCase()}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="font-bold text-slate-800 text-sm truncate">{entregadorActual.nombre}</p>
-                      <p className="text-[11px] font-medium text-slate-400 truncate">
+                      <p className="font-bold text-texto text-sm truncate">{entregadorActual.nombre}</p>
+                      <p className="text-[11px] font-medium text-apagado truncate">
                         {entregadorActual.tipo === 'PROFESOR' ? 'Cuerpo Docente' : 'Acompañante'}
                       </p>
                     </div>
@@ -104,7 +104,7 @@ export function SeccionPadrinos({
 
                   <button
                     onClick={() => onEliminar(entregadorActual.id)}
-                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-rose-50 text-rose-600 rounded-xl text-[11px] font-bold hover:bg-rose-100 transition-colors cursor-pointer"
+                    className="w-full flex items-center justify-center gap-1.5 py-2 px-3 bg-peligro-suave text-peligro rounded-xl text-[11px] font-bold hover:bg-rose-100 transition-colors cursor-pointer"
                   >
                     <Trash2 size={12} />
                     <span>Quitar</span>
@@ -115,9 +115,9 @@ export function SeccionPadrinos({
                   id={orden === 1 ? 'btn-agregar-padrino' : undefined}
                   onClick={() => setMostrarSelector(true)}
                   disabled={entregadores.length >= 3}
-                  className="w-full flex flex-row sm:flex-col items-center justify-center gap-2 py-4 text-slate-500 hover:text-indigo-600 transition-all disabled:opacity-40 cursor-pointer"
+                  className="w-full flex flex-row sm:flex-col items-center justify-center gap-2 py-4 text-apagado hover:text-indigo-600 transition-all disabled:opacity-40 cursor-pointer"
                 >
-                  <div className="h-9 w-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-indigo-500 shadow-2xs">
+                  <div className="h-9 w-9 rounded-xl bg-superficie border border-borde flex items-center justify-center text-indigo-500 shadow-2xs">
                     <Plus size={16} strokeWidth={2.5} />
                   </div>
                   <span className="text-xs font-bold">Asignar persona</span>
@@ -131,10 +131,10 @@ export function SeccionPadrinos({
       {/* SELECTOR MODAL FLOTANTE (ESTILO MODAL CENTRADO EN DESKTOP / BOTTOM SHEET EN MÓVIL) */}
       {mostrarSelector && (
         <div className="fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full sm:max-w-xl max-h-[90vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-3xl bg-white shadow-2xl border border-slate-100 flex flex-col overflow-hidden animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-300">
+          <div className="w-full sm:max-w-xl max-h-[90vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-3xl bg-superficie shadow-2xl border border-borde flex flex-col overflow-hidden animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-300">
             
             {/* Header del modal */}
-            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-900 text-white">
+            <div className="px-5 py-4 border-b border-borde flex items-center justify-between bg-slate-900 text-white">
               <div>
                 <span className="text-[10px] font-black uppercase tracking-[0.18em] text-sky-400">
                   Selección de Padrino
@@ -146,22 +146,22 @@ export function SeccionPadrinos({
               <button
                 id="btn-cerrar-selector-padrinos"
                 onClick={() => { setMostrarSelector(false); setBusqueda(''); }}
-                className="rounded-xl p-1.5 text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="rounded-xl p-1.5 text-apagado hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
             {/* Pestañas de origen y barra de búsqueda */}
-            <div className="p-4 pb-2 border-b border-slate-100 bg-slate-50/50 space-y-3">
-              <div className="grid grid-cols-2 gap-1.5 bg-slate-200/60 p-1 rounded-xl">
+            <div className="p-4 pb-2 border-b border-borde bg-fondo space-y-3">
+              <div className="grid grid-cols-2 gap-1.5 bg-pista p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setTabSelector('PROFESORES')}
                   className={`flex items-center justify-center gap-1.5 py-2 text-xs font-black rounded-lg transition-all cursor-pointer ${
                     tabSelector === 'PROFESORES'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-superficie text-texto shadow-xs'
+                      : 'text-texto-secundario hover:text-texto'
                   }`}
                 >
                   <GraduationCap size={14} className={tabSelector === 'PROFESORES' ? 'text-indigo-600' : ''} />
@@ -172,30 +172,30 @@ export function SeccionPadrinos({
                   onClick={() => setTabSelector('INVITADOS')}
                   className={`flex items-center justify-center gap-1.5 py-2 text-xs font-black rounded-lg transition-all cursor-pointer ${
                     tabSelector === 'INVITADOS'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-superficie text-texto shadow-xs'
+                      : 'text-texto-secundario hover:text-texto'
                   }`}
                 >
-                  <Users size={14} className={tabSelector === 'INVITADOS' ? 'text-sky-600' : ''} />
+                  <Users size={14} className={tabSelector === 'INVITADOS' ? 'text-acento' : ''} />
                   <span>Mis Invitados ({invitados.length})</span>
                 </button>
               </div>
 
               {/* Buscador de personas */}
               <div className="relative">
-                <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-apagado" />
                 <input
                   type="text"
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder={tabSelector === 'PROFESORES' ? 'Buscar docente por nombre o materia...' : 'Buscar invitado por nombre...'}
-                  className="w-full bg-white border border-slate-200 rounded-xl py-2 pl-9 pr-3.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
+                  className="w-full bg-superficie border border-borde rounded-xl py-2 pl-9 pr-3.5 text-xs font-semibold text-texto placeholder:text-tenue focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10"
                 />
                 {busqueda && (
                   <button
                     type="button"
                     onClick={() => setBusqueda('')}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-apagado hover:text-texto text-xs"
                   >
                     ✕
                   </button>
@@ -204,11 +204,11 @@ export function SeccionPadrinos({
             </div>
 
             {/* Listado scrolleable optimizado */}
-            <div className="p-4 overflow-y-auto flex-1 divide-y divide-slate-100">
+            <div className="p-4 overflow-y-auto flex-1 divide-y divide-borde">
               {tabSelector === 'PROFESORES' && (
                 profesoresFiltrados.length === 0 ? (
                   <div className="py-8 text-center">
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="text-xs font-semibold text-apagado">
                       {busqueda ? 'No se encontraron profesores con esa búsqueda.' : 'No hay profesores registrados en el sistema.'}
                     </p>
                   </div>
@@ -224,7 +224,7 @@ export function SeccionPadrinos({
                           disabled={yaAsignado || procesando}
                           className={`w-full flex items-center justify-between p-3 rounded-xl text-left transition-all ${
                             yaAsignado
-                              ? 'bg-slate-50/70 opacity-50 cursor-not-allowed'
+                              ? 'bg-fondo opacity-50 cursor-not-allowed'
                               : 'hover:bg-indigo-50/60 active:scale-[0.99] border border-transparent hover:border-indigo-100 cursor-pointer'
                           }`}
                         >
@@ -233,17 +233,17 @@ export function SeccionPadrinos({
                               {prof.nombre?.charAt(0)?.toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-800 truncate">{prof.nombre}</p>
+                              <p className="text-xs font-bold text-texto truncate">{prof.nombre}</p>
                               {prof.materia ? (
-                                <p className="text-[10px] text-slate-400 truncate">{prof.materia}</p>
+                                <p className="text-[10px] text-apagado truncate">{prof.materia}</p>
                               ) : (
-                                <p className="text-[10px] text-slate-400">Docente Beltrán</p>
+                                <p className="text-[10px] text-apagado">Docente Beltrán</p>
                               )}
                             </div>
                           </div>
 
                           {yaAsignado ? (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 shrink-0">
+                            <span className="flex items-center gap-1 text-[10px] font-bold text-exito bg-exito-suave px-2 py-0.5 rounded-md border border-exito/30 shrink-0">
                               <CheckCircle2 size={11} /> Asignado
                             </span>
                           ) : (
@@ -261,10 +261,10 @@ export function SeccionPadrinos({
               {tabSelector === 'INVITADOS' && (
                 invitadosFiltrados.length === 0 ? (
                   <div className="py-8 text-center space-y-1">
-                    <p className="text-xs font-semibold text-slate-400">
+                    <p className="text-xs font-semibold text-apagado">
                       {busqueda ? 'No se encontraron invitados con esa búsqueda.' : 'Aún no tenés acompañantes registrados.'}
                     </p>
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-apagado">
                       Podés cargarlos primero en la pestaña &quot;Acompañantes&quot;.
                     </p>
                   </div>
@@ -279,26 +279,26 @@ export function SeccionPadrinos({
                           disabled={yaAsignado || procesando}
                           className={`w-full flex items-center justify-between p-3 rounded-xl text-left transition-all ${
                             yaAsignado
-                              ? 'bg-slate-50/70 opacity-50 cursor-not-allowed'
+                              ? 'bg-fondo opacity-50 cursor-not-allowed'
                               : 'hover:bg-sky-50/60 active:scale-[0.99] border border-transparent hover:border-sky-100 cursor-pointer'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-9 w-9 shrink-0 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-xs border border-sky-100">
+                            <div className="h-9 w-9 shrink-0 rounded-xl bg-suave text-acento flex items-center justify-center font-bold text-xs border border-acento/30">
                               {inv.nombre?.charAt(0)?.toUpperCase()}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-slate-800 truncate">{inv.nombre}</p>
-                              <p className="text-[10px] text-slate-400 truncate">{inv.relacion || 'Acompañante'}</p>
+                              <p className="text-xs font-bold text-texto truncate">{inv.nombre}</p>
+                              <p className="text-[10px] text-apagado truncate">{inv.relacion || 'Acompañante'}</p>
                             </div>
                           </div>
 
                           {yaAsignado ? (
-                            <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100 shrink-0">
+                            <span className="flex items-center gap-1 text-[10px] font-bold text-exito bg-exito-suave px-2 py-0.5 rounded-md border border-exito/30 shrink-0">
                               <CheckCircle2 size={11} /> Asignado
                             </span>
                           ) : (
-                            <span className="text-[10px] font-black uppercase tracking-wider text-sky-600 shrink-0 flex items-center gap-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-acento shrink-0 flex items-center gap-1">
                               Elegir <ChevronRight size={12} />
                             </span>
                           )}
@@ -311,11 +311,11 @@ export function SeccionPadrinos({
             </div>
 
             {/* Footer de selector */}
-            <div className="p-3 border-t border-slate-100 bg-slate-50 flex justify-end">
+            <div className="p-3 border-t border-borde bg-fondo flex justify-end">
               <button
                 type="button"
                 onClick={() => { setMostrarSelector(false); setBusqueda(''); }}
-                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-bold text-texto-secundario hover:bg-pista transition-colors cursor-pointer"
               >
                 Cerrar
               </button>
@@ -325,16 +325,16 @@ export function SeccionPadrinos({
       )}
 
       {/* BANNER DE REVISIÓN Y CONFIRMACIÓN MINIMALISTA */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+      <div className="rounded-2xl border border-borde bg-superficie p-4 sm:p-5 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-purple-50 text-purple-600 border border-purple-100">
             <GraduationCap size={18} />
           </div>
           <div>
-            <h3 className="text-xs sm:text-sm font-black text-slate-800">
+            <h3 className="text-xs sm:text-sm font-black text-texto">
               {entregadores.length > 0 ? `${entregadores.length} de 3 padrinos asignados` : '¿Preferís no designar padrinos?'}
             </h3>
-            <p className="mt-0.5 text-[11px] text-slate-500">
+            <p className="mt-0.5 text-[11px] text-apagado">
               {entregadores.length > 0
                 ? 'Listo para revisar el resumen consolidado de tu inscripción.'
                 : 'Podés continuar sin padrinos. La entrega del título la realizará la autoridad protocolar.'}
@@ -347,7 +347,7 @@ export function SeccionPadrinos({
             id="btn-revisar-final-padrinos"
             type="button"
             onClick={onRevisarFinal}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 hover:bg-emerald-600 px-5 text-xs font-black uppercase tracking-wider text-white shadow-sm transition-all active:scale-[0.98] cursor-pointer shrink-0"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primario hover:opacity-90 px-5 text-xs font-black uppercase tracking-wider text-sobre-primario shadow-sm transition-all active:scale-[0.98] cursor-pointer shrink-0"
           >
             <span>Revisar y Confirmar</span>
             <ArrowRight size={14} />

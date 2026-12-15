@@ -44,7 +44,7 @@ export function ModalConfirmacionFinalGraduado({
       onClick={onCerrar}
     >
       <div
-        className="w-full sm:max-w-xl bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh] animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-300 text-slate-800"
+        className="w-full sm:max-w-xl bg-superficie rounded-t-3xl sm:rounded-3xl shadow-2xl border border-borde overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh] animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-300 text-texto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* ENCABEZADO MINIMALISTA */}
@@ -66,19 +66,19 @@ export function ModalConfirmacionFinalGraduado({
             type="button"
             onClick={onCerrar}
             disabled={cargando}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-apagado hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30"
           >
             <X size={18} />
           </button>
         </div>
 
         {/* CONTENIDO SCROLLABLE MOBILE-FIRST */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-3.5 divide-y divide-slate-100">
+        <div className="p-4 sm:p-6 overflow-y-auto space-y-3.5 divide-y divide-borde">
           
           {/* BANNER INFORMATIVO SUTIL DE PLAZOS */}
-          <div className="rounded-2xl bg-sky-50/70 border border-sky-100 p-3.5 sm:p-4 text-sky-950 space-y-2">
+          <div className="rounded-2xl bg-suave border border-acento/30 p-3.5 sm:p-4 text-sky-950 space-y-2">
             <div className="flex items-center gap-2">
-              <Clock size={15} className="text-sky-600 shrink-0" />
+              <Clock size={15} className="text-acento shrink-0" />
               <span className="text-[11px] font-black uppercase tracking-wider text-sky-900">
                 {fechaLimiteTexto ? `Modificaciones hasta el ${fechaLimiteTexto} hs.` : 'Plazo de Modificación Abierto'}
               </span>
@@ -92,10 +92,10 @@ export function ModalConfirmacionFinalGraduado({
           <div className="pt-3.5 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-lg bg-sky-50 text-sky-600 border border-sky-100">
+                <span className="grid h-6 w-6 place-items-center rounded-lg bg-suave text-acento border border-acento/30">
                   <ScrollText size={13} />
                 </span>
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-black uppercase tracking-wider text-apagado">
                   1. Fórmula de Juramento
                 </span>
               </div>
@@ -103,22 +103,22 @@ export function ModalConfirmacionFinalGraduado({
                 <button
                   type="button"
                   onClick={() => { onCerrar(); onIrASeccion('juramento'); }}
-                  className="text-[11px] font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-acento hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={11} /> Modificar
                 </button>
               )}
             </div>
 
-            <div className="rounded-2xl border border-slate-150/80 bg-slate-50/50 p-3 sm:p-3.5 ml-0 sm:ml-8">
+            <div className="rounded-2xl border border-borde bg-fondo p-3 sm:p-3.5 ml-0 sm:ml-8">
               <div className="flex items-center justify-between">
-                <p className="text-xs sm:text-sm font-black text-slate-900">{formulaJuramento.titulo}</p>
-                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">
+                <p className="text-xs sm:text-sm font-black text-texto">{formulaJuramento.titulo}</p>
+                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-superficie border border-borde text-texto-secundario">
                   {formulaJuramento.etiquetaCorta}
                 </span>
               </div>
               {graduado?.comentarios && (
-                <p className="text-[11px] text-slate-500 font-medium mt-1.5 pt-1.5 border-t border-slate-200/60">
+                <p className="text-[11px] text-apagado font-medium mt-1.5 pt-1.5 border-t border-borde">
                   <strong>Nota enviada:</strong> &ldquo;{graduado.comentarios}&rdquo;
                 </p>
               )}
@@ -132,7 +132,7 @@ export function ModalConfirmacionFinalGraduado({
                 <span className="grid h-6 w-6 place-items-center rounded-lg bg-indigo-50 text-indigo-600 border border-indigo-100">
                   <Users size={13} />
                 </span>
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-black uppercase tracking-wider text-apagado">
                   2. Acompañantes ({invitados.length})
                 </span>
               </div>
@@ -140,7 +140,7 @@ export function ModalConfirmacionFinalGraduado({
                 <button
                   type="button"
                   onClick={() => { onCerrar(); onIrASeccion('invitados'); }}
-                  className="text-[11px] font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-acento hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={11} /> Modificar
                 </button>
@@ -149,17 +149,17 @@ export function ModalConfirmacionFinalGraduado({
 
             <div className="ml-0 sm:ml-8">
               {invitados.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-3 text-center">
-                  <p className="text-xs text-slate-500 font-medium">
+                <div className="rounded-2xl border border-dashed border-borde bg-fondo p-3 text-center">
+                  <p className="text-xs text-apagado font-medium">
                     Asistirás de forma individual (sin acompañantes registrados).
                   </p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {invitados.map(inv => (
-                    <div key={inv.id} className="p-2.5 rounded-xl bg-white border border-slate-150/80 shadow-2xs text-xs">
-                      <p className="font-bold text-slate-900 truncate">{inv.nombre}</p>
-                      <div className="flex items-center justify-between mt-0.5 text-[10.5px] text-slate-400 font-medium">
+                    <div key={inv.id} className="p-2.5 rounded-xl bg-superficie border border-borde shadow-2xs text-xs">
+                      <p className="font-bold text-texto truncate">{inv.nombre}</p>
+                      <div className="flex items-center justify-between mt-0.5 text-[10.5px] text-apagado font-medium">
                         <span>{inv.relacion || 'Acompañante'} · DNI {inv.dni}</span>
                         {(inv.discapacidad === 1 || inv.discapacidad === true) && (
                           <span className="text-purple-700 font-bold bg-purple-50 px-1.5 py-0.2 rounded text-[9px]">
@@ -178,10 +178,10 @@ export function ModalConfirmacionFinalGraduado({
           <div className="pt-3.5 space-y-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="grid h-6 w-6 place-items-center rounded-lg bg-rose-50 text-rose-600 border border-rose-100">
+                <span className="grid h-6 w-6 place-items-center rounded-lg bg-peligro-suave text-peligro border border-peligro/30">
                   <Award size={13} />
                 </span>
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-black uppercase tracking-wider text-apagado">
                   3. Padrinos / Entregadores ({entregadores.length}/3)
                 </span>
               </div>
@@ -189,7 +189,7 @@ export function ModalConfirmacionFinalGraduado({
                 <button
                   type="button"
                   onClick={() => { onCerrar(); onIrASeccion('entregadores'); }}
-                  className="text-[11px] font-bold text-sky-600 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-acento hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={11} /> Modificar
                 </button>
@@ -198,20 +198,20 @@ export function ModalConfirmacionFinalGraduado({
 
             <div className="ml-0 sm:ml-8">
               {entregadores.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 p-3 text-center">
-                  <p className="text-xs text-slate-500 font-medium">
+                <div className="rounded-2xl border border-dashed border-borde bg-fondo p-3 text-center">
+                  <p className="text-xs text-apagado font-medium">
                     Sin padrinos designados (la entrega la realizará la autoridad protocolar).
                   </p>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   {entregadores.map(e => (
-                    <div key={e.id} className="p-2.5 rounded-xl bg-white border border-slate-150/80 shadow-2xs text-xs">
+                    <div key={e.id} className="p-2.5 rounded-xl bg-superficie border border-borde shadow-2xs text-xs">
                       <span className="text-[9px] font-black uppercase tracking-widest text-indigo-600 block">
                         {e.orden}° Entrega
                       </span>
-                      <p className="font-bold text-slate-900 truncate mt-0.5">{e.nombre}</p>
-                      <p className="text-[10px] text-slate-400 font-medium">
+                      <p className="font-bold text-texto truncate mt-0.5">{e.nombre}</p>
+                      <p className="text-[10px] text-apagado font-medium">
                         {e.tipo === 'PROFESOR' ? 'Docente' : 'Acompañante'}
                       </p>
                     </div>
@@ -223,7 +223,7 @@ export function ModalConfirmacionFinalGraduado({
 
           {/* DETALLES DE SEDE */}
           <div className="pt-3.5">
-            <div className="p-3 bg-slate-50/80 rounded-2xl border border-slate-150 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+            <div className="p-3 bg-fondo rounded-2xl border border-borde flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-texto-secundario">
               <div className="flex items-center gap-1.5">
                 <CalendarDays size={13} className="text-sky-500 shrink-0" />
                 <span><strong>Fecha:</strong> {fechaCeremonia}</span>
@@ -238,12 +238,12 @@ export function ModalConfirmacionFinalGraduado({
         </div>
 
         {/* PIE DE ACCIONES RESPONSIVE */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
+        <div className="p-4 bg-fondo border-t border-borde flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onCerrar}
             disabled={cargando}
-            className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer disabled:opacity-40"
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-bold text-texto-secundario hover:bg-pista transition-colors cursor-pointer disabled:opacity-40"
           >
             Volver y revisar
           </button>
@@ -252,7 +252,7 @@ export function ModalConfirmacionFinalGraduado({
             type="button"
             onClick={onConfirmar}
             disabled={cargando}
-            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-black uppercase tracking-wider shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
+            className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-primario hover:opacity-90 text-sobre-primario text-xs font-black uppercase tracking-wider shadow-sm transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
           >
             {cargando ? (
               <>

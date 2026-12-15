@@ -214,7 +214,7 @@ Alias de URL que fijan la vista inicial: `/landing`, `/evento`, `/nerd`, `?vista
 
 ### 5.2 Portal del graduado (`modulos/portal-graduado/`)
 
-`PantallaAceptacion` (acepta o rechaza la invitación) → `PanelGraduado` (620) con secciones: `SeccionJuramento` (compartida), `ListaAcompanantes`, `FormularioAcompanante`, `SeccionPadrinos`, `ModalConfirmacionFinalGraduado` → `PantallaCredencialConfirmada` (645), con la credencial 3D `CredencialColgante3D` y Google Wallet. `HistorialGraduado` muestra ceremonias anteriores.
+`PantallaAceptacion` (acepta o rechaza la invitación) → `PanelGraduado` (134; lógica en `ganchos/usePanelGraduado`, reglas en `datos/portalGraduado`) con secciones en `componentes/`: `EncabezadoPortal`, `BienvenidaGraduado`, `ResumenCeremonia`, `PestanasGraduado`, `SeccionJuramento` (compartida), `ListaAcompanantes`, `FormularioAcompanante`, `SeccionPadrinos`, `ModalConfirmacionFinalGraduado` → `PantallaCredencialConfirmada` (645), con la credencial 3D `CredencialColgante3D` y Google Wallet. `HistorialGraduado` muestra ceremonias anteriores.
 
 ### 5.3 Área administrativa
 
