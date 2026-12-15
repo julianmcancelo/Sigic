@@ -59,13 +59,13 @@ export function CentroControl({ usuario, onVolver }) {
   const [integridadDatos, setIntegridadDatos] = useState(null)
   const [nuevoSerialInput, setNuevoSerialInput] = useState('')
   const [codigoTotpInput, setCodigoTotpInput] = useState('')
-  const [correoAlertas, setCorreoAlertas] = useState('jcancelo.dev@gmail.com')
+  const [correoAlertas, setCorreoAlertas] = useState('')
   const [webhookAlertas, setWebhookAlertas] = useState('')
   const [mensajeSeguridad, setMensajeSeguridad] = useState(null)
 
   // Estados para emitir Gafete / Tag NFC de Autorizacion de Celulares y Personas
   const [formNfcPropietario, setFormNfcPropietario] = useState('Cancelo Julian')
-  const [formNfcCorreo, setFormNfcCorreo] = useState('juliancancelo@gmail.com')
+  const [formNfcCorreo, setFormNfcCorreo] = useState('')
   const [formNfcRol, setFormNfcRol] = useState('SUPER_ADMIN')
   const [formNfcDias, setFormNfcDias] = useState(365)
   const [modoUrlNfc, setModoUrlNfc] = useState('produccion') // 'produccion' | 'local'
@@ -76,7 +76,7 @@ export function CentroControl({ usuario, onVolver }) {
       apodo: 'Julian',
       uidLlave: 'NFC-EQUIPO-JULIAN',
       propietario: 'Cancelo Julian',
-      correo: 'juliancancelo@gmail.com',
+      correo: '',
       rol: 'SUPER_ADMIN',
       area: 'Analista de Sistemas & Desarrollador Fullstack',
     },
@@ -260,7 +260,7 @@ export function CentroControl({ usuario, onVolver }) {
     setEjecutandoAccion('lote-equipo')
     setMensajeSeguridad(null)
     try {
-      const res = await emitirLoteNfcEquipoOficial(urlBaseNfcSeleccionada, codigoTotpInput || '04051990')
+      const res = await emitirLoteNfcEquipoOficial(urlBaseNfcSeleccionada, codigoTotpInput)
       await cargarPanelCiberseguridad()
       if (res.equipo && res.equipo.length > 0) {
         setUltimoGafeteEmitido(res.equipo[0])
@@ -385,9 +385,7 @@ export function CentroControl({ usuario, onVolver }) {
   }
 
   // URI ultra-compatible RFC 6238 (sin parentesis ni caracteres que bloqueen Google Authenticator)
-  const uriQrTotp =
-    estadoLicencia?.totpProvisioning?.uri ||
-    'otpauth://totp/SiGIC:juliancancelo@gmail.com?secret=SIGICJCANCELO2026CYBERSECKEY7777&issuer=SiGIC'
+  const uriQrTotp = estadoLicencia?.totpProvisioning?.uri || ''
 
   const pestanas = [
     { id: 'auditoria', nombre: 'Auditoría de Movimientos', icono: Activity },
@@ -521,71 +519,32 @@ export function CentroControl({ usuario, onVolver }) {
           <div className="md:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between gap-4">
             <div>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                <Smartphone size={12} style={{ color: acento }} /> Android & iOS (Formato Estandar Limpio)
+                <Smartphone size={12} style={{ color: acento }} /> Android & iOS
               </span>
               <h3 className="text-sm font-black text-slate-800 mt-0.5">
-                Codigo Maestro Fijo (04051990) y QR para Google Authenticator / iOS
+                Código del celular (Google Authenticator / iOS)
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Se elimino el formato con parentesis que daba error en Google Authenticator. Escanea este nuevo QR para generar codigos de 6 digitos o usa siempre tu codigo maestro <strong>04051990</strong>.
+                Es personal del dueño del sistema. El servidor lo muestra sólo a esa cuenta y se configura en las variables de entorno, nunca en el código.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-50/80 rounded-2xl p-4 border border-slate-200/70">
-              <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs shrink-0">
-                <QRCodeSVG value={uriQrTotp} size={136} level="M" />
-              </div>
-
-              <div className="space-y-2.5 flex-1 text-center sm:text-left">
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                    Tu Codigo Maestro Personal (Fijo)
-                  </span>
-                  <div className="flex items-center justify-center sm:justify-start gap-2 mt-0.5">
-                    <code className="text-base font-black font-mono tracking-widest text-slate-800 bg-white px-3 py-1 rounded-lg border border-slate-200">
-                      04051990
-                    </code>
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">
-                      Siempre activo
-                    </span>
-                  </div>
+            {uriQrTotp ? (
+              <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-50/80 rounded-2xl p-4 border border-slate-200/70">
+                <div className="bg-white p-3 rounded-2xl border border-slate-200/80 shadow-xs shrink-0">
+                  <QRCodeSVG value={uriQrTotp} size={136} level="M" />
                 </div>
-
-                {estadoLicencia?.codigoTotpActualDemo && (
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Codigo Dinamico Actual (Celular 30s)
-                    </span>
-                    <code
-                      className="inline-block mt-0.5 text-sm font-black font-mono tracking-widest px-2.5 py-0.5 rounded-lg"
-                      style={{
-                        backgroundColor: tema.colorAcentoLight,
-                        color: acento,
-                        border: `1px solid ${tema.colorAcentoBorder}`,
-                      }}
-                    >
-                      {estadoLicencia.codigoTotpActualDemo}
-                    </code>
-                  </div>
-                )}
-
                 <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <button
                     type="button"
                     onClick={() => {
-                      navigator.clipboard?.writeText(
-                        estadoLicencia?.totpProvisioning?.secreto || 'SIGICJCANCELO2026CYBERSECKEY7777'
-                      )
-                      setMensajeSeguridad({
-                        tipo: 'ok',
-                        texto: 'Clave Base32 copiada (SIGICJCANCELO2026CYBERSECKEY7777).',
-                      })
+                      navigator.clipboard?.writeText(estadoLicencia?.totpProvisioning?.secreto || '')
+                      setMensajeSeguridad({ tipo: 'ok', texto: 'Clave copiada. Pegala en tu app de códigos.' })
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-[11px] font-bold transition cursor-pointer"
                   >
-                    <Copy size={12} /> Copiar Clave Base32
+                    <Copy size={12} /> Copiar clave
                   </button>
-
                   <button
                     type="button"
                     onClick={() => setPestanaActiva('gafetes-nfc')}
@@ -596,7 +555,11 @@ export function CentroControl({ usuario, onVolver }) {
                   </button>
                 </div>
               </div>
-            </div>
+            ) : (
+              <p className="rounded-2xl bg-slate-50/80 p-4 text-xs font-semibold text-slate-500 border border-slate-200/70">
+                Esta cuenta no tiene acceso al código del celular.
+              </p>
+            )}
           </div>
 
           <div className="md:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between gap-4">
@@ -608,20 +571,19 @@ export function CentroControl({ usuario, onVolver }) {
                 Prueba de Bloqueo y Desbloqueo Instantaneo
               </h3>
               <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                Activa el bloqueo total para verificar la pantalla de proteccion. Desbloquea con tu codigo maestro{' '}
-                <code className="font-mono font-bold text-slate-700">04051990</code>, con QR o acercando un Tag NFC.
+                Activa el bloqueo total para verificar la pantalla de proteccion. Desbloquea con el código del celular, con QR o acercando un Tag NFC.
               </p>
 
               <div className="mt-4">
                 <label className="block text-[11px] font-bold text-slate-600 mb-1.5">
-                  Codigo Maestro (04051990) o Codigo del Celular:
+                  Código del celular:
                 </label>
                 <input
                   type="text"
                   maxLength={12}
                   value={codigoTotpInput}
                   onChange={(e) => setCodigoTotpInput(e.target.value.replace(/\D/g, ''))}
-                  placeholder="04051990"
+                  placeholder="6 dígitos"
                   className="w-full rounded-xl bg-slate-50 border border-slate-200 focus:bg-white px-3.5 py-2.5 text-center font-mono text-sm font-bold tracking-widest text-slate-800 outline-none transition"
                 />
               </div>
@@ -821,7 +783,7 @@ export function CentroControl({ usuario, onVolver }) {
                     required
                     value={formNfcCorreo}
                     onChange={(e) => setFormNfcCorreo(e.target.value)}
-                    placeholder="juliancancelo@gmail.com"
+                    placeholder="correo@institucion.edu.ar"
                     className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-800 outline-none focus:bg-white"
                   />
                 </div>
@@ -1112,7 +1074,7 @@ export function CentroControl({ usuario, onVolver }) {
                   type="email"
                   value={correoAlertas}
                   onChange={(e) => setCorreoAlertas(e.target.value)}
-                  placeholder="jcancelo.dev@gmail.com"
+                  placeholder="correo@institucion.edu.ar"
                   className="flex-1 rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-800 outline-none focus:bg-white"
                 />
                 <button

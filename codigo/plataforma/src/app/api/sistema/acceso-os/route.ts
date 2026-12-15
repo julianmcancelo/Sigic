@@ -6,6 +6,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { secreto } from '@/lib/cuentas-dueno';
 
 const execFileAsync = promisify(execFile);
 const RONDAS_BCRYPT = 10;
@@ -61,11 +62,24 @@ export async function POST(req: NextRequest) {
     const tipo = body.tipo || (body.setupKey ? 'primer_inicio' : 'login');
 
     if (tipo === 'primer_inicio') {
-      const claveInstalacion = process.env.SIGIC_SETUP_KEY || '04051990J';
+      // La clave sale sólo de la variable de entorno del servidor; sin ella, no hay primer inicio.
+      const claveInstalacion = secreto('SIGIC_SETUP_KEY');
       const claveIngresada = String(body.setupKey || '').trim();
-
-      if (claveIngresada !== '04051990J' && claveIngresada !== '35230531' && claveIngresada !== claveInstalacion) {
+      const coincide = Boolean(claveInstalacion) &&
+        crypto.timingSafeEqual(
+          crypto.createHash('sha256').update(claveIngresada).digest(),
+          crypto.createHash('sha256').update(String(claveInstalacion)).digest()
+        );
+      if (!coincide) {
         return NextResponse.json({ ok: false, error: 'Clave de instalación inválida.' }, { status: 403, headers: CORS_HEADERS });
+      }
+
+      // El primer inicio se hace una sola vez: después no puede pisar cuentas existentes.
+      const yaInicializado = await query(
+        "SELECT valor FROM configuracion_sistema WHERE clave = 'setup_inicial_completado' LIMIT 1"
+      ).catch(() => ({ rows: [] as any[] }));
+      if (yaInicializado.rows[0]?.valor === '1') {
+        return NextResponse.json({ ok: false, error: 'El sistema ya fue inicializado.' }, { status: 409, headers: CORS_HEADERS });
       }
 
       const nombre = String(body.nombre || '').trim();
@@ -147,7 +161,7 @@ export async function POST(req: NextRequest) {
       }
 
       const res = await query(
-        'SELECT id, nombre, email, password_hash, rol, activo FROM usuarios_sistema WHERE email = $1',
+        'SELECT id, nombre, email, password_hash, rol, activo FROM usuarios_sistema WHERE email = $1 AND activo = 1',
         [email]
       );
 

@@ -10,6 +10,7 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import os from 'os';
 import { inicializarBaseDatos } from '@/lib/schema';
+import { cuentasDueno, esCuentaDueno, secreto } from '@/lib/cuentas-dueno';
 import { generarPaseGoogleWallet } from '@/lib/google-wallet';
 import { obtenerCache, guardarCache, invalidarCache } from '@/lib/cache';
 import { registrarAuditoria, verificarIntegridadCadenaAuditoria } from '@/lib/auditoria';
@@ -25,7 +26,6 @@ import {
   EQUIPO_OFICIAL_SIGIC,
   registrarAlertaForense,
   asegurarTablasSeguridadLicencia,
-  TOKEN_NFC_MAESTRO_FIRMADO,
   CLAVE_PUBLICA_ED25519_PEM,
 } from '@/lib/seguridad-licencia';
 
@@ -1533,18 +1533,14 @@ export async function GET(
       }
 
       const auth = await obtenerUsuarioAutenticado(req, ROLES_LECTURA);
-      const esAdminAutenticado = Boolean(auth.valido && auth.datos?.tipo === 'personal');
+      // El código TOTP es personal: sólo lo ve el dueño (SIGIC_CUENTAS_DUENO).
+      const esDueno = Boolean(auth.valido && auth.datos?.tipo === 'personal' && esCuentaDueno(auth.datos?.email));
+      const provisionamiento = esDueno ? obtenerUriProvisionamientoTOTP() : null;
 
       return NextResponse.json({
         ...estado,
         clavePublicaEd25519: CLAVE_PUBLICA_ED25519_PEM,
-        ...(esAdminAutenticado
-          ? {
-              tokenNfcMaestro: TOKEN_NFC_MAESTRO_FIRMADO,
-              totpProvisioning: obtenerUriProvisionamientoTOTP(),
-              codigoTotpActualDemo: generarCodigoTOTP(),
-            }
-          : {}),
+        ...(provisionamiento ? { totpProvisioning: provisionamiento } : {}),
       }, { headers });
     }
 
@@ -1894,11 +1890,11 @@ export async function POST(
       // Si el Tag NFC se uso para autorizar un celular / persona, emitir sesion JWT firmada
       let sesionEmitida: any = null;
       if (accionDeseada === 'false') {
-        const correoTarget = (verifNfc.datos?.correo || 'juliancancelo@gmail.com').toLowerCase().trim();
+        const correoTarget = String(verifNfc.datos?.correo || '').toLowerCase().trim();
         const nombreTarget = (verifNfc.datos?.propietario || 'Cancelo Julian').trim();
         const rolTarget = (verifNfc.datos?.rol || 'SUPER_ADMIN').toUpperCase().trim();
         const rolDb = rolTarget === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-        const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+        const hashAuto = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
         await query(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
@@ -1908,20 +1904,17 @@ export async function POST(
         const userRes = await query(
           `SELECT id, nombre, email, rol, session_version
            FROM usuarios_sistema
-           WHERE (LOWER(email) = $1 OR ($1 IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') AND LOWER(email) IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))
+           WHERE (LOWER(email) = $1 OR (cardinality($2::text[]) > 0 AND $1 = ANY($2::text[]) AND LOWER(email) = ANY($2::text[])))
              AND activo = 1
            ORDER BY CASE WHEN LOWER(email) = $1 THEN 0 ELSE 1 END, ultimo_login DESC NULLS LAST
            LIMIT 1`,
-          [correoTarget]
+          [correoTarget, cuentasDueno()]
         ).catch(() => ({ rows: [] }));
 
-        const u = userRes.rows[0] || {
-          id: 'bypass-admin',
-          nombre: verifNfc.datos?.propietario || 'Cancelo Julian',
-          email: correoTarget,
-          rol: verifNfc.datos?.rol || 'SUPER_ADMIN',
-          session_version: 1,
-        };
+        const u = userRes.rows[0];
+        if (!u) {
+          return NextResponse.json({ ok: false, error: 'La llave NFC no corresponde a una cuenta activa.' }, { status: 403, headers });
+        }
 
         const jwtToken = firmar(
           {
@@ -1975,7 +1968,7 @@ export async function POST(
       const totpValido = body.codigoTotp && verificarCodigoTOTP(String(body.codigoTotp));
       if (!auth.valido && !totpValido) {
         return NextResponse.json(
-          { error: 'Se requiere sesion administrativa o Codigo Maestro (04051990) para emitir el lote NFC del equipo.' },
+          { error: 'Se requiere sesión administrativa o el código del celular para emitir el lote NFC del equipo.' },
           { status: 403, headers }
         );
       }
@@ -2010,7 +2003,10 @@ export async function POST(
       }
 
       const propietario = String(body.propietario || 'Cancelo Julian').trim().slice(0, 140);
-      const correo = String(body.correo || 'juliancancelo@gmail.com').trim().toLowerCase().slice(0, 180);
+      const correo = String(body.correo || '').trim().toLowerCase().slice(0, 180);
+      if (!correo) {
+        return NextResponse.json({ error: 'Indicá el correo de la persona dueña del gafete.' }, { status: 400, headers });
+      }
       const rol = String(body.rol || 'SUPER_ADMIN').trim().toUpperCase().slice(0, 40);
       const diasValidez = Math.min(Math.max(Number(body.diasValidez || 365), 1), 1825);
       const origenUrl = String(body.origenUrl || req.headers.get('origin') || `http://${req.headers.get('host') || 'localhost:3000'}`);
@@ -2020,7 +2016,7 @@ export async function POST(
       const uidLlaveCustom = body.uidLlave ? String(body.uidLlave).trim() : uidEquipo;
 
       const rolDb = rol === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-      const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+      const hashAuto = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
       await query(
         `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
          VALUES ($1, $2, $3, $4, 1)
@@ -2171,7 +2167,7 @@ export async function POST(
             [uidLlaveUsada]
           );
         }
-        correoAutorizado = (verifNfc.datos?.correo || 'juliancancelo@gmail.com').toLowerCase();
+        correoAutorizado = String(verifNfc.datos?.correo || '').toLowerCase();
         nombreAutorizado = verifNfc.datos?.propietario || 'Cancelo Julian';
         rolAutorizado = verifNfc.datos?.rol || 'SUPER_ADMIN';
       } else if (usarSesionActual) {
@@ -2179,13 +2175,14 @@ export async function POST(
         if (!auth.valido || !auth.datos) {
           return NextResponse.json({ ok: false, error: 'Tu celular no tiene una sesion administrativa activa. Apoya tu Tag NFC primero.' }, { status: 403, headers });
         }
-        correoAutorizado = String(auth.datos.email || 'juliancancelo@gmail.com').toLowerCase();
+        correoAutorizado = String(auth.datos.email || '').toLowerCase();
         nombreAutorizado = String(auth.datos.nombre || 'Administrador SiGIC');
         rolAutorizado = String(auth.datos.rol || 'SUPER_ADMIN');
         uidLlaveUsada = 'SESION-MOVIL-NFC';
-      } else if (codigoTotp && verificarCodigoTOTP(codigoTotp)) {
-        correoAutorizado = 'juliancancelo@gmail.com';
-        nombreAutorizado = 'Cancelo Julian';
+      } else if (codigoTotp && verificarCodigoTOTP(codigoTotp) && cuentasDueno().length > 0) {
+        // El código TOTP es del dueño: autoriza su cuenta principal (SIGIC_CUENTAS_DUENO).
+        correoAutorizado = cuentasDueno()[0];
+        nombreAutorizado = 'Dueño del sistema';
         rolAutorizado = 'SUPER_ADMIN';
         uidLlaveUsada = 'CODIGO-MAESTRO-TOTP';
       } else {
@@ -2204,15 +2201,18 @@ export async function POST(
       let userRes = await query(
         `SELECT id, nombre, email, rol, session_version
          FROM usuarios_sistema
-         WHERE (LOWER(email) = LOWER($1) OR ($1 IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') AND LOWER(email) IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))
+         WHERE (LOWER(email) = LOWER($1) OR (cardinality($2::text[]) > 0 AND $1 = ANY($2::text[]) AND LOWER(email) = ANY($2::text[])))
            AND activo = 1
          ORDER BY CASE WHEN LOWER(email) = LOWER($1) THEN 0 ELSE 1 END, ultimo_login DESC NULLS LAST
          LIMIT 1`,
-        [correoAutorizado]
+        [correoAutorizado, cuentasDueno()]
       );
+      if (!correoAutorizado) {
+        return NextResponse.json({ ok: false, error: 'No se pudo identificar a la persona que autoriza.' }, { status: 403, headers });
+      }
       if (userRes.rows.length === 0) {
         const rolDb = rolAutorizado === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-        const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+        const hashAuto = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
         await query(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
@@ -2224,17 +2224,11 @@ export async function POST(
           [correoAutorizado]
         );
       }
-      if (userRes.rows.length === 0) {
-        userRes = await query("SELECT id, nombre, email, rol, session_version FROM usuarios_sistema WHERE activo = 1 ORDER BY id ASC LIMIT 1");
-      }
 
-      const u = userRes.rows[0] || {
-        id: 1,
-        nombre: nombreAutorizado,
-        email: correoAutorizado,
-        rol: rolAutorizado,
-        session_version: 1,
-      };
+      const u = userRes.rows[0];
+      if (!u) {
+        return NextResponse.json({ ok: false, error: 'No se pudo autorizar la cuenta.' }, { status: 403, headers });
+      }
       const tokenJwt = firmar(
         {
           tipo: 'personal',
@@ -2543,15 +2537,14 @@ export async function POST(
     // SETUP INITIALIZE
     // -------------------------------------------------------------
     if (path === 'setup/initialize') {
-      const claveInstalacion = process.env.SIGIC_SETUP_KEY || '04051990J';
+      // La clave sale sólo de la variable de entorno del servidor; sin ella, no hay primer inicio.
+      const claveInstalacion = secreto('SIGIC_SETUP_KEY');
       const claveIngresada = String(body.setupKey || '').trim();
-      const hashIngresada = crypto.createHash('sha256').update(claveIngresada).digest();
-      const hashEsperada = crypto.createHash('sha256').update(claveInstalacion).digest();
-      const hashDefault = crypto.createHash('sha256').update('35230531').digest();
-
-      let esValida = (claveIngresada === '04051990J') || (claveIngresada === '35230531') || 
-                       crypto.timingSafeEqual(hashIngresada, hashEsperada) || 
-                       crypto.timingSafeEqual(hashIngresada, hashDefault);
+      const esValida = Boolean(claveInstalacion) &&
+        crypto.timingSafeEqual(
+          crypto.createHash('sha256').update(claveIngresada).digest(),
+          crypto.createHash('sha256').update(String(claveInstalacion)).digest()
+        );
 
       if (!esValida) {
         return NextResponse.json({ error: 'Clave de instalación inválida.' }, { status: 403, headers });

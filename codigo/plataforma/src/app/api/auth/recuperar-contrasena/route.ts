@@ -6,6 +6,7 @@ import { enviarCorreo, generarPlantillaRecuperacionContrasena } from '@/lib/emai
 import { obtenerOrigenPublico } from '@/lib/public-origin';
 
 import { verificarRateLimit } from '@/lib/rate-limit';
+import { aliasDeCuentaDueno } from '@/lib/cuentas-dueno';
 
 export async function POST(req: NextRequest) {
   try {
@@ -27,13 +28,8 @@ export async function POST(req: NextRequest) {
     let usuario = resultado.rows[0];
 
     if (!usuario) {
-      const ALIASES_DEV: Record<string, string[]> = {
-        'jcancelo.dev@gmail.com': ['juliancancelo@gmail.com', 'julianmcancelo@gmail.com'],
-        'julianmcancelo@gmail.com': ['juliancancelo@gmail.com', 'jcancelo.dev@gmail.com'],
-        'juliancancelo@gmail.com': ['julianmcancelo@gmail.com', 'jcancelo.dev@gmail.com'],
-      };
-      const posibles = ALIASES_DEV[correo];
-      if (posibles) {
+      const posibles = aliasDeCuentaDueno(correo);
+      if (posibles.length > 0) {
         const fallbackRes = await query<{ id: string; nombre: string; email: string }>(
           'SELECT id, nombre, email FROM usuarios_sistema WHERE email = ANY($1::text[]) AND activo = 1 ORDER BY ultimo_login DESC NULLS LAST LIMIT 1',
           [posibles]

@@ -29,7 +29,7 @@ export function AsistenteSetup({ onFinalizado }) {
     nombre: '', 
     email: '', 
     password: '', 
-    setupKey: '04051990J' 
+    setupKey: '' 
   })
 
   const esPaso1Valido = institucion.nombreInstitucion.trim() && institucion.direccionInstitucion.trim()
@@ -41,7 +41,7 @@ export function AsistenteSetup({ onFinalizado }) {
       nombre: 'Administrador Institucional',
       email: 'admin@sigic.com.ar',
       password: 'admin',
-      setupKey: '04051990J'
+      setupKey: ''
     })
   }
 
@@ -361,7 +361,7 @@ export function AsistenteSetup({ onFinalizado }) {
                   <input
                     type="text"
                     autoComplete="off"
-                    placeholder="04051990J"
+                    placeholder="Clave de instalación"
                     className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs rounded-xl px-3.5 py-2.5 outline-none focus:border-sky-500 focus:bg-white transition-colors font-mono"
                     value={admin.setupKey}
                     onChange={e => setAdmin({ ...admin, setupKey: e.target.value })}
