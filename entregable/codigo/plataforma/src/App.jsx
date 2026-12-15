@@ -30,6 +30,7 @@ import { ManualUsuarioWeb } from './paginas/ManualUsuarioWeb'
 import { PaginaActualizadorSistema } from './paginas/PaginaActualizadorSistema'
 import { LandingInstitucionalBeltran as LandingPageNerdearlaStyle } from './paginas/LandingInstitucionalBeltran'
 import { PantallaBienvenidaPro, TITULOS_PANTALLAS } from './paginas/operacion/PantallaBienvenidaPro'
+import { PanelInicioAdministrativo } from './paginas/operacion/PanelInicioAdministrativo'
 import { HeaderGlobal } from './componentes/HeaderGlobal'
 import { CircuitoOperativoPasosCompacto } from './componentes/CircuitoOperativoPasosCompacto'
 import { SugerenciaFlotantePaso } from './componentes/SugerenciaFlotantePaso'
@@ -230,7 +231,7 @@ function App() {
     return 'bienvenida';
   })
   const [versionAdmin, setVersionAdmin] = useState(
-    () => (typeof window !== 'undefined' ? localStorage.getItem('version_admin') || 'pro' : 'pro')
+    'clasica'
   )
 
     useEffect(() => {
@@ -1212,19 +1213,14 @@ function App() {
   else if (adminActivo) {
     if (estiloInterfaz === 'dashboard' && versionAdmin === 'pro') {
       contenido = (
-        <PantallaBienvenidaPro
-          usuario={adminUser}
-          ceremoniaActiva={ceremoniaActiva}
-          onCerrarSesion={cerrarSesionAdmin}
-          pantallaActual={pantallaAdmin}
-          onNavegar={setPantallaAdmin}
-          onCambiarVersion={() => {
-            setVersionAdmin('clasica')
-            localStorage.setItem('version_admin', 'clasica')
-          }}
-          onCambioCeremonia={sincronizarEntornoCeremonia}
-          onCambiarEstiloInterfaz={() => cambiarEstiloInterfaz('escritorio')}
-        />
+        <PanelInicioAdministrativo
+            usuario={adminUser}
+            ceremoniaActiva={ceremoniaActiva}
+            onCerrarSesion={cerrarSesionAdmin}
+            onNavegar={setPantallaAdmin}
+            onAbrirBuscador={() => setMenuInicioGlobalAbierto(true)}
+            mostrarHeader={true}
+          />
       )
     } else {
       if (pantallaAdmin === 'operaciones-demo' && modoDemoActivo) {
