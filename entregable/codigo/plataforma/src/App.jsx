@@ -195,12 +195,7 @@ function App() {
   )
 
   // ─── 3. ESTADO DE NAVEGACIÓN Y DISEÑO ───
-  const [estiloInterfaz, setEstiloInterfaz] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('sigic_estilo_interfaz') || 'dashboard'
-    }
-    return 'dashboard'
-  })
+  const [estiloInterfaz, setEstiloInterfaz] = useState('dashboard')
 
   const cambiarEstiloInterfaz = (nuevoEstilo) => {
     setEstiloInterfaz(nuevoEstilo)
