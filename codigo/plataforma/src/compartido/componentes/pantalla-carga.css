@@ -1,0 +1,13 @@
+/* Pantalla de carga inicial. */
+
+.sigic-boot-screen { position: relative; min-height: 100vh; overflow: hidden; display: grid; place-items: center; background: radial-gradient(circle at 50% 44%, #193d5c 0%, #0c2038 38%, #061225 100%); color: white; font-family: 'Trebuchet MS', sans-serif; }
+
+.sigic-boot-screen:before { content: ''; position: absolute; inset: 0; opacity: .18; background-image: linear-gradient(rgba(105,202,225,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(105,202,225,.12) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(circle, black, transparent 70%); }
+
+.sigic-boot-screen { background: linear-gradient(145deg, #071e3b 0%, #0b3970 52%, #07569c 100%); }
+
+.sigic-boot-screen:before { display: none; }
+
+.sigic-boot-screen { min-height: 100vh; display: grid; place-items: center; background: #0067b8; color: white; font-family: "Segoe UI", Arial, sans-serif; }
+
+.sigic-boot-screen:before { display: none; }

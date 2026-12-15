@@ -4,6 +4,7 @@ import React from 'react'
 import { EncabezadoGlobal } from '@/compartido/componentes/EncabezadoGlobal'
 import { CircuitoOperativoPasosCompacto } from '@/compartido/componentes/CircuitoOperativoPasosCompacto'
 import { COLORES } from '@/compartido/diseno/tokens'
+import './marco.css'
 
 /**
  * Marco visual común a todas las pantallas del área administrativa,

@@ -66,15 +66,16 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #26 | `refactor/acceso-seleccion` | Pantalla de inicio (selección de acceso) | 26 |
 | #27 | `refactor/etapa-6-escritorio` | Etapa 6a: se borra el modo escritorio de `App.jsx` | 27 |
 | #28 | `refactor/etapa-6-sesiones` | Etapa 6b–6k: `App.jsx` pasa a `aplicacion/Aplicacion.jsx` (ganchos y vistas); actualizador de la app BORRADO | 28–38 |
+| #29 | `refactor/etapa-7-css` | Etapa 7: se borra el CSS sin uso y el que queda se reparte por módulo | 39 |
 
-**La punta de la pila es `refactor/etapa-6-sesiones` (#28).** El próximo trabajo sale de esa rama.
+**La punta de la pila es `refactor/etapa-7-css` (#29).** El próximo trabajo sale de esa rama.
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
 ## 4. Qué sigue (en orden)
 
 1. **Etapa 6 TERMINADA** (BITACORA 27–38): `App.jsx` es ahora `src/aplicacion/Aplicacion.jsx` (281 líneas; era 2.261). Todo lo demás está en `src/aplicacion/`: `lecturaInicial.js`, `resolverVista.js`, `ganchos/` (Apariencia, MantenimientoModo, Arranque, SincronizacionPestanas, SesionAdmin, SesionGraduado, Interceptor401, EnlaceInvitacion, MenuGlobal, AjustesDeAcceso) y `vistas/` (Invitacion, Graduado, Administrador, Sistema, Acceso, CapasGlobales). El actualizador de la app se borró por pedido del dueño (15/12/2026): no reponerlo.
-2. **Etapa 7** (sigue): CSS por módulo. Incluye borrar de `globals.css` las clases del modo escritorio que ya no existe (`.sigic-window`, `.sigic-taskbar`, `.sigic-os-*`, `.sigic-start-*`), revisando antes que ninguna pantalla las use.
+2. **Etapa 7 HECHA** (BITACORA 39): `globals.css` quedó en 59 líneas; el CSS de cada pantalla vive junto a su módulo (ver la entrada para la lista). Regla nueva: no agregar CSS a `globals.css`; si una pantalla necesita CSS propio, un archivo `.css` al lado del componente que lo importa. Antes de borrar clases de un CSS, comprobar con `limpiar_css.cjs` y comparar capturas con `capturas_css.js`.
 3. Deudas conocidas:
    - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;
    - `react-pageflip` sigue en `package.json` aunque ya no se usa;

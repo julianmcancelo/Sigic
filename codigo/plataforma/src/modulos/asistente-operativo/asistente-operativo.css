@@ -1,0 +1,65 @@
+/* Asistente operativo de la ceremonia: alta rápida de graduados. */
+
+.sigic-quick-graduate-identity { display: grid; gap: 10px; margin: 0 18px 18px; padding: 12px; border: 1px solid #f0bd55; border-radius: 10px; background: #fff9eb; color: #70460c; }
+
+.sigic-quick-graduate-identity strong { display: block; font-size: 11px; }
+
+.sigic-quick-graduate-identity p { margin: 4px 0 0; color: #80633b; font-size: 10px; }
+
+.sigic-quick-graduate-identity > div:last-child { display: flex; flex-wrap: wrap; gap: 7px; }
+
+.sigic-quick-graduate-identity button { padding: 7px 9px; border-radius: 7px; font-size: 9px; font-weight: 800; }
+
+.sigic-quick-graduate-identity button:first-child { background: #0c8aa3; color: white; }
+
+.sigic-quick-graduate-identity button:last-child { border: 1px solid #d7b575; color: #76521c; }
+
+.sigic-quick-graduate-identity.is-confirmed { border-color: #87d8b0; background: #effcf5; color: #08734c; }
+
+.sigic-quick-graduate-identity.is-confirmed p { color: #318463; }
+
+.sigic-quick-graduate-success { display: flex; align-items: center; gap: 7px; margin: 14px 18px 0; padding: 9px; border-radius: 8px; background: #effcf5; color: #08734c; font-size: 10px; font-weight: 700; }
+
+.sigic-quick-graduate-overlay { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 18px; background: rgba(2,12,25,.7); backdrop-filter: blur(8px); }
+
+.sigic-quick-graduate-card { width: min(510px, 100%); overflow: hidden; border: 1px solid rgba(94,215,222,.3); border-radius: 16px; background: #f8fbfd; box-shadow: 0 28px 80px rgba(0,0,0,.45); color: #10283d; }
+
+.sigic-quick-graduate-card header { display: flex; align-items: start; justify-content: space-between; padding: 18px 20px; background: linear-gradient(135deg,#071a32,#0e4861); color: white; }
+
+.sigic-quick-graduate-card header span { color: #6ce0df; font-size: 8px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+
+.sigic-quick-graduate-card header h2 { margin: 4px 0 0; font-size: 18px; }
+
+.sigic-quick-graduate-card header p { margin: 4px 0 0; color: rgba(255,255,255,.62); font-size: 10px; }
+
+.sigic-quick-graduate-card header button { padding: 5px; border-radius: 7px; color: rgba(255,255,255,.7); }
+
+.sigic-quick-graduate-card header button:hover { background: rgba(255,255,255,.12); color: white; }
+
+.sigic-quick-graduate-error { display: flex; align-items: center; gap: 7px; margin: 14px 18px 0; padding: 9px; border-radius: 8px; background: #fff0f0; color: #bd3030; font-size: 10px; font-weight: 700; }
+
+.sigic-quick-graduate-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 18px; }
+
+.sigic-quick-graduate-fields label { display: grid; gap: 5px; color: #587087; font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+
+.sigic-quick-graduate-fields input { min-width: 0; padding: 10px; border: 1px solid #d7e2e9; border-radius: 8px; outline: none; color: #122a3f; font-size: 12px; text-transform: none; letter-spacing: normal; }
+
+.sigic-quick-graduate-fields input:focus { border-color: #20abc1; box-shadow: 0 0 0 3px rgba(32,171,193,.12); }
+
+.sigic-quick-graduate-field-wide { grid-column: 1 / -1; }
+
+.sigic-quick-graduate-card footer { display: flex; justify-content: flex-end; gap: 8px; padding: 13px 18px; border-top: 1px solid #e5edf2; background: #f1f6f8; }
+
+.sigic-quick-graduate-card footer button { display: inline-flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 8px; font-size: 10px; font-weight: 800; }
+
+.sigic-quick-graduate-card footer button:first-child { color: #587087; }
+
+.sigic-quick-graduate-card footer button:last-child { background: #087f9d; color: white; }
+
+.sigic-quick-graduate-card footer button:last-child:hover { background: #066b85; }
+
+.sigic-quick-graduate-card footer button:disabled { cursor: wait; opacity: .6; }
+
+@media (max-width: 700px) {
+  .sigic-quick-graduate-overlay { align-items: end; padding: 0; }.sigic-quick-graduate-card { width: 100%; max-height: 92dvh; overflow-y: auto; border-bottom-right-radius: 0; border-bottom-left-radius: 0; }.sigic-quick-graduate-fields { grid-template-columns: 1fr; gap: 10px; padding: 14px; }.sigic-quick-graduate-field-wide { grid-column: auto; }.sigic-quick-graduate-card header { padding: 15px 16px; }.sigic-quick-graduate-card footer { position: sticky; bottom: 0; padding: 12px 14px; }.sigic-quick-graduate-card footer button { min-height: 40px; }
+}

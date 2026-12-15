@@ -3,6 +3,7 @@ import { MapaAsientos, ROLES } from '@jcancelo/mapa-asientos-sigic';
 import { Award } from 'lucide-react';
 import { BASE_API } from '@/cliente/api/base'
 import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
+import '@/compartido/componentes/mapa-asientos.css'
 
 if (ROLES && !ROLES.padrino) {
   ROLES.padrino = {
