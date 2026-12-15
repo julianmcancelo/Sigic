@@ -174,7 +174,7 @@ export function PestanaGafetes({ c }) {
                 required
                 value={formNfcCorreo}
                 onChange={(e) => setFormNfcCorreo(e.target.value)}
-                placeholder="juliancancelo@gmail.com"
+                placeholder="correo@institucion.edu.ar"
                 className="w-full rounded-xl bg-fondo border border-borde px-3 py-2 text-xs font-semibold text-texto outline-none focus:bg-superficie"
               />
             </div>

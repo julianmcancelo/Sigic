@@ -84,9 +84,7 @@ export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado
   const esClaro = tema.tipo === 'claro';
   const acento = tema.colorPrincipal || '#0ea5e9';
 
-  const uriQrTotp =
-    estadoLicencia?.totpProvisioning?.uri ||
-    'otpauth://totp/SiGIC:juliancancelo@gmail.com?secret=SIGICJCANCELO2026CYBERSECKEY7777&issuer=SiGIC';
+  const uriQrTotp = estadoLicencia?.totpProvisioning?.uri || '';
 
   const limpiarMensajes = () => {
     setMensajeError('');
@@ -163,8 +161,8 @@ export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado
       const res = await desbloquearConTarjetaNFC(tokenLimpio, false);
       const usuarioLogueado = res?.sesion?.usuario || {
         nombre: res?.datosLlave?.propietario || 'Autoridad SiGIC',
-        email: res?.datosLlave?.correo || 'juliancancelo@gmail.com',
-        correo: res?.datosLlave?.correo || 'juliancancelo@gmail.com',
+        email: res?.datosLlave?.correo || '',
+        correo: res?.datosLlave?.correo || '',
         rol: res?.datosLlave?.rol || 'SUPER_ADMIN',
       };
 
@@ -390,7 +388,7 @@ export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado
                   <span>{mostrarQrAyuda ? 'Ocultar QR Movil' : 'Vincular con camara Android / iOS (QR)'}</span>
                 </button>
 
-                {mostrarQrAyuda && (
+                {mostrarQrAyuda && uriQrTotp && (
                   <div className="mt-3 p-3 rounded-2xl bg-white border border-slate-200 inline-flex flex-col items-center gap-2 shadow-sm">
                     <QRCodeSVG value={uriQrTotp} size={128} level="M" />
                     <span className="text-[10px] font-semibold text-slate-600 max-w-[200px] leading-tight">

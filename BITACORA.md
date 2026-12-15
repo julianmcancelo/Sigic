@@ -785,3 +785,20 @@ modulos/portal-graduado/
 
 ### Estado
 Hecha. `PanelGraduado.jsx` quedó en 134 líneas. Prueba con datos simulados (celular) contra la versión anterior: mismo saludo y próximo paso, mismos pedidos al agregar (`POST /api/invitados`) y eliminar (`DELETE /api/invitados/11`) un acompañante, sin errores. El texto de confirmación al eliminar ahora dice «Vas a quitar a … de tu lista. Su butaca queda libre.». El componente compartido `Aviso` suma el tono `info`.
+
+## Entrada 21 — Sacar los secretos del código
+
+### Problema
+El repositorio es público y tenía escritos el PIN maestro, el secreto del código del celular (TOTP), la clave privada Ed25519 que firma llaves NFC y licencias, dos claves de instalación y correos personales como valores por defecto. Con eso cualquiera podía fabricar una llave NFC de SUPER_ADMIN o volver a correr la instalación inicial. Se corrigió primero sobre `master` (PR #20); esta entrada trae lo mismo a la versión nueva.
+
+### Plan
+- Todo secreto sale de variables de entorno, leídas en `servidor/seguridad/cuentas-dueno.ts` (`cuentasDueno`, `esCuentaDueno`, `aliasDeCuentaDueno`, `secreto`). Lista en `codigo/plataforma/SEGURIDAD.md` y en `.env.example`.
+- `scripts/generar-secretos.mjs` crea valores nuevos y sólo los imprime.
+- Instalación inicial: exige `SIGIC_SETUP_KEY` y no se puede repetir.
+- NFC: se verifica sólo con la clave configurada, exige correo y no cae en cuentas por defecto.
+- El QR del TOTP sólo lo reciben las cuentas de dueño; el Centro de control y la pantalla de bloqueo ya no muestran PIN ni QR fijos.
+- Las cuentas creadas por NFC o por el lote del equipo tienen contraseña aleatoria.
+- Los DNI y correos de ejemplo en formularios pasan a ser genéricos.
+
+### Estado
+Hecha.

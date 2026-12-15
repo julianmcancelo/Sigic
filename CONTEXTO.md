@@ -556,7 +556,7 @@ Para probar logueado en local sin base de datos: en `localStorage`, `sesion_admi
 
 ## 15. Entorno, compilación y despliegue
 
-**Variables** (`codigo/plataforma/.env.example`): `DATABASE_URL`, `JWT_SECRET` (32+ caracteres, obligatorio para compilar en modo producción), `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASS`, `SIGIC_SETUP_KEY`, `SIGIC_ALLOWED_ORIGINS`.
+**Variables** (`codigo/plataforma/.env.example`): `DATABASE_URL`, `JWT_SECRET` (32+ caracteres, obligatorio para compilar en modo producción), `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASS`, `SIGIC_SETUP_KEY`, `SIGIC_ALLOWED_ORIGINS`. Secretos (nunca en el código; ver `codigo/plataforma/SEGURIDAD.md`): `SIGIC_CUENTAS_DUENO`, `SIGIC_MASTER_PIN`, `SIGIC_TOTP_SECRET`, `SIGIC_PRIVATE_KEY_PEM`, `SIGIC_PUBLIC_KEY_PEM`, `SIGIC_LICENCIA`. Se generan con `node scripts/generar-secretos.mjs`.
 
 **Comandos** (en `codigo/plataforma`):
 

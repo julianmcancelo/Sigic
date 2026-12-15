@@ -723,7 +723,7 @@ function ContenidoLectorMovil() {
                   pattern="[0-9]*"
                   value={dniManual}
                   onChange={(e) => setDniManual(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Ej: 35230531"
+                  placeholder="Ej: 40123456"
                   className="w-full h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-base focus:outline-none focus:ring-2 focus:ring-sky-500 tracking-wider"
                   autoFocus
                   required

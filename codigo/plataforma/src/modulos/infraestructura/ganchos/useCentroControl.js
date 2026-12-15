@@ -22,13 +22,13 @@ export function useCentroControl() {
   const [integridadDatos, setIntegridadDatos] = useState(null)
   const [nuevoSerialInput, setNuevoSerialInput] = useState('')
   const [codigoTotpInput, setCodigoTotpInput] = useState('')
-  const [correoAlertas, setCorreoAlertas] = useState('jcancelo.dev@gmail.com')
+  const [correoAlertas, setCorreoAlertas] = useState('')
   const [webhookAlertas, setWebhookAlertas] = useState('')
   const [mensajeSeguridad, setMensajeSeguridad] = useState(null)
 
   // Estados para emitir Gafete / Tag NFC de Autorizacion de Celulares y Personas
   const [formNfcPropietario, setFormNfcPropietario] = useState('Cancelo Julian')
-  const [formNfcCorreo, setFormNfcCorreo] = useState('juliancancelo@gmail.com')
+  const [formNfcCorreo, setFormNfcCorreo] = useState('')
   const [formNfcRol, setFormNfcRol] = useState('SUPER_ADMIN')
   const [formNfcDias, setFormNfcDias] = useState(365)
   const [modoUrlNfc, setModoUrlNfc] = useState('produccion') // 'produccion' | 'local'
@@ -181,7 +181,7 @@ export function useCentroControl() {
     setEjecutandoAccion('lote-equipo')
     setMensajeSeguridad(null)
     try {
-      const res = await emitirLoteNfcEquipoOficial(urlBaseNfcSeleccionada, codigoTotpInput || '04051990')
+      const res = await emitirLoteNfcEquipoOficial(urlBaseNfcSeleccionada, codigoTotpInput)
       await cargarPanelCiberseguridad()
       if (res.equipo && res.equipo.length > 0) {
         setUltimoGafeteEmitido(res.equipo[0])
@@ -302,10 +302,8 @@ export function useCentroControl() {
   }
 
 
-  // URI ultra-compatible RFC 6238 (sin parentesis ni caracteres que bloqueen Google Authenticator)
-  const uriQrTotp =
-    estadoLicencia?.totpProvisioning?.uri ||
-    'otpauth://totp/SiGIC:juliancancelo@gmail.com?secret=SIGICJCANCELO2026CYBERSECKEY7777&issuer=SiGIC'
+  // El QR del código del celular sólo llega del servidor, y sólo para las cuentas de dueño.
+  const uriQrTotp = estadoLicencia?.totpProvisioning?.uri || ''
 
   return {
     acento,

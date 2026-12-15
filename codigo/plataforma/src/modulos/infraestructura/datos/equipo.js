@@ -4,7 +4,7 @@ export const EQUIPO_SIGIC_PRESETS = [
     apodo: 'Julian',
     uidLlave: 'NFC-EQUIPO-JULIAN',
     propietario: 'Cancelo Julian',
-    correo: 'juliancancelo@gmail.com',
+    correo: '',
     rol: 'SUPER_ADMIN',
     area: 'Analista de Sistemas & Desarrollador Fullstack',
   },

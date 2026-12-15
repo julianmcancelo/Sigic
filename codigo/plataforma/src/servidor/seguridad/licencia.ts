@@ -1,17 +1,32 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
+import { cuentasDueno, secreto } from '@/servidor/seguridad/cuentas-dueno';
 import { consultar } from '@/servidor/base-datos/conexion';
 import { enviarCorreo } from '@/servidor/correo/correo';
 
 /**
- * CLAVE PUBLICA ASIMETRICA ED25519 (RFC 8032)
- * Esta clave publica verifica matematicamente los certificados de licencia y tokens NFC
- * emitidos por la Autoridad de Seguridad del Sistema (Cancelo Julian).
- * Ningun tercero puede falsificar o alterar un serial sin poseer la Clave Privada.
+ * CLAVES ED25519. Salen sólo de las variables de entorno del servidor
+ * (SIGIC_PRIVATE_KEY_PEM y SIGIC_PUBLIC_KEY_PEM). La clave anterior quedó
+ * publicada en el repositorio, así que ya no sirve para llaves NFC: sólo se
+ * usa para leer la licencia vieja mientras no haya claves nuevas configuradas.
  */
-export const CLAVE_PUBLICA_ED25519_PEM = `-----BEGIN PUBLIC KEY-----
+const CLAVE_PUBLICA_ANTERIOR = `-----BEGIN PUBLIC KEY-----
 MCowBQYDK2VwAyEAZSZp5nnQSUR0hagiA9oA5CZH6mSbuN6JyrR48vqMfc0=
 -----END PUBLIC KEY-----`;
+
+function clavePublicaConfigurada(): string | null {
+  const publica = secreto('SIGIC_PUBLIC_KEY_PEM');
+  if (publica) return publica;
+  const privada = secreto('SIGIC_PRIVATE_KEY_PEM');
+  if (!privada) return null;
+  try {
+    return crypto.createPublicKey(privada).export({ type: 'spki', format: 'pem' }).toString();
+  } catch {
+    return null;
+  }
+}
+
+export const CLAVE_PUBLICA_ED25519_PEM = clavePublicaConfigurada() || CLAVE_PUBLICA_ANTERIOR;
 
 /**
  * LICENCIA INSTITUCIONAL INICIAL FIRMADA CON ED25519
@@ -21,25 +36,13 @@ export const SERIAL_LICENCIA_INICIAL =
   'SIGIC-LIC-v1.eyJzZXJpYWxfaWQiOiJTSUdJQy1JVEItMjAyNi1PRklDSUFMLTAwMSIsImluc3RpdHVjaW9uIjoiSW5zdGl0dXRvIFRlY25vbG9naWNvIEJlbHRyYW4iLCJjYXJyZXJhIjoiVGVjbmljYXR1cmEgU3VwZXJpb3IgZW4gQW5hbGlzdGEgZGUgU2lzdGVtYXMiLCJhdXRvcmlkYWRfc2VndXJpZGFkIjoiQ2FuY2VsbyBKdWxpYW4iLCJkb21pbmlvc19hdXRvcml6YWRvcyI6WyJhcHAuc2lnaWMuY29tLmFyIiwic2lnaWMuY29tLmFyIiwibG9jYWxob3N0IiwiMTI3LjAuMC4xIiwiKi52ZXJjZWwuYXBwIl0sImZlY2hhX2VtaXNpb24iOiIyMDI2LTEwLTMwVDAwOjAwOjAwLjAwMFoiLCJmZWNoYV9leHBpcmFjaW9uIjoiMjAyNy0wNC0zMFQyMzo1OTo1OS4wMDBaIiwiZnVuY2lvbmVzIjpbIlBBRFJPTiIsIkFORklURUFUUk8iLCJQT1JURVJJQV9RUiIsIkFVRElUT1JJQV9TSEEyNTYiXSwiYWxnb3JpdG1vIjoiRWQyNTUxOSJ9.0G2xeh68YpJki6TjUhFfEc7bFiN_X3GEIyyqnTOvZcJ-go3gx7kiLjpmjfsl-Ll14ymfKQ7EFUYyApR2-FBGCQ';
 
 /**
- * TOKEN CRIPTOGRAFICO NFC MAESTRO POR DEFECTO (FIRMADO CON ED25519)
- * Puede ser grabado en cualquier tarjeta fisica o tag NFC (NTAG213/215/216).
+ * SEMILLA TOTP Y CÓDIGO MAESTRO: sólo desde el entorno. Si faltan, quedan apagados.
  */
-export const TOKEN_NFC_MAESTRO_FIRMADO =
-  'SIGIC-NFC-v1.eyJ1aWRfbGxhdmUiOiJORkMtTUFTVEVSLUpDQU5DRUxPLTAwMSIsInByb3BpZXRhcmlvIjoiQ2FuY2VsbyBKdWxpYW4iLCJyb2xfc2VndXJpZGFkIjoiQVVUT1JJREFEX0NSSVBUT0dSQUZJQ0EiLCJlbWl0aWRvIjoiMjAyNi0xMC0zMFQwMDowMDowMC4wMDBaIiwiYWNjaW9uIjoiREVTQkxPUVVFT19NQUVTVFJPX1RPVEFMIn0.Dzgwwc5LzTpFAeFz_WROlX8sCd9rpdraO3GP8FPcPPilq3eU_CivfrDQ8lb2qkG-UXNeU7IukRfN8VihnJ1RCQ';
-
-/**
- * SEMILLA BASE32 PARA TOTP (RFC 6238 - Google Authenticator / Authy)
- */
-const TOTP_SECRET_DEFAULT = process.env.SIGIC_TOTP_SECRET || 'SIGICJCANCELO2026CYBERSECKEY7777';
-
-/**
- * CODIGO MAESTRO PERSONAL DE LA AUTORIDAD DEL SISTEMA (PIN 04051990)
- * Almacenado como hash SHA-256 para comparacion en tiempo constante (timingSafeEqual).
- */
-const HASH_CODIGO_MAESTRO_SHA256 = crypto
-  .createHash('sha256')
-  .update(process.env.SIGIC_MASTER_PIN || '04051990', 'utf8')
-  .digest();
+const TOTP_SECRETO = secreto('SIGIC_TOTP_SECRET') || '';
+const PIN_MAESTRO = secreto('SIGIC_MASTER_PIN');
+const HASH_CODIGO_MAESTRO_SHA256 = PIN_MAESTRO
+  ? crypto.createHash('sha256').update(PIN_MAESTRO, 'utf8').digest()
+  : null;
 
 export interface DatosLicencia {
   serial_id: string;
@@ -245,10 +248,14 @@ export function verificarTokenNFC(tokenNfc: string): {
 
   const [, payloadB64, firmaB64] = partes;
   try {
+    const clavePublica = clavePublicaConfigurada();
+    if (!clavePublica) {
+      return { valido: false, error: 'Las llaves NFC no están configuradas en este servidor.' };
+    }
     const esAutentico = crypto.verify(
       null,
       Buffer.from(payloadB64, 'utf8'),
-      CLAVE_PUBLICA_ED25519_PEM,
+      clavePublica,
       Buffer.from(firmaB64, 'base64url')
     );
 
@@ -291,7 +298,8 @@ function decodificarBase32(base32: string): Buffer {
 /**
  * Genera el codigo TOTP de 6 digitos para un contador de tiempo dado (intervalo de 30s).
  */
-export function generarCodigoTOTP(secretoBase32: string = TOTP_SECRET_DEFAULT, timestampMs: number = Date.now()): string {
+export function generarCodigoTOTP(secretoBase32: string = TOTP_SECRETO, timestampMs: number = Date.now()): string {
+  if (!secretoBase32) return '';
   const contador = Math.floor(timestampMs / 1000 / 30);
   const bufferContador = Buffer.alloc(8);
   let temp = contador;
@@ -314,21 +322,21 @@ export function generarCodigoTOTP(secretoBase32: string = TOTP_SECRET_DEFAULT, t
 }
 
 /**
- * Verifica si el codigo ingresado coincide con el Codigo Maestro Personal (04051990)
+ * Verifica si el codigo ingresado coincide con el Codigo Maestro Personal (SIGIC_MASTER_PIN)
  * o con el codigo rotativo TOTP de 6 digitos (Google Authenticator / iOS / Android).
  */
-export function verificarCodigoTOTP(codigo: string, secretoBase32: string = TOTP_SECRET_DEFAULT): boolean {
+export function verificarCodigoTOTP(codigo: string, secretoBase32: string = TOTP_SECRETO): boolean {
   const limpio = String(codigo || '').replace(/\s+/g, '');
   if (!limpio) return false;
 
-  // 1. Verificar si coincide con el Codigo Maestro Personal (04051990) en tiempo constante
+  // 1. Verificar si coincide con el Codigo Maestro Personal (SIGIC_MASTER_PIN) en tiempo constante
   const hashCandidato = crypto.createHash('sha256').update(limpio, 'utf8').digest();
-  if (crypto.timingSafeEqual(hashCandidato, HASH_CODIGO_MAESTRO_SHA256)) {
+  if (HASH_CODIGO_MAESTRO_SHA256 && crypto.timingSafeEqual(hashCandidato, HASH_CODIGO_MAESTRO_SHA256)) {
     return true;
   }
 
   // 2. Verificar TOTP de 6 digitos (RFC 6238 - Google Authenticator / Apple Passwords)
-  if (!/^\d{6}$/.test(limpio)) return false;
+  if (!secretoBase32 || !/^\d{6}$/.test(limpio)) return false;
 
   const ahora = Date.now();
   for (const ventana of [-1, 0, 1]) {
@@ -343,11 +351,7 @@ export function verificarCodigoTOTP(codigo: string, secretoBase32: string = TOTP
 /**
  * CLAVE PRIVADA ED25519 (SOLO SERVIDOR / AUTORIDAD) PARA FIRMAR GAFETES NFC DE ACCESO
  */
-const CLAVE_PRIVADA_ED25519_PEM =
-  process.env.SIGIC_PRIVATE_KEY_PEM ||
-  `-----BEGIN PRIVATE KEY-----
-MC4CAQAwBQYDK2VwBCIEIA9GAqGPi5rfIkudpeU8NGFEo78lhYkka90+EXph8sHx
------END PRIVATE KEY-----`;
+const CLAVE_PRIVADA_ED25519_PEM = secreto('SIGIC_PRIVATE_KEY_PEM');
 
 export interface DatosGafeteNFC {
   uid_llave: string;
@@ -377,7 +381,7 @@ export const EQUIPO_OFICIAL_SIGIC: IntegranteEquipoOficialNFC[] = [
     apodo: 'Julian',
     uidLlave: 'NFC-EQUIPO-JULIAN',
     propietario: 'Cancelo Julian',
-    correo: 'juliancancelo@gmail.com',
+    correo: cuentasDueno()[0] || 'administracion@sigic.com.ar',
     rol: 'SUPER_ADMIN',
     especialidad: 'Analista de Sistemas & Desarrollador Fullstack',
   },
@@ -422,15 +426,15 @@ export const EQUIPO_OFICIAL_SIGIC: IntegranteEquipoOficialNFC[] = [
  */
 export function emitirGafeteNFC({
   uidLlave,
-  propietario = 'Cancelo Julian',
-  correo = 'juliancancelo@gmail.com',
+  propietario,
+  correo,
   rol = 'SUPER_ADMIN',
   diasValidez = 365,
   origenUrl = 'https://app.sigic.com.ar',
 }: {
   uidLlave?: string;
-  propietario?: string;
-  correo?: string;
+  propietario: string;
+  correo: string;
   rol?: string;
   diasValidez?: number;
   origenUrl?: string;
@@ -440,6 +444,9 @@ export function emitirGafeteNFC({
   urlProduccion: string;
   payload: DatosGafeteNFC;
 } {
+  if (!CLAVE_PRIVADA_ED25519_PEM) {
+    throw new Error('Falta configurar SIGIC_PRIVATE_KEY_PEM en el servidor para emitir llaves NFC.');
+  }
   const ahora = new Date();
   const expira = new Date(ahora.getTime() + Math.max(1, Number(diasValidez || 365)) * 24 * 60 * 60 * 1000);
   const payload: DatosGafeteNFC = {
@@ -469,16 +476,17 @@ export function emitirGafeteNFC({
  * Devuelve la URI otpauth:// estandar RFC 6238 (sin parentesis ni caracteres especiales)
  * para que Google Authenticator (Android) y Apple Passwords (iOS) generen el codigo sin error.
  */
-export function obtenerUriProvisionamientoTOTP(secretoBase32: string = TOTP_SECRET_DEFAULT): {
+export function obtenerUriProvisionamientoTOTP(secretoBase32: string = TOTP_SECRETO): {
   uri: string;
   secreto: string;
   emisor: string;
   cuenta: string;
-} {
-  const limpio = secretoBase32.toUpperCase().replace(/[^A-Z2-7]/g, '');
+} | null {
+  const limpio = String(secretoBase32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+  if (!limpio) return null;
   const emisor = 'SiGIC';
-  const cuenta = 'juliancancelo@gmail.com';
-  const uri = `otpauth://totp/${emisor}:${cuenta}?secret=${limpio}&issuer=${emisor}`;
+  const cuenta = secreto('SIGIC_TOTP_CUENTA') || cuentasDueno()[0] || 'administracion';
+  const uri = `otpauth://totp/${emisor}:${encodeURIComponent(cuenta)}?secret=${limpio}&issuer=${emisor}`;
   return { uri, secreto: limpio, emisor, cuenta };
 }
 
@@ -545,10 +553,10 @@ export async function asegurarTablasSeguridadLicencia(): Promise<void> {
       VALUES
         ('licencia_serial_ed25519', $1, 'Certificado de licencia criptografica Ed25519'),
         ('licencia_bloqueo_remoto', 'false', 'Bloqueo de seguridad activado por el autor'),
-        ('licencia_correo_alertas', 'jcancelo.dev@gmail.com', 'Correo del autor para alertas forenses de uso no autorizado'),
+        ('licencia_correo_alertas', $2, 'Correo del autor para alertas forenses de uso no autorizado'),
         ('licencia_webhook_alertas', '', 'Webhook opcional para recibir alertas en tiempo real (Telegram/Discord/SIEM)')
       ON CONFLICT (clave) DO NOTHING
-    `, [SERIAL_LICENCIA_INICIAL]);
+    `, [SERIAL_LICENCIA_INICIAL, cuentasDueno()[0] || '']);
 
     // Sembrar cuentas y Gafetes NFC oficiales para los 5 miembros del equipo (Julian, Sol, Alan, Gaby, Mati)
     await sembrarGafetesEquipoOficial('https://app.sigic.com.ar', false);
@@ -567,7 +575,10 @@ export async function sembrarGafetesEquipoOficial(
   origenUrl: string = 'https://app.sigic.com.ar',
   forzarActualizacionUrl: boolean = false
 ): Promise<Array<Record<string, any>>> {
-  const hashEquipo = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+  // Sin clave privada no se pueden firmar llaves: no se siembra nada.
+  if (!CLAVE_PRIVADA_ED25519_PEM) return [];
+  // Las cuentas del equipo entran con su llave NFC; la contraseña es aleatoria e inutilizable.
+  const hashEquipo = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
   const resultados: Array<Record<string, any>> = [];
 
   for (const integrante of EQUIPO_OFICIAL_SIGIC) {
@@ -661,7 +672,7 @@ export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): P
 
   let serialGuardado = SERIAL_LICENCIA_INICIAL;
   let bloqueoManual = false;
-  let correoAlertas = 'jcancelo.dev@gmail.com';
+  let correoAlertas = cuentasDueno()[0] || '';
   let webhookAlertas = '';
 
   try {
@@ -677,6 +688,8 @@ export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): P
     }
   } catch {}
 
+  const serialEntorno = secreto('SIGIC_LICENCIA');
+  if (serialEntorno) serialGuardado = serialEntorno;
   const verif = verificarSerialLicencia(serialGuardado, hostHeader || 'localhost', bloqueoManual);
 
   let llavesFidoRegistradas = 0;
@@ -729,7 +742,7 @@ export async function registrarAlertaForense({
     const resDestino = await consultar(
       `SELECT clave, valor FROM configuracion_sistema WHERE clave IN ('licencia_correo_alertas', 'licencia_webhook_alertas')`
     );
-    let correoDestino = 'jcancelo.dev@gmail.com';
+    let correoDestino = cuentasDueno()[0] || '';
     let webhookDestino = '';
     for (const r of resDestino.rows) {
       if (r.clave === 'licencia_correo_alertas' && r.valor) correoDestino = r.valor;

@@ -9,7 +9,8 @@ import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_LECTURA } from '@/servi
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { registrarAuditoria, verificarIntegridadCadenaAuditoria } from '@/servidor/auditoria/auditoria';
-import { obtenerEstadoLicenciaActual, verificarSerialLicencia, verificarTokenNFC, verificarCodigoTOTP, obtenerUriProvisionamientoTOTP, emitirGafeteNFC, sembrarGafetesEquipoOficial, EQUIPO_OFICIAL_SIGIC, registrarAlertaForense, asegurarTablasSeguridadLicencia, TOKEN_NFC_MAESTRO_FIRMADO, CLAVE_PUBLICA_ED25519_PEM } from '@/servidor/seguridad/licencia';
+import { obtenerEstadoLicenciaActual, verificarSerialLicencia, verificarTokenNFC, verificarCodigoTOTP, obtenerUriProvisionamientoTOTP, emitirGafeteNFC, sembrarGafetesEquipoOficial, EQUIPO_OFICIAL_SIGIC, registrarAlertaForense, asegurarTablasSeguridadLicencia, CLAVE_PUBLICA_ED25519_PEM } from '@/servidor/seguridad/licencia';
+import { cuentasDueno, esCuentaDueno } from '@/servidor/seguridad/cuentas-dueno';
 import type { Ruta } from '@/servidor/api/enrutador';
 
 export const rutasSeguridad: Ruta[] = [
@@ -34,17 +35,14 @@ export const rutasSeguridad: Ruta[] = [
       }
 
       const auth = await obtenerUsuarioAutenticado(req, ROLES_LECTURA);
-      const esAdminAutenticado = Boolean(auth.valido && auth.datos?.tipo === 'personal');
+      // El código TOTP es personal: sólo lo ve el dueño (SIGIC_CUENTAS_DUENO).
+      const esDueno = Boolean(auth.valido && auth.datos?.tipo === 'personal' && esCuentaDueno(auth.datos?.email));
+      const provisionamiento = esDueno ? obtenerUriProvisionamientoTOTP() : null;
 
       return NextResponse.json({
         ...estado,
         clavePublicaEd25519: CLAVE_PUBLICA_ED25519_PEM,
-        ...(esAdminAutenticado
-          ? {
-              tokenNfcMaestro: TOKEN_NFC_MAESTRO_FIRMADO,
-              totpProvisioning: obtenerUriProvisionamientoTOTP(),
-            }
-          : {}),
+        ...(provisionamiento ? { totpProvisioning: provisionamiento } : {}),
       }, { headers });
     },
   },
@@ -248,11 +246,11 @@ export const rutasSeguridad: Ruta[] = [
       // Si el Tag NFC se uso para autorizar un celular / persona, emitir sesion JWT firmada
       let sesionEmitida: any = null;
       if (accionDeseada === 'false') {
-        const correoTarget = (verifNfc.datos?.correo || 'juliancancelo@gmail.com').toLowerCase().trim();
+        const correoTarget = String(verifNfc.datos?.correo || '').toLowerCase().trim();
         const nombreTarget = (verifNfc.datos?.propietario || 'Cancelo Julian').trim();
         const rolTarget = (verifNfc.datos?.rol || 'SUPER_ADMIN').toUpperCase().trim();
         const rolDb = rolTarget === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-        const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+        const hashAuto = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
         await consultar(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
@@ -262,11 +260,11 @@ export const rutasSeguridad: Ruta[] = [
         const userRes = await consultar(
           `SELECT id, nombre, email, rol, session_version
            FROM usuarios_sistema
-           WHERE (LOWER(email) = $1 OR ($1 IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') AND LOWER(email) IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))
+           WHERE (LOWER(email) = $1 OR (cardinality($2::text[]) > 0 AND $1 = ANY($2::text[]) AND LOWER(email) = ANY($2::text[])))
              AND activo = 1
            ORDER BY CASE WHEN LOWER(email) = $1 THEN 0 ELSE 1 END, ultimo_login DESC NULLS LAST
            LIMIT 1`,
-          [correoTarget]
+          [correoTarget, cuentasDueno()]
         ).catch(() => ({ rows: [] }));
 
         // Solo se emite sesión para una cuenta real y activa de usuarios_sistema.
@@ -328,7 +326,7 @@ export const rutasSeguridad: Ruta[] = [
       const totpValido = body.codigoTotp && verificarCodigoTOTP(String(body.codigoTotp));
       if (!auth.valido && !totpValido) {
         return NextResponse.json(
-          { error: 'Se requiere sesion administrativa o Codigo Maestro (04051990) para emitir el lote NFC del equipo.' },
+          { error: 'Se requiere sesion administrativa o el código del celular para emitir el lote NFC del equipo.' },
           { status: 403, headers }
         );
       }
@@ -366,7 +364,10 @@ export const rutasSeguridad: Ruta[] = [
       }
 
       const propietario = String(body.propietario || 'Cancelo Julian').trim().slice(0, 140);
-      const correo = String(body.correo || 'juliancancelo@gmail.com').trim().toLowerCase().slice(0, 180);
+      const correo = String(body.correo || '').trim().toLowerCase().slice(0, 180);
+      if (!correo) {
+        return NextResponse.json({ error: 'Indicá el correo de la persona dueña del gafete.' }, { status: 400, headers });
+      }
       const rol = String(body.rol || 'SUPER_ADMIN').trim().toUpperCase().slice(0, 40);
       const diasValidez = Math.min(Math.max(Number(body.diasValidez || 365), 1), 1825);
       const origenUrl = String(body.origenUrl || req.headers.get('origin') || `http://${req.headers.get('host') || 'localhost:3000'}`);
@@ -376,7 +377,7 @@ export const rutasSeguridad: Ruta[] = [
       const uidLlaveCustom = body.uidLlave ? String(body.uidLlave).trim() : uidEquipo;
 
       const rolDb = rol === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-      const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+      const hashAuto = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
       await consultar(
         `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
          VALUES ($1, $2, $3, $4, 1)
@@ -536,7 +537,7 @@ export const rutasSeguridad: Ruta[] = [
             [uidLlaveUsada]
           );
         }
-        correoAutorizado = (verifNfc.datos?.correo || 'juliancancelo@gmail.com').toLowerCase();
+        correoAutorizado = String(verifNfc.datos?.correo || '').toLowerCase();
         nombreAutorizado = verifNfc.datos?.propietario || 'Cancelo Julian';
         rolAutorizado = verifNfc.datos?.rol || 'SUPER_ADMIN';
       } else if (usarSesionActual) {
@@ -544,13 +545,14 @@ export const rutasSeguridad: Ruta[] = [
         if (!auth.valido || !auth.datos) {
           return NextResponse.json({ ok: false, error: 'Tu celular no tiene una sesion administrativa activa. Apoya tu Tag NFC primero.' }, { status: 403, headers });
         }
-        correoAutorizado = String(auth.datos.email || 'juliancancelo@gmail.com').toLowerCase();
+        correoAutorizado = String(auth.datos.email || '').toLowerCase();
         nombreAutorizado = String(auth.datos.nombre || 'Administrador SiGIC');
         rolAutorizado = String(auth.datos.rol || 'SUPER_ADMIN');
         uidLlaveUsada = 'SESION-MOVIL-NFC';
-      } else if (codigoTotp && verificarCodigoTOTP(codigoTotp)) {
-        correoAutorizado = 'juliancancelo@gmail.com';
-        nombreAutorizado = 'Cancelo Julian';
+      } else if (codigoTotp && verificarCodigoTOTP(codigoTotp) && cuentasDueno().length > 0) {
+        // El código TOTP es del dueño: autoriza su cuenta principal (SIGIC_CUENTAS_DUENO).
+        correoAutorizado = cuentasDueno()[0];
+        nombreAutorizado = 'Dueño del sistema';
         rolAutorizado = 'SUPER_ADMIN';
         uidLlaveUsada = 'CODIGO-MAESTRO-TOTP';
       } else {
@@ -569,15 +571,18 @@ export const rutasSeguridad: Ruta[] = [
       let userRes = await consultar(
         `SELECT id, nombre, email, rol, session_version
          FROM usuarios_sistema
-         WHERE (LOWER(email) = LOWER($1) OR ($1 IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') AND LOWER(email) IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))
+         WHERE (LOWER(email) = LOWER($1) OR (cardinality($2::text[]) > 0 AND $1 = ANY($2::text[]) AND LOWER(email) = ANY($2::text[])))
            AND activo = 1
          ORDER BY CASE WHEN LOWER(email) = LOWER($1) THEN 0 ELSE 1 END, ultimo_login DESC NULLS LAST
          LIMIT 1`,
-        [correoAutorizado]
+        [correoAutorizado, cuentasDueno()]
       );
+      if (!correoAutorizado) {
+        return NextResponse.json({ ok: false, error: 'No se pudo identificar a la persona que autoriza.' }, { status: 403, headers });
+      }
       if (userRes.rows.length === 0) {
         const rolDb = rolAutorizado === 'PORTERIA' ? 'PORTERIA' : 'ADMINISTRATIVO';
-        const hashAuto = await bcrypt.hash(process.env.SIGIC_MASTER_PIN || '04051990', 10);
+        const hashAuto = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
         await consultar(
           `INSERT INTO usuarios_sistema (nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 1)
@@ -589,17 +594,11 @@ export const rutasSeguridad: Ruta[] = [
           [correoAutorizado]
         );
       }
-      if (userRes.rows.length === 0) {
-        userRes = await consultar("SELECT id, nombre, email, rol, session_version FROM usuarios_sistema WHERE activo = 1 ORDER BY id ASC LIMIT 1");
-      }
 
-      const u = userRes.rows[0] || {
-        id: 1,
-        nombre: nombreAutorizado,
-        email: correoAutorizado,
-        rol: rolAutorizado,
-        session_version: 1,
-      };
+      const u = userRes.rows[0];
+      if (!u) {
+        return NextResponse.json({ ok: false, error: 'No se pudo autorizar la cuenta.' }, { status: 403, headers });
+      }
       const tokenJwt = firmar(
         {
           tipo: 'personal',
