@@ -355,4 +355,14 @@ modulos/ingreso/
 Build, lint, y capturas antes/después en claro y oscuro de las tres pestañas con datos simulados.
 
 ### Estado
-En curso.
+**Hecha** (15/12/2026).
+- `ControlIngreso.jsx` pasó de 1.558 a 82 líneas. El resto quedó en 9 componentes, 5 ganchos (se sumó `useCopiar`) y 2 archivos de datos: 1.067 líneas en total, contra 1.558 antes, porque se fue el código muerto.
+- Se borró la búsqueda, la cámara, las funciones de acreditar, el detector de lector USB y el historial local, como estaba planeado.
+- `EditorUrlServidor` reemplaza los dos editores de URL que había (uno por pestaña, con código distinto). Ahora los dos muestran las IPs detectadas y el botón «localhost»; antes el de la pestaña web sólo las mostraba al editar y usaba la lista `direcciones` en vez de `interfaces` (se usa `interfaces` y, si no viene, `direcciones`).
+- Los avisos (desvincular un celular, sincronizar la cola) ahora se ven, arriba de las pestañas.
+- El botón «Test Ping» pasó a llamarse «Probar conexión».
+- Verificación: build OK; ESLint del proyecto 635 problemas (antes 686); el archivo viejo tenía 54 problemas y los nuevos 3 (los mismos patrones de efectos que había). Capturas con datos simulados en claro y oscuro de las tres pestañas y del editor de IP, sin errores de página. En oscuro la pantalla ya no queda blanca y se leen textos que antes no (celeste claro sobre blanco).
+
+Hallazgos anotados, no tocados:
+- El QR del puesto móvil abre `/acreditacion?token=porteria-movil-sesion-directa`. Ese token es un texto fijo, no una sesión: desde que se quitó el modo demo (entrada 2a) el servidor no lo acepta, así que el celular va a necesitar iniciar sesión. Hay que generar un token real de corta duración para ese QR.
+- El «Registro de actividad en puerta» del monitor no tiene fuente de datos; se puede alimentar con la auditoría de acreditaciones.

@@ -9,9 +9,10 @@ export const moduloIngreso = {
   icono: ScanLine,
   color: 'bg-amber-500',
   alias: ['acreditacion'],
+  // La pantalla dibuja su propia tarjeta con los tokens del sistema de diseño.
+  sinTarjeta: true,
   renderizar: (contexto) => (
     <ControlIngreso
-      usuario={contexto.usuario}
       onVolver={contexto.esRolPorteria ? null : contexto.volverAlInicio}
       onCerrarSesion={contexto.cerrarSesion}
     />
