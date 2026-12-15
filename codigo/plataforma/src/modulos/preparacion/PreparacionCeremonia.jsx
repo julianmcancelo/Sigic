@@ -7,7 +7,7 @@ import { ModalGestionPresencialGraduado } from '@/compartido/componentes/ModalGe
 import { usePreparacion } from './ganchos/usePreparacion'
 import { acompanantesDe, fichaAsiento, filtrarPadron, planoVisual, resumen } from './datos/padron'
 import { EncabezadoPreparacion } from './componentes/EncabezadoPreparacion'
-import { AvisoPreparacion } from './componentes/AvisoPreparacion'
+import { Aviso } from '@/compartido/diseno/componentes/Aviso'
 import { IndicadoresButacas } from './componentes/IndicadoresButacas'
 import { ControlesMapa } from './componentes/ControlesMapa'
 import { PestanaMapa } from './componentes/PestanaMapa'
@@ -75,7 +75,7 @@ export function PreparacionCeremonia({ onNavegar, ceremoniaActiva }) {
         alFinalizar={() => onNavegar('despacho-credenciales')}
       />
 
-      <AvisoPreparacion mensaje={datos.mensaje} alCerrar={datos.cerrarMensaje} />
+      <Aviso mensaje={datos.mensaje} alCerrar={datos.cerrarMensaje} />
       <IndicadoresButacas totales={totales} />
 
       <div className="flex flex-col justify-between gap-2 border-b border-borde pb-2 lg:flex-row lg:items-center">

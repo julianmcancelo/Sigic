@@ -7,7 +7,7 @@ const TONOS = {
 }
 
 /** Resultado de la última acción. mensaje: { tipo: 'error' | 'advertencia' | 'exito', texto }. */
-export function AvisoPreparacion({ mensaje, alCerrar }) {
+export function Aviso({ mensaje, alCerrar }) {
   if (!mensaje) return null
   const { clases, icono: Icono, rol } = TONOS[mensaje.tipo] || TONOS.exito
   return (

@@ -505,4 +505,5 @@ modulos/ceremonias/
 - No cambian: llamadas a la API, `onCambioCeremonia`, destinos de navegación, ids `btn-nueva-ceremonia`, `input-*-ceremonia`, `btn-crear-submit-ceremonia`, `btn-paso*`. Se corrige el destino `seleccion-asientos` del asistente a `preparacion-ceremonia` (donde se asignan butacas).
 
 ### Estado
-En curso.
+**Hecha.** `GestionCeremonias.jsx` pasa de 826 a 115 líneas. El botón «Avanzar» ya no rompe la pantalla. `Aviso` (mensaje de éxito, advertencia o error) pasa a `compartido/diseno/componentes/Aviso.jsx` y lo usan Preparación y Ceremonias. Prueba con API simulada: editar (`PUT ceremonias/2` con los mismos campos), activar, terminar (`PUT ceremonias/1/estado {estado:'FINALIZADA'}`), eliminar y crear + activar; sin errores de página.
+- Pendiente detectado: la barra «Circuito operativo institucional» del marco queda blanca en modo oscuro y por encima del fondo de los modales; se trata aparte, en el marco común.
