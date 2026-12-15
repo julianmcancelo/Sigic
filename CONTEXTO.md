@@ -494,6 +494,8 @@ src/app/diseno/    catálogo visual en /diseno
 **Regla para pantallas nuevas o rehechas:** usar sólo estos componentes y las clases de los tokens. Nada de `const c = oscuro ? …`, nada de `bg-white` fijo y nada de colores hex sueltos.
 
 ### Etapa 5 — Dividir pantallas grandes (una o dos por PR)
+**Graduados: hecha** (ver BITACORA entrada 5). Es el ejemplo a copiar: `GestionGraduados.jsx` sólo compone; `componentes/`, `ganchos/`, `datos/`; tokens en vez de colores fijos; `sinTarjeta: true` en `modulo.jsx` para que la tarjeta exterior también use tokens.
+
 Patrón por módulo:
 ```text
 modulos/<modulo>/

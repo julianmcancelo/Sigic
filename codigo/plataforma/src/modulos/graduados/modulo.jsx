@@ -9,12 +9,11 @@ export const moduloGraduados = {
   icono: GraduationCap,
   color: 'bg-emerald-500',
   alias: ['estudiantes', 'graduados'],
+  // La pantalla dibuja su propia tarjeta con los tokens del sistema de diseño.
+  sinTarjeta: true,
   renderizar: (contexto) => (
     <GestionGraduados
-      usuario={contexto.usuario}
       ceremoniaActiva={contexto.ceremoniaActiva}
-      onVolver={contexto.volverAlInicio}
-      onCerrarSesion={contexto.cerrarSesion}
       onNavegar={contexto.navegar}
       formato={contexto.estiloInterfaz}
     />
