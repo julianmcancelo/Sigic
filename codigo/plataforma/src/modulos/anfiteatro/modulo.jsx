@@ -9,6 +9,7 @@ export const moduloAnfiteatro = {
   icono: MapPin,
   color: 'bg-orange-500',
   alias: ['diseno-anfiteatro', 'anfiteatro'],
+  sinTarjeta: true,
   renderizar: (contexto) => (
     <EditorAnfiteatro onVolver={contexto.volverAlInicio} ceremoniaId={contexto.ceremoniaActiva?.id} />
   ),

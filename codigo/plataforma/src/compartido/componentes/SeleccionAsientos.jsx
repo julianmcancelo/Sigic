@@ -19,8 +19,8 @@ const LEYENDA = [
   { rol: 'egresado', color: 'bg-blue-600', label: 'Azul (Egresados)' },
   { rol: 'acompanante', color: 'bg-emerald-600', label: 'Verde (Acompañantes)' },
   { rol: 'ocupado', color: 'bg-red-600', label: 'Rojo (Ocupado)' },
-  { rol: 'disponible', color: 'bg-slate-100 border border-slate-300', label: 'Gris Claro (Libre)' },
-  { rol: 'bloqueado', color: 'bg-slate-800', label: 'Gris Oscuro (Reservado/Bloqueado)' },
+  { rol: 'disponible', color: 'bg-suave border border-borde', label: 'Gris Claro (Libre)' },
+  { rol: 'bloqueado', color: 'bg-primario', label: 'Gris Oscuro (Reservado/Bloqueado)' },
   { rol: 'discapacitado', color: 'bg-purple-600', label: 'Violeta (Asiento preferencial)' },
 ];
 
@@ -117,7 +117,7 @@ export function SeleccionAsientos({
     }
   };
 
-  if (cargando || !estructura) return <div className="p-20 text-center text-slate-400 font-bold animate-pulse">Cargando Mapa...</div>;
+  if (cargando || !estructura) return <div className="p-20 text-center text-tenue font-bold animate-pulse">Cargando Mapa...</div>;
 
   // En modo autónomo el mapa muestra sus propios controles de zoom; cuando lo
   // controla una pantalla externa (Editor del Anfiteatro), esa pantalla ya
@@ -152,11 +152,11 @@ export function SeleccionAsientos({
 
       {/* Leyenda */}
       {!compacto && (
-        <div className="mt-8 flex flex-wrap justify-center gap-8 border-t border-slate-50 pt-8 w-full max-w-3xl">
+        <div className="mt-8 flex flex-wrap justify-center gap-8 border-t border-borde pt-8 w-full max-w-3xl">
           {LEYENDA.map(item => (
             <div key={item.rol} className="flex items-center gap-3 group/item">
               <div className={`w-4 h-4 rounded-lg ${item.color} shadow-sm group-hover/item:scale-110 transition-transform`}></div>
-              <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{item.label}</span>
+              <span className="text-[10px] font-black uppercase text-tenue tracking-widest">{item.label}</span>
             </div>
           ))}
         </div>

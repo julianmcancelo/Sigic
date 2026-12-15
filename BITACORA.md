@@ -1079,3 +1079,19 @@ Hecha. Resultados:
 - El CSS que sí se usa se repartió por módulo y lo importa el componente que lo necesita: `app/not-found.css` (404), `compartido/componentes/mapa-asientos.css` (mapa y escenario, con el código de colores de butacas), `compartido/componentes/pantalla-carga.css`, `compartido/marco/marco.css` (marca de agua), `modulos/ingreso/control-ingreso.css` (tema claro de acreditación) y `modulos/asistente-operativo/asistente-operativo.css`.
 - Verificación: build OK, `tsc` con los mismos 9 errores, y 51 capturas (17 pantallas × celular, escritorio y modo oscuro) antes y después con comparación píxel a píxel: sin diferencias salvo el reloj del panel y el ruido del código QR. Más la página 404 a mano y las pruebas funcionales de siempre.
 - Herramientas usadas (guardadas en `/mnt/project-files/sigic/herramientas/`): `limpiar_css.cjs` (borra reglas sin uso con postcss), `separar_css.cjs` (reparte por módulo) y `capturas_css.js` (capturas para comparar).
+
+## Entrada 40 — Se saca `react-pageflip`
+
+### Plan
+Ningún archivo de `src/` importa `react-pageflip`; sólo figura en `package.json` y `package-lock.json`. Se quita de ambos.
+
+### Estado
+Hecha (junto con la entrada 41). `package.json` y `package-lock.json` sin `react-pageflip`; el lock sólo pierde las líneas de ese paquete.
+
+## Entrada 41 — Modo oscuro de asientos y del editor del anfiteatro
+
+### Plan
+`SeleccionAsientos.jsx` y `EditorAnfiteatro.jsx` usaban colores fijos (`bg-white`, `slate-*`), por eso se veían blancos en modo oscuro. Se pasan a los tokens (`bg-superficie`, `bg-fondo`, `bg-suave`, `bg-pista`, `border-borde`, `text-texto`, `text-texto-secundario`, `text-apagado`, `text-tenue`, `bg-primario`/`text-sobre-primario`). El módulo Anfiteatro pasa a `sinTarjeta: true`, porque el editor ya trae su propia tarjeta. Los colores de rol de butaca (azul, verde, rojo, violeta, ámbar) no cambian: son un código de colores. `ModalActaCierre.jsx` NO se toca a propósito: el acta es una hoja para imprimir y firmar, y tiene que ser blanca siempre.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, sin errores de página en claro y oscuro. Limitación: con la API simulada el editor se queda en «Cargando» (necesita una ceremonia real), así que la vista cargada se verificó sólo por el reemplazo mecánico de clases, no por captura.

@@ -258,8 +258,8 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
     { id: 'egresado', label: 'Egresados', color: 'bg-blue-600 text-white', icono: GraduationCap },
     { id: 'acompanante', label: 'Acompañantes', color: 'bg-emerald-600 text-white', icono: Armchair },
     { id: 'ocupado', label: 'Ocupado', color: 'bg-red-600 text-white', icono: Armchair },
-    { id: 'disponible', label: 'Libre', color: 'bg-slate-100 border border-slate-300 text-slate-800', icono: Armchair },
-    { id: 'bloqueado', label: 'Pasillo / Bloq.', color: 'bg-slate-900 text-slate-100', icono: ShieldCheck },
+    { id: 'disponible', label: 'Libre', color: 'bg-suave border border-borde text-texto', icono: Armchair },
+    { id: 'bloqueado', label: 'Pasillo / Bloq.', color: 'bg-primario text-sobre-primario', icono: ShieldCheck },
     { id: 'discapacitado', label: 'Preferencial', color: 'bg-purple-600 text-white', icono: AlertCircle },
     { id: 'padrino', label: 'Padrinos', color: 'bg-amber-500 text-white', icono: Award },
   ];
@@ -276,29 +276,29 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
             className="h-7 w-auto object-contain animate-pulse z-10 filter drop-shadow-[0_0_6px_rgba(14,165,233,0.5)]" 
           />
         </div>
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 animate-pulse">Cargando Anfiteatro...</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-apagado animate-pulse">Cargando Anfiteatro...</p>
       </div>
     );
   }
 
   return (
-    <div ref={containerRef} className={`font-sans flex flex-col ${fullscreen ? 'fixed inset-0 z-50 h-screen w-screen bg-slate-900 text-white p-3 sm:p-5' : 'w-full'}`}>
+    <div ref={containerRef} className={`font-sans flex flex-col ${fullscreen ? 'fixed inset-0 z-50 h-screen w-screen bg-fondo text-texto p-3 sm:p-5' : 'w-full'}`}>
       
       {/* TARJETA MAESTRA DEL EDITOR */}
-      <div className="bg-white rounded-3xl border border-slate-300/80 shadow-lg shadow-slate-200/50 p-4 sm:p-6 space-y-4">
+      <div className="bg-superficie rounded-3xl border border-borde shadow-lg shadow-black/5 p-4 sm:p-6 space-y-4">
         
         {/* CABECERA CON ACCIONES INTEGRADAS EN 1 LÍNEA */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-borde">
           <div>
             <div className="flex items-center gap-2.5">
-              <h2 className="text-base sm:text-lg font-black tracking-tight text-slate-900">
+              <h2 className="text-base sm:text-lg font-black tracking-tight text-texto">
                 Diseño y Maquetación de Auditorio
               </h2>
               <span className="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-300 text-[9px] font-black uppercase tracking-wider">
                 Interactivo
               </span>
             </div>
-            <p className="text-xs font-semibold text-slate-500 mt-0.5">
+            <p className="text-xs font-semibold text-apagado mt-0.5">
               Definí la capacidad, pasillos y sectores asignados para graduados, acompañantes y accesibilidad.
             </p>
           </div>
@@ -307,7 +307,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={descartarCambios}
-              className="p-2.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 hover:text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all shadow-2xs flex items-center justify-center active:scale-95 cursor-pointer"
+              className="p-2.5 rounded-xl bg-suave border border-borde text-texto-secundario hover:text-rose-700 hover:bg-rose-50 hover:border-rose-300 transition-all shadow-2xs flex items-center justify-center active:scale-95 cursor-pointer"
               title="Descartar Cambios"
             >
               <RotateCcw size={16} />
@@ -318,12 +318,12 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
               disabled={guardando}
               className={`py-2 px-4 rounded-xl font-black text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 border shadow-sm active:scale-98 cursor-pointer ${
                 guardando 
-                  ? 'bg-slate-200 border-slate-300 text-slate-500 cursor-not-allowed' 
-                  : 'bg-slate-900 border-slate-900 hover:bg-sky-600 hover:border-sky-600 text-white'
+                  ? 'bg-pista border-borde text-apagado cursor-not-allowed' 
+                  : 'bg-primario border-primario hover:bg-sky-600 hover:border-sky-600 text-sobre-primario'
               }`}
             >
               {guardando ? (
-                <div className="h-4 w-4 animate-spin rounded-full border-2 border-slate-400 border-t-transparent" />
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-borde border-t-transparent" />
               ) : (
                 <Save size={15} />
               )}
@@ -331,12 +331,12 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
             </button>
 
             {/* Selector de Nivel Platea / Pullman */}
-            <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-300">
+            <div className="flex bg-suave p-0.5 rounded-xl border border-borde">
               <button
                 type="button"
                 onClick={() => setNivel('baja')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  nivel === 'baja' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  nivel === 'baja' ? 'bg-primario text-sobre-primario shadow-xs' : 'text-texto-secundario hover:text-texto'
                 }`}
               >
                 Platea
@@ -345,7 +345,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
                 type="button"
                 onClick={() => setNivel('alta')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer ${
-                  nivel === 'alta' ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                  nivel === 'alta' ? 'bg-primario text-sobre-primario shadow-xs' : 'text-texto-secundario hover:text-texto'
                 }`}
               >
                 Pullman
@@ -359,7 +359,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer shadow-2xs ${
                 modoPaneoActivo
                   ? 'bg-sky-600 text-white border-sky-600 shadow-sky-500/20'
-                  : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200'
+                  : 'bg-suave text-texto-secundario border-borde hover:bg-pista'
               }`}
               title={modoPaneoActivo ? "Modo Arrastre Activo" : "Activar Arrastre"}
             >
@@ -368,20 +368,20 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
             </button>
 
             {/* Controles de Zoom */}
-            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-300 shadow-2xs">
+            <div className="flex items-center gap-1 bg-suave p-1 rounded-xl border border-borde shadow-2xs">
               <button 
                 onClick={() => setZoom(prev => Math.max(prev - 0.1, 0.4))}
-                className="p-1 hover:bg-slate-200 rounded text-slate-700 transition cursor-pointer"
+                className="p-1 hover:bg-pista rounded text-texto-secundario transition cursor-pointer"
                 title="Alejar mapa"
               >
                 <ZoomOut size={14} />
               </button>
-              <span className="text-[11px] font-black text-slate-800 px-1 min-w-[3.5ch] text-center">
+              <span className="text-[11px] font-black text-texto px-1 min-w-[3.5ch] text-center">
                 {Math.round(zoom * 100)}%
               </span>
               <button 
                 onClick={() => setZoom(prev => Math.min(prev + 0.1, 2.2))}
-                className="p-1 hover:bg-slate-200 rounded text-slate-700 transition cursor-pointer"
+                className="p-1 hover:bg-pista rounded text-texto-secundario transition cursor-pointer"
                 title="Acercar mapa"
               >
                 <ZoomIn size={14} />
@@ -394,7 +394,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
               className={`p-2 rounded-xl border transition-all cursor-pointer ${
                 fullscreen 
                   ? 'bg-sky-600 text-white border-sky-600 shadow-md' 
-                  : 'bg-slate-100 text-slate-700 border-slate-300 hover:bg-slate-200 shadow-2xs'
+                  : 'bg-suave text-texto-secundario border-borde hover:bg-pista shadow-2xs'
               }`}
               title={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
             >
@@ -425,11 +425,11 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
           <div className="w-full lg:w-72 shrink-0 space-y-3">
             
             {/* Pincel de Asignación */}
-            <div className="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-300 shadow-2xs space-y-2.5">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div className="bg-fondo rounded-2xl p-3.5 border border-borde shadow-2xs space-y-2.5">
+              <div className="flex items-center justify-between border-b border-borde pb-2">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="text-sky-700" size={16} />
-                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Pincel de Roles</h3>
+                  <h3 className="text-xs font-black text-texto uppercase tracking-wider">Pincel de Roles</h3>
                 </div>
               </div>
 
@@ -445,14 +445,14 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
                       className={`flex items-center gap-2 p-2 rounded-xl border-2 transition-all text-left cursor-pointer ${
                         seleccionado
                           ? 'border-sky-600 bg-sky-100/80 shadow-xs'
-                          : 'border-slate-300 bg-white hover:bg-slate-100'
+                          : 'border-borde bg-superficie hover:bg-suave'
                       }`}
                     >
                       <div className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 shadow-2xs ${rol.color}`}>
                         <IconoRol size={11} />
                       </div>
                       <span className={`text-[10px] font-black uppercase tracking-tight truncate ${
-                        seleccionado ? 'text-sky-950 font-black' : 'text-slate-800 font-bold'
+                        seleccionado ? 'text-sky-950 font-black' : 'text-texto font-bold'
                       }`}>
                         {rol.label}
                       </span>
@@ -463,19 +463,19 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
             </div>
 
             {/* Estructura Base y Plantillas */}
-            <div className="bg-slate-50/80 rounded-2xl p-3.5 border border-slate-300 shadow-2xs space-y-3">
-              <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+            <div className="bg-fondo rounded-2xl p-3.5 border border-borde shadow-2xs space-y-3">
+              <div className="flex items-center justify-between border-b border-borde pb-2">
                 <div className="flex items-center gap-2">
                   <Layout className="text-sky-700" size={16} />
-                  <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">Estructura Base</h3>
+                  <h3 className="text-xs font-black text-texto uppercase tracking-wider">Estructura Base</h3>
                 </div>
               </div>
 
               <div className="space-y-2.5">
                 <div className="space-y-1">
-                  <div className="flex justify-between items-center text-[10.5px] font-black text-slate-800 uppercase">
+                  <div className="flex justify-between items-center text-[10.5px] font-black text-texto uppercase">
                     <span>Filas ({nivel === 'baja' ? 'Platea' : 'Pullman'})</span>
-                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-900 font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-superficie border border-borde text-texto font-mono font-bold">
                       {estructura[nivel].filas}
                     </span>
                   </div>
@@ -483,14 +483,14 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
                     type="range" min="1" max="50"
                     value={estructura[nivel].filas}
                     onChange={(e) => actualizarEstructura(nivel, 'filas', e.target.value)}
-                    className="w-full accent-sky-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                    className="w-full accent-sky-600 cursor-pointer h-2 bg-pista rounded-lg"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <div className="flex justify-between items-center text-[10.5px] font-black text-slate-800 uppercase">
+                  <div className="flex justify-between items-center text-[10.5px] font-black text-texto uppercase">
                     <span>Asientos por Fila</span>
-                    <span className="px-2 py-0.5 rounded-md bg-white border border-slate-300 text-slate-900 font-mono font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-superficie border border-borde text-texto font-mono font-bold">
                       {estructura[nivel].asientos}
                     </span>
                   </div>
@@ -498,14 +498,14 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
                     type="range" min="1" max="50"
                     value={estructura[nivel].asientos}
                     onChange={(e) => actualizarEstructura(nivel, 'asientos', e.target.value)}
-                    className="w-full accent-sky-600 cursor-pointer h-2 bg-slate-200 rounded-lg"
+                    className="w-full accent-sky-600 cursor-pointer h-2 bg-pista rounded-lg"
                   />
                 </div>
               </div>
 
               {/* Plantillas Oficiales */}
-              <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                <p className="text-[10px] font-black uppercase tracking-wider text-slate-600">Plantillas Oficiales</p>
+              <div className="pt-2 border-t border-borde space-y-1.5">
+                <p className="text-[10px] font-black uppercase tracking-wider text-texto-secundario">Plantillas Oficiales</p>
                 <button
                   type="button"
                   onClick={() => aplicarPlantilla('beltran')}
@@ -516,7 +516,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
                 <button
                   type="button"
                   onClick={() => aplicarPlantilla('pasillo-central')}
-                  className="w-full text-left px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 transition-all text-[10px] font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer"
+                  className="w-full text-left px-3 py-1.5 rounded-xl bg-superficie hover:bg-suave border border-borde text-texto transition-all text-[10px] font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer"
                 >
                   <span>Aula Magna (Pasillo Central)</span>
                 </button>
@@ -525,7 +525,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
           </div>
 
           {/* ÁREA CENTRAL: MAPA DEL ANFITEATRO */}
-          <div className="flex-1 w-full bg-slate-50/50 rounded-2xl border border-slate-300 overflow-hidden flex flex-col">
+          <div className="flex-1 w-full bg-fondo rounded-2xl border border-borde overflow-hidden flex flex-col">
             <div 
               ref={areaMapaRef}
               onMouseDown={iniciarArrastre}
@@ -558,20 +558,20 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
             </div>
 
             {/* PIE DE ESTADO DEL ANFITEATRO */}
-            <div className="px-4 py-2.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between text-[11px] font-bold text-slate-700">
+            <div className="px-4 py-2.5 bg-suave border-t border-borde flex flex-wrap items-center justify-between text-[11px] font-bold text-texto-secundario">
               <div className="flex items-center gap-2">
                 <span>Capacidad Total:</span>
-                <strong className="text-slate-900 font-black">
+                <strong className="text-texto font-black">
                   {estructura.baja.filas * estructura.baja.asientos + estructura.alta.filas * estructura.alta.asientos} Butacas
                 </strong>
-                <span className="text-slate-400">•</span>
-                <span className="text-slate-600">
+                <span className="text-tenue">•</span>
+                <span className="text-texto-secundario">
                   ({estructura.baja.filas * estructura.baja.asientos} Platea + {estructura.alta.filas * estructura.alta.asientos} Pullman)
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <span>Pincel Activo:</span>
-                <span className="px-2 py-0.5 rounded-md bg-white border border-slate-300 font-black text-sky-800 uppercase">
+                <span className="px-2 py-0.5 rounded-md bg-superficie border border-borde font-black text-sky-800 uppercase">
                   {rolesDisponibles.find(r => r.id === rolSeleccionado)?.label || rolSeleccionado}
                 </span>
               </div>
