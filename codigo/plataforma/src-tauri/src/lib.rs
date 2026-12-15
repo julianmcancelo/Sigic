@@ -47,7 +47,6 @@ fn cerrar_ventana_actual(app: tauri::AppHandle) -> Result<(), String> {
 
 pub fn run() {
   tauri::Builder::default()
-    .plugin(tauri_plugin_updater::Builder::new().build())
     .invoke_handler(tauri::generate_handler![abrir_modulo, cerrar_ventana_actual])
     .setup(|app| {
       let base = obtener_base_url();
