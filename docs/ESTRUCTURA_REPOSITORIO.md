@@ -10,7 +10,20 @@ Este documento define los proyectos vigentes y evita que archivos generados vuel
 | `codigo/movil_flutter` | App de portería y acreditación | Flutter, Shorebird |
 | `codigo/landing` | Sitio institucional estático | HTML, CSS |
 
-Dentro de `codigo/plataforma/src/paginas`, `operacion` contiene las vistas activas. Las pantallas equivalentes fuera de esa carpeta son implementaciones anteriores que se conservan temporalmente como referencia y no se cargan desde `App.jsx`.
+## Organización de `codigo/plataforma/src`
+
+| Carpeta | Contenido |
+|---|---|
+| `modulos/<seccion>/` | Un módulo por sección del sistema (ceremonias, graduados, convocatoria, preparación, credenciales, ingreso, en vivo, reportes, docentes, portería, ajustes, anfiteatro, manual, etc.). Cada carpeta tiene su pantalla principal, los componentes que sólo usa ella y un `modulo.jsx` con su definición (id, título, ícono, alias y cómo se dibuja). |
+| `modulos/registro.js` | Registro central: lista de módulos, búsqueda por id o alias, títulos y entradas del menú. Para agregar una sección nueva se crea su carpeta y se suma acá. |
+| `modulos/acceso/`, `modulos/portal-graduado/` | Pantallas previas al inicio de sesión y portal del egresado. |
+| `compartido/componentes/` | Componentes usados por más de un módulo (encabezado global, modales comunes, selector de tema, etc.). |
+| `compartido/marco/MarcoAdministrativo.jsx` | Marco común a todas las pantallas administrativas, incluida la inicial: fondo según tema, encabezado, circuito operativo y pie. |
+| `compartido/ganchos/`, `compartido/datos/` | Ganchos de React y datos compartidos. |
+| `lib/`, `servicios/` | Acceso a datos, API y utilidades del servidor (pendiente de pasar al español en la etapa 2). |
+| `app/` | Rutas de Next.js (los nombres `page.tsx`, `route.ts`, `layout.tsx` los exige el framework). |
+
+Todo el código nuevo se escribe en español: archivos, componentes, funciones, variables y comentarios. Las únicas excepciones son los nombres que exige una herramienta (archivos de Next.js, ganchos de React que deben empezar con `use`) y los nombres de tablas, columnas, rutas de la API y claves de `localStorage`, que se mantienen para no romper datos ni la app móvil.
 
 ## Archivos generados
 
