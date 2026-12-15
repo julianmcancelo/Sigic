@@ -1008,3 +1008,11 @@ Pedido del dueño: el actualizador no va a funcionar, hay que borrarlo con todo 
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores de antes, eslint con los mismos 2 errores de `App.jsx`, y la prueba de Playwright del panel (inicio, graduados, ceremonias) sin errores de página. Se actualizaron `package-lock.json` y `Cargo.lock`. Ctrl K ya no ofrece «Actualizar».
+
+## Entrada 31 — Etapa 6e: apariencia global y modo mantenimiento salen de `App.jsx`
+
+### Plan
+Dos ganchos nuevos en `aplicacion/ganchos/`: `useAparienciaGlobal` (fondo, cuadrícula, marca de agua y su sincronización por eventos) y `useModoMantenimiento` (estado y sincronización con el manual y los ajustes). Se borra `toggleMantenimiento`, que nadie llamaba. Mismo comportamiento.
+
+### Estado
+Hecha. `App.jsx` baja a 994 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores de antes, y el panel (inicio, graduados, ceremonias) sin errores de página.

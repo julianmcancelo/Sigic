@@ -12,7 +12,8 @@ import React, { useState, useEffect, useRef } from 'react'
 import { Info } from 'lucide-react'
 
 import { ModalAcercaDe } from '@/compartido/componentes/ModalAcercaDe'
-import { aplicarTemaGlobal, obtenerTemaActual } from '@/compartido/datos/fondos-pantalla'
+import { useAparienciaGlobal } from '@/aplicacion/ganchos/useAparienciaGlobal'
+import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
 
 // Importación de Páginas
 import { PaginaInicioSesion } from '@/modulos/acceso/PaginaInicioSesion'
@@ -45,7 +46,7 @@ import {
 // Servicios
 import { validarToken, responderInvitacion } from '@/cliente/api/graduados'
 import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
-import { obtenerEstadoConfiguracionInicial, obtenerAjustes, actualizarAjuste } from '@/cliente/api/ajustes'
+import { obtenerEstadoConfiguracionInicial, obtenerAjustes } from '@/cliente/api/ajustes'
 import { limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion } from '@/cliente/api/base'
 import { cerrarSesionServidor, validarSesionLocal } from '@/cliente/api/sesion'
 import { obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesafioLoginQrNfc } from '@/cliente/api/seguridad'
@@ -134,38 +135,7 @@ function App() {
     }
   }, [])
 
-  const [fondoIdGlobal, setFondoIdGlobal] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('sigic_fondo') || 'beltran' : 'beltran'))
-  const [cuadriculaActivaGlobal, setCuadriculaActivaGlobal] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('sigic_cuadricula') !== 'false' : true))
-  const [marcaAguaActivaGlobal, setMarcaAguaActivaGlobal] = useState(() => (typeof window !== 'undefined' ? localStorage.getItem('sigic_marca_agua') !== 'false' : true))
-
-  // Sincronización reactiva del tema en toda la aplicación
-  useEffect(() => {
-    aplicarTemaGlobal(fondoIdGlobal)
-
-    const handleFondo = (e) => {
-      if (e.detail) {
-        setFondoIdGlobal(e.detail)
-        aplicarTemaGlobal(e.detail)
-      }
-    }
-    const handleCuadricula = (e) => {
-      if (typeof e.detail === 'boolean') setCuadriculaActivaGlobal(e.detail)
-    }
-    const handleMarcaAgua = (e) => {
-      if (typeof e.detail === 'boolean') setMarcaAguaActivaGlobal(e.detail)
-    }
-
-    window.addEventListener('sigic-fondo-cambiado', handleFondo)
-    window.addEventListener('sigic-cuadricula-cambiada', handleCuadricula)
-    window.addEventListener('sigic-marca-agua-cambiada', handleMarcaAgua)
-    return () => {
-      window.removeEventListener('sigic-fondo-cambiado', handleFondo)
-      window.removeEventListener('sigic-cuadricula-cambiada', handleCuadricula)
-      window.removeEventListener('sigic-marca-agua-cambiada', handleMarcaAgua)
-    }
-  }, [fondoIdGlobal])
-
-  const temaConfigGlobal = obtenerTemaActual(fondoIdGlobal)
+  const { cuadriculaActivaGlobal, marcaAguaActivaGlobal, temaConfigGlobal } = useAparienciaGlobal()
 
   async function sincronizarEntornoCeremonia() {
     const ceremonia = await obtenerCeremoniaActiva()
@@ -192,12 +162,7 @@ function App() {
     return true
   })
 
-  const [enMantenimiento, setEnMantenimiento] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('modo_mantenimiento') === 'true'
-    }
-    return false
-  })
+  const [enMantenimiento, setEnMantenimiento] = useModoMantenimiento()
 
   const [accesoOculto, setAccesoOculto] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -212,41 +177,6 @@ function App() {
     }
     return true
   })
-
-  function toggleMantenimiento() {
-    const nuevo = !enMantenimiento
-    setEnMantenimiento(nuevo)
-    localStorage.setItem('modo_mantenimiento', nuevo.toString())
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('sigic-mantenimiento-cambiado', { detail: nuevo }))
-    }
-    actualizarAjuste('modo_mantenimiento', nuevo.toString()).catch(err => {
-      console.warn("Error guardando modo mantenimiento", err)
-    })
-  }
-
-  // Sincronizar cambios en tiempo real del modo mantenimiento desde el manual o ajustes
-  useEffect(() => {
-    const sincronizarMantenimiento = (evento) => {
-      if (evento && typeof evento.detail === 'boolean') {
-        setEnMantenimiento(evento.detail)
-      } else if (typeof window !== 'undefined') {
-        setEnMantenimiento(localStorage.getItem('modo_mantenimiento') === 'true')
-      }
-    }
-
-    if (typeof window !== 'undefined') {
-      window.addEventListener('sigic-mantenimiento-cambiado', sincronizarMantenimiento)
-      window.addEventListener('storage', sincronizarMantenimiento)
-    }
-
-    return () => {
-      if (typeof window !== 'undefined') {
-        window.removeEventListener('sigic-mantenimiento-cambiado', sincronizarMantenimiento)
-        window.removeEventListener('storage', sincronizarMantenimiento)
-      }
-    }
-  }, [])
 
   // Refs para evitar stale closures en el interceptor global
   const adminActivoRef = useRef(adminActivo)
