@@ -65,7 +65,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #25 | `refactor/acceso-restablecer` | Restablecer la contraseña | 25 |
 | #26 | `refactor/acceso-seleccion` | Pantalla de inicio (selección de acceso) | 26 |
 | #27 | `refactor/etapa-6-escritorio` | Etapa 6a: se borra el modo escritorio de `App.jsx` | 27 |
-| #28 | `refactor/etapa-6-sesiones` | Etapa 6b–6f: lecturas iniciales, apariencia, mantenimiento y arranque en ganchos; actualizador de la app BORRADO | 28–32 |
+| #28 | `refactor/etapa-6-sesiones` | Etapa 6b–6g: lecturas iniciales, apariencia, mantenimiento, arranque y sincronización entre pestañas en ganchos; actualizador de la app BORRADO | 28–33 |
 
 **La punta de la pila es `refactor/etapa-6-sesiones` (#28).** El próximo trabajo sale de esa rama.
 
@@ -73,7 +73,7 @@ Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURID
 
 ## 4. Qué sigue (en orden)
 
-1. **Etapa 6** (sigue): `App.jsx` liviano (ver `CONTEXTO.md` §13). Hechos: 6a (modo escritorio borrado) 6b (lecturas iniciales en `aplicacion/lecturaInicial.js`) 6e (`useAparienciaGlobal`, `useModoMantenimiento`), 6f (`useArranqueApp`: NFC, licencia, setup, sesión guardada, ajustes del servidor; todo en `aplicacion/ganchos/`) y 6d (actualizador de la app borrado por pedido del dueño, 15/12/2026; no reponerlo). Falta: ganchos de sesión con los efectos y el cierre de sesión (`useSesionAdmin`, `useSesionGraduado`, `useConfiguracionInicial`), `resolverVista.js` con los CASOS de §4.4 y mover todo a `src/aplicacion/`.
+1. **Etapa 6** (sigue): `App.jsx` liviano (ver `CONTEXTO.md` §13). Hechos: 6a (modo escritorio borrado) 6b (lecturas iniciales en `aplicacion/lecturaInicial.js`) 6e (`useAparienciaGlobal`, `useModoMantenimiento`), 6f (`useArranqueApp`: NFC, licencia, setup, sesión guardada, ajustes del servidor; 6g (`useSincronizacionPestanas`; todo en `aplicacion/ganchos/`) y 6d (actualizador de la app borrado por pedido del dueño, 15/12/2026; no reponerlo). Falta: ganchos de sesión con los efectos y el cierre de sesión (`useSesionAdmin`, `useSesionGraduado`, `useConfiguracionInicial`), `resolverVista.js` con los CASOS de §4.4 y mover todo a `src/aplicacion/`.
 2. **Etapa 7**: CSS por módulo. Incluye borrar de `globals.css` las clases del modo escritorio que ya no existe (`.sigic-window`, `.sigic-taskbar`, `.sigic-os-*`, `.sigic-start-*`), revisando antes que ninguna pantalla las use.
 3. Deudas conocidas:
    - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;

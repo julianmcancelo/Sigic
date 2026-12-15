@@ -14,6 +14,7 @@ import { Info } from 'lucide-react'
 import { ModalAcercaDe } from '@/compartido/componentes/ModalAcercaDe'
 import { useAparienciaGlobal } from '@/aplicacion/ganchos/useAparienciaGlobal'
 import { useArranqueApp } from '@/aplicacion/ganchos/useArranqueApp'
+import { useSincronizacionPestanas } from '@/aplicacion/ganchos/useSincronizacionPestanas'
 import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
 
 // Importación de Páginas
@@ -174,64 +175,12 @@ function App() {
     return true
   })
 
-  // Refs para evitar stale closures en el interceptor global
-  const adminActivoRef = useRef(adminActivo)
-  const graduadoActivoRef = useRef(graduadoActivo)
-  
-  useEffect(() => {
-    adminActivoRef.current = adminActivo
-  }, [adminActivo])
-  
-  useEffect(() => {
-    graduadoActivoRef.current = graduadoActivo
-  }, [graduadoActivo])
-
-  // Sincronizar sesiones entre pestañas de forma activa
-  useEffect(() => {
-    const sincronizarPestanas = (e) => {
-      if (e.key === 'sesion_admin') {
-        const nuevoEstado = e.newValue === 'true'
-        setAdminActivo(nuevoEstado)
-        if (!nuevoEstado) setAdminUser({ nombre: '', correo: '' })
-      }
-      if (e.key === 'sesion_graduado') {
-        // Si esta pestaña tiene una sesión de admin activa, ignoramos para no cerrarle la sesión al admin
-        if (adminActivoRef.current || localStorage.getItem('sesion_admin') === 'true') {
-          return
-        }
-        const nuevoEstado = e.newValue === 'true'
-        setGraduadoActivo(nuevoEstado)
-        if (!nuevoEstado) setGraduadoUsuario(null)
-      }
-      if (e.key === 'admin_user') {
-        setAdminUser(e.newValue ? JSON.parse(e.newValue) : { nombre: '', correo: '' })
-      }
-      if (e.key === 'graduado_usuario') {
-        // Si esta pestaña tiene sesión de admin activa, ignoramos
-        if (adminActivoRef.current || localStorage.getItem('sesion_admin') === 'true') {
-          return
-        }
-        setGraduadoUsuario(e.newValue ? JSON.parse(e.newValue) : null)
-      }
-      if (e.key === 'mostrar_presentacion_inicial') {
-        const mostrar = e.newValue !== 'false'
-        setMostrarPresentacionInicial(mostrar)
-        if (!mostrar) setVistaLogin('admin')
-      }
-    }
-    window.addEventListener('storage', sincronizarPestanas)
-    return () => window.removeEventListener('storage', sincronizarPestanas)
-  }, [])
-
-  useEffect(() => {
-    const aplicarPresentacion = (evento) => {
-      const mostrar = evento.detail?.mostrar !== false
-      setMostrarPresentacionInicial(mostrar)
-      if (!mostrar) setVistaLogin('admin')
-    }
-    window.addEventListener('sigic-presentacion-cambiada', aplicarPresentacion)
-    return () => window.removeEventListener('sigic-presentacion-cambiada', aplicarPresentacion)
-  }, [])
+  const { adminActivoRef, graduadoActivoRef } = useSincronizacionPestanas({
+    adminActivo, graduadoActivo,
+    setAdminActivo, setAdminUser,
+    setGraduadoActivo, setGraduadoUsuario,
+    setMostrarPresentacionInicial, setVistaLogin,
+  })
 
   const {
     requiereSetup, setRequiereSetup,
