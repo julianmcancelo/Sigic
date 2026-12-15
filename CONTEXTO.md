@@ -110,11 +110,11 @@ Sigic/
 
 ### 4.2 Cómo arranca
 
-Es una **SPA dentro de Next.js**. Casi todas las rutas (`/`, `/admin`) cargan `src/App.jsx` con `dynamic(..., { ssr: false })`. `App.jsx` decide qué mostrar según la sesión, la URL y el estado de configuración. Las únicas páginas propias de Next son:
+Es una **SPA dentro de Next.js**. Casi todas las rutas (`/`, `/admin`) cargan `src/aplicacion/Aplicacion.jsx` (antes `App.jsx`) con `dynamic(..., { ssr: false })`. `App.jsx` decide qué mostrar según la sesión, la URL y el estado de configuración. Las únicas páginas propias de Next son:
 
 | Ruta | Archivo | Qué es |
 |---|---|---|
-| `/`, `/admin` | `app/page.tsx`, `app/admin/page.tsx` | Cargan `App.jsx` |
+| `/`, `/admin` | `app/page.tsx`, `app/admin/page.tsx` | Cargan `aplicacion/Aplicacion.jsx` |
 | `/manual` | `app/manual/page.tsx` | Manual de usuario público |
 | `/restablecer-contrasena` | `app/restablecer-contrasena/page.tsx` | Recuperación de contraseña |
 | `/acreditacion` | `app/acreditacion/page.tsx` (773 líneas) | Lector QR móvil web para portería |
@@ -129,7 +129,7 @@ Es una **SPA dentro de Next.js**. Casi todas las rutas (`/`, `/admin`) cargan `s
 
 ```text
 src/
-├── App.jsx                     Orquestador: sesiones, setup y ruteo de vistas
+├── aplicacion/Aplicacion.jsx   Orquestador (antes App.jsx): ensambla ganchos y vistas
 ├── middleware.ts               CORS, origen permitido y redirecciones por dominio
 ├── app/                        Rutas de Next.js (nombres exigidos por el framework)
 ├── modulos/                    ★ Un módulo por sección
@@ -176,9 +176,9 @@ src/
     └── api/ayudantes.ts        Ayudantes comunes de las rutas de la API
 ```
 
-### 4.4 Orquestación en `App.jsx`
+### 4.4 Orquestación en `aplicacion/Aplicacion.jsx`
 
-`App.jsx` resuelve la vista en este orden (comentarios `CASO …` en el código):
+`aplicacion/resolverVista.js` resuelve la vista en este orden (las vistas están en `aplicacion/vistas/`):
 
 1. `/manual` explícito → manual.
 2. **Puente QR + NFC:** la PC muestra un QR y el celular la autoriza con una tarjeta NFC.
@@ -527,16 +527,18 @@ Propuesta concreta:
 **6e, 6f, 6g y 6h hechas** (BITACORA 31–34): apariencia, modo mantenimiento, arranque y sincronización entre pestañas están en ganchos; el ruteo de vistas es la función pura `resolverVista.js` con tres vistas en `aplicacion/vistas/`. `App.jsx` llegó a ~690 líneas (era 2.261).
 **6i hecha** (BITACORA 36): `useSesionAdmin`, `useSesionGraduado` y `useInterceptor401`. `App.jsx` ~510 líneas.
 **6j hecha** (BITACORA 37): `useEnlaceInvitacion`, `useMenuGlobal` y las lecturas de navegación en `lecturaInicial.js`. `App.jsx` ~400 líneas.
-**Falta:** bajar de 300 líneas y renombrar a `Aplicacion.jsx`.
+**6k hecha** (BITACORA 38): `useAjustesDeAcceso`, `vistas/CapasGlobales`, `vistas/VistaSistema` y `vistas/VistaAcceso`; `App.jsx` pasó a `aplicacion/Aplicacion.jsx` (281 líneas). **Etapa 6 terminada.**
 ```text
 src/aplicacion/
 ├── lecturaInicial.js         lecturas de URL y almacenamiento (hecho)
 ├── resolverVista.js          los CASOS 0…E de §4.4 como función pura (hecho)
-├── vistas/                   VistaInvitacion, VistaGraduado, VistaAdministrador (hecho)
+├── vistas/                   VistaInvitacion, VistaGraduado, VistaAdministrador,
+│                             VistaSistema, VistaAcceso, CapasGlobales (hecho)
+├── Aplicacion.jsx            281 líneas: estado, ensamble de ganchos y un `switch` de vistas
 ├── ganchos/                  useAparienciaGlobal, useModoMantenimiento, useArranqueApp,
+│                             useAjustesDeAcceso, useEnlaceInvitacion, useMenuGlobal,
 │                             useSincronizacionPestanas (hechos);
 │                             useSesionAdmin, useSesionGraduado, useInterceptor401 (hechos)
-└── (App.jsx pasa a Aplicacion.jsx cuando quede < 300 líneas)
 ```
 
 ### Etapa 7 — CSS por módulo
