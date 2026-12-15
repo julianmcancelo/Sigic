@@ -25,7 +25,7 @@ const tokens = cargar('lib/tokens.ts');
 test('Portal graduados: enlaces por entorno y redirección sin romper preview ni API', () => {
   const portal = cargar('lib/graduate-origin.ts');
   assert.equal(portal.origenPortalGraduados('https://app.sigic.com.ar'), 'https://graduados.sigic.com.ar');
-  assert.equal(portal.origenPortalGraduados('https://demo.sigic.com.ar'), 'https://demo.sigic.com.ar');
+  assert.equal(portal.origenPortalGraduados('https://sigic-git-rama.vercel.app'), 'https://sigic-git-rama.vercel.app');
   assert.equal(portal.origenPortalGraduados('http://localhost:3000'), 'http://localhost:3000');
   const { middleware } = cargar('middleware.ts', { './lib/request-origin': cargar('lib/request-origin.ts') });
   const req = path => new NextRequest(`https://app.sigic.com.ar${path}`, { headers: { host: 'app.sigic.com.ar' } });

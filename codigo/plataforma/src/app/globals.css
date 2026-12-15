@@ -508,7 +508,7 @@ button { cursor: pointer; }
 @media (max-width: 700px) { .sigic-os-shortcuts { width: 64px; }.sigic-desktop-icon { width: 62px; min-width: 62px; }.sigic-desktop-icon-art { width: 34px; height: 34px; }.sigic-window { margin-left: 68px; }.sigic-native-host .sigic-window { max-width: calc(100% - 76px); }.sigic-native-host .sigic-window-maximized { inset: 5px 5px 7px 68px; }.sigic-session-card { display: none; } }
 
 /* Estilo para asientos ocupados */
-/* Demo: carga y escritorio con lenguaje visual Windows/Explorer. */
+/* Carga y escritorio con lenguaje visual Windows/Explorer. */
 .sigic-boot-screen { min-height: 100vh; display: grid; place-items: center; background: #0067b8; color: white; font-family: "Segoe UI", Arial, sans-serif; }
 .sigic-boot-screen:before,.sigic-boot-glow,.sigic-boot-brand,.sigic-boot-subtitle,.sigic-boot-progress { display: none; }
 .sigic-boot-center { display: flex; width: auto; flex-direction: column; align-items: center; }
@@ -533,10 +533,6 @@ button { cursor: pointer; }
 .sigic-start-empty { padding: 35px 10px; color: rgba(255,255,255,.45); font-size: 11px; text-align: center; }
 @media (max-width:700px) { .sigic-window-snapped { inset: 4px; width: auto; } .sigic-start-apps { grid-template-columns: 1fr; } }
 
-.demo-watermark { position: fixed; inset: -20vh -20vw; z-index: 9990; display: grid; grid-template-columns: repeat(3,minmax(260px,1fr)); align-content: space-around; justify-items: center; gap: 12vh 5vw; pointer-events: none; overflow: hidden; transform: rotate(-24deg); opacity: .035; color: #0f172a; font-size: clamp(18px,2vw,30px); font-weight: 900; letter-spacing: .14em; white-space: nowrap; user-select: none; }
-.demo-environment-badge { position: fixed; top: 10px; left: 50%; z-index: 9998; transform: translateX(-50%); pointer-events: none; border: 1px solid rgba(14,165,233,.45); border-radius: 999px; background: rgba(15,23,42,.9); padding: 6px 12px; box-shadow: 0 6px 22px rgba(15,23,42,.2); color: #a5f3fc; font-size: 9px; font-weight: 900; letter-spacing: .16em; backdrop-filter: blur(10px); }
-@media (max-width:640px) { .demo-watermark { grid-template-columns: repeat(2,minmax(220px,1fr)); opacity: .03; } .demo-environment-badge { top: 6px; font-size: 8px; } }
-@media print { .demo-watermark,.demo-environment-badge { display: none !important; } }
 
 /* Autenticación: la misma identidad de inicio, con formularios legibles. */
 .sigic-auth-console { position: relative; display: grid; min-height: 100dvh; place-items: center; overflow: hidden; isolation: isolate; background: radial-gradient(circle at 50% 45%, rgba(14,105,139,.22), transparent 27rem), radial-gradient(circle at 10% 100%, rgba(22,70,118,.24), transparent 31rem), #03080e; }

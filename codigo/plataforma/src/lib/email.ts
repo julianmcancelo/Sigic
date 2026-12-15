@@ -146,7 +146,7 @@ export async function enviarCorreo(destinatario: string, asunto: string, cuerpoH
   }
 
   // 3. Fallback inteligente: Buzón Virtual / Simulador Offline
-  // Permite operar en modo demostración, evaluación o entornos sin salida a internet
+  // Permite operar en entornos sin salida a internet o sin proveedor configurado
   const simId = 'buzon-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
   console.log(`[EMAIL-BUZÓN] Registrado en Buzón Virtual para [${destinatario}] (${asunto})`);
   registrarEnBuzon(destinatario, asunto, cuerpoHTML, adjuntos.length, 'buzon_virtual', simId);

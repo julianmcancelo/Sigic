@@ -35,8 +35,6 @@ import { ID_MODULO_INICIO, MODULOS_DEL_MENU, obtenerModulo } from '@/modulos/reg
 
 
 // Componentes Globales
-import { ADMIN_DEMO, ControlExpositor, EGRESADA_DEMO, MarcaAguaDemo } from '@/modulos/demostracion/ControlExpositor'
-import { GuiaDemostracionAutomatica } from '@/modulos/demostracion/GuiaDemostracionAutomatica'
 import { PantallaCargaInicial } from '@/compartido/componentes/PantallaCargaInicial'
 import { MenuInicio } from '@/compartido/componentes/MenuInicio'
 import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLicencia'
@@ -45,38 +43,6 @@ import { obtenerVistaInicial, puedeAccederVista, esPorteria, esAdministrativo } 
 
 // Servicios
 import { validarToken, obtenerCeremoniaActiva, obtenerEstadoSetup, responderInvitacion, limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion, obtenerAjustes, actualizarAjuste, cerrarSesionServidor, validarSesionLocal, obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesafioLoginQrNfc } from './servicios/api'
-import { generarDatosDemoAleatorios, obtenerDatosDemoActuales, limpiarDatosDemo } from './lib/generador-datos-demo'
-import { demoSandbox } from './lib/demo-sandbox'
-
-function verificarModoDemo() {
-  if (typeof window === 'undefined') return false
-  
-  // 1. Parámetro explícito en la URL (?demo=1 o ?demo=true activa, ?demo=0 o ?demo=false desactiva)
-  const params = new URLSearchParams(window.location.search)
-  const demoParam = params.get('demo')
-  if (demoParam === '1' || demoParam === 'true') {
-    localStorage.setItem('sigic_modo_demo', 'true')
-    return true
-  }
-  if (demoParam === '0' || demoParam === 'false') {
-    localStorage.setItem('sigic_modo_demo', 'false')
-    return false
-  }
-
-  // 2. Detección automática por subdominio exclusivo de demo
-  const host = window.location.hostname.toLowerCase()
-  if (host === 'demo.sigic.com.ar' || host.startsWith('demo.') || host.includes('-demo.')) {
-    return true
-  }
-
-  // 3. Preferencia explícita guardada por el usuario en localStorage
-  const demoGuardado = localStorage.getItem('sigic_modo_demo')
-  if (demoGuardado === 'true') return true
-  if (demoGuardado === 'false') return false
-
-  // 4. Modo real institucional por defecto (PostgreSQL real, sin mocks ni bypass)
-  return false
-}
 
 function normalizarCorreoInstitucional(correo) {
   return typeof correo === 'string'
@@ -85,21 +51,6 @@ function normalizarCorreoInstitucional(correo) {
 }
 
 function App() {
-  const [modoDemoActivo, setModoDemoActivo] = useState(() => verificarModoDemo())
-
-  const alternarModoDemo = () => {
-    const nuevo = !modoDemoActivo
-    setModoDemoActivo(nuevo)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sigic_modo_demo', String(nuevo))
-      if (!nuevo) {
-        limpiarTodo()
-      } else {
-        guardarTokenSesion('bypass-admin-token')
-      }
-    }
-  }
-
   useEffect(() => {
     if (!window.__TAURI_INTERNALS__) return
     import('@tauri-apps/plugin-updater').then(async ({ check }) => {
@@ -140,11 +91,7 @@ function App() {
       localStorage.setItem('sesion_admin', 'true')
       return true
     }
-    const activo = localStorage.getItem('sesion_admin') === 'true'
-    if (activo && verificarModoDemo() && !obtenerTokenSesion()) {
-      guardarTokenSesion('bypass-admin-token')
-    }
-    return activo
+    return localStorage.getItem('sesion_admin') === 'true'
   })
   const [adminUser, setAdminUser] = useState(
     () => {
@@ -208,9 +155,6 @@ function App() {
     }
     return 'bienvenida';
   })
-  const [versionAdmin, setVersionAdmin] = useState(
-    'clasica'
-  )
 
     useEffect(() => {
     if (!adminActivo || !adminUser) return
@@ -311,90 +255,6 @@ function App() {
     return ceremonia
   }
   
-  // ─── 3.1 MODO DEMOSTRACIÓN AUTOMÁTICA GUIADA (PILOTO AUTOMÁTICO) ───
-  const [demoAutomaticaActiva, setDemoAutomaticaActiva] = useState(false)
-
-  // Escuchar solicitud de inicio de modo prueba / demo desde cualquier módulo
-  useEffect(() => {
-    const handleIniciarDemo = () => {
-      iniciarDemostracionCompleta();
-    };
-    window.addEventListener('sigic-iniciar-demo', handleIniciarDemo);
-    return () => window.removeEventListener('sigic-iniciar-demo', handleIniciarDemo);
-  }, []);
-  const [pestanaGraduadoDemo, setPestanaGraduadoDemo] = useState('juramento')
-
-  const iniciarDemostracionCompleta = async () => {
-    // Generar un conjunto aleatorio y realista nuevo para esta demostración
-    const datasetAleatorio = generarDatosDemoAleatorios()
-    demoSandbox.iniciar(datasetAleatorio)
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('sigic_demo_activa', 'true')
-      for (let f = 1; f <= 7; f++) {
-        try {
-          const key = `sigic_demo_secuencia_${f}`
-          const raw = localStorage.getItem(key)
-          if (raw && (raw.includes('Inicializar') || raw.includes('NUEVO ENTORNO') || raw.includes('FECHA LÍMITE') || raw.includes('"selector":"form"') || raw.includes('"selector":"main"'))) {
-            localStorage.removeItem(key)
-          }
-        } catch {}
-      }
-    }
-
-    guardarTokenSesion('bypass-admin-token')
-    localStorage.setItem('sesion_admin', 'true')
-    localStorage.setItem('admin_user', JSON.stringify(ADMIN_DEMO))
-    setAdminActivo(true)
-    setAdminUser(ADMIN_DEMO)
-    setPantallaAdmin('gestion-ceremonias')
-    setDemoAutomaticaActiva(true)
-
-    setCeremoniaActiva(datasetAleatorio.ceremonia)
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('sigic-ceremonia-cambiada', { detail: datasetAleatorio.ceremonia }))
-    }
-  }
-
-  const finalizarDemostracionCompleta = () => {
-    setDemoAutomaticaActiva(false)
-    demoSandbox.limpiar()
-    limpiarDatosDemo()
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('sigic_demo_activa')
-    }
-    limpiarTodo()
-  }
-
-  const aplicarPasoDemo = useCallback((paso) => {
-    if (!paso) return
-    const dataset = obtenerDatosDemoActuales()
-
-    if (paso.tipoUsuario === 'admin') {
-      setGraduadoActivo(prev => prev ? false : prev)
-      setGraduadoUsuario(prev => prev ? null : prev)
-      guardarTokenSesion('bypass-admin-token')
-      localStorage.setItem('sesion_admin', 'true')
-      localStorage.setItem('admin_user', JSON.stringify(ADMIN_DEMO))
-      setAdminActivo(prev => !prev ? true : prev)
-      setAdminUser(prev => prev?.correo === ADMIN_DEMO.correo ? prev : ADMIN_DEMO)
-      const vistaDestino = paso.vistaAdmin || 'gestion-ceremonias'
-      setPantallaAdmin(prev => prev !== vistaDestino ? vistaDestino : prev)
-
-      if (dataset?.ceremonia) {
-        setCeremoniaActiva(prev => prev?.id !== dataset.ceremonia.id ? dataset.ceremonia : prev)
-      }
-    } else if (paso.tipoUsuario === 'graduado') {
-      const graduado = dataset?.graduado || EGRESADA_DEMO
-      setAdminActivo(prev => prev ? false : prev)
-      setGraduadoActivo(prev => !prev ? true : prev)
-      setGraduadoUsuario(prev => prev?.id !== graduado.id ? graduado : prev)
-      guardarTokenSesion(`bypass-egresado-${graduado.id}`)
-      if (paso.pestanaGraduado) {
-        setPestanaGraduadoDemo(prev => prev !== paso.pestanaGraduado ? paso.pestanaGraduado : prev)
-      }
-    }
-  }, [])
-
   // ─── 3.0 ESTADO DE CONFIGURACIÓN INICIAL (SETUP) ───
   const [requiereSetup, setRequiereSetup] = useState(null)
   const [estadoLicenciaSeguridad, setEstadoLicenciaSeguridad] = useState(null)
@@ -595,7 +455,7 @@ function App() {
           // Handshake de sesión: validar si la sesión local guardada sigue vigente en el servidor
           const tokenActual = obtenerTokenSesion()
           const sesionAdminLocal = typeof window !== 'undefined' && localStorage.getItem('sesion_admin') === 'true'
-          if (sesionAdminLocal && tokenActual && !tokenActual.startsWith('bypass-')) {
+          if (sesionAdminLocal && tokenActual) {
             try {
               const resSesion = await validarSesionLocal()
               if (resSesion?.usuario) {
@@ -690,18 +550,6 @@ function App() {
           url = urlParam.url || ''
         }
 
-        // Salvaguarda demo: Si el sandbox de demostración debe interceptar esta llamada para no tocar la BD
-        if (demoSandbox.esPeticionDemo(url, args[1])) {
-          try {
-            const respuestaSimulada = await demoSandbox.manejarPeticion(url, args[1])
-            if (respuestaSimulada) {
-              return respuestaSimulada
-            }
-          } catch (errSandbox) {
-            console.warn('Error en interceptor demoSandbox, pasando a red:', errSandbox)
-          }
-        }
-
         const response = await originalFetch(...args)
         
         const esRutaAuth = url.includes('/verificar-otp') || 
@@ -710,9 +558,8 @@ function App() {
                            url.includes('/solicitar-otp')
 
         const token = obtenerTokenSesion()
-        const esBypass = token.startsWith('bypass-')
 
-        if (token && (response.status === 401 || response.status === 403) && !esRutaAuth && !esBypass) {
+        if (token && (response.status === 401 || response.status === 403) && !esRutaAuth) {
           // No cerrar la sesión si el admin está en modo preview del egresado
           const esAdminPreview = sessionStorage.getItem('sigic_admin_preview') === '1'
           if (!esAdminPreview) {
@@ -724,10 +571,6 @@ function App() {
     }
 
     const manejarDesautorizado = () => {
-      if (demoAutomaticaActiva) {
-        console.warn('Interceptor 401/403 ignorado durante la demostración automática.')
-        return
-      }
       console.warn('La sesión expiró o ya no tiene autorización. Cerrando el acceso actual...')
       if (adminActivoRef.current) cerrarSesionAdmin()
       if (graduadoActivoRef.current) cerrarSesionGraduado()
@@ -794,7 +637,7 @@ function App() {
 
         // El portal usa la sesión del graduado recién validada. El token anterior
         // se reserva exclusivamente para volver a la administración al cerrar.
-        if (tokenAdminActual && !tokenAdminActual.startsWith('bypass-')) {
+        if (tokenAdminActual) {
           sessionStorage.setItem('sigic_admin_token_backup', tokenAdminActual)
         }
 
@@ -839,21 +682,6 @@ function App() {
     localStorage.setItem('sesion_admin', 'true')
     localStorage.setItem('admin_user', JSON.stringify(datosNormalizados))
     
-    // Si ya existe un token real de base de datos, asegurar modo real y no inyectar bypass
-    const tokenActual = obtenerTokenSesion()
-    if (tokenActual && !tokenActual.startsWith('bypass-')) {
-      setModoDemoActivo(false)
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('sigic_modo_demo', 'false')
-        sessionStorage.removeItem('sigic_demo_activa')
-        sessionStorage.removeItem('sigic_demo_sandbox_activo')
-      }
-    } else if (datosNormalizados?.esDemo || modoDemoActivo) {
-      const tokenBypass = (datosNormalizados && datosNormalizados.correo && datosNormalizados.correo.toLowerCase() === 'soporte@ibeltran.com.ar')
-        ? 'bypass-support-token'
-        : 'bypass-admin-token'
-      guardarTokenSesion(tokenBypass)
-    }
     if (datosNormalizados?.rol === 'ADMINISTRATIVO') {
       setPantallaAdmin(estiloInterfaz === 'dashboard' ? 'bienvenida' : (esAdministrativo(datosNormalizados) ? 'centro-control' : 'bienvenida'))
     } else if (datosNormalizados && (datosNormalizados.rol === 'PORTERIA' || datosNormalizados.rol === 'SEGURIDAD')) {
@@ -905,19 +733,11 @@ function App() {
       }
     }
     
-    // Si es una simulación del expositor o preview, guardamos el token de bypass correspondiente.
-    // En modo preview de admin, preservamos el JWT real del administrador para que las
-    // llamadas de gestión (ej. GET /api/egresados) sigan autenticándose correctamente.
+    // En vista previa de administración se conserva el JWT real del administrador:
+    // el servidor lo autoriza como personal para leer y editar al graduado.
     const tokenActual = obtenerTokenSesion()
-    if (esPreview) {
-      if (tokenActual && !tokenActual.startsWith('bypass-')) {
-        if (typeof window !== 'undefined' && !sessionStorage.getItem('sigic_admin_token_backup')) {
-          sessionStorage.setItem('sigic_admin_token_backup', tokenActual)
-        }
-      }
-      guardarTokenSesion(`bypass-egresado-${datos.id}`)
-    } else if (!tokenActual || tokenActual.startsWith('bypass-')) {
-      guardarTokenSesion(`bypass-egresado-${datos.id}`)
+    if (esPreview && tokenActual && typeof window !== 'undefined' && !sessionStorage.getItem('sigic_admin_token_backup')) {
+      sessionStorage.setItem('sigic_admin_token_backup', tokenActual)
     }
     
     setVistaLogin(null)
@@ -996,11 +816,6 @@ function App() {
       }
       return
     }
-    demoSandbox.limpiar()
-    limpiarDatosDemo()
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('sigic_demo_activa')
-    }
     localStorage.clear()
     window.location.href = '/'
   }
@@ -1052,18 +867,6 @@ function App() {
       return null
     }
     return <PantallaCargaInicial />
-    /*
-    return (
-      <PantallaSeleccionAcceso
-        modoDemo={MODO_DEMO}
-        enMantenimiento={enMantenimiento}
-        accesoOculto={accesoOculto}
-        onSeleccionarAdmin={() => MODO_DEMO ? manejarLoginAdminExitoso(ADMIN_DEMO) : setVistaLogin('admin')}
-        onSeleccionarEgresado={() => setVistaLogin('graduado')}
-        onSeleccionarManual={() => setVistaLogin('manual')}
-      />
-    )
-    */
   }
 
   // CASO 0.1: Sistema Virgen (Requiere Asistente de Configuración)
@@ -1140,7 +943,7 @@ function App() {
     }
     // Subcase B.2: Estado ACEPTADO → Panel completo del graduado
     else if ((graduadoUsuario.estado === 'ACEPTADO' || graduadoUsuario.estado === 'CONFIRMADO') && ceremoniaSeleccionadaActiva) {
-      contenido = <PanelGraduado key={graduadoUsuario.id} graduadoSesion={graduadoUsuario} onCerrarSesion={cerrarSesionGraduado} pestanaForzada={demoAutomaticaActiva ? pestanaGraduadoDemo : undefined} />
+      contenido = <PanelGraduado key={graduadoUsuario.id} graduadoSesion={graduadoUsuario} onCerrarSesion={cerrarSesionGraduado} />
     }
     // Rechazadas y ceremonias anteriores: consulta histórica protegida.
     else {
@@ -1196,13 +999,12 @@ function App() {
       usuario: adminUser,
       ceremoniaActiva,
       estiloInterfaz,
-      modoDemo: modoDemoActivo,
       esRolPorteria,
       navegar: setPantallaAdmin,
       volverAlInicio: () => setPantallaAdmin(ID_MODULO_INICIO),
       cerrarSesion: cerrarSesionAdmin,
       sincronizarCeremonia: sincronizarEntornoCeremonia,
-      irAlPortalGraduado: () => modoDemoActivo ? manejarLoginGraduadoExitoso(EGRESADA_DEMO) : setVistaLogin('graduado'),
+      irAlPortalGraduado: () => setVistaLogin('graduado'),
     }
 
     // El personal de portería y seguridad sólo trabaja en el control de ingreso.
@@ -1242,7 +1044,7 @@ function App() {
       <PaginaInicioSesion 
         onInicioSesionExitoso={manejarLoginAdminExitoso} 
         onVolver={() => setVistaLogin(null)}
-        onIrAEgresado={() => modoDemoActivo ? manejarLoginGraduadoExitoso(EGRESADA_DEMO) : window.location.hostname === 'app.sigic.com.ar' ? window.location.assign('https://graduados.sigic.com.ar') : setVistaLogin('graduado')}
+        onIrAEgresado={() => window.location.hostname === 'app.sigic.com.ar' ? window.location.assign('https://graduados.sigic.com.ar') : setVistaLogin('graduado')}
         onIrAManual={() => setVistaLogin('manual')}
       />
     )
@@ -1262,7 +1064,7 @@ function App() {
   } else if (vistaLogin === 'landing') {
     contenido = (
       <PortalInstitucionalBeltran
-        onIrAEgresado={() => modoDemoActivo ? manejarLoginGraduadoExitoso(EGRESADA_DEMO) : setVistaLogin('graduado')}
+        onIrAEgresado={() => setVistaLogin('graduado')}
         onIrAAdmin={() => setVistaLogin('admin')}
         onIrAManual={() => setVistaLogin('manual')}
         onVolver={() => setVistaLogin(null)}
@@ -1283,7 +1085,6 @@ function App() {
   else {
     contenido = (
       <PantallaSeleccionAcceso 
-        modoDemo={modoDemoActivo}
         enMantenimiento={enMantenimiento}
         accesoOculto={accesoOculto}
         onSeleccionarAdmin={() => setVistaLogin('admin')}
@@ -1302,14 +1103,7 @@ function App() {
       onNavegar={setPantallaAdmin}
       usuario={adminUser}
       onCerrarSesion={cerrarSesionAdmin}
-      modoDemo={modoDemoActivo}
       onCambiarEstiloInterfaz={cambiarEstiloInterfaz}
-      versionAdmin={versionAdmin}
-      onCambiarVersion={(version) => {
-        const nueva = version || (versionAdmin === 'pro' ? 'clasica' : 'pro')
-        setVersionAdmin(nueva)
-        localStorage.setItem('version_admin', nueva)
-      }}
     >
       {contenido}
     </EscritorioSIGIC>
@@ -1320,7 +1114,6 @@ function App() {
   return (
     <>
       {contenidoDeEscritorio}
-      {modoDemoActivo && <MarcaAguaDemo />}
 
       {/* Asistente Flotante Inteligente entre Pasos Administrativos */}
       {adminActivo && !esPorteria(adminUser) && pantallaAdmin && pantallaAdmin !== 'bienvenida' && (
@@ -1329,14 +1122,6 @@ function App() {
           onNavegar={setPantallaAdmin}
           ceremonia={ceremoniaActiva}
           segundosEspera={12}
-        />
-      )}
-
-      {/* Orquestador de Piloto Automático y Showcase en Vivo */}
-      {demoAutomaticaActiva && (
-        <GuiaDemostracionAutomatica
-          onAplicarPaso={aplicarPasoDemo}
-          onFinalizarDemo={finalizarDemostracionCompleta}
         />
       )}
 
@@ -1365,12 +1150,6 @@ function App() {
           onCerrar={() => setMenuInicioGlobalAbierto(false)}
           onCerrarSesion={cerrarSesionAdmin}
           onCambiarEstiloInterfaz={cambiarEstiloInterfaz}
-          onCambiarVersion={(version) => {
-            const nueva = version || (versionAdmin === 'pro' ? 'clasica' : 'pro')
-            setVersionAdmin(nueva)
-            localStorage.setItem('version_admin', nueva)
-          }}
-          versionAdmin={versionAdmin}
         />
       )}
       {mostrarModalActualizar && (
@@ -1424,7 +1203,7 @@ function App() {
   )
 }
 
-function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerrarSesion, modoDemo, onCambiarEstiloInterfaz, versionAdmin, onCambiarVersion }) {
+function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerrarSesion, onCambiarEstiloInterfaz }) {
   // La versión instalada ya tiene ventana y controles nativos: no replicamos un navegador dentro de ella.
   const esAplicacionNativa = typeof window !== 'undefined' && Boolean(window.__TAURI_INTERNALS__)
   const [inicioAbierto, setInicioAbierto] = useState(false)
@@ -1522,7 +1301,6 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
     
     { id: 'acerca-de', titulo: 'Acerca de SiGIC', icono: Info, color: 'bg-indigo-600', escritorio: true },
     { id: 'cambiar-dashboard', titulo: 'Dashboard Web', icono: LayoutDashboard, color: 'bg-sky-600', escritorio: true },
-    ...(modoDemo ? [{ id: 'operaciones-demo', titulo: 'Operaciones', icono: ClipboardCheck, color: 'bg-slate-500', escritorio: false }] : []),
   ]
   const accesos = aplicaciones.filter(app => app.escritorio)
   const disenoInicial = (indice = 0) => {
@@ -1914,16 +1692,6 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
               <span>Volver a Dashboard Web</span>
             </button>
           )}
-          {onCambiarVersion && (
-            <button
-              onClick={() => onCambiarVersion()}
-              className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-white/80 hover:text-white border border-white/15 text-xs font-medium transition-all cursor-pointer"
-              title="Alternar entre versión Pro y Clásica del Dashboard"
-            >
-              <Sparkles size={13} className="text-amber-300" />
-              <span>{versionAdmin === 'pro' ? 'Versión Pro' : 'Versión Clásica'}</span>
-            </button>
-          )}
           <div className="hidden items-center gap-2 text-white/60 md:flex pl-2 border-l border-white/10">
             <span className="text-[10px] uppercase tracking-[.24em]">Sesión segura</span>
             <div className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />
@@ -2073,8 +1841,6 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
           onCerrar={() => { setInicioAbierto(false); inicioBotonRef.current?.focus() }}
           onCerrarSesion={onCerrarSesion}
           onCambiarEstiloInterfaz={onCambiarEstiloInterfaz}
-          onCambiarVersion={onCambiarVersion}
-          versionAdmin={versionAdmin}
         />
       )}
       <footer className="sigic-taskbar">
@@ -2119,9 +1885,6 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
           <button onClick={() => abrirVentana('bienvenida')}><LayoutGrid size={14} /> Abrir escritorio SIGIC</button>
           {onCambiarEstiloInterfaz && (
             <button onClick={() => { setMenuContextual(null); onCambiarEstiloInterfaz('dashboard') }}><LayoutDashboard size={14} /> Volver a Modo Dashboard Web</button>
-          )}
-          {onCambiarVersion && (
-            <button onClick={() => { setMenuContextual(null); onCambiarVersion() }}><Sparkles size={14} /> Alternar Versión ({versionAdmin === 'pro' ? 'Usar Clásica' : 'Usar Pro'})</button>
           )}
           <button onClick={() => { setMenuContextual(null); setMostrarModalFondo(true) }}><Palette size={14} /> Cambiar fondo de pantalla...</button>
           <button onClick={cambiarTema}>{tema === 'oscuro' ? <Sun size={14} /> : <Moon size={14} />} Cambiar a modo {tema === 'oscuro' ? 'claro' : 'oscuro'}</button>

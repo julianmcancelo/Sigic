@@ -19,7 +19,6 @@ import {
 import { SeleccionAsientos } from '@/compartido/componentes/SeleccionAsientos'
 import { ModalAsignarAsientos } from '@/compartido/componentes/ModalAsignarAsientos'
 import { ModalAsignacionAutomatica } from '@/modulos/preparacion/ModalAsignacionAutomatica'
-import { ModalResumenDemostracion } from '@/modulos/demostracion/ModalResumenDemostracion'
 import { ModalDespachoCredenciales } from '@/modulos/preparacion/ModalDespachoCredenciales'
 import { FormularioGraduado } from '@/compartido/componentes/FormularioGraduado'
 import { ModalImportar } from '@/compartido/componentes/ModalImportar'
@@ -37,7 +36,6 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
   const [mostrarModalAutoAsignar, setMostrarModalAutoAsignar] = useState(false)
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState(null)
-  const [mostrarResumenFinal, setMostrarResumenFinal] = useState(false)
   const [mostrarDespachoCredenciales, setMostrarDespachoCredenciales] = useState(false)
   const [mostrarModalNuevoGraduado, setMostrarModalNuevoGraduado] = useState(false)
   const [mostrarModalImportar, setMostrarModalImportar] = useState(false)
@@ -130,7 +128,6 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
       setGraduadoParaAsignar(null)
       setMostrarModalAutoAsignar(false)
       setMostrarDespachoCredenciales(false)
-      setMostrarResumenFinal(false)
       setAsientoSeleccionadoInfo(null)
       cargarDatos()
     }
@@ -1433,24 +1430,6 @@ export function PreparacionCeremonia({ onNavegar, onVolver, ceremoniaActiva: cer
           onIrAPorteria={() => {
             setMostrarDespachoCredenciales(false)
             if (onNavegar) onNavegar('porteria')
-          }}
-        />
-      )}
-
-      {/* MODAL DE RESUMEN EJECUTIVO Y AGRADECIMIENTO */}
-      {mostrarResumenFinal && (
-        <ModalResumenDemostracion
-          ceremonia={ceremonia}
-          graduados={graduados}
-          invitados={invitados}
-          butacasAsignadas={graduadosConAsiento.length + invitadosConAsiento.length}
-          onCerrar={() => {
-            setMostrarResumenFinal(false)
-            if (onNavegar) onNavegar('bienvenida')
-          }}
-          onReiniciar={() => {
-            setMostrarResumenFinal(false)
-            window.location.reload()
           }}
         />
       )}

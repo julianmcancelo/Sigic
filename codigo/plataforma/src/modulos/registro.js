@@ -23,7 +23,6 @@ import { moduloManual } from './manual/modulo'
 import { moduloActualizacion } from './actualizacion/modulo'
 import { moduloInfraestructura } from './infraestructura/modulo'
 import { moduloAsistenteOperativo } from './asistente-operativo/modulo'
-import { moduloOperacionesDemo } from './operaciones-demo/modulo'
 import { moduloPortalInstitucional } from './portal-institucional/modulo'
 
 /** Todos los módulos, en el orden en que aparecen en el menú. */
@@ -45,7 +44,6 @@ export const MODULOS = [
   moduloActualizacion,
   moduloInfraestructura,
   moduloAsistenteOperativo,
-  moduloOperacionesDemo,
   moduloPortalInstitucional,
 ]
 

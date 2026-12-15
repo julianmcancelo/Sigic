@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
-import { X, FileSpreadsheet, Upload, AlertCircle, CheckCircle2, ShieldAlert, Download, Trash2, Check, Sparkles } from 'lucide-react'
+import { X, FileSpreadsheet, Upload, AlertCircle, CheckCircle2, ShieldAlert, Download, Trash2, Check } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { importarGraduadosMasivo } from '@/servicios/api'
-import { obtenerDatosDemoActuales } from '@/lib/generador-datos-demo'
 
 export function ModalImportar({ onCerrar, onCompletado, onActualizarPadron, graduadosExistentes = [] }) {
   const [archivo, setArchivo] = useState(null)
@@ -16,26 +15,6 @@ export function ModalImportar({ onCerrar, onCompletado, onActualizarPadron, grad
   const legajosExistentes = new Set(
     (graduadosExistentes || []).map(g => String(g.legajo || '').trim().toUpperCase()).filter(Boolean)
   )
-
-  const cargarPadronDemo = () => {
-    const cohorteModelo = [
-      { nombre: 'García Juan Manuel', dni: '42123456', legajo: 'BEL-2024-101', correo: 'juan.garcia@sigic.demo.ar', carrera: 'Tecnicatura Superior en Analista de Sistemas', anio_inscripcion: 2024, promedio: 9.1 },
-      { nombre: 'Martínez Lucía Belén', dni: '43234567', legajo: 'BEL-2024-102', correo: 'lucia.martinez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Automatización y Robótica', anio_inscripcion: 2024, promedio: 9.4 },
-      { nombre: 'Rodríguez Matías Alejandro', dni: '41987654', legajo: 'BEL-2024-103', correo: 'matias.rodriguez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Redes e Infraestructura', anio_inscripcion: 2024, promedio: 8.7 },
-      { nombre: 'Fernández Camila Soledad', dni: '44567890', legajo: 'BEL-2024-104', correo: 'camila.fernandez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Ciencia de Datos e IA', anio_inscripcion: 2024, promedio: 9.6 },
-      { nombre: 'López Tomás Ignacio', dni: '42876543', legajo: 'BEL-2024-105', correo: 'tomas.lopez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Ciberseguridad', anio_inscripcion: 2024, promedio: 8.9 },
-      { nombre: 'González Valentina Rocío', dni: '43654321', legajo: 'BEL-2024-106', correo: 'valentina.gonzalez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Diseño y Desarrollo Web', anio_inscripcion: 2024, promedio: 9.3 },
-      { nombre: 'Díaz Agustín Ezequiel', dni: '42345678', legajo: 'BEL-2024-107', correo: 'agustin.diaz@sigic.demo.ar', carrera: 'Tecnicatura Superior en Analista de Sistemas', anio_inscripcion: 2024, promedio: 8.5 },
-      { nombre: 'Pérez Sofía Ailén', dni: '44123789', legajo: 'BEL-2024-108', correo: 'sofia.perez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Automatización y Robótica', anio_inscripcion: 2024, promedio: 9.0 },
-      { nombre: 'Romero Franco Damián', dni: '43987123', legajo: 'BEL-2024-109', correo: 'franco.romero@sigic.demo.ar', carrera: 'Tecnicatura Superior en Redes e Infraestructura', anio_inscripcion: 2024, promedio: 8.8 },
-      { nombre: 'Torres Florencia Denise', dni: '41765432', legajo: 'BEL-2024-110', correo: 'florencia.torres@sigic.demo.ar', carrera: 'Tecnicatura Superior en Ciencia de Datos e IA', anio_inscripcion: 2024, promedio: 9.5 },
-      { nombre: 'Acosta Lucas Gabriel', dni: '42567123', legajo: 'BEL-2024-111', correo: 'lucas.acosta@sigic.demo.ar', carrera: 'Tecnicatura Superior en Ciberseguridad', anio_inscripcion: 2024, promedio: 8.6 },
-      { nombre: 'Benítez Micaela Paula', dni: '43876512', legajo: 'BEL-2024-112', correo: 'micaela.benitez@sigic.demo.ar', carrera: 'Tecnicatura Superior en Diseño y Desarrollo Web', anio_inscripcion: 2024, promedio: 9.2 }
-    ]
-
-    setArchivo({ name: 'Padron_Oficial_Cohorte_Beltran.xlsx' })
-    setPrevisualizacion(cohorteModelo)
-  }
 
   const manejarArchivo = (e) => {
     const file = e.target.files[0]
@@ -135,18 +114,10 @@ export function ModalImportar({ onCerrar, onCompletado, onActualizarPadron, grad
               {/* Barra de plantilla */}
               <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-sky-50 border border-sky-100 rounded-xl">
                 <div>
-                  <p className="text-xs font-black text-sky-950">Padrón Oficial y Plantilla Modelo</p>
-                  <p className="text-[10px] text-sky-700 font-medium">Carga directa de cohorte o formato Excel con encabezados.</p>
+                  <p className="text-xs font-black text-sky-950">Plantilla de importación</p>
+                  <p className="text-[10px] text-sky-700 font-medium">Descargá la plantilla .xlsx con los encabezados esperados.</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    id="btn-cargar-planilla-modelo"
-                    type="button"
-                    onClick={cargarPadronDemo}
-                    className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-[10.5px] font-black shadow-xs transition active:scale-95 cursor-pointer"
-                  >
-                    <Sparkles size={12} /> Cargar Padrón Modelo (12 Alumnos)
-                  </button>
                   <button
                     type="button"
                     onClick={descargarPlantilla}
