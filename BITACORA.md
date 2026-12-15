@@ -924,3 +924,37 @@ modulos/acceso/
 
 ### Estado
 Hecha. Probado con Playwright (celular y escritorio): sin enlace, contraseñas distintas (botón deshabilitado), error del servidor y éxito. Mismo pedido al servidor que antes y sin errores de página. Se arregló el tilde invisible de «Mayúsculas y minúsculas».
+
+## Entrada 26 — Acceso: pantalla de inicio (selección de acceso)
+
+### Problema
+`PantallaSeleccionAcceso.jsx` (622 líneas) junta en un archivo: el aviso de mantenimiento, la portada «Próximamente», el menú para elegir cómo entrar, el modal del proyecto, la animación de desintegración en canvas (el «chasquido» de 5 clics en el logo), el efecto de seguir el mouse y ~200 líneas de CSS dentro de un `<style>`. Colores fijos. Importa `ModalRecorridoVideo` y guarda `mostrarTourVideo`, pero nunca lo muestra: el video del recorrido no se usa en ningún lado.
+
+### Plan
+Es la primera pantalla pública. Se conserva todo lo que hace (mantenimiento, portada, chasquido, menú, modal del proyecto), dividido y con tokens.
+```text
+modulos/acceso/
+├── PantallaSeleccionAcceso.jsx           sólo compone (mismo nombre y props)
+├── componentes/seleccion/
+│   ├── AvisoMantenimiento.jsx             sistema en mantenimiento
+│   ├── PortadaProximamente.jsx            logo, título, «Ingresar»
+│   ├── MenuAcceso.jsx                     personal, graduado o manual
+│   └── ModalProyecto.jsx                  proyecto final y equipo (Modal compartido)
+├── ganchos/
+│   ├── useRevelarAcceso.js                clics en el logo, chasquido, revelar
+│   └── useSeguirMouse.js                  posición del mouse para el fondo
+├── efectos/polvoChasquido.js             animación de partículas en canvas
+├── datos/frasesLogo.js                   frases al pasar por el logo
+└── seleccion-acceso.css                  animaciones (antes en el <style>)
+```
+- Se borra `ModalRecorridoVideo.jsx` (código muerto).
+- El equipo sale de `datos/equipoDesarrollo.js` (el mismo del ingreso del graduado).
+- Textos: «Ingreso del personal», «Soy graduado», «Manual de uso».
+- No cambian las props que pasa `App.jsx`.
+
+### Estado
+Hecha.
+- `modulos/acceso/` quedó sin errores de eslint (antes tenía 3, todos en esta pantalla y en el video).
+- Las animaciones de temblor y levitación usan `translate`/`rotate` sueltos para no pisar el giro 3D del logo.
+- Probado con Playwright (escritorio y celular): portada, 5 clics con la animación y el menú, volver, modal del proyecto, «Ingresar»; mantenimiento → ingreso del personal; acceso visible → «Soy graduado». Sin errores de página.
+- Con esto queda terminado todo `modulos/acceso/`.
