@@ -672,3 +672,31 @@ modulos/credenciales/
 ### Estado
 **Hecha.** `DespachoCredenciales.jsx` pasó de 611 a 82 líneas. Prueba con datos simulados, vieja contra nueva: el envío individual hace el mismo pedido; en el envío en lote la versión vieja mandaba también a quien ya la tenía y a quien no tenía butaca (3 pedidos), la nueva sólo al que estaba listo (1 pedido), como se planeó. Sin errores en la página.
 
+
+---
+
+## Entrada 17 — Dividir Centro de control (soporte técnico)
+
+### Problema
+`modulos/infraestructura/CentroControl.jsx` (1.193 líneas) es la pantalla del equipo técnico (no figura en el menú). Tiene en un solo archivo el estado y las acciones de licencia, bloqueo, llaves NFC, alertas, respaldo y reinicio, más las cinco pestañas. Colores fijos (no se ve en modo oscuro) y el reinicio usa `prompt` del navegador.
+
+### Plan
+Como es la parte técnica, se conserva todo lo que hace; el objetivo es dividirla y que se vea bien en los dos modos.
+```text
+modulos/infraestructura/
+├── CentroControl.jsx            sólo composición: encabezado, pestañas, aviso
+├── componentes/
+│   ├── PestanaAcceso.jsx          PIN maestro, QR y bloqueo
+│   ├── PestanaGafetes.jsx         llaves NFC de personas y celulares
+│   ├── PestanaLicencia.jsx        licencia y alertas
+│   └── PestanaBaseDatos.jsx       estado, respaldo y reinicio
+├── ganchos/useCentroControl.js  estado y acciones (las mismas llamadas a la API)
+└── datos/equipo.js              equipo técnico precargado para las llaves NFC
+```
+- Pestañas con nombres más cortos: Movimientos, PIN y bloqueo, Llaves NFC, Licencia, Base de datos.
+- El reinicio pide escribir RESET en un modal del sistema en lugar de `prompt`.
+- `PanelAuditoriaMovimientos.jsx` (1.710 líneas) queda para una entrada aparte.
+- No cambian: llamadas a la API de seguridad y sistema, valores por defecto, `permitido` del módulo.
+
+### Estado
+En curso.
