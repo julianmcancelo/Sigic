@@ -21,7 +21,6 @@ const DESCRIPCIONES = {
   'manual-usuario': ['Manual de ayuda', 'Guía paso a paso', 'soporte'],
   'centro-control': ['Centro de control', 'Infraestructura y auditoría', 'sistema'],
   'acerca-de': ['Acerca de', 'Instituto Tecnológico Beltrán', 'version'],
-  'actualizar-sigic': ['Actualizar', 'Buscar actualizaciones', 'update'],
 }
 
 const CATEGORIAS = [
@@ -39,7 +38,7 @@ const CATEGORIAS = [
   {
     id: 'sistema',
     label: 'Sistema',
-    apps: ['panel-reportes', 'ajustes', 'centro-control', 'manual-usuario', 'acerca-de', 'actualizar-sigic'],
+    apps: ['panel-reportes', 'ajustes', 'centro-control', 'manual-usuario', 'acerca-de'],
   },
 ]
 
@@ -75,7 +74,7 @@ export const MenuInicio = forwardRef(function MenuInicio(
   }, [onCerrar])
 
   const disponibles = aplicaciones.filter((app) => {
-    if (app.id === 'acerca-de' || app.id === 'actualizar-sigic') return true
+    if (app.id === 'acerca-de') return true
     return puedeAccederVista(usuario, app.id)
   })
 

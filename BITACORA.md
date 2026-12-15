@@ -1000,3 +1000,11 @@ El efecto que busca actualizaciones en la versión instalada (Tauri) pasa a `apl
 
 ### Estado
 Hecha. Probado con build, tsc, eslint y las pruebas de Playwright del panel.
+
+## Entrada 30 — Etapa 6d: se borra el actualizador de la app
+
+### Plan
+Pedido del dueño: el actualizador no va a funcionar, hay que borrarlo con todo lo que dependa de él. Se borran: el gancho `useActualizadorTauri`, el módulo `actualizacion/` (id `actualizar-sigic`) y su entrada en el registro, `ModalActualizarSigic`, el estado, el evento `sigic-solicitar-actualizador` y los dos modales en `App.jsx`, la opción del menú Ctrl K, la dependencia `@tauri-apps/plugin-updater`, y en `src-tauri` el plugin, el permiso y la configuración `updater`. La insignia de versión pasa a ser sólo informativa (ya no abre nada ni pide inicio de sesión). Las copias viejas de `entregable/` y `docs/` no se tocan.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores de antes, eslint con los mismos 2 errores de `App.jsx`, y la prueba de Playwright del panel (inicio, graduados, ceremonias) sin errores de página. Se actualizaron `package-lock.json` y `Cargo.lock`. Ctrl K ya no ofrece «Actualizar».

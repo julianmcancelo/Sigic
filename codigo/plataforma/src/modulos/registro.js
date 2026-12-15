@@ -20,7 +20,6 @@ import { moduloPorteria } from './porteria/modulo'
 import { moduloAjustes } from './ajustes/modulo'
 import { moduloAnfiteatro } from './anfiteatro/modulo'
 import { moduloManual } from './manual/modulo'
-import { moduloActualizacion } from './actualizacion/modulo'
 import { moduloInfraestructura } from './infraestructura/modulo'
 import { moduloAsistenteOperativo } from './asistente-operativo/modulo'
 import { moduloPortalInstitucional } from './portal-institucional/modulo'
@@ -41,7 +40,6 @@ export const MODULOS = [
   moduloAjustes,
   moduloAnfiteatro,
   moduloManual,
-  moduloActualizacion,
   moduloInfraestructura,
   moduloAsistenteOperativo,
   moduloPortalInstitucional,

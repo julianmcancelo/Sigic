@@ -25,7 +25,6 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "createUpdaterArtifacts": false,
     "publisher": "SiGIC · Instituto Tecnológico Beltrán",
     "shortDescription": "Sistema Integral de Gestión Institucional",
     "longDescription": "SiGIC Escritorio centraliza la gestión de ceremonias, graduados, acreditaciones y reportes institucionales.",
@@ -33,13 +32,6 @@
     "windows": {
       "nsis": { "languages": ["SpanishInternational"], "displayLanguageSelector": false },
       "wix": { "language": "es-ES" }
-    }
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IENENDlBMkQzODE0QTQ0MQpSV1JCcEJRNExaclVEQ2xkOTdDOEk3aWhCSTMvTitlaWdna0tVV1Q1ZE42U28yQ1cwY1E5bWduaQo=",
-      "endpoints": ["https://descargas.sigic.com.ar/tauri/latest.json"],
-      "windows": { "installMode": "passive" }
     }
   }
 }

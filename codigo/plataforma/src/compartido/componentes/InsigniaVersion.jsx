@@ -2,14 +2,9 @@
 import React, { useState } from 'react'
 import { GitBranch, Database, Check, Copy } from 'lucide-react'
 import { VERSION_APP, COMMIT_COMPILACION } from '@/compartido/version'
-import { ModalActualizarSigic } from '@/compartido/componentes/ModalActualizarSigic'
-import { FormularioInicioSesion } from '@/modulos/acceso/FormularioInicioSesion'
-import { obtenerTokenSesion } from '@/cliente/api/base'
 
 export function InsigniaVersion() {
   const [copiado, setCopiado] = useState(false)
-  const [mostrarActualizador, setMostrarActualizador] = useState(false)
-  const [mostrarModalLogin, setMostrarModalLogin] = useState(false)
 
   const commitUrl = COMMIT_COMPILACION !== 'local'
     ? `https://github.com/julianmcancelo/Sigic/commit/${COMMIT_COMPILACION}`
@@ -24,38 +19,13 @@ export function InsigniaVersion() {
     }
   }
 
-  const handleClicVersion = (e) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    // Comprobar si ya existe sesión de administrador activa
-    const esAdmin = typeof window !== 'undefined' && (
-      localStorage.getItem('sesion_admin') === 'true' ||
-      Boolean(obtenerTokenSesion())
-    )
-
-    if (esAdmin) {
-      setMostrarActualizador(true)
-    } else {
-      setMostrarModalLogin(true)
-    }
-  }
-
   return (
     <>
       <aside
         aria-label="Información de compilación del sistema"
         className="fixed bottom-2.5 left-3 z-[9990] select-none flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-md text-[10px] font-mono text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:border-slate-400 transition-all duration-200 group"
       >
-        {/* Versión semántica interactiva: abre actualizador o pide login */}
-        <button
-          type="button"
-          onClick={handleClicVersion}
-          title="Ver y gestionar actualizaciones de SiGIC"
-          className="font-bold text-slate-700 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors cursor-pointer inline-flex items-center gap-0.5"
-        >
-          <span>v{VERSION_APP}</span>
-        </button>
+        <span title="Versión de SiGIC" className="font-bold text-slate-700 dark:text-slate-300">v{VERSION_APP}</span>
 
         <span className="text-slate-300 dark:text-slate-700">·</span>
 
@@ -96,47 +66,6 @@ export function InsigniaVersion() {
           <span>Esquema BD</span>
         </a>
       </aside>
-
-      {/* Modal de Actualización Directo */}
-      {mostrarActualizador && (
-        <ModalActualizarSigic
-          abierto={mostrarActualizador}
-          onCerrar={() => setMostrarActualizador(false)}
-        />
-      )}
-
-      {/* Modal de Autenticación Requerida si no está logueado */}
-      {mostrarModalLogin && (
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden p-6 sm:p-8">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-150 mb-5">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 bg-sky-50 text-sky-600 rounded-xl font-bold text-xs">
-                  SiGIC
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900 leading-tight">Acceso de Administrador Requerido</h3>
-                  <p className="text-[11px] text-slate-500">Iniciá sesión para gestionar o actualizar el sistema</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMostrarModalLogin(false)}
-                className="text-slate-400 hover:text-slate-700 text-sm font-bold p-1 rounded-lg cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-            <FormularioInicioSesion
-              onInicioSesionExitoso={() => {
-                localStorage.setItem('sesion_admin', 'true')
-                setMostrarModalLogin(false)
-                setMostrarActualizador(true)
-              }}
-            />
-          </div>
-        </div>
-      )}
     </>
   )
 }

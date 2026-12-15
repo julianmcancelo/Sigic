@@ -105,7 +105,7 @@ Sigic/
 | Estilos | Tailwind CSS 4 + `src/app/globals.css` (1.600 líneas, ver §12) |
 | Base de datos | PostgreSQL (Neon en producción, `pg`). En local, PGlite con `npm run dev:local`. |
 | Correo | Nodemailer (SMTP) o Resend |
-| Escritorio | Tauri 2 (`src-tauri/`), con actualizador |
+| Escritorio | Tauri 2 (`src-tauri/`), sin actualizador automático |
 | Otros | `@jcancelo/mapa-asientos-sigic` (mapa de butacas), `@jcancelo/google-wallet`, `pdfkit`, `qrcode`, `html5-qrcode`, `xlsx`, `lucide-react` |
 
 ### 4.2 Cómo arranca
@@ -149,7 +149,6 @@ src/
 │   ├── ajustes/                Configuración del sistema
 │   ├── infraestructura/        Centro de control técnico y auditoría
 │   ├── manual/                 Manual de usuario dentro del sistema
-│   ├── actualizacion/          Actualizador del sistema
 │   ├── asistente-operativo/    Asistente guiado de la ceremonia
 │   ├── portal-institucional/   Landing institucional Beltrán
 │   ├── acceso/                 Selección de acceso, login admin, login graduado, recuperación
@@ -192,7 +191,7 @@ src/
 9. **CASO D** — `vistaLogin` = admin / graduado / manual / landing → pantalla de acceso que corresponda.
 10. **CASO E** — nada de lo anterior → `PantallaSeleccionAcceso`.
 
-Además maneja: interceptor de 401, actualizador de Tauri, menú Ctrl K (`MenuInicio`), fondos/tema global y modales globales (acerca de, actualizar).
+Además maneja: interceptor de 401, menú Ctrl K (`MenuInicio`), fondos/tema global y modales globales (acerca de).
 
 Estado persistido en `localStorage` (**no renombrar**): `admin_user`, `sesion_admin`, `graduado_usuario`, `sigic_estilo_interfaz`, `sigic_dock_posicion`, `sigic_cuadricula`, `sigic_marca_agua`, `acceso_directo_admin`, entre otras.
 
@@ -283,7 +282,6 @@ export const moduloCeremonias = {
 | `ajustes` | `ajustes/` | `PanelAjustes` (+ `componentes/`, `ganchos/`, `datos/`) | 49 |
 | `centro-control` | `infraestructura/` | `CentroControl` (+ `componentes/`, `ganchos/useCentroControl`, `PanelAuditoriaMovimientos` + `ganchos/useAuditoria`, `datos/auditoria`) | 61 + 15 |
 | `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `componentes/`, `ganchos/useManual`, `datos/secciones`) | 76 |
-| `actualizar-sigic` | `actualizacion/` | `PaginaActualizadorSistema` | 491 |
 | `asistente-operativo` | `asistente-operativo/` | `AsistenteOperativoCeremonia` | 187 |
 | `landing-page` | `portal-institucional/` | `PortalInstitucionalBeltran` | 586 |
 
@@ -529,7 +527,7 @@ Propuesta concreta:
 src/aplicacion/
 ├── Aplicacion.jsx            (App.jsx) < 300 líneas: sólo decide qué proveedor/pantalla mostrar
 ├── proveedores/              ProveedorSesionAdmin, ProveedorSesionGraduado, ProveedorTema
-├── ganchos/                  useSesionAdmin, useSesionGraduado, useConfiguracionInicial, useInterceptor401, useActualizadorTauri
+├── ganchos/                  useSesionAdmin, useSesionGraduado, useConfiguracionInicial, useInterceptor401
 └── resolverVista.js          los CASOS 0…E de §4.4 como función pura y testeable
 ```
 
