@@ -1,12 +1,14 @@
 import { Search, X } from 'lucide-react'
 
-/** Campo de búsqueda con botón para borrar lo escrito. */
-export function Buscador({ valor, alCambiar, etiqueta, placeholder, className = '' }) {
+/** Campo de búsqueda con lupa y botón para borrar lo escrito. etiqueta: nombre accesible. */
+export function Buscador({ id, valor, alCambiar, etiqueta, placeholder, className = '' }) {
   return (
     <div className={`relative w-full ${className}`}>
       <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tenue" />
       <input
-        aria-label={etiqueta}
+        id={id}
+        type="text"
+        aria-label={etiqueta || placeholder}
         placeholder={placeholder}
         value={valor}
         onChange={(e) => alCambiar(e.target.value)}

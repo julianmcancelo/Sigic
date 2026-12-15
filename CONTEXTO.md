@@ -273,7 +273,7 @@ export const moduloCeremonias = {
 | `gestion-ceremonias` | `ceremonias/` | `GestionCeremonias` | 826 |
 | `gestion-graduados` | `graduados/` | `GestionGraduados` (+ `ModalEnlaceRegistro`) | 1.466 |
 | `convocatoria` | `convocatoria/` | `GestionConvocatoria` (+ `ModalVistaPreviaCorreo`, `ModalDespachoMasivo`) | 999 |
-| `preparacion-ceremonia` | `preparacion/` | `PreparacionCeremonia` (+ `ModalAsignacionAutomatica`, `ModalDespachoCredenciales`) | 1.547 |
+| `preparacion-ceremonia` | `preparacion/` | `PreparacionCeremonia` (+ `componentes/`, `ganchos/usePreparacion`, `datos/`) | 203 |
 | `despacho-credenciales` | `credenciales/` | `DespachoCredenciales` | 608 |
 | `control-ingreso` | `ingreso/` | `ControlIngreso` | 1.627 |
 | `estado-ceremonia` | `en-vivo/` | `EstadoCeremonia` | 379 |
@@ -430,7 +430,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 5 | `modulos/porteria/GestionPorteria.jsx` | ~~1.644~~ 121 | **Hecha** (entrada 7): componentes, ganchos y datos. |
 | 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
 | 7 | `modulos/ingreso/ControlIngreso.jsx` | 1.627 | Escáner, búsqueda manual, sonidos, modo offline, estadísticas y modales juntos (36 `useState`). |
-| 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | 1.547 | Pestañas de butacas, credenciales y presencialidad en un solo componente (32 `useState`). |
+| 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | ~~1.547~~ 203 | **Hecha** (entrada 8): componentes, ganchos y datos; textos simples para el administrativo. |
 | 10 | `servidor/correo/correo.ts` | 1.477 | Plantillas HTML de cada correo dentro del mismo archivo que el envío. |
 | 11 | `modulos/graduados/GestionGraduados.jsx` | 1.466 | Tabla/tarjetas, filtros, importación y `ModalEditarGraduado` en el mismo archivo. |
 | 13 | `modulos/infraestructura/CentroControl.jsx` | 1.221 | Pestañas técnicas (usuarios, BD, red, licencia) en un componente. |
@@ -497,6 +497,9 @@ src/app/diseno/    catálogo visual en /diseno
 **Graduados: hecha** (ver BITACORA entrada 5). Es el ejemplo a copiar: `GestionGraduados.jsx` sólo compone; `componentes/`, `ganchos/`, `datos/`; tokens en vez de colores fijos; `sinTarjeta: true` en `modulo.jsx` para que la tarjeta exterior también use tokens.
 **Ingreso: hecha** (BITACORA entrada 6). Se borró el código muerto de acreditación; la acreditación real sigue en `app/acreditacion/page.tsx`.
 **Portería: hecha** (BITACORA entrada 7). Datos del APK en `compartido/datos/app-porteria.js`; `useCopiar` en `compartido/ganchos/`.
+**Preparación: hecha** (BITACORA entrada 8). `Buscador` compartido en `compartido/diseno/componentes/`.
+
+**Criterio para todas las pantallas (pedido del usuario, 15/12/2026):** las usa a diario el personal administrativo, no la parte técnica. Textos simples y en lenguaje común, lo justo a la vista, sin tokens, ids, configuraciones ni jerga («pincel», «capa», «telemetría»). Si una pantalla no se entiende, se reconstruye.
 
 Patrón por módulo:
 ```text

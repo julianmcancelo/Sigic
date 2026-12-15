@@ -1,5 +1,5 @@
 import { FILTROS_ESTADO } from '@/modulos/graduados/datos/estados'
-import { Buscador } from './Buscador'
+import { Buscador } from '@/compartido/diseno/componentes/Buscador'
 
 /** Buscador, resumen (verificados, listos, sin mail) y filtros por estado. */
 export function FiltrosPadron({ busqueda, alBuscar, filtroEstado, alFiltrar, contadores, verificados, sinCorreo }) {
@@ -8,6 +8,7 @@ export function FiltrosPadron({ busqueda, alBuscar, filtroEstado, alFiltrar, con
       <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
         <Buscador
           id="buscador-graduados"
+          className="flex-1"
           valor={busqueda}
           alCambiar={alBuscar}
           placeholder="Buscar en el padrón por nombre, DNI, legajo o correo..."

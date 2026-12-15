@@ -454,4 +454,12 @@ modulos/preparacion/
 - No cambian: llamadas a la API (`configuracion/anfiteatro/estructura`, auto-asignación, `egresados/:id/asiento`, actualizar graduado), eventos de sincronización, el evento `sigic-ceremonia-cambiada`, los ids `btn-auto-asignar-butacas` y `btn-finalizar-preparacion` (los usa el tour guiado) ni los componentes compartidos (`SeleccionAsientos`, `ModalAsignarAsientos`, `FormularioGraduado`, `ModalImportar`, `ModalGestionPresencialGraduado`).
 
 ### Estado
-En curso.
+**Hecha.** Notas:
+- Nuevo criterio del usuario (15/12): cada pantalla pensada para el administrativo que la usa a diario; simple, amigable, sin términos técnicos. Se aplicó acá: «Pincel/Capa protocolo/Edición bloqueada» pasan a «Editar sectores», «Ver colores», «Ver juramentos»; pestañas «Plano de la sala», «Padrón y butacas», «Tamaño de la sala»; botones «Repartir butacas», «Guardar plano», «Terminar y enviar credenciales»; filtros «Sin responder», «No asisten», «Sin butaca»; «Subsanar rechazo» → «Volver a incluir».
+- `ModalAsignacionAutomatica` se rehízo sobre el `Modal` del sistema de diseño con preguntas simples («¿En qué orden los sentamos?», «¿A quiénes incluimos?»). Mismas opciones enviadas a la API.
+- Se agregó «Cualquier juramento» al filtro de jura: antes, una vez elegido un juramento, no había forma de volver a ver a todos.
+- El aviso de tipo «advertencia» ahora usa el tono de alerta (antes se veía verde, como un éxito).
+- `estructuraOriginal` y `mapaRolesOriginal` se quitaron: se guardaban pero nadie los leía.
+- `Buscador` pasa a `compartido/diseno/componentes/Buscador.jsx` y lo usan Graduados, Portería y Preparación (antes había dos copias).
+- Verificación: compila; ESLint de la carpeta 24 → 4 avisos (quedan los de efectos que cargan datos, como en los otros módulos). La misma prueba con la API simulada contra la versión vieja y la nueva envía los mismos pedidos (guardar plano con la butaca pintada, reincorporar graduado `{estado:'ACEPTADO',estado_flujo:'COMPLETO'}`, guardar estructura con la plantilla Beltrán y 9 filas, auto-asignar con `criterio/prioridadJuramento/incluirPendientes/ubicarInvitados`). Sin errores de página en modo claro y oscuro.
+- Pendiente fuera de esta pantalla: el plano (`SeleccionAsientos`) sigue siendo blanco en modo oscuro; el aviso flotante «Guía operativa» queda por encima de los modales.

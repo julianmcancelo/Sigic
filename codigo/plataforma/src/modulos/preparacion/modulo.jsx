@@ -9,6 +9,7 @@ export const moduloPreparacion = {
   icono: Armchair,
   color: 'bg-cyan-600',
   alias: ['preparacion', 'butacas'],
+  sinTarjeta: true,
   renderizar: (contexto) => (
     <PreparacionCeremonia onNavegar={contexto.navegar} ceremoniaActiva={contexto.ceremoniaActiva} />
   ),
