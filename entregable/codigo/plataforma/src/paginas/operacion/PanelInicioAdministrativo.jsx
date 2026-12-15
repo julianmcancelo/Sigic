@@ -308,7 +308,7 @@ export function PanelInicioAdministrativo({
                   <span className="w-9 h-9 rounded-full bg-[#0E1E45] text-white text-xs font-extrabold flex items-center justify-center">
                     {iniciales}
                   </span>
-                  <span className="hidden sm:inline text-[15px] font-extrabold max-w-[160px] truncate">
+                  <span className="hidden sm:inline text-[15px] font-extrabold whitespace-nowrap">
                     {usuario?.nombre || 'Organizador'}
                   </span>
                   <ChevronDown size={16} style={{ color: c.muted }} />
