@@ -552,3 +552,30 @@ modulos/convocatoria/
 - El módulo se llama «Invitaciones» y usa `sinTarjeta: true`.
 - Prueba con datos simulados: mismas llamadas que antes (`POST egresados/:id/enviar-invitacion`, `PUT egresados/:id` con el correo, `PUT egresados/:id/responder-invitacion`), sin errores en la página.
 
+
+---
+
+## Entrada 13 — Docentes pensada para el administrativo
+
+### Problema
+`modulos/docentes/GestionProfesores.jsx` (933 líneas): tres tarjetas de números, chips de carreras en mayúsculas, formulario que se abre arriba de la lista con etiquetas de 8 px, tarjetas con textos de relleno («Padrino Activo», «Docente Beltrán», «Habilitado para Entrega de Diplomas») que no dicen nada real, botones de solo ícono y un modal de ficha que repite lo que ya muestra la tarjeta. Colores fijos (no se ve en modo oscuro).
+
+### Plan
+```text
+modulos/docentes/
+├── GestionProfesores.jsx         sólo composición
+├── componentes/
+│   ├── EncabezadoDocentes.jsx      título, descargar lista, importar Excel, agregar docente
+│   ├── FiltrosDocentes.jsx         búsqueda, carrera (con «Sin materias»), orden
+│   ├── TarjetaDocente.jsx          nombre, DNI, materias (ver todas), Editar y Quitar con texto
+│   ├── ModalDocente.jsx            alta y edición en el Modal del sistema; materias con buscador
+│   └── ModalImportarProfesores.jsx (se mueve acá)
+├── ganchos/useDocentes.js        carga, guardar, quitar, mensaje
+└── datos/docentes.js             filtro, orden, carreras, CSV
+```
+- Un aviso simple «N docentes no tienen materias asignadas · Ver cuáles» en lugar de las tarjetas de números.
+- Se quita el modal de ficha (lo que mostraba ya está en la tarjeta) y los textos de relleno.
+- No cambian: llamadas a la API (`obtenerProfesores`, `crearProfesor`, `editarProfesor`, `eliminarProfesor`, `obtenerCarreras`, `obtenerMaterias`) ni los datos enviados (`nombre`, `dni`, `materia`, `materias_ids`), ids `btn-importar-docentes` y `btn-agregar-profesor`.
+
+### Estado
+En curso.
