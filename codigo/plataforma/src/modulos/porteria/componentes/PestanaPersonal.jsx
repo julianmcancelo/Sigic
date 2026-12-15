@@ -1,7 +1,7 @@
 import { Maximize2, Minimize2, RefreshCw, Search } from 'lucide-react'
 import { filtrarPersonal, opcionesFiltro } from '../datos/personal'
 import { BarraCeremonia } from './BarraCeremonia'
-import { Buscador } from './Buscador'
+import { Buscador } from '@/compartido/diseno/componentes/Buscador'
 import { FilaPersonal } from './FilaPersonal'
 
 /** Pestaña «Personal y Permisos»: ceremonia en foco, búsqueda, filtro y lista del equipo. */

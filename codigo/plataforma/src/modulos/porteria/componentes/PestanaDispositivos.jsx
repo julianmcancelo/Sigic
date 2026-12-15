@@ -1,7 +1,7 @@
 import { ChevronRight, RefreshCw, Smartphone } from 'lucide-react'
 import { URL_APK_OFICIAL, VERSION_APK } from '@/compartido/datos/app-porteria'
 import { filtrarDispositivos } from '../datos/personal'
-import { Buscador } from './Buscador'
+import { Buscador } from '@/compartido/diseno/componentes/Buscador'
 
 /** Estado visible de un celular según si está en línea y si tiene sesión abierta. */
 export function estadoDispositivo(d) {

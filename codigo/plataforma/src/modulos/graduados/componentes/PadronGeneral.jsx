@@ -2,7 +2,7 @@ import { Sparkles, Users, CheckCircle2 } from 'lucide-react'
 import { Cargando } from '@/compartido/diseno/componentes/Cargando'
 import { EstadoVacio } from '@/compartido/diseno/componentes/EstadoVacio'
 import { Avatar } from './Avatar'
-import { Buscador } from './Buscador'
+import { Buscador } from '@/compartido/diseno/componentes/Buscador'
 import { InsigniaEstado } from './InsigniaEstado'
 
 const COLUMNAS = ['Alumno', 'Identificación', 'Carrera', 'Ceremonia Asignada', 'Estado en Acto Activo']
@@ -34,7 +34,7 @@ export function PadronGeneral({ registros, total, totalCeremonia, graduadosCerem
         </div>
       </div>
 
-      <Buscador valor={busqueda} alCambiar={alBuscar} placeholder="Buscar en el archivo histórico por nombre, DNI, carrera o nombre de colación..." />
+      <Buscador className="flex-1" valor={busqueda} alCambiar={alBuscar} placeholder="Buscar en el archivo histórico por nombre, DNI, carrera o nombre de colación..." />
 
       {cargando ? (
         <Cargando texto="Cargando padrón histórico completo..." />
