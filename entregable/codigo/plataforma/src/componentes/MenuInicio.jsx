@@ -3,7 +3,6 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { Search, X, CalendarDays, Power, LayoutGrid, Clock, LayoutDashboard, Sparkles, ChevronRight } from 'lucide-react'
 import { AnimatedThemeToggler } from './AnimatedThemeToggler'
-import { esAutoridadCancelo } from '../lib/autoridad-cancelo'
 import { puedeAccederVista } from '../lib/permisos'
 import './menu-inicio.css'
 

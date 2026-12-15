@@ -19,7 +19,7 @@ import {
 import { BASE, cabeceras } from '../servicios/api'
 import { HeaderGlobal } from '../componentes/HeaderGlobal'
 import { FONDOS_DISPONIBLES, obtenerTemaActual } from '../datos/fondos-pantalla'
-import { esAutoridadCancelo } from '../lib/autoridad-cancelo'
+import { esAdministrativo } from '../lib/permisos'
 
 // ─── Colores del sistema ───────────────────────────────────────
 const DARK   = '#2A3448'
@@ -1007,7 +1007,7 @@ export function PantallaBienvenida({ usuario, onCerrarSesion, onNavegar, onCambi
       pantalla: 'gestion-ceremonias',
       badge: 'Hábitats',
     },
-    ...(esAutoridadCancelo(usuario) ? [{
+    ...(esAdministrativo(usuario) ? [{
       icono: Server,
       titulo: 'Ciberseguridad & Control',
       descripcion: 'Licenciamiento Ed25519, llaves físicas NFC / FIDO2 / TOTP y respaldos PostgreSQL',
@@ -1412,7 +1412,7 @@ export function PantallaBienvenida({ usuario, onCerrarSesion, onNavegar, onCambi
                   {accesos
                     .filter(a => {
                       if (a.pantalla === 'centro-control') {
-                        return esAutoridadCancelo(usuario)
+                        return esAdministrativo(usuario)
                       }
                       if (esSoporte) {
                         return ['gestion-porteria', 'gestion-ceremonias'].includes(a.pantalla)
