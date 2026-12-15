@@ -33,6 +33,7 @@ import { LandingInstitucionalBeltran as LandingPageNerdearlaStyle } from '../Lan
 import { GestionPorteria } from './GestionPorteria'
 import { CentroControl } from './CentroControl'
 import { PanelInicioAdministrativo } from './PanelInicioAdministrativo'
+import { obtenerVistaInicial, puedeAccederVista } from '../../lib/permisos'
 
 export const TITULOS_PANTALLAS = {
   'bienvenida': 'Panel de Control',
@@ -187,11 +188,13 @@ export function PantallaBienvenidaPro({
   const [graduados, setGraduados] = useState([])
   const [cargando, setCargando] = useState(true)
   const [busqueda, setBusqueda] = useState('')
-  const [vistaInterna, setVistaInterna] = useState('bienvenida')
-  const vistaActiva = CANONICAL_MAP[pantallaActual] || CANONICAL_MAP[vistaInterna] || 'bienvenida'
+  const [vistaInterna, setVistaInterna] = useState(() => obtenerVistaInicial(usuario))
+  const vistaCandidata = CANONICAL_MAP[pantallaActual] || CANONICAL_MAP[vistaInterna] || obtenerVistaInicial(usuario)
+  const vistaActiva = puedeAccederVista(usuario, vistaCandidata) ? vistaCandidata : obtenerVistaInicial(usuario)
 
   const manejarNavegar = (destino) => {
     const destinoCanonico = CANONICAL_MAP[destino] || destino
+    if (!puedeAccederVista(usuario, destinoCanonico)) return
     setVistaInterna(destinoCanonico)
     setSidebarOpen(false)
     if (typeof onNavegar === 'function') {
@@ -328,6 +331,7 @@ export function PantallaBienvenidaPro({
   // Helper para renderizar los items de navegación con el estado activo correcto
   function renderMenuItem(Icon, label, vistaTarget, badge = null) {
     const targetCanonico = CANONICAL_MAP[vistaTarget] || vistaTarget
+    if (!puedeAccederVista(usuario, targetCanonico)) return null
     const esActivo = vistaActiva === targetCanonico
     return (
       <button 

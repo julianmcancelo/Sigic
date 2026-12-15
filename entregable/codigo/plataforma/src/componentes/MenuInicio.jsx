@@ -4,6 +4,7 @@ import React, { forwardRef, useEffect, useRef, useState } from 'react'
 import { Search, X, CalendarDays, Power, LayoutGrid, Clock, LayoutDashboard, Sparkles, ChevronRight } from 'lucide-react'
 import { AnimatedThemeToggler } from './AnimatedThemeToggler'
 import { esAutoridadCancelo } from '../lib/autoridad-cancelo'
+import { puedeAccederVista } from '../lib/permisos'
 import './menu-inicio.css'
 
 const informacion = {
@@ -55,7 +56,11 @@ export const MenuInicio = forwardRef(function MenuInicio({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onCerrar])
 
-  const disponibles = aplicaciones.filter(app => app.id !== 'bienvenida' && (app.id !== 'centro-control' || esAutoridadCancelo(usuario)))
+  const disponibles = aplicaciones.filter(app => {
+    if (app.id === 'bienvenida') return false
+    if (app.id === 'acerca-de' || app.id === 'actualizar-sigic') return true
+    return puedeAccederVista(usuario, app.id)
+  })
   const termino = normalizar(busqueda.trim())
 
   const categorias = [
@@ -170,9 +175,11 @@ export const MenuInicio = forwardRef(function MenuInicio({
             <CalendarDays size={14} />
             <span>Ceremonia: <strong>{ceremonia.nombre}</strong></span>
           </div>
-          <button onClick={() => onAbrir('gestion-ceremonias')}>
-            Cambiar
-          </button>
+          {puedeAccederVista(usuario, 'gestion-ceremonias') && (
+            <button onClick={() => onAbrir('gestion-ceremonias')}>
+              Cambiar
+            </button>
+          )}
         </div>
       )}
 

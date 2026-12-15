@@ -58,6 +58,7 @@ import { MenuInicio } from './componentes/MenuInicio'
 import PantallaBloqueoLicencia from './componentes/PantallaBloqueoLicencia'
 import PantallaPuenteQrNfcMovil from './componentes/PantallaPuenteQrNfcMovil'
 import { esAutoridadCancelo } from './lib/autoridad-cancelo'
+import { obtenerVistaInicial, puedeAccederVista, esPorteria } from './lib/permisos'
 
 // Servicios
 import { validarToken, obtenerCeremoniaActiva, obtenerEstadoSetup, responderInvitacion, limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion, obtenerAjustes, actualizarAjuste, cerrarSesionServidor, validarSesionLocal, obtenerEstadoLicenciaSeguridad, desbloquearConTarjetaNFC, autorizarDesafioLoginQrNfc } from './servicios/api'
@@ -230,8 +231,15 @@ function App() {
     return 'bienvenida';
   })
   const [versionAdmin, setVersionAdmin] = useState(
-    () => (typeof window !== 'undefined' ? localStorage.getItem('version_admin') || 'clasica' : 'clasica')
+    () => (typeof window !== 'undefined' ? localStorage.getItem('version_admin') || 'pro' : 'pro')
   )
+
+    useEffect(() => {
+    if (!adminActivo || !adminUser) return
+    if (!puedeAccederVista(adminUser, pantallaAdmin)) {
+      setPantallaAdmin(obtenerVistaInicial(adminUser))
+    }
+  }, [adminActivo, adminUser, pantallaAdmin])
 
   const [dockPosicion, setDockPosicion] = useState(
     () => (typeof window !== 'undefined' ? localStorage.getItem('sigic_dock_posicion') : 'izquierda') || 'izquierda'
