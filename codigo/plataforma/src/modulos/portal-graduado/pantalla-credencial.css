@@ -1,10 +1,10 @@
-.sigic-pase-page { container: pase / inline-size; background: #f5f5f7; min-height: 100%; width: 100%; min-width: 0; }
-.sigic-pase-page > header { position: relative; background: #f6f7f9; box-shadow: none; padding: 10px 18px; }
+.sigic-pase-page { container: pase / inline-size; background: var(--sg-fondo); min-height: 100%; width: 100%; min-width: 0; }
+.sigic-pase-page > header { position: relative; background: var(--sg-fondo); box-shadow: none; padding: 10px 18px; }
 .sigic-pase-main { padding: 12px 18px 20px; margin: 0 auto; width: 100%; min-width: 0; box-sizing: border-box; }
 .sigic-pase-layout { display: grid; grid-template-columns: minmax(250px,290px) minmax(0,440px); justify-content: center; gap: clamp(28px,5cqw,100px); align-items: start; padding: 0 12px 32px; }
 .sigic-pase-credencial { display: flex; justify-content: center; min-width: 0; }
 .sigic-pase-credencial > div { max-width: 278px; }
-.sigic-pase-informacion { min-width: 0; width: 100%; max-width: 440px; justify-self: center; margin-top: 150px; padding: 24px; background: white; border: 1px solid #e0e3e8; border-radius: 20px; }
+.sigic-pase-informacion { min-width: 0; width: 100%; max-width: 440px; justify-self: center; margin-top: 150px; padding: 24px; background: var(--sg-superficie); border: 1px solid var(--sg-borde); border-radius: 20px; }
 .sigic-pase-informacion > div { padding: 0; border: 0; border-radius: 0; box-shadow: none; margin-top: 12px; }
 .sigic-pase-informacion > div:first-child { margin-top: 0; }
 .sigic-pase-informacion .space-y-4 > :not(:last-child) { margin-block-end: 12px; }
@@ -18,8 +18,8 @@
 .sigic-pase-visual:hover .sigic-pase-foto { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .sigic-pase-foto { animation: none; } .sigic-pase-foto:not(:first-child) { display: none; } }
 .sigic-pase-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg,rgba(3,11,18,.55),rgba(3,11,18,.18) 35%,rgba(3,11,18,.9)); pointer-events: none; }
-.sigic-pase-detalle { margin-top: 16px; border-top: 1px solid #e2e8f0; background: white; }
-.sigic-pase-detalle > summary { cursor: pointer; padding: 14px 0 4px; font-size: 12px; font-weight: 700; color: #0369a1; }
+.sigic-pase-detalle { margin-top: 16px; border-top: 1px solid var(--sg-borde); background: var(--sg-superficie); }
+.sigic-pase-detalle > summary { cursor: pointer; padding: 14px 0 4px; font-size: 12px; font-weight: 700; color: var(--sg-acento); }
 .sigic-pase-detalle > div { padding: 12px; border: 0; border-radius: 12px; box-shadow: none; }
 .sigic-pase-informacion > div:first-child { padding: 0; }
 .sigic-pase-informacion h2 { font-size: 20px; }
