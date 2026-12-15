@@ -37,9 +37,8 @@ import { PantallaCargaInicial } from '@/compartido/componentes/PantallaCargaInic
 import { MenuInicio } from '@/compartido/componentes/MenuInicio'
 import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLicencia'
 import PantallaPuenteQrNfcMovil from '@/compartido/componentes/PantallaPuenteQrNfcMovil'
-import { obtenerVistaInicial, puedeAccederVista, esPorteria, esAdministrativo } from '@/compartido/permisos'
+import { obtenerVistaInicial, puedeAccederVista, esPorteria } from '@/compartido/permisos'
 import { normalizarCorreoInstitucional } from '@/compartido/datos/correo'
-import { EscritorioSigic } from '@/modulos/escritorio/EscritorioSigic'
 
 // Servicios
 import { validarToken, responderInvitacion } from '@/cliente/api/graduados'
@@ -125,14 +124,6 @@ function App() {
   )
 
   // ─── 3. ESTADO DE NAVEGACIÓN Y DISEÑO ───
-  const [estiloInterfaz, setEstiloInterfaz] = useState('dashboard')
-
-  const cambiarEstiloInterfaz = (nuevoEstilo) => {
-    setEstiloInterfaz(nuevoEstilo)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('sigic_estilo_interfaz', nuevoEstilo)
-    }
-  }
 
   const [pantallaAdmin, setPantallaAdmin] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -142,10 +133,6 @@ function App() {
       }
       try {
         const u = JSON.parse(localStorage.getItem('admin_user') || 'null');
-        const estilo = localStorage.getItem('sigic_estilo_interfaz') || 'dashboard';
-        if (estilo === 'escritorio' && u?.rol === 'ADMINISTRATIVO' && esAdministrativo(u)) {
-          return 'centro-control';
-        }
         if (u && (u.rol === 'PORTERIA' || u.rol === 'SEGURIDAD')) {
           return 'control-ingreso';
         }
@@ -680,7 +667,7 @@ function App() {
     localStorage.setItem('admin_user', JSON.stringify(datosNormalizados))
     
     if (datosNormalizados?.rol === 'ADMINISTRATIVO') {
-      setPantallaAdmin(estiloInterfaz === 'dashboard' ? 'bienvenida' : (esAdministrativo(datosNormalizados) ? 'centro-control' : 'bienvenida'))
+      setPantallaAdmin('bienvenida')
     } else if (datosNormalizados && (datosNormalizados.rol === 'PORTERIA' || datosNormalizados.rol === 'SEGURIDAD')) {
       setPantallaAdmin('control-ingreso')
     } else {
@@ -995,7 +982,6 @@ function App() {
     const contextoModulo = {
       usuario: adminUser,
       ceremoniaActiva,
-      estiloInterfaz,
       esRolPorteria,
       navegar: setPantallaAdmin,
       volverAlInicio: () => setPantallaAdmin(ID_MODULO_INICIO),
@@ -1014,25 +1000,23 @@ function App() {
       ? <AccesoDenegado onVolver={contextoModulo.volverAlInicio} />
       : moduloActual.renderizar(contextoModulo)
 
-    // En el formato web, todas las pantallas comparten el mismo marco visual.
-    if (estiloInterfaz === 'dashboard') {
-      contenido = (
-        <MarcoAdministrativo
-          modulo={moduloActual}
-          usuario={adminUser}
-          ceremoniaActiva={ceremoniaActiva}
-          tema={temaConfigGlobal}
-          cuadriculaActiva={cuadriculaActivaGlobal}
-          marcaAguaActiva={marcaAguaActivaGlobal}
-          mostrarCircuito={!esPorteria(adminUser)}
-          onNavegar={setPantallaAdmin}
-          onVolverAlInicio={contextoModulo.volverAlInicio}
-          onCerrarSesion={cerrarSesionAdmin}
-        >
-          {contenido}
-        </MarcoAdministrativo>
-      )
-    }
+    // Todas las pantallas comparten el mismo marco visual.
+    contenido = (
+      <MarcoAdministrativo
+        modulo={moduloActual}
+        usuario={adminUser}
+        ceremoniaActiva={ceremoniaActiva}
+        tema={temaConfigGlobal}
+        cuadriculaActiva={cuadriculaActivaGlobal}
+        marcaAguaActiva={marcaAguaActivaGlobal}
+        mostrarCircuito={!esPorteria(adminUser)}
+        onNavegar={setPantallaAdmin}
+        onVolverAlInicio={contextoModulo.volverAlInicio}
+        onCerrarSesion={cerrarSesionAdmin}
+      >
+        {contenido}
+      </MarcoAdministrativo>
+    )
   }
 
   // CASO D: Login Manual
@@ -1094,23 +1078,9 @@ function App() {
     )
   }
 
-  const contenidoDeEscritorio = (adminActivo && estiloInterfaz === 'escritorio') ? (
-    <EscritorioSigic
-      pantallaActual={pantallaAdmin}
-      onNavegar={setPantallaAdmin}
-      usuario={adminUser}
-      onCerrarSesion={cerrarSesionAdmin}
-      onCambiarEstiloInterfaz={cambiarEstiloInterfaz}
-    >
-      {contenido}
-    </EscritorioSigic>
-  ) : (
-    contenido
-  )
-
   return (
     <>
-      {contenidoDeEscritorio}
+      {contenido}
 
       {/* Asistente Flotante Inteligente entre Pasos Administrativos */}
       {adminActivo && !esPorteria(adminUser) && pantallaAdmin && pantallaAdmin !== 'bienvenida' && (
@@ -1121,7 +1091,7 @@ function App() {
       )}
 
       {/* Menú SiGIC Modal Global para toda la plataforma */}
-      {adminActivo && menuInicioGlobalAbierto && estiloInterfaz !== 'escritorio' && (
+      {adminActivo && menuInicioGlobalAbierto && (
         <MenuInicio
           esModal={true}
           aplicaciones={[
@@ -1132,9 +1102,7 @@ function App() {
           ceremonia={ceremoniaActiva}
           onAbrir={(id) => {
             setMenuInicioGlobalAbierto(false)
-            if (id === 'cambiar-dashboard') {
-              cambiarEstiloInterfaz('dashboard')
-            } else if (id === 'actualizar-sigic') {
+            if (id === 'actualizar-sigic') {
               setPantallaAdmin('actualizar-sigic')
             } else if (id === 'acerca-de') {
               setMostrarModalAcercaDeGlobal(true)
@@ -1144,7 +1112,6 @@ function App() {
           }}
           onCerrar={() => setMenuInicioGlobalAbierto(false)}
           onCerrarSesion={cerrarSesionAdmin}
-          onCambiarEstiloInterfaz={cambiarEstiloInterfaz}
         />
       )}
       {mostrarModalActualizar && (

@@ -959,7 +959,7 @@ Hecha.
 - Probado con Playwright (escritorio y celular): portada, 5 clics con la animación y el menú, volver, modal del proyecto, «Ingresar»; mantenimiento → ingreso del personal; acceso visible → «Soy graduado». Sin errores de página.
 - Con esto queda terminado todo `modulos/acceso/`.
 
-## Entrada 27 — Etapa 6a: el escritorio sale de `App.jsx`
+## Entrada 27 — Etapa 6a: el escritorio sale de `App.jsx` (y se borra)
 
 ### Problema
 `App.jsx` tiene 2.027 líneas. Más de un tercio no es el orquestador sino el modo «escritorio» (`EscritorioSIGIC`, ~725 líneas: ventanas, barra de tareas, menú contextual, fondos) y un `AdminDock` (~90 líneas) que no se usa en ningún lado.
@@ -977,6 +977,7 @@ compartido/datos/correo.js                normalizarCorreoInstitucional (lo usan
 ### Estado
 Hecha. `App.jsx` pasa de 2.027 a 1.198 líneas.
 - También se borró el estado `dockPosicion` (sólo lo usaba `AdminDock`) y los imports que quedaron sin uso.
-- **Ojo:** el modo escritorio hoy no se puede abrir. `estiloInterfaz` arranca en `'dashboard'` y nada lo pasa a `'escritorio'` (sólo hay botones para volver al tablero). Se movió igual, sin tocarlo; queda para que el dueño decida si se rehabilita o se borra.
+- El modo escritorio no se podía abrir (`estiloInterfaz` arrancaba en `'dashboard'` y nada lo pasaba a `'escritorio'`). **El dueño decidió borrarlo** (15/12/2026): se eliminó `modulos/escritorio/`, el estado `estiloInterfaz`/`cambiarEstiloInterfaz`, la clave `sigic_estilo_interfaz` (ya no se lee ni se escribe), la opción `cambiar-dashboard` del menú y el `formato` de Graduados. El tablero con `MarcoAdministrativo` es la única forma. Las clases CSS del escritorio en `globals.css` (`.sigic-window`, `.sigic-taskbar`, `.sigic-os-*`…) quedan para limpiar en la etapa 7, revisando antes que no las use otra pantalla.
+- `App.jsx` queda en 1.168 líneas.
 - eslint: mismos 4 errores que antes, ahora repartidos 2 en `App.jsx` y 2 en el escritorio. `tsc` sin errores nuevos.
 - Probado con Playwright: inicio, graduados y ceremonias con sesión administrativa muestran lo mismo que antes y sin errores de página.

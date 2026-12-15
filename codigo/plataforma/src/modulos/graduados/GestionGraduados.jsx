@@ -29,7 +29,7 @@ import { ModalEditarGraduado } from './componentes/ModalEditarGraduado'
  * useGraduados, la búsqueda y los filtros de useFiltrosPadron, y cada parte
  * visual vive en ./componentes.
  */
-export function GestionGraduados({ ceremoniaActiva, sinEncabezado, onNavegar, formato = 'dashboard' }) {
+export function GestionGraduados({ ceremoniaActiva, sinEncabezado, onNavegar }) {
   const { confirmar, dialogoConfirmacion } = useConfirmacion()
   const datos = useGraduados(ceremoniaActiva, confirmar)
   const filtros = useFiltrosPadron(datos.graduados, datos.padronGeneral)
@@ -45,7 +45,6 @@ export function GestionGraduados({ ceremoniaActiva, sinEncabezado, onNavegar, fo
   const [mensajeExito, setMensajeExito] = useState('')
 
   const { graduados, invitados, ceremoniaMostrada } = datos
-  const esEscritorio = formato === 'escritorio'
   const hayBusqueda = filtros.busqueda.trim().length > 0
 
   function avisar(texto, milisegundos) {
@@ -77,12 +76,12 @@ export function GestionGraduados({ ceremoniaActiva, sinEncabezado, onNavegar, fo
     }
     const props = { graduados: filtros.graduadosFiltrados, invitadosDe: datos.invitadosDe, acciones, verificando: datos.corroborandoId }
     return modoVista === 'tarjetas'
-      ? <TarjetasGraduados {...props} columnasAnchas={!esEscritorio} />
+      ? <TarjetasGraduados {...props} columnasAnchas />
       : <TablaGraduados {...props} />
   }
 
   return (
-    <div className={`space-y-4 rounded-2xl border border-borde bg-superficie p-3.5 font-sans text-texto shadow-xs sm:p-6 ${esEscritorio ? 'sigic-formato-escritorio text-sm' : ''}`}>
+    <div className="space-y-4 rounded-2xl border border-borde bg-superficie p-3.5 font-sans text-texto shadow-xs sm:p-6">
       <BarraHerramientasPadron
         sinEncabezado={sinEncabezado}
         ceremonia={ceremoniaMostrada}

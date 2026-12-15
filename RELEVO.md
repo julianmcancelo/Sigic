@@ -64,7 +64,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #24 | `refactor/acceso-graduado` | Ingreso del graduado con código | 24 |
 | #25 | `refactor/acceso-restablecer` | Restablecer la contraseña | 25 |
 | #26 | `refactor/acceso-seleccion` | Pantalla de inicio (selección de acceso) | 26 |
-| #27 | `refactor/etapa-6-escritorio` | Etapa 6a: el escritorio sale de `App.jsx` | 27 |
+| #27 | `refactor/etapa-6-escritorio` | Etapa 6a: se borra el modo escritorio de `App.jsx` | 27 |
 
 **La punta de la pila es `refactor/etapa-6-escritorio` (#27).** El próximo trabajo sale de esa rama.
 
@@ -72,8 +72,8 @@ Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURID
 
 ## 4. Qué sigue (en orden)
 
-1. **Etapa 6** (sigue): `App.jsx` liviano (ver `CONTEXTO.md` §13). Ya salió el escritorio (6a). Falta: ganchos de sesión (`useSesionAdmin`, `useSesionGraduado`, `useConfiguracionInicial`), `resolverVista.js` con los CASOS de §4.4 y mover todo a `src/aplicacion/`. El modo escritorio hoy no se puede abrir: preguntar al dueño si se rehabilita o se borra.
-2. **Etapa 7**: CSS por módulo.
+1. **Etapa 6** (sigue): `App.jsx` liviano (ver `CONTEXTO.md` §13). Ya se borró el modo escritorio (6a, decisión del dueño). Falta: ganchos de sesión (`useSesionAdmin`, `useSesionGraduado`, `useConfiguracionInicial`), `resolverVista.js` con los CASOS de §4.4 y mover todo a `src/aplicacion/`.
+2. **Etapa 7**: CSS por módulo. Incluye borrar de `globals.css` las clases del modo escritorio que ya no existe (`.sigic-window`, `.sigic-taskbar`, `.sigic-os-*`, `.sigic-start-*`), revisando antes que ninguna pantalla las use.
 3. Deudas conocidas:
    - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;
    - `react-pageflip` sigue en `package.json` aunque ya no se usa;
