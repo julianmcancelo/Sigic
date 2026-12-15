@@ -523,14 +523,13 @@ Propuesta concreta:
 | `convocatoria`, `docentes`, `ceremonias`, `ajustes` | Un componente por pestaña o sección más un gancho de datos |
 
 ### Etapa 6 — `App.jsx` liviano
-**6a hecha** (BITACORA 27): `EscritorioSigic` está en `modulos/escritorio/`, `normalizarCorreoInstitucional` en `compartido/datos/correo.js`; se borró `AdminDock`. `App.jsx` quedó en ~1.200 líneas.
+**6a hecha** (BITACORA 27): se borró el modo escritorio (`EscritorioSIGIC`, `AdminDock`, `estiloInterfaz`) por decisión del dueño; el tablero con `MarcoAdministrativo` es la única forma. `normalizarCorreoInstitucional` está en `compartido/datos/correo.js`. `App.jsx` quedó en ~1.170 líneas.
 ```text
 src/aplicacion/
 ├── Aplicacion.jsx            (App.jsx) < 300 líneas: sólo decide qué proveedor/pantalla mostrar
 ├── proveedores/              ProveedorSesionAdmin, ProveedorSesionGraduado, ProveedorTema
 ├── ganchos/                  useSesionAdmin, useSesionGraduado, useConfiguracionInicial, useInterceptor401, useActualizadorTauri
 └── resolverVista.js          los CASOS 0…E de §4.4 como función pura y testeable
-modulos/escritorio/           EscritorioSigic (sale de App.jsx), AdminDock, ventanas
 ```
 
 ### Etapa 7 — CSS por módulo

@@ -15,7 +15,6 @@ export const moduloGraduados = {
     <GestionGraduados
       ceremoniaActiva={contexto.ceremoniaActiva}
       onNavegar={contexto.navegar}
-      formato={contexto.estiloInterfaz}
     />
   ),
 }
