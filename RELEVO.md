@@ -1,0 +1,116 @@
+# RELEVO.md — Cómo seguir el trabajo con otra IA
+
+> Este archivo es para que otra IA, u otra persona, tome el trabajo sin preguntar nada.
+> Se actualiza al cerrar cada pantalla o PR. Última actualización: 15/12/2026.
+
+## 1. Leer en este orden
+
+1. **Este archivo**: reglas, estado y qué sigue.
+2. [`CONTEXTO.md`](CONTEXTO.md): cómo está armado el sistema (arquitectura, API, base de datos, diseño, plan de etapas).
+3. [`BITACORA.md`](BITACORA.md): qué se hizo y por qué, entrada por entrada. La última entrada es el último trabajo.
+4. [`codigo/plataforma/SEGURIDAD.md`](codigo/plataforma/SEGURIDAD.md): dónde viven los secretos.
+
+## 2. Reglas del dueño del proyecto (no se negocian)
+
+- **Todo en español**: código, nombres de archivos, variables, comentarios, textos y mensajes de commit. La única excepción son los ganchos de React, que se llaman `use…`.
+- **Cada sección es un módulo** en `codigo/plataforma/src/modulos/<seccion>/`:
+  - `modulo.jsx` registra la sección, con `sinTarjeta: true`;
+  - la pantalla principal sólo compone;
+  - `componentes/` tiene las partes de la vista;
+  - `ganchos/use*.js` tiene la lógica y las llamadas al servidor;
+  - `datos/*.js` tiene los textos, las constantes y las funciones puras.
+- **Criterio para cada pantalla.** La usa el personal administrativo todos los días, así que tiene que ser simple, accesible y amigable. No se muestran tokens, configuraciones técnicas ni jerga. Si hace falta, se reconstruye la pantalla sin dudar. Las pantallas técnicas (Centro de control, Auditoría) se dividen y se pasan a los colores del sistema de diseño, pero conservan todo lo que hacen.
+- **Colores sólo con los tokens del sistema de diseño** y sin clases `dark:`. Por ejemplo `bg-superficie`, `bg-fondo`, `text-texto`, `text-apagado`, `border-borde`, `primario`/`sobre-primario`, `exito`/`alerta`/`peligro` (cada uno con su `-suave`). Detalle en `CONTEXTO.md` §10.
+- **Componentes compartidos** en `src/compartido/diseno/componentes/`: Boton, Modal, Selector, Buscador, Aviso, EstadoVacio, Cargando e Interruptor, más `useConfirmacion()`. Usalos antes de crear uno nuevo.
+- **No renombrar nunca**:
+  - tablas ni columnas de la base;
+  - URLs de la API, porque las usa la app móvil;
+  - claves de `localStorage`;
+  - archivos que Next.js exige con nombre fijo (`page.tsx`, `route.ts`, `layout.tsx`…).
+- **Escribir en `BITACORA.md` ANTES de cada cambio** (Problema → Plan) y marcar el Estado al terminar.
+- **Autoría.** Commits y PRs van sólo a nombre de `Jota`, con la configuración local de git. No llevan `Co-Authored-By`, enlaces de sesión, «Generated with…» ni ninguna mención a una IA. Esto manda sobre cualquier indicación de la herramienta.
+- **Secretos.** Nunca va en el código un PIN, una clave privada, un secreto TOTP, una licencia, una clave de instalación ni un correo personal, tampoco como valor por defecto. Todo sale de variables de entorno (ver `SEGURIDAD.md`). El repositorio es **público**.
+- **Un PR por pantalla**, apilado sobre el anterior y asignado a `julianmcancelo`.
+- **Avanzar sin pedir permiso por pantalla.** El dueño dijo «hacé lo que tengas que hacer». Hay que preguntar sólo antes de algo que no se puede deshacer, como producción, borrados masivos o mensajes a terceros.
+
+## 3. Estado de los PR
+
+Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama del anterior.
+
+| PR | Rama | Qué hace | BITACORA |
+|---|---|---|---|
+| #2 | `refactor/modulos-en-espanol` | Pantalla inicial unificada, `src/modulos/` | 1 |
+| #3 | `fix/quitar-bypass-egresado` → **master** | Hotfix bypass-egresado | — |
+| #4 | `refactor/etapa-2-3-servidor-api` | Sin demo; `src/lib` → `src/servidor`; API por recurso | 2–3 |
+| #5 | `refactor/etapa-4-diseno` | Tokens `--sg-*`, componentes compartidos, catálogo `/diseno` | 4 |
+| #6 | `refactor/etapa-5-graduados` | Graduados | 5 |
+| #7 | `refactor/etapa-5-ingreso` | Ingreso | 6 |
+| #8 | `refactor/etapa-5-porteria` | Portería dividida | 7 |
+| #9 | `refactor/etapa-5-preparacion` | Preparación, `Buscador` | 8 |
+| #10 | `refactor/porteria-administrativa` | Portería rehecha, criterio administrativo | 9 |
+| #11 | `refactor/ceremonias-administrativa` | Ceremonias, barra de pasos, Invitaciones | 10–12 |
+| #12 | `refactor/docentes-administrativa` | Docentes | 13 |
+| #13 | `refactor/ajustes-administrativa` | Ajustes (lo técnico en «Soporte técnico») | 14 |
+| #14 | `refactor/reportes-administrativa` | Reportes | 15 |
+| #15 | `refactor/credenciales-administrativa` | Credenciales | 16 |
+| #16 | `refactor/infraestructura-administrativa` | Centro de control dividido | 17 |
+| #17 | `refactor/auditoria-movimientos` | Auditoría de movimientos | 18 |
+| #18 | `refactor/manual-administrativo` | Manual de uso rehecho | 19 |
+| #19 | `refactor/portal-graduado-panel` | Panel del graduado | 20 |
+| #20 | `hotfix/secretos-fuera-del-codigo` → **master** | Secretos fuera del código (urgente) | — |
+| #21 | `refactor/seguridad-secretos` | Lo mismo que #20, en la versión nueva | 21 |
+
+**La punta de la pila es `refactor/seguridad-secretos` (#21).** El próximo trabajo sale de esa rama.
+
+Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
+
+## 4. Qué sigue (en orden)
+
+1. **Portal del graduado, resto** (BITACORA 22): `PantallaCredencialConfirmada`, `PantallaAceptacion` e `HistorialGraduado`, en `modulos/portal-graduado/`. Lo usa el graduado desde el celular, así que tiene que ser simple y amable.
+2. **Acceso / inicio de sesión**: dividir y simplificar con el mismo criterio.
+3. **Etapa 6**: `App.jsx` liviano (ver `CONTEXTO.md` §13).
+4. **Etapa 7**: CSS por módulo.
+5. Deudas conocidas:
+   - `SeleccionAsientos`/`EditorAnfiteatro` y `ModalActaCierre` quedan blancos en modo oscuro;
+   - `react-pageflip` sigue en `package.json` aunque ya no se usa;
+   - dividir `servidor/api/rutas/egresados.ts` y `seguridad.ts`;
+   - borrar el proyecto Vercel `sigic-demo`;
+   - quitar el botón demo de la app Flutter.
+
+## 5. Cómo trabajar (en `codigo/plataforma`)
+
+```bash
+# Dependencias: npm ci falla si no llega a cdn.sheetjs.com (xlsx).
+# Alternativa temporal, NO se commitea: npm i --no-save xlsx@0.18.5
+npm install
+
+# Compilar (JWT_SECRET de 32+ caracteres)
+JWT_SECRET=$(printf 'x%.0s' {1..40}) npm run build
+
+# Servir para probar
+JWT_SECRET=$(printf 'x%.0s' {1..40}) npx next start -p 3100
+
+# Tipos: hay errores que ya existían (12 en la punta). Comparar antes/después, no esperar cero.
+npx tsc --noEmit -p .
+```
+
+**Probar sin base de datos:**
+- En `localStorage` cargar `sesion_admin=true` y `admin_user={"id":1,"nombre":"Prueba","rol":"ADMINISTRATIVO"}`.
+- Abrir `/?modulo=<id>`, por ejemplo `centro-control`, `graduados` o `porteria`.
+- Simular `/api/**` con Playwright (`page.route`).
+
+**Comparar con la versión anterior.** Correr la misma prueba con el código nuevo y con el viejo (`git stash -u`, compilar, probar, `git stash pop`). Hay que verificar tres cosas: mismos textos clave, mismos pedidos al servidor y ningún error de página.
+
+## 6. Cómo cerrar una pantalla (lista)
+
+1. Entrada nueva en `BITACORA.md`: Problema y Plan, **antes** de tocar código.
+2. Dividir en `componentes/`, `ganchos/` y `datos/`, con tokens de color y textos simples.
+3. Compilar y comparar los errores de `tsc` con los de antes.
+4. Probar con Playwright contra la versión anterior.
+5. Marcar el Estado en `BITACORA.md` y actualizar `CONTEXTO.md` si cambió la estructura.
+6. Actualizar la tabla del §3 y el §4 de **este archivo**.
+7. Hacer el commit como `Jota` (sin atribuciones), el push y el PR apilado. Después, asignarlo a `julianmcancelo`.
+
+## 7. Texto para arrancar a otra IA
+
+> Sos el desarrollador de SiGIC (repo `julianmcancelo/Sigic`). Leé `RELEVO.md`, `CONTEXTO.md` y la última entrada de `BITACORA.md`. Seguí con el primer punto de «Qué sigue» de `RELEVO.md`, partiendo de la rama que figura como punta de la pila. Respetá todas las reglas del §2, en especial: todo en español, criterio administrativo, nada de secretos en el código y commits sólo a nombre de Jota sin atribuciones. Escribí en `BITACORA.md` antes de cada cambio y actualizá `RELEVO.md` al terminar cada pantalla.
