@@ -2,6 +2,7 @@ import { SeleccionAsientos } from '@/compartido/componentes/SeleccionAsientos'
 import { FichaAsiento } from './FichaAsiento'
 import { LeyendaJuramento } from './LeyendaJuramento'
 import { PanelPinceles } from './PanelPinceles'
+import '@/compartido/componentes/mapa-asientos.css'
 
 /** Plano del anfiteatro con la ficha de la butaca tocada y, al costado, los colores de sector. */
 export function PestanaMapa({ ceremoniaId, plano, mapa, totales, ficha, alTocarAsiento, alReasignar, alCargarAqui, alCerrarFicha }) {

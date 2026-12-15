@@ -13,6 +13,7 @@ import { PestanasModalidad } from './componentes/PestanasModalidad'
 import { VistaLectorWeb } from './componentes/VistaLectorWeb'
 import { VistaTerminales } from './componentes/VistaTerminales'
 import { VistaMonitor } from './componentes/VistaMonitor'
+import './control-ingreso.css'
 
 /**
  * Pantalla «Control de Ingreso y Acreditación» para la PC del puesto: ofrece el

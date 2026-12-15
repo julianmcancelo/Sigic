@@ -1067,3 +1067,15 @@ Para bajar de 300 líneas: `useAjustesDeAcceso` (los ajustes de acceso guardados
 
 ### Estado
 Hecha. **Etapa 6 terminada**: `App.jsx` (2.261 líneas al empezar) pasó a `aplicacion/Aplicacion.jsx` con 281 líneas. Build OK, `tsc` con los mismos 9 errores, eslint en `src/aplicacion` con el único error que ya había. Probado con Playwright: enlace de invitación válido e inválido, 401, panel, menú Ctrl K y «Acerca de» (`prueba_menu_global.js`, sin la opción «Actualizar»), inicio de sesión, ingreso del graduado, pantalla de inicio, restablecer contraseña, cierre entre pestañas y portal del graduado, sin errores de página.
+
+## Entrada 39 — Etapa 7: se borra el CSS que ninguna pantalla usa
+
+### Plan
+`globals.css` tiene 1.631 líneas y 307 clases. Una búsqueda en todo `src/` muestra que unas 230 no aparecen en ningún archivo (modo escritorio, pantalla de arranque vieja, asientos, equipo, etc.). Se borran con un script (postcss) que sólo quita las reglas cuyos selectores usan clases sin ninguna referencia, ni escrita ni armada con plantilla (`sigic-x-${…}`), y los `@keyframes` que quedan sin uso. Antes y después se comparan capturas de pantalla de las pantallas principales, y se lo hace en un paso aparte de la separación del CSS por módulo.
+
+### Estado
+Hecha. Resultados:
+- `globals.css` pasó de 1.631 a 59 líneas: sólo queda la base (colores de fondo y texto, fuente, tema de Tailwind, comportamiento táctil) y las dos animaciones de entrada. Se borraron 703 reglas de clases que ningún archivo de `src/` nombra (modo escritorio, arranque viejo, ventanas, equipo, etc.), los `@keyframes` sin uso, los duplicados (el archivo tenía bloques pegados dos veces) y las 8 variables `--sigic-*` de `:root` que nadie leía.
+- El CSS que sí se usa se repartió por módulo y lo importa el componente que lo necesita: `app/not-found.css` (404), `compartido/componentes/mapa-asientos.css` (mapa y escenario, con el código de colores de butacas), `compartido/componentes/pantalla-carga.css`, `compartido/marco/marco.css` (marca de agua), `modulos/ingreso/control-ingreso.css` (tema claro de acreditación) y `modulos/asistente-operativo/asistente-operativo.css`.
+- Verificación: build OK, `tsc` con los mismos 9 errores, y 51 capturas (17 pantallas × celular, escritorio y modo oscuro) antes y después con comparación píxel a píxel: sin diferencias salvo el reloj del panel y el ruido del código QR. Más la página 404 a mano y las pruebas funcionales de siempre.
+- Herramientas usadas (guardadas en `/mnt/project-files/sigic/herramientas/`): `limpiar_css.cjs` (borra reglas sin uso con postcss), `separar_css.cjs` (reparte por módulo) y `capturas_css.js` (capturas para comparar).

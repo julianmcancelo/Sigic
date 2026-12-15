@@ -3,6 +3,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, CalendarClock, CheckCircle2, Clock3
 import { actualizarPlazosCeremonia, obtenerCeremonias } from '@/cliente/api/ceremonias'
 import { buscarGraduadoPorDNI, crearGraduado } from '@/cliente/api/graduados'
 import { ModalImportar } from '@/compartido/componentes/ModalImportar'
+import './asistente-operativo.css'
 
 const ETAPAS = ['Ceremonia', 'Padrón', 'Anfiteatro', 'Convocatoria', 'Respuestas', 'Grupos', 'Preparación', 'En vivo']
 

@@ -9,6 +9,7 @@ import { asignarAsientos, obtenerEntregadoresDeGraduado } from '@/cliente/api/gr
 import { obtenerAjustes } from '@/cliente/api/ajustes'
 import { emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion'
 import { useConfirmacion } from '@/compartido/componentes/ModalConfirmacion'
+import '@/compartido/componentes/mapa-asientos.css'
 
 export function ModalAsignarAsientos({
   graduado,

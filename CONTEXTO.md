@@ -541,8 +541,19 @@ src/aplicacion/
 │                             useSesionAdmin, useSesionGraduado, useInterceptor401 (hechos)
 ```
 
-### Etapa 7 — CSS por módulo
-`globals.css` queda con la base, los temas y las variables. Las clases del escritorio virtual (ya borrado) se eliminan; lo específico se mueve a `modulos/portal-institucional/portal.css`, `compartido/componentes/mapa-asientos.css` e `ingreso/acreditacion.css`.
+### Etapa 7 — CSS por módulo (hecha, BITACORA 39)
+`globals.css` quedó con la base y las animaciones de entrada (59 líneas, antes 1.631). Se borraron las clases del escritorio virtual y todas las que ninguna pantalla nombra. El CSS que se usa vive junto a su módulo:
+
+| Archivo | Lo usa |
+|---|---|
+| `app/not-found.css` | página 404 |
+| `compartido/componentes/mapa-asientos.css` | `SeleccionAsientos`, `ModalAsignarAsientos`, `PestanaMapa` |
+| `compartido/componentes/pantalla-carga.css` | `PantallaCargaInicial` |
+| `compartido/marco/marco.css` | `MarcoAdministrativo` (marca de agua) |
+| `modulos/ingreso/control-ingreso.css` | `ControlIngreso` (tema claro de acreditación) |
+| `modulos/asistente-operativo/asistente-operativo.css` | `AsistenteOperativoCeremonia` |
+
+Regla: no agregar CSS a `globals.css`. Los colores y medidas salen de `compartido/diseno/tokens.css`.
 
 ---
 
