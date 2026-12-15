@@ -421,7 +421,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | # | Archivo | Líneas | Problema principal |
 |---|---|---|---|
 | 1 | ~~`app/api/[...slug]/route.ts`~~ | 5.553 | **Resuelto en la etapa 3.** Antes: toda la API en 4 funciones gigantes con `if` encadenados. También crea tablas al vuelo y despacha credenciales. Imposible de testear por partes. |
-| 2 | `App.jsx` | 2.261 | Mezcla sesiones (admin y graduado), setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
+| 2 | `App.jsx` | 2.261 (hoy ~690) | Mezclaba sesiones (admin y graduado), setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
 | 3 | `modulos/manual/ManualUsuarioWeb.jsx` | ~~2.077~~ 76 | Hecho: guía de lectura simple, textos en `datos/secciones.js` (BITÁCORA 19). |
 | 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | ~~1.710~~ 15 | Hecho: dividido en vistas, gancho y datos (BITÁCORA 18). |
 | 5 | `modulos/porteria/GestionPorteria.jsx` | ~~1.644~~ 121 | **Hecha** (entrada 7): componentes, ganchos y datos. |
@@ -522,14 +522,19 @@ Propuesta concreta:
 
 ### Etapa 6 — `App.jsx` liviano
 **6a hecha** (BITACORA 27): se borró el modo escritorio (`EscritorioSIGIC`, `AdminDock`, `estiloInterfaz`) por decisión del dueño; el tablero con `MarcoAdministrativo` es la única forma. `normalizarCorreoInstitucional` está en `compartido/datos/correo.js`. `App.jsx` quedó en ~1.170 líneas.
-**6b hecha** (BITACORA 28): las lecturas iniciales de URL y almacenamiento están en `aplicacion/lecturaInicial.js`. `App.jsx` ~1.120 líneas.
+**6b hecha** (BITACORA 28): las lecturas iniciales de URL y almacenamiento están en `aplicacion/lecturaInicial.js`.
+**6d hecha** (BITACORA 30): el actualizador de la app (módulo `actualizar-sigic`, modal, plugin de Tauri) se borró por pedido del dueño. No reponerlo.
+**6e, 6f, 6g y 6h hechas** (BITACORA 31–34): apariencia, modo mantenimiento, arranque y sincronización entre pestañas están en ganchos; el ruteo de vistas es la función pura `resolverVista.js` con tres vistas en `aplicacion/vistas/`. `App.jsx` quedó en ~690 líneas (era 2.261).
+**Falta:** los manejadores de sesión (iniciar y cerrar sesión del personal y del graduado, aceptar o rechazar invitación) y el interceptor de 401, que siguen en `App.jsx`.
 ```text
 src/aplicacion/
-├── Aplicacion.jsx            (App.jsx) < 300 líneas: sólo decide qué proveedor/pantalla mostrar
-├── proveedores/              ProveedorSesionAdmin, ProveedorSesionGraduado, ProveedorTema
-├── ganchos/                  useSesionAdmin, useSesionGraduado, useConfiguracionInicial, useInterceptor401
-└── resolverVista.js          los CASOS 0…E de §4.4 como función pura (hecho)
-└── vistas/                   VistaInvitacion, VistaGraduado, VistaAdministrador
+├── lecturaInicial.js         lecturas de URL y almacenamiento (hecho)
+├── resolverVista.js          los CASOS 0…E de §4.4 como función pura (hecho)
+├── vistas/                   VistaInvitacion, VistaGraduado, VistaAdministrador (hecho)
+├── ganchos/                  useAparienciaGlobal, useModoMantenimiento, useArranqueApp,
+│                             useSincronizacionPestanas (hechos);
+│                             pendientes: useSesionAdmin, useSesionGraduado, useInterceptor401
+└── (App.jsx pasa a Aplicacion.jsx cuando quede < 300 líneas)
 ```
 
 ### Etapa 7 — CSS por módulo
