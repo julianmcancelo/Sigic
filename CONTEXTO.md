@@ -283,7 +283,7 @@ export const moduloCeremonias = {
 | `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
 | `ajustes` | `ajustes/` | `PanelAjustes` (+ `componentes/`, `ganchos/`, `datos/`) | 49 |
 | `centro-control` | `infraestructura/` | `CentroControl` (+ `componentes/`, `ganchos/useCentroControl`, `PanelAuditoriaMovimientos` + `ganchos/useAuditoria`, `datos/auditoria`) | 61 + 15 |
-| `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `MotorLibroManual`) | 2.077 |
+| `manual-usuario` | `manual/` | `ManualUsuarioWeb` (+ `componentes/`, `ganchos/useManual`, `datos/secciones`) | 76 |
 | `actualizar-sigic` | `actualizacion/` | `PaginaActualizadorSistema` | 491 |
 | `asistente-operativo` | `asistente-operativo/` | `AsistenteOperativoCeremonia` | 187 |
 | `landing-page` | `portal-institucional/` | `PortalInstitucionalBeltran` | 586 |
@@ -425,7 +425,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 |---|---|---|---|
 | 1 | ~~`app/api/[...slug]/route.ts`~~ | 5.553 | **Resuelto en la etapa 3.** Antes: toda la API en 4 funciones gigantes con `if` encadenados. También crea tablas al vuelo y despacha credenciales. Imposible de testear por partes. |
 | 2 | `App.jsx` | 2.261 | Mezcla sesiones (admin y graduado), setup, interceptor 401, actualizador Tauri, ruteo de vistas, **el escritorio virtual completo** (`EscritorioSIGIC`, unas 740 líneas) y `AdminDock`. 55 `useState` y 28 `useEffect`. |
-| 3 | `modulos/manual/ManualUsuarioWeb.jsx` | 2.077 | Contenido del manual (textos) mezclado con 20 subcomponentes `Screen*` de capturas simuladas y el visor tipo libro. |
+| 3 | `modulos/manual/ManualUsuarioWeb.jsx` | ~~2.077~~ 76 | Hecho: guía de lectura simple, textos en `datos/secciones.js` (BITÁCORA 19). |
 | 4 | `modulos/infraestructura/PanelAuditoriaMovimientos.jsx` | ~~1.710~~ 15 | Hecho: dividido en vistas, gancho y datos (BITÁCORA 18). |
 | 5 | `modulos/porteria/GestionPorteria.jsx` | ~~1.644~~ 121 | **Hecha** (entrada 7): componentes, ganchos y datos. |
 | 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
