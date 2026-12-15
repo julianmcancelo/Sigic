@@ -297,4 +297,11 @@ modulos/graduados/
 Build, lint sin problemas nuevos, y capturas antes/después en claro y oscuro con datos simulados: vista tarjetas, vista lista, padrón general, búsqueda con historial y modal de edición.
 
 ### Estado
-En curso.
+**Hecha** (15/12/2026).
+- `GestionGraduados.jsx` pasó de 1.461 a 206 líneas (sólo composición). El resto quedó en 16 componentes, 3 ganchos y 3 archivos de datos; el más grande es `ModalEditarGraduado.jsx` (151 líneas).
+- Se sumaron cuatro piezas chicas al plan: `Avatar`, `Acompanantes`, `BotonesGraduado` y `Buscador`, porque tarjetas, tabla y padrón general repetían ese marcado.
+- La pantalla ahora dibuja su propia tarjeta con tokens (`sinTarjeta: true` en `modulo.jsx`), porque la tarjeta común del marco es `bg-white` fija y las demás pantallas todavía dependen de eso. Cuando se rehaga cada pantalla se hace lo mismo; al final la tarjeta del marco también pasa a tokens.
+- `modulo.jsx` dejó de pasar `usuario`, `onVolver` y `onCerrarSesion`, que la pantalla no usaba.
+- El modal de edición usa `Modal`, `CampoTexto`, `Selector` y `Boton`. Ahora también se cierra con Escape o tocando afuera. Las carreras con el mismo nombre se muestran una sola vez (la lista predeterminada tenía "Analista de Sistemas" repetida).
+- Verificación: build OK; ESLint 686 problemas (antes 700); los archivos nuevos tienen los mismos 2 avisos `set-state-in-effect` que ya tenía el archivo viejo (no se tocaron para no cambiar el comportamiento). Capturas con datos simulados en claro y oscuro: tarjetas, lista, búsqueda con historial, edición y padrón general, sin errores de página. En claro se ve igual que antes; en oscuro ahora la pantalla es oscura (antes quedaba blanca). Prueba de edición: el `PUT /api/egresados/:id` manda el mismo cuerpo que antes y aparece el aviso de éxito.
+- Pendiente fuera de esta etapa: el "Circuito operativo" de arriba sigue blanco en modo oscuro.
