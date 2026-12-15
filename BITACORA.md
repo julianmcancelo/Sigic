@@ -356,7 +356,7 @@ Build, lint, y capturas antes/después en claro y oscuro de las tres pestañas c
 
 ### Estado
 **Hecha** (15/12/2026).
-- `ControlIngreso.jsx` pasó de 1.558 a 82 líneas. El resto quedó en 9 componentes, 5 ganchos (se sumó `useCopiar`) y 2 archivos de datos: 1.067 líneas en total, contra 1.558 antes, porque se fue el código muerto.
+- `ControlIngreso.jsx` pasó de 1.558 a 70 líneas. El resto quedó en 9 componentes, 5 ganchos (se sumó `useCopiar`) y 2 archivos de datos: 1.067 líneas en total, contra 1.558 antes, porque se fue el código muerto.
 - Se borró la búsqueda, la cámara, las funciones de acreditar, el detector de lector USB y el historial local, como estaba planeado.
 - `EditorUrlServidor` reemplaza los dos editores de URL que había (uno por pestaña, con código distinto). Ahora los dos muestran las IPs detectadas y el botón «localhost»; antes el de la pestaña web sólo las mostraba al editar y usaba la lista `direcciones` en vez de `interfaces` (se usa `interfaces` y, si no viene, `direcciones`).
 - Los avisos (desvincular un celular, sincronizar la cola) ahora se ven, arriba de las pestañas.
