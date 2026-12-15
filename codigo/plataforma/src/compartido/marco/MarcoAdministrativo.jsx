@@ -3,7 +3,7 @@
 import React from 'react'
 import { EncabezadoGlobal } from '@/compartido/componentes/EncabezadoGlobal'
 import { CircuitoOperativoPasosCompacto } from '@/compartido/componentes/CircuitoOperativoPasosCompacto'
-import { useModoOscuro } from '@/compartido/ganchos/useModoOscuro'
+import { COLORES } from '@/compartido/diseno/tokens'
 
 /**
  * Marco visual común a todas las pantallas del área administrativa,
@@ -102,14 +102,13 @@ export function MarcoAdministrativo({
 
 /** Pie institucional con los mismos colores que el encabezado global. */
 function PieInstitucional() {
-  const oscuro = useModoOscuro()
   return (
     <footer
       className="border-t"
       style={{
-        background: oscuro ? '#111A2E' : '#FFFFFF',
-        borderColor: oscuro ? '#1E2C47' : '#E2E8F0',
-        color: oscuro ? '#94A3B8' : '#5A6680',
+        background: COLORES.superficie,
+        borderColor: COLORES.borde,
+        color: COLORES.apagado,
       }}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 text-sm">

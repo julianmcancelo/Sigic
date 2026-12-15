@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../compartido/diseno/tokens.css";
 
 :root {
   --background: #f8fafc;

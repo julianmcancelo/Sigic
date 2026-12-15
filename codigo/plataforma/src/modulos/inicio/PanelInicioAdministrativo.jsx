@@ -8,8 +8,6 @@ import {
   ScanLine,
   BarChart3,
   Shield,
-  Settings,
-  HelpCircle,
   MapPin,
   Award,
   Activity,
@@ -17,18 +15,13 @@ import {
   ArrowRight,
   ChevronRight,
   Check,
-  Search,
-  LogOut,
-  ChevronDown,
-  Sun,
-  Moon,
   Clock,
   BookOpen,
   Sliders,
 } from 'lucide-react'
 import { BASE_API, cabeceras } from '@/cliente/api/base'
 import { puedeAccederVista } from '@/compartido/permisos'
-import { useModoOscuro } from '@/compartido/ganchos/useModoOscuro'
+import { COLORES } from '@/compartido/diseno/tokens'
 
 function obtenerSaludo(hora) {
   if (hora < 12) return 'Buenos días'
@@ -55,7 +48,6 @@ export function PanelInicioAdministrativo({
   const [pasoSeleccionado, setPasoSeleccionado] = useState(0)
   const [mostrarResumen, setMostrarResumen] = useState(false)
   const [modoVista, setModoVista] = useState('tarjetas') // 'tarjetas' | 'lista' | 'compacta'
-  const oscuro = useModoOscuro()
   const [statsLocal, setStatsLocal] = useState(null)
   const [graduadosLocal, setGraduadosLocal] = useState([])
 
@@ -168,7 +160,7 @@ export function PanelInicioAdministrativo({
       titulo: 'Antes del acto',
       subtitulo: 'Lo que se prepara en las semanas previas',
       iconoGrupo: Calendar,
-      colorGrupo: oscuro ? '#E6E8EB' : '#0E1E45',
+      colorGrupo: COLORES.marca,
       items: [
         { id: 'gestion-ceremonias', titulo: 'Ceremonias', desc: 'Fecha, lugar y datos del acto', icono: Calendar, badge: ceremoniaActiva?.id ? 'Listo' : null, badgeTipo: 'ok' },
         { id: 'gestion-graduados', titulo: 'Graduados', desc: 'Lista de egresados de la ceremonia', icono: GraduationCap, badge: totalGraduados > 0 ? 'Listo' : null, badgeTipo: 'ok' },
@@ -194,66 +186,32 @@ export function PanelInicioAdministrativo({
     .map((g) => ({ ...g, items: g.items.filter((i) => puedeAccederVista(usuario, i.id)) }))
     .filter((g) => g.items.length > 0)
 
-  // Paleta fiel al HTML (claro / oscuro)
-  const c = oscuro
-    ? {
-        bg: '#0B111E',
-        surface: '#111A2E',
-        border: '#1E2C47',
-        text: '#F1F5F9',
-        text2: '#CBD5E1',
-        muted: '#94A3B8',
-        faint: '#64748B',
-        soft: 'rgba(22, 98, 214, 0.18)',
-        accent: '#60A5FA',
-        btn: '#1662D6',
-        track: '#1E2C47',
-        input: '#0E1729',
-        ok: '#4ADE80',
-        okBg: 'rgba(22, 163, 74, 0.18)',
-      }
-    : {
-        bg: '#F5F7FA',
-        surface: '#FFFFFF',
-        border: '#E2E8F0',
-        text: '#0E1E45',
-        text2: '#2A3756',
-        muted: '#5A6680',
-        faint: '#8A95A8',
-        soft: '#E6F0FD',
-        accent: '#1662D6',
-        btn: '#1662D6',
-        track: '#E8EDF4',
-        input: '#F8FAFC',
-        ok: '#15803D',
-        okBg: '#DCFCE7',
-      }
 
   const renderBadge = (item) => {
     if (!item.badge) return null
     if (item.badgeTipo === 'ok') {
       return (
-        <span style={{ fontSize: 12, fontWeight: 800, color: c.ok, background: c.okBg, padding: '3px 10px', borderRadius: 999 }}>
+        <span style={{ fontSize: 12, fontWeight: 800, color: COLORES.exito, background: COLORES.exitoSuave, padding: '3px 10px', borderRadius: 999 }}>
           {item.badge}
         </span>
       )
     }
     if (item.badgeTipo === 'now') {
       return (
-        <span style={{ fontSize: 12, fontWeight: 800, color: '#FFFFFF', background: c.btn, padding: '3px 10px', borderRadius: 999 }}>
+        <span style={{ fontSize: 12, fontWeight: 800, color: '#FFFFFF', background: COLORES.primario, padding: '3px 10px', borderRadius: 999 }}>
           {item.badge}
         </span>
       )
     }
     return (
-      <span style={{ fontSize: 12, fontWeight: 800, color: c.faint, border: `1px solid ${c.border}`, padding: '2px 10px', borderRadius: 999 }}>
+      <span style={{ fontSize: 12, fontWeight: 800, color: COLORES.tenue, border: `1px solid ${COLORES.borde}`, padding: '2px 10px', borderRadius: 999 }}>
         {item.badge}
       </span>
     )
   }
 
   return (
-    <div style={{ color: c.text, display: 'flex', flexDirection: 'column', transition: 'color .25s ease' }}>
+    <div style={{ color: COLORES.texto, display: 'flex', flexDirection: 'column', transition: 'color .25s ease' }}>
       {/* Contenido Principal */}
       <div className="flex-1 w-full space-y-7">
         {/* Saludo */}
@@ -262,10 +220,10 @@ export function PanelInicioAdministrativo({
             <h1 className="text-3xl sm:text-[38px] font-black leading-tight tracking-tight">
               {obtenerSaludo(ahora.getHours())}, {primerNombre}
             </h1>
-            <p style={{ color: c.muted }} className="mt-1.5 text-base sm:text-[17px]">
+            <p style={{ color: COLORES.apagado }} className="mt-1.5 text-base sm:text-[17px]">
               {ceremoniaActiva?.nombre ? (
                 <>
-                  Estás organizando la <strong style={{ color: c.text }}>{ceremoniaActiva.nombre}</strong>
+                  Estás organizando la <strong style={{ color: COLORES.texto }}>{ceremoniaActiva.nombre}</strong>
                   {ceremoniaActiva.fecha ? ` · ${ceremoniaActiva.fecha}` : ''}
                   {ceremoniaActiva.lugar ? ` · ${ceremoniaActiva.lugar}` : ''}
                 </>
@@ -274,24 +232,24 @@ export function PanelInicioAdministrativo({
               )}
             </p>
           </div>
-          <span style={{ color: c.muted }} className="text-sm sm:text-[15px] font-bold tabular-nums capitalize">
+          <span style={{ color: COLORES.apagado }} className="text-sm sm:text-[15px] font-bold tabular-nums capitalize">
             {fechaTexto} · {horaTexto} h
           </span>
         </div>
 
         {/* Preparación de la colación */}
         {pasos.length > 0 && pasoActual && (
-          <section style={{ background: c.surface, borderColor: c.border }} className="rounded-[22px] border p-5 sm:p-6 space-y-5">
+          <section style={{ background: COLORES.superficie, borderColor: COLORES.borde }} className="rounded-[22px] border p-5 sm:p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-black">Preparación de la colación</h2>
-                <p style={{ color: c.muted }} className="text-sm">Tocá un paso para ver qué falta y entrar a esa sección</p>
+                <p style={{ color: COLORES.apagado }} className="text-sm">Tocá un paso para ver qué falta y entrar a esa sección</p>
               </div>
               <div className="flex items-center gap-3 min-w-[220px]">
-                <div style={{ background: c.track }} className="flex-1 h-2 rounded-full overflow-hidden">
-                  <div style={{ width: `${progresoPct}%`, background: c.btn }} className="h-full rounded-full transition-all duration-500" />
+                <div style={{ background: COLORES.pista }} className="flex-1 h-2 rounded-full overflow-hidden">
+                  <div style={{ width: `${progresoPct}%`, background: COLORES.primario }} className="h-full rounded-full transition-all duration-500" />
                 </div>
-                <span style={{ color: c.text2 }} className="text-sm font-extrabold whitespace-nowrap">
+                <span style={{ color: COLORES.textoSecundario }} className="text-sm font-extrabold whitespace-nowrap">
                   {listosCount} de {pasos.length} listos
                 </span>
               </div>
@@ -308,31 +266,31 @@ export function PanelInicioAdministrativo({
                     aria-selected={sel}
                     onClick={() => setPasoSeleccionado(idx)}
                     style={{
-                      background: sel ? c.soft : c.input,
-                      borderColor: sel ? c.btn : c.border,
+                      background: sel ? COLORES.suave : COLORES.entrada,
+                      borderColor: sel ? COLORES.primario : COLORES.borde,
                       borderWidth: sel ? 2 : 1,
-                      color: c.text,
+                      color: COLORES.texto,
                     }}
                     className="flex flex-col gap-2.5 p-3.5 text-left rounded-[14px] cursor-pointer transition-all"
                   >
                     <span
                       className="h-1 rounded-full w-full"
-                      style={{ background: p.listo ? '#16A34A' : sel ? c.btn : c.track }}
+                      style={{ background: p.listo ? '#16A34A' : sel ? COLORES.primario : COLORES.pista }}
                     />
                     <span className="flex items-center gap-2.5">
                       <span
                         className="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs font-black"
                         style={{
-                          background: p.listo ? '#16A34A' : sel ? c.btn : 'transparent',
-                          color: p.listo || sel ? '#FFFFFF' : c.muted,
-                          border: p.listo || sel ? 'none' : `2px solid ${c.border}`,
+                          background: p.listo ? '#16A34A' : sel ? COLORES.primario : 'transparent',
+                          color: p.listo || sel ? '#FFFFFF' : COLORES.apagado,
+                          border: p.listo || sel ? 'none' : `2px solid ${COLORES.borde}`,
                         }}
                       >
                         {p.listo ? <Check size={14} strokeWidth={3} /> : idx + 1}
                       </span>
                       <span className="flex flex-col leading-tight min-w-0">
                         <span className="text-[15px] font-extrabold truncate">{p.name}</span>
-                        <span className="text-xs font-bold truncate" style={{ color: p.listo ? c.ok : sel ? c.accent : c.muted }}>
+                        <span className="text-xs font-bold truncate" style={{ color: p.listo ? COLORES.exito : sel ? COLORES.acento : COLORES.apagado }}>
                           {p.st}
                         </span>
                       </span>
@@ -372,7 +330,7 @@ export function PanelInicioAdministrativo({
             <button
               type="button"
               onClick={() => setMostrarResumen((v) => !v)}
-              style={{ background: c.surface, borderColor: c.border, color: c.text2 }}
+              style={{ background: COLORES.superficie, borderColor: COLORES.borde, color: COLORES.textoSecundario }}
               className="inline-flex items-center gap-2 h-10 px-3.5 rounded-[10px] border text-sm font-bold cursor-pointer"
             >
               <BarChart3 size={17} />
@@ -392,16 +350,16 @@ export function PanelInicioAdministrativo({
                 return (
                   <div
                     key={m.label}
-                    style={{ background: c.surface, borderColor: c.border }}
+                    style={{ background: COLORES.superficie, borderColor: COLORES.borde }}
                     className="rounded-[18px] border p-5 flex items-center gap-4"
                   >
-                    <span style={{ background: c.soft, color: c.accent }} className="w-12 h-12 shrink-0 rounded-[14px] flex items-center justify-center">
+                    <span style={{ background: COLORES.suave, color: COLORES.acento }} className="w-12 h-12 shrink-0 rounded-[14px] flex items-center justify-center">
                       <Icono size={22} />
                     </span>
                     <div className="min-w-0">
-                      <p style={{ color: c.text2 }} className="text-sm font-extrabold">{m.label}</p>
+                      <p style={{ color: COLORES.textoSecundario }} className="text-sm font-extrabold">{m.label}</p>
                       <p className="text-3xl font-black leading-tight tabular-nums">{m.valor}</p>
-                      <p style={{ color: c.muted }} className="text-xs truncate">{m.sub}</p>
+                      <p style={{ color: COLORES.apagado }} className="text-xs truncate">{m.sub}</p>
                     </div>
                   </div>
                 )
@@ -415,7 +373,7 @@ export function PanelInicioAdministrativo({
           <section className="flex-1 min-w-0 w-full space-y-6">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <h2 className="text-xl font-black">Secciones</h2>
-              <div style={{ background: c.track }} className="inline-flex p-1 rounded-xl gap-0.5">
+              <div style={{ background: COLORES.pista }} className="inline-flex p-1 rounded-xl gap-0.5">
                 {[
                   { id: 'tarjetas', label: 'Tarjetas' },
                   { id: 'lista', label: 'Lista' },
@@ -426,8 +384,8 @@ export function PanelInicioAdministrativo({
                     type="button"
                     onClick={() => setModoVista(v.id)}
                     style={{
-                      background: modoVista === v.id ? c.surface : 'transparent',
-                      color: modoVista === v.id ? c.text : c.muted,
+                      background: modoVista === v.id ? COLORES.superficie : 'transparent',
+                      color: modoVista === v.id ? COLORES.texto : COLORES.apagado,
                     }}
                     className="h-9 px-3.5 rounded-[9px] text-sm font-extrabold transition-all cursor-pointer"
                   >
@@ -443,17 +401,17 @@ export function PanelInicioAdministrativo({
                 <div key={grupo.titulo} className="space-y-3.5">
                   <div className="flex items-center gap-3">
                     <span
-                      style={{ background: grupo.colorGrupo, color: oscuro && grupo.colorGrupo === '#E6E8EB' ? '#0B111E' : '#FFFFFF' }}
+                      style={{ background: grupo.colorGrupo, color: COLORES.sobreMarca }}
                       className="w-9 h-9 shrink-0 rounded-[10px] flex items-center justify-center"
                     >
                       <IconoGrupo size={18} />
                     </span>
                     <div>
                       <h3 className="text-[17px] font-black leading-tight">{grupo.titulo}</h3>
-                      <p style={{ color: c.muted }} className="text-sm">{grupo.subtitulo}</p>
+                      <p style={{ color: COLORES.apagado }} className="text-sm">{grupo.subtitulo}</p>
                     </div>
-                    <span style={{ background: c.border }} className="hidden sm:block flex-1 h-px ml-2" />
-                    <span style={{ color: c.faint }} className="hidden sm:inline text-xs font-bold">{grupo.items.length} secciones</span>
+                    <span style={{ background: COLORES.borde }} className="hidden sm:block flex-1 h-px ml-2" />
+                    <span style={{ color: COLORES.tenue }} className="hidden sm:inline text-xs font-bold">{grupo.items.length} secciones</span>
                   </div>
 
                   {modoVista === 'tarjetas' && (
@@ -465,20 +423,20 @@ export function PanelInicioAdministrativo({
                             key={item.id}
                             type="button"
                             onClick={() => onNavegar(item.id)}
-                            style={{ background: c.surface, borderColor: c.border, color: c.text }}
+                            style={{ background: COLORES.superficie, borderColor: COLORES.borde, color: COLORES.texto }}
                             className="group text-left rounded-[18px] border p-5 min-h-[178px] flex flex-col justify-between gap-4 hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer"
                           >
                             <div className="flex items-start justify-between gap-2">
-                              <span style={{ background: c.soft, color: c.accent }} className="w-12 h-12 rounded-[14px] flex items-center justify-center">
+                              <span style={{ background: COLORES.suave, color: COLORES.acento }} className="w-12 h-12 rounded-[14px] flex items-center justify-center">
                                 <Icono size={22} />
                               </span>
                               {renderBadge(item)}
                             </div>
                             <div>
                               <p className="text-[17px] font-extrabold">{item.titulo}</p>
-                              <p style={{ color: c.muted }} className="mt-1 text-sm leading-snug">{item.desc}</p>
+                              <p style={{ color: COLORES.apagado }} className="mt-1 text-sm leading-snug">{item.desc}</p>
                             </div>
-                            <span style={{ color: c.accent }} className="inline-flex items-center gap-1.5 text-sm font-extrabold group-hover:gap-2.5 transition-all">
+                            <span style={{ color: COLORES.acento }} className="inline-flex items-center gap-1.5 text-sm font-extrabold group-hover:gap-2.5 transition-all">
                               <span>Entrar</span>
                               <ArrowRight size={15} />
                             </span>
@@ -489,7 +447,7 @@ export function PanelInicioAdministrativo({
                   )}
 
                   {modoVista === 'lista' && (
-                    <div style={{ background: c.surface, borderColor: c.border }} className="rounded-[18px] border overflow-hidden divide-y" >
+                    <div style={{ background: COLORES.superficie, borderColor: COLORES.borde }} className="rounded-[18px] border overflow-hidden divide-y" >
                       {grupo.items.map((item) => {
                         const Icono = item.icono
                         return (
@@ -497,18 +455,18 @@ export function PanelInicioAdministrativo({
                             key={item.id}
                             type="button"
                             onClick={() => onNavegar(item.id)}
-                            style={{ borderColor: c.border, color: c.text }}
+                            style={{ borderColor: COLORES.borde, color: COLORES.texto }}
                             className="w-full text-left px-4 py-3.5 min-h-[68px] flex items-center gap-4 hover:bg-blue-500/5 transition-colors cursor-pointer"
                           >
-                            <span style={{ background: c.soft, color: c.accent }} className="w-10 h-10 shrink-0 rounded-[11px] flex items-center justify-center">
+                            <span style={{ background: COLORES.suave, color: COLORES.acento }} className="w-10 h-10 shrink-0 rounded-[11px] flex items-center justify-center">
                               <Icono size={20} />
                             </span>
                             <div className="flex-1 min-w-0">
                               <p className="text-base font-extrabold truncate">{item.titulo}</p>
-                              <p style={{ color: c.muted }} className="text-sm truncate">{item.desc}</p>
+                              <p style={{ color: COLORES.apagado }} className="text-sm truncate">{item.desc}</p>
                             </div>
                             <div className="hidden sm:block">{renderBadge(item)}</div>
-                            <span style={{ borderColor: c.border, color: c.accent }} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] border text-sm font-extrabold shrink-0">
+                            <span style={{ borderColor: COLORES.borde, color: COLORES.acento }} className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[10px] border text-sm font-extrabold shrink-0">
                               <span>Abrir</span>
                               <ChevronRight size={15} />
                             </span>
@@ -527,10 +485,10 @@ export function PanelInicioAdministrativo({
                             key={item.id}
                             type="button"
                             onClick={() => onNavegar(item.id)}
-                            style={{ background: c.surface, borderColor: c.border, color: c.text }}
+                            style={{ background: COLORES.superficie, borderColor: COLORES.borde, color: COLORES.texto }}
                             className="rounded-2xl border p-4 min-h-[120px] flex flex-col items-center justify-center text-center gap-2.5 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer"
                           >
-                            <span style={{ background: c.soft, color: c.accent }} className="w-11 h-11 rounded-full flex items-center justify-center">
+                            <span style={{ background: COLORES.suave, color: COLORES.acento }} className="w-11 h-11 rounded-full flex items-center justify-center">
                               <Icono size={21} />
                             </span>
                             <span className="text-sm font-extrabold leading-snug">{item.titulo}</span>
@@ -546,34 +504,34 @@ export function PanelInicioAdministrativo({
 
           {/* Aside Derecho */}
           <aside className="w-full lg:w-[310px] shrink-0 space-y-5 lg:pt-14">
-            <section style={{ background: c.surface, borderColor: c.border }} className="rounded-[20px] border p-5 space-y-3.5">
+            <section style={{ background: COLORES.superficie, borderColor: COLORES.borde }} className="rounded-[20px] border p-5 space-y-3.5">
               <h2 className="text-base font-black">Próxima ceremonia</h2>
               <button
                 type="button"
                 onClick={() => puedeAccederVista(usuario, 'gestion-ceremonias') && onNavegar('gestion-ceremonias')}
                 className="w-full text-left flex items-center gap-3.5 cursor-pointer"
               >
-                <span style={{ background: c.soft }} className="w-[52px] h-[56px] shrink-0 rounded-xl flex flex-col items-center justify-center leading-none">
+                <span style={{ background: COLORES.suave }} className="w-[52px] h-[56px] shrink-0 rounded-xl flex flex-col items-center justify-center leading-none">
                   <span className="text-xl font-black">{diaCer}</span>
-                  <span style={{ color: c.accent }} className="text-[11px] font-extrabold mt-1">{mesCer}</span>
+                  <span style={{ color: COLORES.acento }} className="text-[11px] font-extrabold mt-1">{mesCer}</span>
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[15px] font-extrabold truncate">
                     {ceremoniaActiva?.nombre || 'Sin ceremonia activa'}
                   </span>
-                  <span style={{ color: c.muted }} className="block text-sm truncate">
+                  <span style={{ color: COLORES.apagado }} className="block text-sm truncate">
                     {ceremoniaActiva?.lugar || 'Auditorio Beltrán'}
                   </span>
                 </span>
               </button>
             </section>
 
-            <section style={{ background: c.surface, borderColor: c.border }} className="rounded-[20px] border p-5 space-y-2.5">
+            <section style={{ background: COLORES.superficie, borderColor: COLORES.borde }} className="rounded-[20px] border p-5 space-y-2.5">
               <h2 className="text-base font-black">¿Necesitás ayuda?</h2>
               <button
                 type="button"
                 onClick={() => onNavegar('manual-usuario')}
-                style={{ color: c.accent }}
+                style={{ color: COLORES.acento }}
                 className="w-full text-left flex items-center gap-2.5 text-[15px] font-bold py-1.5 hover:underline cursor-pointer"
               >
                 <BookOpen size={18} />
@@ -583,7 +541,7 @@ export function PanelInicioAdministrativo({
                 <button
                   type="button"
                   onClick={() => onNavegar('panel-reportes')}
-                  style={{ color: c.accent }}
+                  style={{ color: COLORES.acento }}
                   className="w-full text-left flex items-center gap-2.5 text-[15px] font-bold py-1.5 hover:underline cursor-pointer"
                 >
                   <BarChart3 size={18} />
@@ -596,12 +554,12 @@ export function PanelInicioAdministrativo({
               <button
                 type="button"
                 onClick={() => onNavegar('ajustes')}
-                style={{ background: c.surface, borderColor: c.border, color: c.text2 }}
+                style={{ background: COLORES.superficie, borderColor: COLORES.borde, color: COLORES.textoSecundario }}
                 className="w-full rounded-2xl border px-5 py-4 flex items-center gap-3 hover:-translate-y-0.5 hover:shadow-md transition-all cursor-pointer"
               >
                 <Sliders size={19} />
                 <span className="flex-1 text-left text-[15px] font-bold">Configuración</span>
-                <ChevronRight size={18} style={{ color: c.faint }} />
+                <ChevronRight size={18} style={{ color: COLORES.tenue }} />
               </button>
             )}
           </aside>
