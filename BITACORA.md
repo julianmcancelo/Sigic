@@ -366,3 +366,41 @@ Build, lint, y capturas antes/después en claro y oscuro de las tres pestañas c
 Hallazgos anotados, no tocados:
 - El QR del puesto móvil abre `/acreditacion?token=porteria-movil-sesion-directa`. Ese token es un texto fijo, no una sesión: desde que se quitó el modo demo (entrada 2a) el servidor no lo acepta, así que el celular va a necesitar iniciar sesión. Hay que generar un token real de corta duración para ese QR.
 - El «Registro de actividad en puerta» del monitor no tiene fuente de datos; se puede alimentar con la auditoría de acreditaciones.
+
+---
+
+## Entrada 7 — Dividir pantallas grandes: Portería (Seguridad y accesos)
+
+**Pedido:** "continuá con todo" (seguir con todas las pantallas sin pedir permiso por cada una).
+
+### Problema
+`modulos/porteria/GestionPorteria.jsx` tiene 1.630 líneas: personal, permisos por ceremonia, dispositivos y tres modales en un archivo, con colores fijos.
+
+### Plan
+```text
+modulos/porteria/
+├── GestionPorteria.jsx              sólo composición
+├── componentes/
+│   ├── EncabezadoPorteria.jsx         título y acciones (métricas, actualizar, APK, nuevo)
+│   ├── MetricasPorteria.jsx           4 tarjetas que también filtran
+│   ├── Avisos.jsx                     error y éxito
+│   ├── PestanaPersonal.jsx            ceremonia en foco, acciones en lote, filtros y lista
+│   ├── FilaPersonal.jsx               una persona con su detalle desplegable
+│   ├── PestanaDispositivos.jsx        flota de celulares
+│   ├── ModalDiagnosticoDispositivo.jsx
+│   ├── ModalNuevoPersonal.jsx
+│   └── ModalPaseQr.jsx                pase de inicio de sesión y QR del servidor
+├── ganchos/
+│   ├── usePersonalPorteria.js         usuarios, ceremonias, permisos y sus acciones
+│   ├── useDispositivosPorteria.js     celulares y cierre de sesión remoto
+│   ├── useAvisos.js                   error / éxito con tiempo de cierre
+│   └── usePreferencia.js              booleano guardado en localStorage
+└── datos/
+    └── personal.js                    roles, filtros y búsqueda sin tildes
+```
+- Los datos del APK (versión y enlaces) que repetían Ingreso y Portería pasan a `compartido/datos/app-porteria.js`; Ingreso se actualiza para usarlo.
+- Los tres modales usan `Modal` del sistema de diseño; tokens en vez de colores fijos; `sinTarjeta: true`.
+- No cambian: llamadas a la API, eventos de sincronización, claves `sigic_porteria_comprimido` y `sigic_porteria_stats`, contenido de los QR (`sigic-login:` y `sigic-config:`).
+
+### Estado
+En curso.
