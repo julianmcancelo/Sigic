@@ -754,4 +754,4 @@ modulos/manual/
 - No cambian: la ruta `/manual`, las imágenes de `public/manual/`, el `id` del módulo (`manual-usuario`) ni la credencial con QR.
 
 ### Estado
-En curso.
+Hecha. `ManualUsuarioWeb.jsx` quedó en 76 líneas; el texto vive en `datos/secciones.js` (13 temas). Se ajustaron los nombres a los que usa hoy el sistema (Editor de Anfiteatro › «Pasillo / Bloq.», Invitaciones › «Más › Copiar su enlace», Ingreso › «Vincular celular a la ceremonia»). Probado en el panel y en `/manual` sin sesión (computadora y celular): índice, buscador, Anterior/Siguiente, imagen ampliada y tarjeta con QR; sin errores y sin ningún pedido de escritura al servidor (antes el manual podía cambiar el modo mantenimiento).

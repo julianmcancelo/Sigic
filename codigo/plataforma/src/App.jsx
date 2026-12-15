@@ -1299,7 +1299,7 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
     { id: 'gestion-porteria', titulo: 'Portería', icono: Shield, color: 'bg-violet-500', escritorio: false },
     { id: 'ajustes', titulo: 'Ajustes', icono: Settings, color: 'bg-slate-500', escritorio: esAdministrativo },
     { id: 'seleccion-asientos', titulo: 'Anfiteatro', icono: MapPin, color: 'bg-orange-500', escritorio: false },
-    { id: 'manual-usuario', titulo: 'Manual Oficial', icono: BookOpen, color: 'bg-sky-600', escritorio: true },
+    { id: 'manual-usuario', titulo: 'Manual de uso', icono: BookOpen, color: 'bg-sky-600', escritorio: true },
     { id: 'actualizar-sigic', titulo: 'Actualizar SiGIC', icono: ArrowUpCircle, color: 'bg-emerald-600', escritorio: true },
     
     { id: 'acerca-de', titulo: 'Acerca de SiGIC', icono: Info, color: 'bg-indigo-600', escritorio: true },
@@ -1894,7 +1894,7 @@ function EscritorioSIGIC({ children, pantallaActual, onNavegar, usuario, onCerra
           <button onClick={() => setInicioAbierto(true)}><Search size={14} /> Buscar una aplicación</button>
           <button onClick={() => setMostrarEquipo(true)}><Users size={14} /> Conocer al equipo</button>
           <button onClick={() => { setMenuContextual(null); setMostrarModalAcercaDe(true) }}><Info size={14} /> Acerca de SiGIC...</button>
-          <button onClick={() => { setMenuContextual(null); abrirVentana('manual-usuario') }}><BookOpen size={14} /> Manual de Usuario</button>
+          <button onClick={() => { setMenuContextual(null); abrirVentana('manual-usuario') }}><BookOpen size={14} /> Manual de uso</button>
           <div className="sigic-context-separator" />
           <button onClick={() => window.location.reload()}><RefreshCw size={14} /> Actualizar escritorio</button>
         </div>
