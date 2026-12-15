@@ -992,3 +992,11 @@ Paso chico y sin cambiar comportamiento: esas lecturas iniciales pasan a funcion
 
 ### Estado
 Hecha. `App.jsx` pasa de 1.168 a 1.123 líneas. Mismo comportamiento: eslint con los mismos 2 errores de antes en `App.jsx`, `tsc` sin errores nuevos, y las pruebas de Playwright del panel y del login dan lo mismo.
+
+## Entrada 29 — Etapa 6c: el actualizador de la app instalada sale de `App.jsx`
+
+### Plan
+El efecto que busca actualizaciones en la versión instalada (Tauri) pasa a `aplicacion/ganchos/useActualizadorTauri.js`. Mismo comportamiento: sólo corre dentro de la app instalada, pregunta con un cuadro y descarga si se acepta.
+
+### Estado
+Hecha. Probado con build, tsc, eslint y las pruebas de Playwright del panel.
