@@ -1,7 +1,7 @@
 /** Roles que se pueden asignar desde Portería. */
 export const ROLES = [
-  { id: 'ADMINISTRATIVO', nombre: 'Administrativo', descripcion: 'Gestión y edición general' },
-  { id: 'PORTERIA', nombre: 'Portería', descripcion: 'Escaneo y control de accesos' },
+  { id: 'PORTERIA', nombre: 'Portería', descripcion: 'Controla el ingreso con el celular' },
+  { id: 'ADMINISTRATIVO', nombre: 'Administración', descripcion: 'Maneja todo el sistema' },
 ]
 
 export const estaActivo = (persona) => Number(persona.activo) === 1
@@ -31,19 +31,25 @@ export function filtrarPersonal(usuarios, busqueda, filtro, autorizados) {
   })
 }
 
-/** Opciones del filtro con su cantidad. */
-export function opcionesFiltro(usuarios, sinPermiso) {
-  const activos = usuarios.filter(estaActivo).length
+/** Opciones del filtro con su cantidad. sinPermiso: personal de portería sin permiso en la ceremonia. */
+export function opcionesFiltro(usuarios, autorizados, sinPermiso) {
+  const habilitados = usuarios.filter((u) => estaActivo(u) && (esAdministrativo(u) || autorizados[String(u.id)])).length
   return [
-    { valor: 'todos', texto: `Todos (${usuarios.length})` },
-    { valor: 'porteria', texto: `Solo Portería (${usuarios.filter((u) => u.rol === 'PORTERIA').length})` },
-    { valor: 'administrativos', texto: `Administrativos (${usuarios.filter(esAdministrativo).length})` },
-    { valor: 'activos', texto: `Cuentas Activas (${activos})` },
-    { valor: 'autorizados', texto: 'Autorizados en Ceremonia' },
-    { valor: 'sin-acceso', texto: `Portería Sin Permiso (${sinPermiso})` },
-    { valor: 'inactivos', texto: `Bloqueados (${usuarios.length - activos})` },
+    { valor: 'todos', texto: 'Todos', cantidad: usuarios.length },
+    { valor: 'autorizados', texto: 'Pueden trabajar', cantidad: habilitados },
+    { valor: 'sin-acceso', texto: 'Sin permiso', cantidad: sinPermiso },
+    { valor: 'inactivos', texto: 'Suspendidos', cantidad: usuarios.filter((u) => !estaActivo(u)).length },
   ]
 }
+
+/** Cómo está un celular, en palabras simples. */
+export function estadoDispositivo(d) {
+  if (d.enLinea) return { texto: 'Conectado ahora', tono: 'exito' }
+  if (Number(d.sesionActiva) === 1) return { texto: 'Sesión abierta', tono: 'alerta' }
+  return { texto: 'Desconectado', tono: 'neutro' }
+}
+
+export const nombreDispositivo = (d) => d.nombreDispositivo || [d.marca, d.modelo].filter(Boolean).join(' ') || 'Celular sin nombre'
 
 export function filtrarDispositivos(dispositivos, busqueda) {
   const termino = normalizarBusqueda(busqueda.trim())

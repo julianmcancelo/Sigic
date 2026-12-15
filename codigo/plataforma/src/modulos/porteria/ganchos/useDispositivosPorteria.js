@@ -26,15 +26,15 @@ export function useDispositivosPorteria(avisos) {
   useSincronizacion(['DISPOSITIVOS', 'USUARIOS', 'CEREMONIAS'], () => cargar(false))
 
   async function cerrarSesionRemota(dispositivoId) {
-    if (!confirm('¿Deseas cerrar la sesión remota de este dispositivo móvil?')) return
+    if (!confirm('¿Cerrar la sesión en este celular? Quien lo tenga va a tener que volver a conectarse.')) return
     setDesvinculandoId(dispositivoId)
     try {
       await desvincularDispositivoAdmin(dispositivoId)
       setDispositivos((prev) => prev.map((d) => (d.dispositivoId === dispositivoId ? { ...d, sesionActiva: 0, enLinea: false } : d)))
-      avisos.mostrarExito('Sesión del dispositivo cerrada correctamente.', 3000)
+      avisos.mostrarExito('Listo, el celular quedó desconectado.', 3000)
       emitirCambioSincronizacion('DISPOSITIVOS')
     } catch (err) {
-      avisos.mostrarError(err.message || 'No se pudo desvincular el dispositivo.')
+      avisos.mostrarError(err.message || 'No se pudo desconectar el celular.')
     } finally {
       setDesvinculandoId(null)
       if (seleccionado?.dispositivoId === dispositivoId) setSeleccionado(null)

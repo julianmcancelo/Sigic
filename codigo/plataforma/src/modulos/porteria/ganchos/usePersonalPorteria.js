@@ -73,7 +73,7 @@ export function usePersonalPorteria(avisos) {
       setUsuarios(Array.isArray(datos) ? datos : [])
     } catch (err) {
       console.error(err)
-      avisos.mostrarError('Error al obtener la lista de usuarios del equipo.')
+      avisos.mostrarError('No se pudo cargar el equipo. Probá de nuevo en un momento.')
     } finally {
       if (mostrarCargando) setCargando(false)
     }
@@ -106,7 +106,7 @@ export function usePersonalPorteria(avisos) {
       }))
       emitirCambioSincronizacion('USUARIOS', { id: idUsuario })
     } catch (err) {
-      avisos.mostrarError(err.message || 'No se pudo actualizar la autorización.')
+      avisos.mostrarError(err.message || 'No se pudo cambiar el permiso.')
     } finally {
       setGuardandoAutorizacion(null)
     }
@@ -130,12 +130,12 @@ export function usePersonalPorteria(avisos) {
   }
 
   const autorizarTodos = () => enLote(autorizarTodosEnCeremonia, () => cargarAutorizaciones(ceremoniaId),
-    'Todo el personal activo ha sido autorizado en esta ceremonia.', 'No se pudieron autorizar a todos los usuarios.')
+    'Todo el equipo quedó habilitado para esta ceremonia.', 'No se pudo habilitar a todo el equipo.')
 
   function revocarTodos() {
-    if (!ceremoniaId || !confirm('¿Deseas quitar la autorización de todo el personal en esta ceremonia?')) return
+    if (!ceremoniaId || !confirm('¿Quitarle el permiso a todo el equipo para esta ceremonia? Nadie va a poder controlar el ingreso hasta que lo habilites de nuevo.')) return
     return enLote(desautorizarTodosEnCeremonia, () => setAutorizados({}),
-      'Se han revocado las autorizaciones de esta ceremonia.', 'No se pudieron revocar los accesos.')
+      'Se quitó el permiso a todo el equipo para esta ceremonia.', 'No se pudo quitar el permiso.')
   }
 
   async function enviarInvitacion(persona) {
@@ -143,9 +143,9 @@ export function usePersonalPorteria(avisos) {
     avisos.limpiar()
     try {
       await enviarInvitacionUsuario(persona.id)
-      avisos.mostrarExito(`Enlace de activación enviado por correo a ${persona.email}`, 4500)
+      avisos.mostrarExito(`Le mandamos un correo a ${persona.email} para que entre al sistema.`, 4500)
     } catch (err) {
-      avisos.mostrarError(err.message || 'No se pudo enviar la invitación por correo.')
+      avisos.mostrarError(err.message || 'No se pudo mandar el correo.')
     } finally {
       setEnviandoInvitacionId(null)
     }
@@ -156,24 +156,24 @@ export function usePersonalPorteria(avisos) {
     try {
       await actualizarUsuarioRol(idUsuario, rol)
       setUsuarios((prev) => prev.map((u) => (u.id === idUsuario ? { ...u, rol } : u)))
-      avisos.mostrarExito('Rol del usuario actualizado correctamente.', 3000)
+      avisos.mostrarExito('Tarea actualizada.', 3000)
       emitirCambioSincronizacion('USUARIOS', { id: idUsuario })
     } catch (err) {
-      avisos.mostrarError(err.message || 'No se pudo actualizar el rol.')
+      avisos.mostrarError(err.message || 'No se pudo cambiar la tarea.')
     }
   }
 
   async function eliminar(persona) {
-    if (!confirm(`¿Estás seguro de que deseas eliminar a "${persona.nombre || 'este usuario'}"? Esta acción borrará permanentemente sus accesos.`)) return
+    if (!confirm(`¿Eliminar a ${persona.nombre || 'esta persona'} del equipo? No se puede deshacer. Si sólo querés que deje de entrar por un tiempo, usá «Suspender».`)) return
     setEliminandoId(persona.id)
     avisos.limpiar()
     try {
       await eliminarUsuario(persona.id)
       setUsuarios((prev) => prev.filter((u) => u.id !== persona.id))
-      avisos.mostrarExito(`Usuario "${persona.nombre}" eliminado correctamente.`)
+      avisos.mostrarExito(`${persona.nombre} ya no forma parte del equipo.`)
       emitirCambioSincronizacion('USUARIOS', { id: persona.id })
     } catch (err) {
-      avisos.mostrarError(err.message || 'No se pudo eliminar el usuario.')
+      avisos.mostrarError(err.message || 'No se pudo eliminar a la persona.')
     } finally {
       setEliminandoId(null)
     }
@@ -185,10 +185,10 @@ export function usePersonalPorteria(avisos) {
     try {
       await actualizarUsuarioEstado(persona.id, nuevo)
       setUsuarios((prev) => prev.map((u) => (u.id === persona.id ? { ...u, activo: nuevo } : u)))
-      avisos.mostrarExito(nuevo === 1 ? 'Cuenta reactivada correctamente.' : 'Cuenta bloqueada correctamente.', 3000)
+      avisos.mostrarExito(nuevo === 1 ? `${persona.nombre} puede volver a entrar.` : `${persona.nombre} quedó suspendido y no puede entrar.`, 3000)
       emitirCambioSincronizacion('USUARIOS', { id: persona.id })
     } catch (err) {
-      avisos.mostrarError(err.message || 'No se pudo actualizar el estado del usuario.')
+      avisos.mostrarError(err.message || 'No se pudo cambiar el estado de la cuenta.')
     }
   }
 
@@ -199,8 +199,8 @@ export function usePersonalPorteria(avisos) {
       await actualizarAutorizacionCeremonia(ceremoniaId, res.usuario.id, true)
     }
     avisos.mostrarExito(invitar
-      ? `Usuario registrado como ${rol}. Se envió la invitación de activación a ${email}.`
-      : `Usuario registrado como ${rol} correctamente.`, 4500)
+      ? `${nombre} se sumó al equipo. Le mandamos un correo a ${email} para que cree su contraseña.`
+      : `${nombre} se sumó al equipo.`, 4500)
     refrescar()
   }
 

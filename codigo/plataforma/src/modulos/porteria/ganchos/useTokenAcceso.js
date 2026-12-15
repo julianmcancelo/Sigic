@@ -16,7 +16,7 @@ export function useTokenAcceso(idPersona, alFallar) {
       .then((res) => { if (vigente) setToken(res.token) })
       .catch((err) => {
         console.error(err)
-        if (vigente) alFallar('Error al generar el token de acceso.')
+        if (vigente) alFallar('No se pudo preparar el código para conectar el celular.')
       })
       .finally(() => { if (vigente) setCargando(false) })
     return () => { vigente = false }

@@ -1,78 +1,58 @@
-import { ChevronRight, RefreshCw, Smartphone } from 'lucide-react'
-import { URL_APK_OFICIAL, VERSION_APK } from '@/compartido/datos/app-porteria'
-import { filtrarDispositivos } from '../datos/personal'
+import { LogOut, Smartphone } from 'lucide-react'
+import { Boton } from '@/compartido/diseno/componentes/Boton'
 import { Buscador } from '@/compartido/diseno/componentes/Buscador'
+import { Cargando } from '@/compartido/diseno/componentes/Cargando'
+import { EstadoVacio } from '@/compartido/diseno/componentes/EstadoVacio'
+import { Insignia } from '@/compartido/diseno/componentes/Insignia'
+import { estadoDispositivo, filtrarDispositivos, nombreDispositivo } from '../datos/personal'
 
-/** Estado visible de un celular según si está en línea y si tiene sesión abierta. */
-export function estadoDispositivo(d) {
-  if (d.enLinea) return { texto: 'En Línea', clases: 'bg-exito-suave text-exito' }
-  if (Number(d.sesionActiva) === 1) return { texto: 'Standby', clases: 'bg-alerta-suave text-alerta' }
-  return { texto: 'Sesión Cerrada', clases: 'bg-pista text-apagado' }
-}
+const haceCuanto = (valor) => (valor ? new Date(valor).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }) : null)
 
-/** Pestaña «Dispositivos Móviles»: celulares con la app de portería y su estado. */
+/** Pestaña «Celulares»: los teléfonos con la app de portería, quién los usa y cómo están. */
 export function PestanaDispositivos({ dispositivos, busqueda, alBuscar }) {
   const visibles = filtrarDispositivos(dispositivos.dispositivos, busqueda)
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-borde bg-superficie">
-      <div className="flex flex-col justify-between gap-3 border-b border-borde bg-fondo p-4 sm:flex-row sm:items-center sm:p-5">
-        <div>
-          <h2 className="text-base font-black text-texto">Flota de Escáneres Móviles</h2>
-          <p className="mt-0.5 text-xs font-semibold text-apagado">Dispositivos Android / iOS que ejecutan la app SiGIC Accesos.</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <a href={URL_APK_OFICIAL} target="_blank" rel="noopener noreferrer" download title="Descargar APK oficial desde GitHub Releases para nuevos dispositivos"
-            className="inline-flex items-center gap-1.5 rounded-full bg-suave px-3 py-1 text-xs font-bold text-acento transition hover:brightness-95">
-            <Smartphone size={13} /> <span>Descargar APK v{VERSION_APK}</span>
-          </a>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-exito-suave px-3 py-1 text-xs font-black text-exito">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-current" /> {dispositivos.enLinea} en línea ahora
-          </span>
-        </div>
-      </div>
-
-      <div className="border-b border-borde p-4 sm:p-5">
-        <Buscador valor={busqueda} alCambiar={alBuscar} etiqueta="Buscar dispositivos" placeholder="Buscar por terminal, marca o nombre del operador…" className="max-w-md" />
+    <div className="overflow-hidden rounded-2xl border border-borde bg-superficie">
+      <div className="flex flex-col justify-between gap-3 border-b border-borde p-4 sm:flex-row sm:items-center">
+        <Buscador valor={busqueda} alCambiar={alBuscar} etiqueta="Buscar celulares" placeholder="Buscar por celular o persona…" className="sm:max-w-sm" />
+        <p className="text-sm text-apagado"><strong className="text-exito">{dispositivos.enLinea}</strong> conectados ahora</p>
       </div>
 
       {dispositivos.cargando ? (
-        <div className="flex flex-col items-center justify-center py-20">
-          <RefreshCw className="mb-3 animate-spin text-acento" size={32} />
-          <p className="text-xs font-bold text-texto-secundario">Sincronizando estado de terminales...</p>
-        </div>
+        <Cargando texto="Buscando celulares…" className="py-16" />
       ) : !visibles.length ? (
-        <div className="mx-auto max-w-sm px-4 py-16 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-borde bg-entrada text-tenue"><Smartphone size={24} /></div>
-          <h3 className="text-sm font-black text-texto">{busqueda ? 'No encontramos ese dispositivo' : 'Aún no hay terminales enlazadas'}</h3>
-          <p className="mt-1 text-xs text-apagado">
-            {busqueda ? 'Probá con otro nombre de equipo o persona.' : 'Los teléfonos aparecerán aquí automáticamente al iniciar sesión en SiGIC Accesos.'}
-          </p>
-        </div>
+        <EstadoVacio icono={Smartphone} className="m-4"
+          titulo={busqueda ? 'Ningún celular coincide' : 'Todavía no hay celulares conectados'}
+          descripcion={busqueda ? 'Probá con otro nombre.' : 'Cuando alguien entre a la app de portería, su celular aparece acá.'} />
       ) : (
-        <div className="grid grid-cols-1 gap-4 p-4 sm:p-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 p-4 md:grid-cols-2">
           {visibles.map((d) => {
             const estado = estadoDispositivo(d)
+            const ultimo = haceCuanto(d.ultimoAcceso)
+            const sesionAbierta = Number(d.sesionActiva) === 1
             return (
-              <article key={d.dispositivoId} className="flex items-center justify-between gap-3 rounded-2xl border border-borde bg-superficie p-4 transition-all hover:border-acento/40">
-                <div className="flex min-w-0 items-center gap-3.5">
-                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${d.enLinea ? 'bg-exito-suave text-exito' : 'bg-entrada text-tenue'}`}>
-                    <Smartphone size={22} />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <strong className="truncate text-xs font-black text-texto">{d.nombreDispositivo || d.modelo || d.marca || 'Terminal Móvil'}</strong>
-                      <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${estado.clases}`}>{estado.texto}</span>
+              <article key={d.dispositivoId} className="flex flex-col gap-3 rounded-2xl border border-borde p-4">
+                <div className="flex items-start gap-3">
+                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${d.enLinea ? 'bg-exito-suave text-exito' : 'bg-entrada text-tenue'}`}><Smartphone size={20} /></div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <strong className="truncate text-sm text-texto">{nombreDispositivo(d)}</strong>
+                      <Insignia tono={estado.tono}>{estado.texto}</Insignia>
                     </div>
-                    <p className="mt-0.5 truncate text-[11px] font-semibold text-apagado">
-                      Operador: <strong className="text-texto-secundario">{d.usuarioNombre || 'Sin asignar'}</strong> · {d.sistema || 'Android / iOS'}
-                    </p>
+                    <p className="mt-0.5 truncate text-xs text-apagado">Lo usa <strong className="text-texto-secundario">{d.usuarioNombre || 'nadie por ahora'}</strong></p>
+                    {ultimo && <p className="text-xs text-tenue">Último uso: {ultimo}</p>}
                   </div>
                 </div>
-                <button type="button" onClick={() => dispositivos.setSeleccionado(d)} title="Ver telemetría y diagnóstico" aria-label="Ver diagnóstico"
-                  className="shrink-0 rounded-xl border border-borde p-2.5 text-apagado transition hover:bg-entrada hover:text-texto active:scale-95 cursor-pointer">
-                  <ChevronRight size={17} />
-                </button>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Boton tamano="chico" variante="fantasma" onClick={() => dispositivos.setSeleccionado(d)}>Ver datos del celular</Boton>
+                  {sesionAbierta && (
+                    <Boton tamano="chico" variante="peligro" icono={LogOut} cargando={dispositivos.desvinculandoId === d.dispositivoId}
+                      onClick={() => dispositivos.cerrarSesionRemota(d.dispositivoId)} title="Por ejemplo, si se perdió o lo va a usar otra persona">
+                      Desconectar
+                    </Boton>
+                  )}
+                </div>
               </article>
             )
           })}

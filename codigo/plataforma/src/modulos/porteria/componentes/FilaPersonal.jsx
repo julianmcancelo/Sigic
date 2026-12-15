@@ -1,78 +1,66 @@
-import { CheckCircle2, ChevronRight, KeyRound, Lock, QrCode, RefreshCw, ShieldCheck } from 'lucide-react'
+import { ChevronDown, Smartphone } from 'lucide-react'
+import { Insignia } from '@/compartido/diseno/componentes/Insignia'
 import { estaActivo, esAdministrativo } from '../datos/personal'
 import { DetallePersonal } from './DetallePersonal'
 
-/** Una persona del equipo: identidad, rol, permiso en la ceremonia en foco y su detalle desplegable. */
-export function FilaPersonal({ persona, esUsuarioActual, comprimido, expandido, alExpandir, alPaseQr, personal }) {
+/** Una persona del equipo: quién es, qué hace y si puede trabajar en la ceremonia elegida. */
+export function FilaPersonal({ persona, esUsuarioActual, expandido, alExpandir, alConectar, personal }) {
   const activo = estaActivo(persona)
   const administrativo = esAdministrativo(persona)
   const autorizado = !!personal.autorizados[String(persona.id)]
-  const tamanoIcono = comprimido ? 14 : 16
+  const guardando = personal.guardandoAutorizacion === persona.id
 
   return (
-    <article className={`transition-colors ${expandido ? 'bg-suave/40' : 'hover:bg-entrada/60'}`}>
-      <div className={`grid grid-cols-1 items-center gap-3 transition-all sm:grid-cols-12 sm:gap-4 ${comprimido ? 'p-2.5 sm:px-6 sm:py-2' : 'p-4 sm:px-6 sm:py-3.5'}`}>
+    <article className={expandido ? 'bg-suave/40' : ''}>
+      <div className="grid grid-cols-1 items-center gap-3 p-4 sm:grid-cols-12 sm:px-5">
         <div className="flex min-w-0 items-center gap-3 sm:col-span-5">
-          <div className={`flex shrink-0 items-center justify-center rounded-xl font-black ${comprimido ? 'h-8 w-8 text-xs' : 'h-10 w-10 rounded-2xl text-sm'} ${
-            !activo ? 'bg-pista text-tenue' : administrativo ? 'bg-indigo-500/10 text-indigo-500' : 'bg-suave text-acento'
-          }`}>
-            {persona.nombre?.charAt(0)?.toUpperCase() || 'P'}
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-black ${activo ? 'bg-suave text-acento' : 'bg-pista text-tenue'}`}>
+            {persona.nombre?.charAt(0)?.toUpperCase() || '?'}
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className={`truncate font-black text-texto ${comprimido ? 'text-[11.5px]' : 'text-xs'}`}>{persona.nombre}</span>
-              {esUsuarioActual && <span className="rounded-md bg-suave px-1.5 text-[8.5px] font-black uppercase text-acento">Vos</span>}
-            </div>
-            <span className={`block truncate font-semibold text-apagado ${comprimido ? 'text-[10px]' : 'text-[11px]'}`}>{persona.email}</span>
+            <p className="flex items-center gap-2 truncate text-sm font-bold text-texto">
+              {persona.nombre} {esUsuarioActual && <Insignia tono="info">Vos</Insignia>}
+            </p>
+            <p className="truncate text-xs text-apagado">{persona.email}</p>
           </div>
         </div>
 
         <div className="sm:col-span-2">
-          <span className={`inline-flex items-center rounded-lg px-2.5 text-[9.5px] font-black uppercase tracking-wider ${comprimido ? 'py-0.5' : 'py-1'} ${
-            administrativo ? 'bg-indigo-500/10 text-indigo-500' : 'bg-suave text-acento'
-          }`}>
-            {administrativo ? 'Administrativo' : 'Portería'}
-          </span>
+          <span className="text-xs font-bold text-texto-secundario">{administrativo ? 'Administración' : 'Portería'}</span>
         </div>
 
         <div className="sm:col-span-3">
           {!activo ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-peligro"><Lock size={13} /> <span>Bloqueado</span></span>
+            <Insignia tono="peligro">Suspendido</Insignia>
           ) : administrativo ? (
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-texto-secundario"><ShieldCheck size={14} className="text-indigo-500" /> <span>Gestión Total</span></span>
+            <span className="text-xs text-apagado">Puede hacer todo</span>
           ) : (
-            <button
-              type="button"
-              onClick={() => personal.alternarAutorizacion(persona.id)}
-              disabled={!personal.ceremoniaId || personal.ocupado}
-              aria-pressed={autorizado}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 font-bold transition active:scale-95 disabled:opacity-60 cursor-pointer ${comprimido ? 'py-1 text-[11px]' : 'py-1.5 text-xs'} ${
-                autorizado ? 'bg-exito-suave text-exito hover:brightness-95' : 'bg-pista text-texto-secundario hover:bg-entrada'
-              }`}
-            >
-              {personal.guardandoAutorizacion === persona.id
-                ? <RefreshCw size={13} className="animate-spin text-acento" />
-                : autorizado ? <CheckCircle2 size={13} /> : <KeyRound size={13} className="text-tenue" />}
-              <span>{autorizado ? 'Habilitado' : 'Sin permiso'}</span>
-            </button>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-texto-secundario">
+              <button type="button" role="switch" aria-checked={autorizado} aria-label={`${persona.nombre} puede controlar el ingreso`}
+                onClick={() => personal.alternarAutorizacion(persona.id)} disabled={!personal.ceremoniaId || personal.ocupado}
+                className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 cursor-pointer ${autorizado ? 'bg-exito' : 'bg-pista'}`}>
+                <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${autorizado ? 'left-[22px]' : 'left-0.5'} ${guardando ? 'animate-pulse' : ''}`} />
+              </button>
+              <span className={autorizado ? 'text-exito' : 'text-apagado'}>{autorizado ? 'Puede trabajar' : 'Sin permiso'}</span>
+            </label>
           )}
         </div>
 
         <div className="flex items-center justify-end gap-1.5 sm:col-span-2">
           {activo && (
-            <button type="button" onClick={() => alPaseQr(persona)} title="Generar Pase QR de acceso móvil" aria-label="Generar pase QR"
-              className={`rounded-xl text-apagado transition hover:bg-suave hover:text-acento active:scale-95 cursor-pointer ${comprimido ? 'p-1.5' : 'p-2'}`}>
-              <QrCode size={tamanoIcono} />
+            <button type="button" onClick={() => alConectar(persona)}
+              className="inline-flex h-8 items-center gap-1.5 rounded-control border border-borde bg-superficie px-2.5 text-xs font-bold text-texto-secundario transition hover:bg-entrada cursor-pointer">
+              <Smartphone size={14} /> Conectar celular
             </button>
           )}
-          <button type="button" onClick={alExpandir} title="Ver detalle y permisos del operador" aria-expanded={expandido} aria-label="Ver detalle"
-            className={`rounded-xl text-tenue transition hover:bg-entrada hover:text-texto active:scale-95 cursor-pointer ${comprimido ? 'p-1.5' : 'p-2'} ${expandido ? 'rotate-90 bg-entrada text-texto' : ''}`}>
-            <ChevronRight size={comprimido ? 15 : 17} />
+          <button type="button" onClick={alExpandir} aria-expanded={expandido} aria-label={`Más opciones de ${persona.nombre}`} title="Más opciones"
+            className="grid h-8 w-8 place-items-center rounded-control text-apagado transition hover:bg-entrada hover:text-texto cursor-pointer">
+            <ChevronDown size={17} className={`transition ${expandido ? 'rotate-180' : ''}`} />
           </button>
         </div>
       </div>
 
-      {expandido && <DetallePersonal persona={persona} alPaseQr={alPaseQr} personal={personal} />}
+      {expandido && <DetallePersonal persona={persona} personal={personal} />}
     </article>
   )
 }
