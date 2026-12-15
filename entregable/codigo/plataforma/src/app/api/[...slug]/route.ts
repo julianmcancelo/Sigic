@@ -790,7 +790,7 @@ export async function GET(
 
       const result = await query('SELECT * FROM ceremonias WHERE activa = 1 LIMIT 1');
       if (result.rows.length === 0) {
-        return NextResponse.json({ error: 'No hay ninguna ceremonia activa' }, { status: 404, headers });
+        return NextResponse.json(null, { status: 200, headers });
       }
       guardarCache('ceremonias:activa', result.rows[0], 30);
       return NextResponse.json(result.rows[0], { headers });
