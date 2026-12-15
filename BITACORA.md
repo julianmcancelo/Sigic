@@ -480,3 +480,29 @@ modulos/preparacion/
 
 ### Estado
 **Hecha.** La misma prueba con API simulada envía los mismos 8 pedidos que la versión anterior (permiso por ceremonia, cambio de tarea, suspender, reenviar correo, alta con `rol: PORTERIA`, habilitar al nuevo, desconectar celular). Compila; ESLint de la carpeta sin cambios (3 avisos de efectos de carga).
+
+## Entrada 10 — Ceremonias pensada para el administrativo
+
+**Pedido:** aplicar en toda la plataforma el criterio de la entrada 9 (simple, amigable, sin jerga técnica).
+
+### Problema
+`modulos/ceremonias/GestionCeremonias.jsx` (826 líneas) mezcla lista, tarjetas, dos formularios casi iguales, el asistente de etapas y una pantalla de carga de 1,5 s falsa. Textos como «Activar Entorno», «Cambiando Hábitat», «Inicialización de nuevo hábitat», «Centro de mando». El asistente llama a `handleAvanzar`, que no existe: el botón «Avanzar a …» rompe la pantalla.
+
+### Plan
+```text
+modulos/ceremonias/
+├── GestionCeremonias.jsx        sólo composición
+├── componentes/
+│   ├── TarjetaCeremonia.jsx       datos, «qué falta» y la acción que sigue
+│   ├── ModalCeremonia.jsx         un solo formulario para crear y editar (Modal del sistema de diseño)
+│   └── ModalEtapas.jsx            etapas de la ceremonia y pasar a la siguiente (arregla el botón roto)
+├── ganchos/useCeremonias.js       cargar, crear, editar, activar, avanzar, terminar, eliminar
+└── datos/ceremonias.js            etapas, estado, filtros, tareas pendientes, siguiente acción
+```
+- Textos: «Trabajar con esta ceremonia» (antes «Activar Entorno»), «Terminar ceremonia», «En curso / Próximas / Terminadas», «Invitados por graduado», «Fecha límite para confirmar».
+- Se quita la espera artificial de 1,5 s y la pantalla «Cambiando Hábitat».
+- «Avanzar» usa `PUT ceremonias/:id/estado` con la etapa siguiente; el servidor ya valida cada paso y su mensaje se muestra tal cual.
+- No cambian: llamadas a la API, `onCambioCeremonia`, destinos de navegación, ids `btn-nueva-ceremonia`, `input-*-ceremonia`, `btn-crear-submit-ceremonia`, `btn-paso*`. Se corrige el destino `seleccion-asientos` del asistente a `preparacion-ceremonia` (donde se asignan butacas).
+
+### Estado
+En curso.
