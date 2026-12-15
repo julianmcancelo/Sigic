@@ -1,241 +1,334 @@
 import React, { useState, useEffect } from 'react'
-import { ShieldCheck, Sparkles, GraduationCap } from 'lucide-react'
+
+const PASOS = [
+  {
+    label: 'Conexión',
+    color: '#1BA1E2',
+    mensaje: 'Conectando con la base institucional…',
+  },
+  {
+    label: 'Padrón',
+    color: '#1786D6',
+    mensaje: 'Verificando certificados y padrón…',
+  },
+  {
+    label: 'Auditorio',
+    color: '#1662D6',
+    mensaje: 'Sincronizando auditorio y butacas…',
+  },
+  {
+    label: 'Listo',
+    color: '#0E1E45',
+    mensaje: 'Sistema listo para comenzar',
+  },
+]
 
 export function PantallaCargaInicial({ saliendo = false }) {
-  const [paso, setPaso] = useState(0)
-
-  const estadosCarga = [
-    'Conectando con la base institucional...',
-    'Verificando certificados y padrón de graduados...',
-    'Sincronizando auditorio y protocolo de colación...',
-    'Sistema listo'
-  ]
+  const [pct, setPct] = useState(0)
 
   useEffect(() => {
-    const timer1 = setTimeout(() => setPaso(1), 600)
-    const timer2 = setTimeout(() => setPaso(2), 1200)
-    const timer3 = setTimeout(() => setPaso(3), 1800)
-    return () => {
-      clearTimeout(timer1)
-      clearTimeout(timer2)
-      clearTimeout(timer3)
-    }
+    let actual = 0
+    const interval = setInterval(() => {
+      actual = Math.min(100, actual + 3)
+      setPct(actual)
+      if (actual >= 100) clearInterval(interval)
+    }, 50)
+    return () => clearInterval(interval)
   }, [])
 
+  const pasoActivo = Math.min(3, Math.floor(pct / 25))
+  const mensajeActual = PASOS[pasoActivo].mensaje
+
+  // Cada arco tiene un máximo de 130.5 de dasharray (25% cada uno)
+  const arcos = PASOS.map((_, idx) => {
+    const inicio = idx * 25
+    const progresoPaso = Math.max(0, Math.min(1, (pct - inicio) / 25))
+    return (progresoPaso * 130.5).toFixed(1)
+  })
+
   return (
-    <main className={`sigic-boot-screen sigic-boot-console sigic-welcome${saliendo ? ' is-leaving' : ''}`} style={{
-      position: 'relative',
-      minHeight: '100vh',
-      width: '100vw',
-      overflow: 'hidden',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      justifyContent: 'center',
-      background: 'radial-gradient(ellipse at 50% 40%, #0c2038 0%, #061120 50%, #02070f 100%)',
-      color: '#ffffff',
-      fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif'
-    }}>
-      {/* Resplandor ambiental dinámico Beltrán */}
-      <div style={{
-        position: 'absolute',
-        top: '30%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
-        width: '560px',
-        height: '560px',
-        background: 'radial-gradient(circle, rgba(2, 132, 199, 0.22) 0%, rgba(8, 127, 189, 0.08) 50%, transparent 70%)',
-        filter: 'blur(60px)',
-        pointerEvents: 'none',
-        zIndex: 0
-      }} aria-hidden="true" />
-
-      {/* Trama sutil geométrica institucional de fondo */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        opacity: 0.04,
-        backgroundImage: 'linear-gradient(rgba(255,255,255,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.4) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-        maskImage: 'radial-gradient(circle at center, black 30%, transparent 80%)',
-        pointerEvents: 'none',
-        zIndex: 0
-      }} aria-hidden="true" />
-
-      {/* Contenido Central */}
-      <section style={{
-        position: 'relative',
-        zIndex: 1,
+    <div
+      className={`sigic-boot-screen${saliendo ? ' is-leaving' : ''}`}
+      style={{
+        minHeight: '100dvh',
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'center',
-        textAlign: 'center',
-        padding: '0 24px',
-        maxWidth: '520px',
-        width: '100%'
-      }} aria-live="polite" aria-label="Iniciando SiGIC">
-        
-        {/* Isotipo con aura de carga Beltrán */}
-        <div style={{
+        background: '#FAFBFD',
+        color: '#0E1E45',
+        position: 'relative',
+        overflow: 'hidden',
+        fontFamily: '"Nunito", "Plus Jakarta Sans", system-ui, sans-serif',
+        opacity: saliendo ? 0 : 1,
+        transition: 'opacity 0.35s ease',
+      }}
+    >
+      <style>{`
+        @keyframes sigicFloatA { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(60px,40px) scale(1.08)} }
+        @keyframes sigicFloatB { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-50px,-30px) scale(1.06)} }
+        @keyframes sigicBreathe { 0%,100%{transform:scale(1)} 50%{transform:scale(1.035)} }
+        @keyframes sigicSpin { to{transform:rotate(360deg)} }
+        @keyframes sigicFade { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:none} }
+        .sigic-fa { animation: sigicFloatA 16s ease-in-out infinite; }
+        .sigic-fb { animation: sigicFloatB 18s ease-in-out infinite; }
+        .sigic-breathe { animation: sigicBreathe 4s ease-in-out infinite; }
+        .sigic-spin { animation: sigicSpin 9s linear infinite; }
+        .sigic-msg { animation: sigicFade 0.35s ease-out; }
+      `}</style>
+
+      {/* Orbes suaves de fondo */}
+      <div
+        className="sigic-fa"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 760,
+          height: 760,
+          left: -220,
+          top: -300,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(27,161,226,.16) 0%, rgba(27,161,226,0) 62%)',
+          pointerEvents: 'none',
+        }}
+      />
+      <div
+        className="sigic-fb"
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          width: 820,
+          height: 820,
+          right: -260,
+          bottom: -360,
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(14,30,69,.10) 0%, rgba(14,30,69,0) 62%)',
+          pointerEvents: 'none',
+        }}
+      />
+
+      {/* Encabezado */}
+      <header
+        style={{
           position: 'relative',
-          width: '108px',
-          height: '108px',
-          display: 'grid',
-          placeItems: 'center',
-          marginBottom: '26px'
-        }}>
-          {/* Anillo de pulso rotativo */}
-          <div style={{
-            position: 'absolute',
-            inset: '-6px',
-            borderRadius: '34px',
-            border: '2px dashed rgba(56, 189, 248, 0.45)',
-            animation: 'sigic-boot-spin 12s linear infinite',
-            transform: 'rotate(45deg)'
-          }} aria-hidden="true" />
-
-          {/* Halo sutil de fondo */}
-          <div style={{
-            position: 'absolute',
-            inset: '2px',
-            borderRadius: '26px',
-            background: 'rgba(2, 132, 199, 0.2)',
-            backdropFilter: 'blur(8px)',
-            boxShadow: '0 0 35px rgba(2, 132, 199, 0.35)',
-            transform: 'rotate(45deg)'
-          }} aria-hidden="true" />
-
-          {/* Logo Oficial SiGIC */}
-          <div style={{
-            position: 'relative',
-            zIndex: 2,
-            width: '74px',
-            height: '74px',
-            borderRadius: '20px',
-            background: '#ffffff',
-            padding: '12px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.4), inset 0 1px rgba(255,255,255,0.8)'
-          }}>
-            <img src="/logo-oficial.png" alt="SiGIC" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-          </div>
-        </div>
-
-        {/* Badge Institucional Superior */}
-        <div style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '7px',
-          padding: '4px 14px',
-          borderRadius: '999px',
-          background: 'rgba(56, 189, 248, 0.1)',
-          border: '1px solid rgba(56, 189, 248, 0.25)',
-          marginBottom: '14px'
-        }}>
-          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#38bdf8', boxShadow: '0 0 8px #38bdf8' }} />
-          <span style={{ fontSize: '11px', fontWeight: 800, color: '#7dd3fc', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-            Instituto Tecnológico Beltrán
-          </span>
-        </div>
-
-        {/* Título Principal */}
-        <h1 style={{
-          fontSize: 'clamp(2.4rem, 5vw, 3.2rem)',
-          fontWeight: 900,
-          letterSpacing: '-0.03em',
-          lineHeight: 1.05,
-          margin: '0 0 8px',
-          background: 'linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          textShadow: '0 4px 20px rgba(0, 0, 0, 0.3)'
-        }}>
-          SiGIC
-        </h1>
-
-        {/* Subtítulo Oficial Institucional */}
-        <p style={{
-          fontSize: '0.96rem',
-          color: '#94a3b8',
-          margin: '0 0 28px',
-          fontWeight: 500,
-          letterSpacing: '-0.01em'
-        }}>
-          Sistema de Gestión Institucional de Colaciones
-        </p>
-
-        {/* Línea de Carga Fina y Elegante */}
-        <div style={{
-          width: '260px',
-          height: '3px',
-          background: 'rgba(255, 255, 255, 0.08)',
-          borderRadius: '999px',
-          overflow: 'hidden',
-          position: 'relative',
-          marginBottom: '16px'
-        }} aria-hidden="true">
-          <div style={{
-            position: 'absolute',
-            top: 0,
-            bottom: 0,
-            left: 0,
-            width: paso === 0 ? '25%' : paso === 1 ? '55%' : paso === 2 ? '85%' : '100%',
-            background: 'linear-gradient(90deg, #0284c7, #38bdf8, #34d399)',
-            borderRadius: '999px',
-            boxShadow: '0 0 12px rgba(56, 189, 248, 0.8)',
-            transition: 'width 0.45s cubic-bezier(0.16, 1, 0.3, 1)'
-          }} />
-        </div>
-
-        {/* Estado Dinámico Humano */}
-        <div style={{
           display: 'flex',
           alignItems: 'center',
-          gap: '8px',
-          fontSize: '12px',
-          color: '#cbd5e1',
-          fontWeight: 600,
-          minHeight: '20px'
-        }}>
-          <span style={{
-            display: 'inline-block',
-            width: '6px',
-            height: '6px',
-            borderRadius: '50%',
-            background: paso === 3 ? '#34d399' : '#38bdf8',
-            boxShadow: `0 0 8px ${paso === 3 ? '#34d399' : '#38bdf8'}`
-          }} />
-          <span>{estadosCarga[paso]}</span>
-        </div>
-      </section>
+          justifyContent: 'space-between',
+          gap: 12,
+          flexWrap: 'wrap',
+          padding: '24px 36px',
+        }}
+      >
+        <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '-0.03em', color: '#0E1E45' }}>
+          SiGIC
+        </span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#5A6680' }}>
+          Instituto Tecnológico Beltrán
+        </span>
+      </header>
 
-      {/* Pie Institucional Oficial */}
-      <footer style={{
-        position: 'absolute',
-        bottom: '24px',
-        left: '32px',
-        right: '32px',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        fontSize: '11px',
-        color: '#64748b',
-        fontWeight: 600,
-        letterSpacing: '0.02em',
-        borderTop: '1px solid rgba(255, 255, 255, 0.06)',
-        paddingTop: '16px'
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <GraduationCap size={14} style={{ color: '#38bdf8' }} />
-          <span>Tecnicatura Superior en Analista de Sistemas</span>
+      {/* Centro */}
+      <main
+        style={{
+          position: 'relative',
+          flex: 1,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px 24px 48px',
+        }}
+      >
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label={mensajeActual}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
+            width: '100%',
+            maxWidth: 520,
+          }}
+        >
+          {/* Anillo de 4 arcos + Logo central */}
+          <div
+            style={{
+              position: 'relative',
+              width: 216,
+              height: 216,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <svg
+              className="sigic-spin"
+              width="216"
+              height="216"
+              viewBox="0 0 216 216"
+              aria-hidden="true"
+              style={{ position: 'absolute', inset: 0 }}
+            >
+              <circle
+                cx="108"
+                cy="108"
+                r="106"
+                fill="none"
+                stroke="#DCE3EE"
+                strokeWidth="1"
+                strokeDasharray="1 7"
+              />
+            </svg>
+
+            <svg
+              width="216"
+              height="216"
+              viewBox="0 0 216 216"
+              aria-hidden="true"
+              style={{ position: 'absolute', inset: 0 }}
+            >
+              {[-85.65, 4.35, 94.35, 184.35].map((rot, i) => (
+                <g key={i} transform={`rotate(${rot} 108 108)`}>
+                  <circle
+                    cx="108"
+                    cy="108"
+                    r="92"
+                    fill="none"
+                    stroke="#E8EDF4"
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray="130.5 600"
+                  />
+                  <circle
+                    cx="108"
+                    cy="108"
+                    r="92"
+                    fill="none"
+                    stroke={PASOS[i].color}
+                    strokeWidth="5"
+                    strokeLinecap="round"
+                    strokeDasharray={`${arcos[i]} 600`}
+                    style={{ transition: 'stroke-dasharray 0.15s linear' }}
+                  />
+                </g>
+              ))}
+            </svg>
+
+            <div
+              className="sigic-breathe"
+              style={{
+                width: 132,
+                height: 132,
+                borderRadius: '50%',
+                background: '#FFFFFF',
+                boxShadow: '0 1px 0 #E8EDF4, 0 24px 48px rgba(14,30,69,.10)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <img
+                src="/logo.png"
+                alt="SiGIC"
+                style={{ width: 68, height: 68, objectFit: 'contain' }}
+              />
+            </div>
+          </div>
+
+          {/* Porcentaje */}
+          <div
+            style={{
+              marginTop: 34,
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'center',
+              fontVariantNumeric: 'tabular-nums',
+              color: '#0E1E45',
+            }}
+          >
+            <span style={{ fontSize: 68, lineHeight: 1, fontWeight: 800, letterSpacing: '-0.04em' }}>
+              {pct}
+            </span>
+            <span style={{ fontSize: 24, lineHeight: 1, fontWeight: 700, margin: '8px 0 0 4px', color: '#5A6680' }}>
+              %
+            </span>
+          </div>
+
+          {/* Mensaje */}
+          <div style={{ marginTop: 12, minHeight: 26 }}>
+            <p key={pasoActivo} className="sigic-msg" style={{ margin: 0, fontSize: 16, fontWeight: 600, color: '#2A3756' }}>
+              {mensajeActual}
+            </p>
+          </div>
+
+          {/* 4 barras de paso */}
+          <ol
+            style={{
+              listStyle: 'none',
+              margin: '38px 0 0',
+              padding: 0,
+              width: '100%',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+              gap: 14,
+            }}
+          >
+            {PASOS.map((paso, idx) => {
+              const inicio = idx * 25
+              const fill = Math.max(0, Math.min(100, ((pct - inicio) / 25) * 100))
+              const activo = pct >= inicio
+              return (
+                <li key={paso.label} style={{ display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'left' }}>
+                  <div
+                    style={{ height: 3, borderRadius: 999, background: '#E8EDF4', overflow: 'hidden' }}
+                    aria-hidden="true"
+                  >
+                    <div
+                      style={{
+                        width: `${fill}%`,
+                        height: '100%',
+                        background: paso.color,
+                        borderRadius: 999,
+                        transition: 'width 0.15s linear',
+                      }}
+                    />
+                  </div>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: activo ? 700 : 500,
+                      color: activo ? '#0E1E45' : '#8A95A8',
+                    }}
+                  >
+                    {paso.label}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <ShieldCheck size={14} style={{ color: '#34d399' }} />
-          <span>Conexión institucional segura</span>
-        </div>
+      </main>
+
+      {/* Pie */}
+      <footer
+        style={{
+          position: 'relative',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+          padding: '20px 36px',
+          fontSize: 13,
+          color: '#5A6680',
+        }}
+      >
+        <span>Sistema de Gestión Institucional de Colaciones</span>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#16A34A' }} />
+          Conexión segura
+        </span>
       </footer>
-    </main>
+    </div>
   )
 }
