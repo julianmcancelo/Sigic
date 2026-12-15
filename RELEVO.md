@@ -61,14 +61,15 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #21 | `refactor/seguridad-secretos` | Lo mismo que #20, en la versión nueva | 21 |
 | #22 | `refactor/portal-graduado-pantallas` | Portal del graduado: aceptación, historial y pase | 22 |
 | #23 | `refactor/acceso-administrativo` | Inicio de sesión del personal | 23 |
+| #24 | `refactor/acceso-graduado` | Ingreso del graduado con código | 24 |
 
-**La punta de la pila es `refactor/acceso-administrativo` (#23).** El próximo trabajo sale de esa rama.
+**La punta de la pila es `refactor/acceso-graduado` (#24).** El próximo trabajo sale de esa rama.
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
 ## 4. Qué sigue (en orden)
 
-1. **Resto de Acceso** (BITACORA 24+): `InicioSesionGraduado.jsx` (465 líneas), `PantallaSeleccionAcceso.jsx` (622), `RestablecerContrasena.jsx` (280) y `ModalRecorridoVideo.jsx` (198). Mismo patrón que el inicio de sesión del personal (`componentes/`, `ganchos/`, `datos/`).
+1. **Resto de Acceso** (BITACORA 25+): `PantallaSeleccionAcceso.jsx` (622), `RestablecerContrasena.jsx` (280) y `ModalRecorridoVideo.jsx` (198). Mismo patrón que el inicio de sesión del personal (`componentes/`, `ganchos/`, `datos/`).
 2. **Etapa 6**: `App.jsx` liviano (ver `CONTEXTO.md` §13).
 3. **Etapa 7**: CSS por módulo.
 4. Deudas conocidas:

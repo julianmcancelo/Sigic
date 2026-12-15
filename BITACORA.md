@@ -871,3 +871,32 @@ Hecha.
 - Se arregló el bloqueo por intentos: `cliente/api/sesion.ts` no pasaba `segundosRestantes` en el error, así que la cuenta regresiva del botón nunca aparecía. Ahora el botón dice «Esperá 2:05 para volver a intentar».
 - Se sacó la etiqueta de versión del pie del panel (dato técnico).
 - Probado con Playwright en escritorio, celular, modo claro y oscuro: campos vacíos, clave incorrecta, bloqueo y recuperación de clave. Mismos pedidos al servidor que antes y ningún error de página.
+
+## Entrada 24 — Acceso: ingreso del graduado con código
+
+### Problema
+`InicioSesionGraduado.jsx` (465 líneas) junta todo: pedir el código por correo o DNI, elegir la inscripción cuando hay varias, el aviso de inasistencia, escribir el código, los dos temporizadores y el modal del equipo. Usa colores fijos (`#0EA5E9`, `slate-*`, `rose-*`) y textos en mayúsculas diminutas difíciles de leer.
+
+### Plan
+Es la puerta de entrada de los egresados, muchos desde el celular: letra legible, un paso por vez, mensajes claros.
+```text
+modulos/acceso/
+├── InicioSesionGraduado.jsx              sólo compone (mismo nombre y props)
+├── componentes/graduado/
+│   ├── PasoIdentificacion.jsx             correo o DNI, inscripciones, pedir código
+│   ├── ListaInscripciones.jsx             elegir ceremonia/carrera cuando hay varias
+│   ├── AvisoInasistencia.jsx              cuando ya avisó que no va
+│   ├── PasoCodigo.jsx                     escribir el código, vencimiento, reenviar
+│   └── ModalEquipo.jsx                    equipo de desarrollo (con el Modal compartido)
+├── ganchos/useIngresoGraduado.js         estado, temporizadores, pedir y verificar código
+└── datos/equipoDesarrollo.js             integrantes del proyecto
+```
+- Tokens del sistema de diseño; nada de `text-[9px]`/`text-[10px]` en mayúsculas.
+- El DNI de ejemplo pasa a un número genérico.
+- No cambian las llamadas `solicitarOTP`/`verificarOTP`, el pedido automático cuando llega `emailInicial` ni lo que recibe `onLoginExitoso`.
+
+### Estado
+Hecha.
+- El pedido automático con `emailInicial` ahora se hace una sola vez (con un `useRef`), aunque React monte dos veces en desarrollo.
+- El campo del código acepta sólo números y usa `autoComplete="one-time-code"` para que el celular lo sugiera.
+- Probado con Playwright (celular y escritorio): elegir entre varias inscripciones, código incorrecto, volver y pedir con DNI (el DNI se limpia a números) y espera por demasiados pedidos. Mismos pedidos al servidor que antes y sin errores de página.
