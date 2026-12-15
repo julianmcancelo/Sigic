@@ -645,3 +645,29 @@ modulos/reportes/
 ### Estado
 **Hecha.** `PanelReportes.jsx` pasó de 656 a 61 líneas. «Marcar que llegó» pide confirmación y los errores van al aviso de la pantalla. Prueba con datos simulados, vieja contra nueva: mismos porcentajes y el mismo pedido (`PUT invitados/:id/presente`), sin errores en la página.
 
+
+---
+
+## Entrada 16 — Credenciales pensada para el administrativo
+
+### Problema
+`modulos/credenciales/DespachoCredenciales.jsx` (611 líneas): textos como «Emisión y Despacho de Credenciales QR», «Despachar a Todos», «Atención Administrativa… Requiere Acción», «¡Validación Completa!», «Listo p/ Enviar». El envío masivo manda a todos los confirmados con correo, aunque ya tengan la credencial o no tengan butaca, y usa `confirm`/`alert` del navegador. Colores fijos (no se ve en modo oscuro).
+
+### Plan
+```text
+modulos/credenciales/
+├── DespachoCredenciales.jsx     sólo composición
+├── componentes/
+│   ├── EncabezadoCredenciales.jsx  título, imprimir, siguiente paso (ingreso)
+│   ├── QueFalta.jsx                quién no tiene butaca o correo, y «Enviar a los N que faltan»
+│   ├── ProgresoEnvio.jsx           barra mientras se envían
+│   ├── FiltrosCredenciales.jsx     búsqueda, estado y carrera
+│   └── FilaCredencial.jsx          datos, butaca, acompañantes, estado, ver y enviar
+├── ganchos/useCredenciales.js    carga, enviar uno, enviar varios con progreso
+└── datos/credenciales.js         estados en palabras, filtros, cuentas
+```
+- **Cambio de comportamiento:** el envío en lote manda sólo a los que tienen butaca y correo y todavía no recibieron la credencial (antes mandaba a todos los confirmados con correo, repitiendo envíos). Reenviar a uno sigue estando en cada fila. Se confirma con el diálogo del sistema.
+- No cambian: `POST egresados/:id/enviar-credencial`, carga con `obtenerGraduados`/`obtenerInvitados` por ceremonia, sincronización, `ModalCredencial`, ids `btn-despachar-masivo-top` y `btn-continuar-porteria`.
+
+### Estado
+En curso.
