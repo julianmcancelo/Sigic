@@ -305,3 +305,54 @@ Build, lint sin problemas nuevos, y capturas antes/después en claro y oscuro co
 - El modal de edición usa `Modal`, `CampoTexto`, `Selector` y `Boton`. Ahora también se cierra con Escape o tocando afuera. Las carreras con el mismo nombre se muestran una sola vez (la lista predeterminada tenía "Analista de Sistemas" repetida).
 - Verificación: build OK; ESLint 686 problemas (antes 700); los archivos nuevos tienen los mismos 2 avisos `set-state-in-effect` que ya tenía el archivo viejo (no se tocaron para no cambiar el comportamiento). Capturas con datos simulados en claro y oscuro: tarjetas, lista, búsqueda con historial, edición y padrón general, sin errores de página. En claro se ve igual que antes; en oscuro ahora la pantalla es oscura (antes quedaba blanca). Prueba de edición: el `PUT /api/egresados/:id` manda el mismo cuerpo que antes y aparece el aviso de éxito.
 - Pendiente fuera de esta etapa: el "Circuito operativo" de arriba sigue blanco en modo oscuro.
+
+---
+
+## Entrada 6 — Dividir pantallas grandes: Ingreso (Control de Acreditación)
+
+**Pedido:** el mismo de la entrada 5 ("arranca con todo, hacé lo que tengas que hacer"). Sigue la pantalla más grande después de graduados.
+
+### Problema
+`modulos/ingreso/ControlIngreso.jsx` tiene 1.558 líneas. Al leerlo aparece que **más de un tercio es código muerto**:
+- La búsqueda manual, el lector de cámara (`html5-qrcode`), la tarjeta de resultado y las funciones `manejarAcreditarGrupo/Egresado/Invitado` no tienen ningún botón ni elemento en pantalla que las use. No existe el contenedor `sigic-reader-container` y nada pone `camaraActiva` en `true`.
+- Lo único que llegaba a esa lógica era un "detector de lector USB": si se tipeaba un código y Enter fuera de un campo, buscaba en la API y sonaba, pero el resultado nunca se mostraba.
+- `historialIngresos` sólo lo llenaban esas funciones, así que el "Registro de actividad en puerta" del monitor siempre está vacío.
+- `mensajeAccion` se guarda pero nunca se muestra (por ejemplo, al desvincular un celular no aparece ningún aviso).
+- Error real: en el sonido de "advertencia" se usa `osc1`, que no existe en esa rama, así que ese sonido nunca suena.
+
+La acreditación de verdad (cámara, búsqueda, resultado) vive en `app/acreditacion/page.tsx`, que es lo que abre el QR del puesto móvil.
+
+### Plan
+```text
+modulos/ingreso/
+├── modulo.jsx                     (sin cambios de props, más sinTarjeta: true)
+├── ControlIngreso.jsx             sólo composición
+├── componentes/
+│   ├── EncabezadoAcreditacion.jsx   título, ceremonia/puesto, APK, sonido, volver, cerrar turno
+│   ├── EstadoConexion.jsx           conectada / sin conexión y cola pendiente
+│   ├── PestanasModalidad.jsx        lector web / terminales / monitor + aforo
+│   ├── EditorUrlServidor.jsx        host de la API con IPs sugeridas (se usaba dos veces con código distinto)
+│   ├── VistaLectorWeb.jsx           QR del puesto móvil
+│   ├── VistaTerminales.jsx          instalar APK, vincular celular, lista de terminales
+│   ├── TarjetaTerminal.jsx          un celular vinculado
+│   └── VistaMonitor.jsx             tarjetas de aforo y registro de actividad
+├── ganchos/
+│   ├── useEntornoIngreso.js         ceremonia, ceremonias, asistencia, cambio de ceremonia, manifiesto local
+│   ├── useConexionIngreso.js        en línea / sin conexión, cola pendiente y sincronización
+│   ├── useDispositivosMoviles.js    lista con sondeo cada 7 s y desvincular
+│   └── useUrlServidor.js            URL del servidor, red local detectada y prueba de conexión
+└── datos/
+    ├── constantes.js                URLs del APK, versión, enlace del puesto móvil
+    └── sonidos.js                   reproducirSonido (con el error de `osc1` corregido)
+```
+- **Se borra el código muerto** (búsqueda, cámara, acreditar, detector USB, historial local). Queda en el historial de git. Cuando se divida `app/acreditacion/page.tsx` se arma ahí un gancho de acreditación compartido, como dice CONTEXTO §13.
+- El registro de actividad del monitor se deja con su mensaje de vacío (como se ve hoy) y queda anotado para conectarlo a datos reales.
+- `mensajeAccion` pasa a mostrarse como aviso arriba de las pestañas.
+- Colores fijos a tokens, como en graduados; la pantalla dibuja su propia tarjeta (`sinTarjeta: true`).
+- No cambian: URLs de API, la URL y el token del QR del puesto móvil, el enlace del APK, el sondeo de 7 s, el cambio de ceremonia.
+
+### Cómo verificar
+Build, lint, y capturas antes/después en claro y oscuro de las tres pestañas con datos simulados.
+
+### Estado
+En curso.
