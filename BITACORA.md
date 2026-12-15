@@ -670,4 +670,5 @@ modulos/credenciales/
 - No cambian: `POST egresados/:id/enviar-credencial`, carga con `obtenerGraduados`/`obtenerInvitados` por ceremonia, sincronización, `ModalCredencial`, ids `btn-despachar-masivo-top` y `btn-continuar-porteria`.
 
 ### Estado
-En curso.
+**Hecha.** `DespachoCredenciales.jsx` pasó de 611 a 82 líneas. Prueba con datos simulados, vieja contra nueva: el envío individual hace el mismo pedido; en el envío en lote la versión vieja mandaba también a quien ya la tenía y a quien no tenía butaca (3 pedidos), la nueva sólo al que estaba listo (1 pedido), como se planeó. Sin errores en la página.
+
