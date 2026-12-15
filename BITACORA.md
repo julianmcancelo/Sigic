@@ -755,3 +755,33 @@ modulos/manual/
 
 ### Estado
 Hecha. `ManualUsuarioWeb.jsx` quedó en 76 líneas; el texto vive en `datos/secciones.js` (13 temas). Se ajustaron los nombres a los que usa hoy el sistema (Editor de Anfiteatro › «Pasillo / Bloq.», Invitaciones › «Más › Copiar su enlace», Ingreso › «Vincular celular a la ceremonia»). Probado en el panel y en `/manual` sin sesión (computadora y celular): índice, buscador, Anterior/Siguiente, imagen ampliada y tarjeta con QR; sin errores y sin ningún pedido de escritura al servidor (antes el manual podía cambiar el modo mantenimiento).
+
+## Entrada 20 — Dividir el Panel del graduado
+
+### Problema
+`modulos/portal-graduado/PanelGraduado.jsx` (618 líneas) junta la carga de datos, el formulario de acompañantes, los padrinos, la confirmación final, la barra superior, la bienvenida con el próximo paso, el resumen de la ceremonia y las pestañas. Los demás archivos del portal están sueltos en la raíz del módulo y usan colores fijos. Al quitar un padrino, un error se muestra con `alert()`.
+
+### Plan
+Lo usa el graduado desde su celular: tiene que ser simple y amable. Se conserva lo que hace y se divide:
+```text
+modulos/portal-graduado/
+├── PanelGraduado.jsx              sólo compone
+├── componentes/
+│   ├── EncabezadoPortal.jsx        logo, ceremonia y «Cerrar sesión»
+│   ├── BienvenidaGraduado.jsx      saludo, próximo paso y avance de 4 pasos
+│   ├── ResumenCeremonia.jsx        fecha, lugar, juramento y padrinos
+│   ├── PestanasGraduado.jsx        (conserva los id tab-graduado-*)
+│   ├── FormularioAcompanante.jsx   (movido)
+│   ├── ListaAcompanantes.jsx       (movido)
+│   ├── SeccionPadrinos.jsx         (movido)
+│   └── ModalConfirmacionFinalGraduado.jsx (movido)
+├── ganchos/usePanelGraduado.js     carga, acompañantes, padrinos, confirmación final
+└── datos/portalGraduado.js         fecha de la ceremonia, pasos y próximo paso
+```
+- Colores del sistema de diseño en esos archivos.
+- El error al quitar un padrino se muestra en el aviso de la pantalla, no con `alert()`.
+- No cambian: las llamadas al servidor, los avisos de sincronización, los id de las pestañas ni los textos de validación.
+- `PantallaCredencialConfirmada`, `PantallaAceptacion` e `HistorialGraduado` quedan para la entrada siguiente.
+
+### Estado
+En curso.
