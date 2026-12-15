@@ -8,6 +8,9 @@ on:
       - 'codigo/movil_flutter/**'
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -25,9 +28,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Configurar Flutter (stable)
+      - name: Configurar Flutter 3.29.3
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.29.3'
           channel: stable
           cache: true
 
@@ -35,7 +39,7 @@ jobs:
         run: flutter pub get
 
       - name: Compilar APK Release
-        run: flutter build apk --release --android-skip-build-dependency-validation
+        run: flutter build apk --release
 
       - name: Preparar archivo SiGIC-Porteria.apk
         run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/SiGIC-Porteria.apk
@@ -46,3 +50,18 @@ jobs:
           name: SiGIC-Porteria-APK
           path: codigo/movil_flutter/build/app/outputs/flutter-apk/SiGIC-Porteria.apk
           retention-days: 30
+
+      - name: Publicar APK en GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v1.1.0
+          name: SiGIC Portería v1.1.0 (APK Android)
+          body: |
+            Instalador oficial de la app móvil **SiGIC Portería** (v1.1.0+11) compilado automáticamente.
+            - Escáner QR de credenciales
+            - Soporte NFC para equipo administrativo
+            - Modo offline y sincronización en tiempo real
+          files: codigo/movil_flutter/build/app/outputs/flutter-apk/SiGIC-Porteria.apk
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
