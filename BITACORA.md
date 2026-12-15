@@ -15,7 +15,7 @@
 | CONTEXTO.md | `refactor/modulos-en-espanol` · PR #2 | Hecha |
 | 2a. Borrar modo demo y "Versión Pro/Clásica" | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 2b. `src/lib` → `src/servidor` y `src/cliente` en español | `refactor/etapa-2-3-servidor-api` | Hecha |
-| 3. API dividida por recurso | `refactor/etapa-2-3-servidor-api` | Pendiente |
+| 3. API dividida por recurso | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 4 a 7. Diseño compartido, dividir pantallas grandes, `App.jsx` liviano, CSS por módulo | — | Pendiente (ver CONTEXTO.md §13) |
 
 La rama `refactor/etapa-2-3-servidor-api` sale de `refactor/modulos-en-espanol`, así que su PR se apila sobre el PR #2.
@@ -182,5 +182,40 @@ export const rutasCeremonias: Ruta[] = [
 - Un script compara la lista de (método, condición) antes y después: tienen que ser idénticas y estar en el mismo orden.
 - Prueba de humo con PGlite: `npm run dev:local` y pedidos a varias rutas (`/api/estado`, `/api/setup/status`, `/api/ceremonias` sin sesión → 401, login y `/api/ceremonias` con sesión).
 
+### Ajuste del diseño antes de empezar (15/12/2026)
+Al analizar el archivo se confirmó que **cada una de las 101 condiciones fija el primer tramo de la URL** (`slug[0]` o `path === 'x/...'`). Por eso dos rutas con distinto primer tramo nunca compiten entre sí, y alcanza con mantener el orden original **dentro de cada primer tramo**. Así cada archivo de `rutas/` conserva su orden interno y el resultado es idéntico al `if` encadenado.
+
+Reparto por primer tramo:
+
+| Archivo `servidor/api/rutas/` | Primer tramo de la URL |
+|---|---|
+| `sistema.ts` | `sistema`, `setup` |
+| `estadisticas.ts` | `stats`, `asistencia` |
+| `configuracion.ts` | `configuracion`, `anfiteatro` |
+| `ceremonias.ts` | `ceremonias` |
+| `academico.ts` | `profesores`, `carreras`, `materias`, `estudiantes-habilitados` |
+| `entregadores.ts` | `entregadores` |
+| `usuarios.ts` | `usuarios` |
+| `acreditacion.ts` | `acreditacion` |
+| `auditoria.ts` | `auditoria` |
+| `dispositivos.ts` | `dispositivos` |
+| `invitados.ts` | `invitados` |
+| `egresados.ts` | `egresados` |
+| `seguridad.ts` | `seguridad` |
+
+Cada ruta recibe sólo las variables que usa (`req`, `slug`, `path`, `headers`, `body`). Los imports de cada archivo son sólo los que usa su código. `inicializarTablasAdicionales` y `asegurarInicializacion` van a `servidor/api/inicializacion.ts`; `despacharCredencialEgresado` a `servidor/api/credenciales.ts`.
+
+Hallazgo que **no** se corrige en esta etapa (para no cambiar comportamiento): en `GET sistema/actualizacion` se usa `path.join(...)` pero `path` es el texto de la URL, no el módulo `path` de Node. Hoy eso lanza un error que se atrapa y deja la versión por defecto. Anotado para arreglar después.
+
 ### Estado
-Pendiente.
+**Hecha** (15/12/2026).
+- `app/api/[...slug]/route.ts` pasó de 5.538 a 60 líneas. Las rutas quedaron en 13 archivos de `servidor/api/rutas/` (el más grande, `egresados.ts`, 1.366 líneas).
+- **Verificación de equivalencia:** un script con el compilador de TypeScript comparó el archivo viejo con los nuevos. Resultado: las mismas 101 rutas, con condiciones y cuerpos **idénticos texto por texto**, y el mismo orden dentro de cada tramo de URL. Ningún bloque tenía `return;` vacío (que cambiaría el comportamiento con el enrutador).
+- `npx tsc --noEmit`: los mismos 10 errores de tipos previos, ahora en los archivos nuevos (ninguno de nombres faltantes). `npm run build` compila. ESLint: 700 problemas (antes 704).
+- **Prueba de humo con base real (PGlite):** `setup/status`, `setup/initialize`, `auth/login`, `ceremonias`, `ceremonias/activa`, `egresados` (alta, lectura, edición, presente, baja), `stats`, `usuarios`, `auditoria`, `seguridad/estado-licencia` y `OPTIONS` responden igual que antes; rutas inexistentes dan el mismo 404 `Ruta <MÉTODO> '<ruta>' no encontrada`.
+
+Hallazgos para revisar (no se cambiaron, para no mezclar con el refactor):
+- `POST setup/initialize` acepta claves de instalación fijas en el código además de `SIGIC_SETUP_KEY`. Sólo sirve mientras el sistema no fue inicializado (después responde 409), pero conviene quitarlas.
+- `POST seguridad/desbloquear-nfc` usa un PIN maestro por defecto y correos fijos del autor si faltan variables de entorno.
+- `GET ceremonias` responde sin sesión.
+
