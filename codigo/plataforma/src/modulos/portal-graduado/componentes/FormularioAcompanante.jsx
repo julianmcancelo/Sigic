@@ -9,19 +9,19 @@ export function FormularioAcompanante({
   onCancelar
 }) {
   return (
-    <div className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+    <div className="rounded-[24px] border border-borde bg-superficie p-5 shadow-sm sm:p-6">
+      <div className="flex items-center justify-between border-b border-borde pb-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-wider text-sky-600">Datos del acompañante</span>
-          <h2 className="text-xl font-black text-slate-800">
+          <span className="text-[10px] font-black uppercase tracking-wider text-acento">Datos del acompañante</span>
+          <h2 className="text-xl font-black text-texto">
             {editandoId ? 'Editar acompañante' : 'Nuevo acompañante'}
           </h2>
-          <p className="mt-1 text-xs text-slate-500">Solo el nombre y el documento son obligatorios.</p>
+          <p className="mt-1 text-xs text-apagado">Solo el nombre y el documento son obligatorios.</p>
         </div>
         <button
           onClick={onCancelar}
           aria-label="Cerrar formulario"
-          className="grid h-9 w-9 place-items-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+          className="grid h-9 w-9 place-items-center rounded-xl text-apagado transition hover:bg-entrada hover:text-texto"
         >
           <X size={18} />
         </button>
@@ -30,33 +30,33 @@ export function FormularioAcompanante({
       <div className="mt-5">
         <form onSubmit={onSubmit} className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="space-y-1.5">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">Nombre y apellido</span>
+            <span className="text-[9px] font-black uppercase tracking-wider text-apagado">Nombre y apellido</span>
             <input
               type="text"
               required
               placeholder="Ej. María Pérez"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
               value={datosForm.nombre}
               onChange={e => setDatosForm({ ...datosForm, nombre: e.target.value })}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">DNI / Pasaporte</span>
+            <span className="text-[9px] font-black uppercase tracking-wider text-apagado">DNI / Pasaporte</span>
             <input
               type="text"
               required
               placeholder="Sin puntos"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
               value={datosForm.dni}
               onChange={e => setDatosForm({ ...datosForm, dni: e.target.value })}
             />
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">Vínculo</span>
+            <span className="text-[9px] font-black uppercase tracking-wider text-apagado">Vínculo</span>
             <select
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
               value={datosForm.relacion}
               onChange={e => setDatosForm({ ...datosForm, relacion: e.target.value })}
             >
@@ -69,27 +69,27 @@ export function FormularioAcompanante({
           </label>
 
           <label className="space-y-1.5">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
-              Teléfono <span className="font-semibold normal-case tracking-normal text-slate-400">(opcional)</span>
+            <span className="text-[9px] font-black uppercase tracking-wider text-apagado">
+              Teléfono <span className="font-semibold normal-case tracking-normal text-apagado">(opcional)</span>
             </span>
             <input
               type="tel"
               inputMode="tel"
               placeholder="Ej. 11 5555 5555"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
               value={datosForm.telefono}
               onChange={e => setDatosForm({ ...datosForm, telefono: e.target.value })}
             />
           </label>
 
           <label className="space-y-1.5 md:col-span-2">
-            <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
-              Correo electrónico <span className="font-semibold normal-case tracking-normal text-slate-400">(opcional)</span>
+            <span className="text-[9px] font-black uppercase tracking-wider text-apagado">
+              Correo electrónico <span className="font-semibold normal-case tracking-normal text-apagado">(opcional)</span>
             </span>
             <input
               type="email"
               placeholder="nombre@correo.com"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
               value={datosForm.correo}
               onChange={e => setDatosForm({ ...datosForm, correo: e.target.value })}
             />
@@ -113,15 +113,15 @@ export function FormularioAcompanante({
                 checked={datosForm.discapacidad}
                 onChange={e => setDatosForm({ ...datosForm, discapacidad: e.target.checked })}
               />
-              <span className="h-6 w-11 rounded-full bg-slate-300 transition peer-checked:bg-indigo-500 peer-focus-visible:ring-4 peer-focus-visible:ring-indigo-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition after:content-[''] peer-checked:after:translate-x-full" />
+              <span className="h-6 w-11 rounded-full bg-pista transition peer-checked:bg-indigo-500 peer-focus-visible:ring-4 peer-focus-visible:ring-indigo-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-superficie after:shadow after:transition after:content-[''] peer-checked:after:translate-x-full" />
             </label>
           </div>
 
-          <div className="sigic-graduate-guest-form-actions flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end md:col-span-2">
+          <div className="sigic-graduate-guest-form-actions flex flex-col-reverse gap-2 border-t border-borde pt-4 sm:flex-row sm:justify-end md:col-span-2">
             <button
               type="button"
               onClick={onCancelar}
-              className="min-h-11 rounded-xl px-5 text-xs font-bold text-slate-500 transition hover:bg-slate-100"
+              className="min-h-11 rounded-xl px-5 text-xs font-bold text-apagado transition hover:bg-entrada"
             >
               Cancelar
             </button>

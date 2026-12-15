@@ -1,12 +1,13 @@
-import { AlertCircle, AlertTriangle, CheckCircle2, X } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react'
 
 const TONOS = {
   error: { clases: 'bg-peligro-suave text-peligro', icono: AlertCircle, rol: 'alert' },
   advertencia: { clases: 'bg-alerta-suave text-alerta', icono: AlertTriangle, rol: 'status' },
   exito: { clases: 'bg-exito-suave text-exito', icono: CheckCircle2, rol: 'status' },
+  info: { clases: 'bg-suave text-acento', icono: Info, rol: 'status' },
 }
 
-/** Resultado de la última acción. mensaje: { tipo: 'error' | 'advertencia' | 'exito', texto }. */
+/** Resultado de la última acción. mensaje: { tipo: 'error' | 'advertencia' | 'exito' | 'info', texto }. */
 export function Aviso({ mensaje, alCerrar }) {
   if (!mensaje) return null
   const { clases, icono: Icono, rol } = TONOS[mensaje.tipo] || TONOS.exito

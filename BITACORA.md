@@ -784,4 +784,4 @@ modulos/portal-graduado/
 - `PantallaCredencialConfirmada`, `PantallaAceptacion` e `HistorialGraduado` quedan para la entrada siguiente.
 
 ### Estado
-En curso.
+Hecha. `PanelGraduado.jsx` quedó en 134 líneas. Prueba con datos simulados (celular) contra la versión anterior: mismo saludo y próximo paso, mismos pedidos al agregar (`POST /api/invitados`) y eliminar (`DELETE /api/invitados/11`) un acompañante, sin errores. El texto de confirmación al eliminar ahora dice «Vas a quitar a … de tu lista. Su butaca queda libre.». El componente compartido `Aviso` suma el tono `info`.
