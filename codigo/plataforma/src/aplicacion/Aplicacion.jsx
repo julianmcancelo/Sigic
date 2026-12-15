@@ -1,5 +1,5 @@
 /**
- * App.jsx - Componente Principal (Orquestador).
+ * Aplicacion.jsx - Componente principal (orquestador).
  * Controla todas las sesiones (Admin y Graduado) y decide qué pantalla mostrar
  * basándose en el estado de autenticación, la URL y el flujo de trabajo del graduado.
  * 
@@ -9,9 +9,7 @@
  * 3. Si rechaza → Inhabilitado, se cierra sesión automáticamente
  */
 import React, { useState, useEffect } from 'react'
-import { Info } from 'lucide-react'
 
-import { ModalAcercaDe } from '@/compartido/componentes/ModalAcercaDe'
 import { useAparienciaGlobal } from '@/aplicacion/ganchos/useAparienciaGlobal'
 import { useArranqueApp } from '@/aplicacion/ganchos/useArranqueApp'
 import { useSincronizacionPestanas } from '@/aplicacion/ganchos/useSincronizacionPestanas'
@@ -24,25 +22,17 @@ import { useSesionGraduado } from '@/aplicacion/ganchos/useSesionGraduado'
 import { useInterceptor401 } from '@/aplicacion/ganchos/useInterceptor401'
 import { useEnlaceInvitacion } from '@/aplicacion/ganchos/useEnlaceInvitacion'
 import { useMenuGlobal } from '@/aplicacion/ganchos/useMenuGlobal'
+import { useAjustesDeAcceso } from '@/aplicacion/ganchos/useAjustesDeAcceso'
+import { CapasGlobales } from '@/aplicacion/vistas/CapasGlobales'
+import { VistaSistema, VISTAS_DE_SISTEMA } from '@/aplicacion/vistas/VistaSistema'
+import { VistaAcceso } from '@/aplicacion/vistas/VistaAcceso'
 import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
 
 // Importación de Páginas
-import { PaginaInicioSesion } from '@/modulos/acceso/PaginaInicioSesion'
-import { InicioSesionGraduado } from '@/modulos/acceso/InicioSesionGraduado'
-import { PantallaSeleccionAcceso } from '@/modulos/acceso/PantallaSeleccionAcceso'
-import { AsistenteConfiguracionInicial } from '@/modulos/configuracion-inicial/AsistenteConfiguracionInicial'
-import { ManualUsuarioWeb } from '@/modulos/manual/ManualUsuarioWeb'
-import { PortalInstitucionalBeltran } from '@/modulos/portal-institucional/PortalInstitucionalBeltran'
-import { SugerenciaFlotantePaso } from '@/compartido/componentes/SugerenciaFlotantePaso'
-import { MODULOS_DEL_MENU } from '@/modulos/registro'
 
 
 // Componentes Globales
-import { PantallaCargaInicial } from '@/compartido/componentes/PantallaCargaInicial'
-import { MenuInicio } from '@/compartido/componentes/MenuInicio'
-import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLicencia'
-import PantallaPuenteQrNfcMovil from '@/compartido/componentes/PantallaPuenteQrNfcMovil'
-import { obtenerVistaInicial, puedeAccederVista, esPorteria } from '@/compartido/permisos'
+import { obtenerVistaInicial, puedeAccederVista } from '@/compartido/permisos'
 import {
   leerTokenInvitacion, leerDesafioQrNfc, leerModoPreview, leerSesionAdminInicial,
   leerUsuarioAdminInicial, leerSesionGraduadoInicial, leerUsuarioGraduadoInicial,
@@ -53,7 +43,7 @@ import {
 import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
 
 
-function App() {
+function Aplicacion() {
 
   // ─── 0. DETECCIÓN DE CONTEXTO (URL) ───
   const [tokenURL, setTokenURL] = useState(leerTokenInvitacion)
@@ -99,35 +89,13 @@ function App() {
   }
   
   // ─── 3.0 ESTADO DE CONFIGURACIÓN INICIAL (SETUP) ───
-  const [yaMostroSplashSesion, setYaMostroSplashSesion] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return sessionStorage.getItem('sigic_splash_mostrado') === 'true'
-    }
-    return false
-  })
-
-  const [mostrarPresentacionInicial, setMostrarPresentacionInicial] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('mostrar_presentacion_inicial') !== 'false'
-    }
-    return true
-  })
-
+  const {
+    yaMostroSplashSesion, setYaMostroSplashSesion,
+    setMostrarPresentacionInicial,
+    accesoOculto, setAccesoOculto,
+    setAccesoDirectoAdmin,
+  } = useAjustesDeAcceso()
   const [enMantenimiento, setEnMantenimiento] = useModoMantenimiento()
-
-  const [accesoOculto, setAccesoOculto] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('acceso_oculto_egresado') !== 'false'
-    }
-    return true
-  })
-
-  const [accesoDirectoAdmin, setAccesoDirectoAdmin] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('acceso_directo_admin') !== 'false'
-    }
-    return true
-  })
 
   const { adminActivoRef, graduadoActivoRef } = useSincronizacionPestanas({
     adminActivo, graduadoActivo,
@@ -207,55 +175,28 @@ function App() {
     tokenInvitacion: tokenURL,
     graduadoActivo, graduadoUsuario, adminActivo, vistaLogin,
   })
-  const hostGraduados = enNavegador && window.location.hostname === 'graduados.sigic.com.ar'
-  const hostApp = enNavegador && window.location.hostname === 'app.sigic.com.ar'
 
   // Pantallas que ocupan todo y no llevan menú ni asistente encima.
-  if (vista === 'manual-directo') {
-    return <ManualUsuarioWeb onVolver={() => window.location.href = '/'} />
-  }
-
-  // El celular escanea el QR de una PC para autorizarla con la tarjeta NFC.
-  if (vista === 'puente-qr-nfc') {
+  if (VISTAS_DE_SISTEMA.includes(vista)) {
     return (
-      <PantallaPuenteQrNfcMovil
-        challengeId={qrNfcChallengeURL}
+      <VistaSistema
+        vista={vista}
+        desafioQrNfc={qrNfcChallengeURL}
         adminActivo={adminActivo}
         adminUser={adminUser}
-        onFinalizado={() => {
+        estadoLicencia={estadoLicenciaSeguridad}
+        yaMostroSplash={yaMostroSplashSesion}
+        onCerrarPuente={() => {
           setQrNfcChallengeURL(null)
           if (typeof window !== 'undefined') {
             window.history.replaceState({}, document.title, window.location.pathname)
           }
         }}
-      />
-    )
-  }
-
-  // Licencia bloqueada o dominio no autorizado.
-  if (vista === 'licencia-bloqueada') {
-    return (
-      <PantallaBloqueoLicencia
-        estadoLicencia={estadoLicenciaSeguridad}
-        onLoginExitoso={(usuario) => manejarLoginAdminExitoso(usuario)}
-        onDesbloqueado={(nuevoEstado) => {
+        onLoginAdminExitoso={manejarLoginAdminExitoso}
+        onLicenciaDesbloqueada={(nuevoEstado) => {
           setEstadoLicenciaSeguridad(nuevoEstado || { bloqueado: false, valida: true })
         }}
-      />
-    )
-  }
-
-  // Cargando el estado inicial. Si ya vio la pantalla de carga en esta sesión
-  // del navegador (por ejemplo tocó F5), no se vuelve a mostrar completa.
-  if (vista === 'cargando') {
-    return yaMostroSplashSesion ? null : <PantallaCargaInicial />
-  }
-
-  // Sistema virgen: requiere el asistente de configuración.
-  if (vista === 'configuracion-inicial') {
-    return (
-      <AsistenteConfiguracionInicial
-        onFinalizado={(res) => {
+        onConfiguracionFinalizada={(res) => {
           if (res?.usuario) {
             manejarLoginAdminExitoso(res.usuario)
             setRequiereSetup(false)
@@ -305,46 +246,13 @@ function App() {
         />
       )
       break
-    case 'acceso-personal':
-      contenido = (
-        <PaginaInicioSesion
-          onInicioSesionExitoso={manejarLoginAdminExitoso}
-          onVolver={() => setVistaLogin(null)}
-          onIrAEgresado={() => hostApp ? window.location.assign('https://graduados.sigic.com.ar') : setVistaLogin('graduado')}
-          onIrAManual={() => setVistaLogin('manual')}
-        />
-      )
-      break
-    case 'acceso-graduado':
-      contenido = (
-        <InicioSesionGraduado
-          onLoginExitoso={manejarLoginGraduadoExitoso}
-          onVolver={() => hostGraduados ? window.location.assign('https://sigic.com.ar') : setVistaLogin(null)}
-        />
-      )
-      break
-    case 'manual':
-      contenido = <ManualUsuarioWeb onVolver={() => setVistaLogin(null)} />
-      break
-    case 'portal-institucional':
-      contenido = (
-        <PortalInstitucionalBeltran
-          onIrAEgresado={() => setVistaLogin('graduado')}
-          onIrAAdmin={() => setVistaLogin('admin')}
-          onIrAManual={() => setVistaLogin('manual')}
-          onVolver={() => setVistaLogin(null)}
-        />
-      )
-      break
     default:
       contenido = (
-        <PantallaSeleccionAcceso
+        <VistaAcceso
+          vista={vista}
           enMantenimiento={enMantenimiento}
           accesoOculto={accesoOculto}
-          onSeleccionarAdmin={() => setVistaLogin('admin')}
-          onSeleccionarEgresado={() => setVistaLogin('graduado')}
-          onSeleccionarManual={() => setVistaLogin('manual')}
-          onSeleccionarLanding={() => setVistaLogin('landing')}
+          onCambiarVista={setVistaLogin}
           onLoginAdminExitoso={manejarLoginAdminExitoso}
           onLoginGraduadoExitoso={manejarLoginGraduadoExitoso}
         />
@@ -354,49 +262,20 @@ function App() {
   return (
     <>
       {contenido}
-
-      {/* Asistente Flotante Inteligente entre Pasos Administrativos */}
-      {adminActivo && !esPorteria(adminUser) && pantallaAdmin && pantallaAdmin !== 'bienvenida' && (
-        <SugerenciaFlotantePaso
-          vistaActual={pantallaAdmin}
-          onNavegar={setPantallaAdmin}
-        />
-      )}
-
-      {/* Menú SiGIC Modal Global para toda la plataforma */}
-      {adminActivo && menuInicioGlobalAbierto && (
-        <MenuInicio
-          esModal={true}
-          aplicaciones={[
-            ...MODULOS_DEL_MENU.map((modulo) => ({ id: modulo.id, titulo: modulo.tituloCorto, icono: modulo.icono, color: modulo.color })),
-            { id: 'acerca-de', titulo: 'Acerca de SiGIC', icono: Info, color: 'bg-indigo-600' },
-          ]}
-          usuario={adminUser}
-          ceremonia={ceremoniaActiva}
-          onAbrir={(id) => {
-            setMenuInicioGlobalAbierto(false)
-            if (id === 'acerca-de') {
-              setMostrarModalAcercaDeGlobal(true)
-            } else {
-              setPantallaAdmin(id)
-            }
-          }}
-          onCerrar={() => setMenuInicioGlobalAbierto(false)}
-          onCerrarSesion={cerrarSesionAdmin}
-        />
-      )}
-      {mostrarModalAcercaDeGlobal && (
-        <ModalAcercaDe
-          abierto={mostrarModalAcercaDeGlobal}
-          onCerrar={() => setMostrarModalAcercaDeGlobal(false)}
-          onAbrirManual={() => {
-            setMostrarModalAcercaDeGlobal(false)
-            setPantallaAdmin('manual-usuario')
-          }}
-        />
-      )}
+      <CapasGlobales
+        adminActivo={adminActivo}
+        adminUser={adminUser}
+        ceremoniaActiva={ceremoniaActiva}
+        pantalla={pantallaAdmin}
+        onNavegar={setPantallaAdmin}
+        menuAbierto={menuInicioGlobalAbierto}
+        onCambiarMenu={setMenuInicioGlobalAbierto}
+        acercaDeAbierto={mostrarModalAcercaDeGlobal}
+        onCambiarAcercaDe={setMostrarModalAcercaDeGlobal}
+        onCerrarSesion={cerrarSesionAdmin}
+      />
     </>
   )
 }
 
-export default App
+export default Aplicacion

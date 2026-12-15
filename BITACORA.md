@@ -1059,3 +1059,11 @@ Hecha. `App.jsx` baja de 687 a 507 líneas (desde 2.261). Build OK, `tsc` con lo
 
 ### Estado
 Hecha. `App.jsx` baja de 507 a 402 líneas. Build OK, `tsc` con los mismos 9 errores, eslint con 1 error de los 2 de antes (el otro se fue con el efecto movido). Probado con Playwright: prueba nueva `prueba_invitacion.js` (enlace `?token=` válido abre la aceptación de la invitación; inválido muestra el error), más 401, panel, inicio de sesión, pantalla de inicio, cierre entre pestañas y portal del graduado, sin errores de página.
+
+## Entrada 38 — Etapa 6k: `App.jsx` pasa a `aplicacion/Aplicacion.jsx`
+
+### Plan
+Para bajar de 300 líneas: `useAjustesDeAcceso` (los ajustes de acceso guardados en el navegador: presentación inicial, acceso oculto, acceso directo y pantalla de carga ya vista), `vistas/CapasGlobales.jsx` (asistente flotante, menú Ctrl K y «Acerca de»), `vistas/VistaSistema.jsx` (manual directo, puente QR/NFC, licencia bloqueada, carga y configuración inicial) y `vistas/VistaAcceso.jsx` (inicio de sesión, ingreso del graduado, manual, portal y pantalla de inicio). Después el archivo se mueve a `src/aplicacion/Aplicacion.jsx` y las dos páginas de Next (`app/page.tsx` y `app/admin/page.tsx`) lo importan desde ahí. Mismo comportamiento.
+
+### Estado
+Hecha. **Etapa 6 terminada**: `App.jsx` (2.261 líneas al empezar) pasó a `aplicacion/Aplicacion.jsx` con 281 líneas. Build OK, `tsc` con los mismos 9 errores, eslint en `src/aplicacion` con el único error que ya había. Probado con Playwright: enlace de invitación válido e inválido, 401, panel, menú Ctrl K y «Acerca de» (`prueba_menu_global.js`, sin la opción «Actualizar»), inicio de sesión, ingreso del graduado, pantalla de inicio, restablecer contraseña, cierre entre pestañas y portal del graduado, sin errores de página.
