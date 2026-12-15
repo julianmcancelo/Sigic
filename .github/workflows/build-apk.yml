@@ -54,13 +54,13 @@ jobs:
       - name: Publicar APK en GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v1.2.0
-          name: SiGIC Portería v1.2.0 (APK Android)
+          tag_name: apk-v1.2.1
+          name: SiGIC Portería v1.2.1 (APK Android)
           body: |
-            Instalador oficial de la app móvil **SiGIC Portería** (v1.2.0+12) — versión limpia para exposición.
+            Instalador oficial de la app móvil **SiGIC Portería** (v1.2.1+13) — versión minimalista de portería.
             - Escáner QR de credenciales en tiempo real
-            - Control de asistencia y administración
-            - Modo offline y sincronización automática
+            - Control de asistencia
+            - Modo offline y ajustes de conexión
           files: codigo/movil_flutter/build/app/outputs/flutter-apk/SiGIC-Porteria.apk
           make_latest: true
         env:
