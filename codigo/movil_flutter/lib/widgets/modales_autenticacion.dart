@@ -825,29 +825,6 @@ class _ModalLoginManualState extends State<ModalLoginManual> {
     }
   }
 
-  Future<void> _ejecutarLoginDemo() async {
-    setState(() {
-      _cargando = true;
-      _error = null;
-    });
-
-    try {
-      final usuario = await widget.servicioApi.iniciarSesionDemo();
-      if (!mounted) return;
-      Navigator.of(context).pop();
-      widget.alIniciarExito(usuario);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _error = e.toString().replaceFirst('Exception: ', '');
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _cargando = false);
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -1027,25 +1004,6 @@ class _ModalLoginManualState extends State<ModalLoginManual> {
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-              ),
-              const SizedBox(height: 10),
-              OutlinedButton(
-                onPressed: _cargando ? null : _ejecutarLoginDemo,
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  side: const BorderSide(color: Color(0xFFCBD5E1)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: const Text(
-                  'Ingreso de Demostración (Operador Demo)',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF475569),
-                  ),
-                ),
               ),
             ],
           ),

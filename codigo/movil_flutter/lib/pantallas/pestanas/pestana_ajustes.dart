@@ -145,27 +145,6 @@ class _PestanaAjustesState extends State<PestanaAjustes> {
     }
   }
 
-  Future<void> _iniciarDemo() async {
-    setState(() => _iniciandoSesion = true);
-    try {
-      final usuario = await widget.servicioApi.iniciarSesionDemo();
-      if (!mounted) return;
-      setState(() {
-        _usuario = usuario;
-        _entorno = 'demo';
-        _controladorApi.text = ServicioApi.urlBaseDemo;
-        _conexionActiva = true;
-      });
-      widget.alCambiarSesion();
-      await _cargarDatos();
-      _mostrarSnack('Demo conectada. Estas trabajando con datos ficticios.');
-    } catch (error) {
-      _mostrarSnack(error.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      if (mounted) setState(() => _iniciandoSesion = false);
-    }
-  }
-
   Future<void> _iniciarSesion() async {
     setState(() {
       _iniciandoSesion = true;
@@ -850,23 +829,6 @@ class _PestanaAjustesState extends State<PestanaAjustes> {
                         ),
                       ],
                     ),
-                    if (_entorno == 'demo') ...[
-                      const Divider(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          onPressed: _iniciandoSesion ? null : _iniciarDemo,
-                          icon: const Icon(Icons.play_arrow_rounded, size: 18),
-                          label: const Text(
-                            'Entrar en Modo Demostración',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
                   ],
                 ),
               ),
