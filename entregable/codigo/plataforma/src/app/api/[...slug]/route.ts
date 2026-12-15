@@ -5238,38 +5238,13 @@ export async function PUT(
               await client.query(
                 `INSERT INTO invitados (egresado_id, nombre, dni, telefono, correo, relacion, menor_en_brazos, discapacidad) 
                  VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
-                [id, ac.nombre.trim(), dniLimpio, String(ac.telefono || '').trim() || null, (ac.correo || '').trim() || null, ac.relacion, Boolean(ac.menor_en_brazos || ac.menorEnBrazos), Boolean(ac.discapacidad)]
+                [id, ac.nombre.trim(), dniLimpio, String(ac.telefono || '').trim() || null, (ac.correo || '').trim() || null, ac.relacion, Boolean(ac.menor_en_brazos || ac.menorEnBrazos), ac.discapacidad ? 1 : 0]
               );
             }
           }
         }
 
         await client.query('COMMIT');
-
-        const auth = await obtenerUsuarioAutenticado(req);
-        const esAdmin = auth.valido && auth.datos?.tipo === 'personal';
-        const usuarioId = auth.datos?.id || id;
-        const usuarioCorreo = auth.datos?.email || auth.datos?.correo;
-        const rol = esAdmin ? (auth.datos?.rol || 'ADMINISTRATIVO') : 'EGRESADO';
-
-        await registrarAuditoria({
-          usuarioId,
-          usuarioCorreo,
-          rol,
-          accion: respuestaUpper === 'RECHAZADO' ? 'RECHAZAR_INVITACION' : 'ACEPTAR_INVITACION',
-          entidad: 'egresados',
-          entidadId: id,
-          detalles: {
-            egresadoId: id,
-            respuesta: respuestaUpper,
-            asientoId: asientoId || null,
-            formulaJuramento: body.formulaJuramento || body.formula_juramento || null,
-            cantidadAcompañantes: Array.isArray(acompañantes) ? acompañantes.length : 0
-          },
-          req
-        });
-
-        return NextResponse.json({ ok: true }, { headers });
       } catch (error: any) {
         await client.query('ROLLBACK');
         console.error("Error en responder invitación:", error);
@@ -5277,6 +5252,31 @@ export async function PUT(
       } finally {
         client.release();
       }
+
+      const auth = await obtenerUsuarioAutenticado(req);
+      const esAdmin = auth.valido && auth.datos?.tipo === 'personal';
+      const usuarioId = auth.datos?.id || id;
+      const usuarioCorreo = auth.datos?.email || auth.datos?.correo;
+      const rol = esAdmin ? (auth.datos?.rol || 'ADMINISTRATIVO') : 'EGRESADO';
+
+      await registrarAuditoria({
+        usuarioId,
+        usuarioCorreo,
+        rol,
+        accion: respuestaUpper === 'RECHAZADO' ? 'RECHAZAR_INVITACION' : 'ACEPTAR_INVITACION',
+        entidad: 'egresados',
+        entidadId: id,
+        detalles: {
+          egresadoId: id,
+          respuesta: respuestaUpper,
+          asientoId: asientoId || null,
+          formulaJuramento: body.formulaJuramento || body.formula_juramento || null,
+          cantidadAcompañantes: Array.isArray(acompañantes) ? acompañantes.length : 0
+        },
+        req
+      });
+
+      return NextResponse.json({ ok: true }, { headers });
     }
 
     // Fallback: 404 para PUT
