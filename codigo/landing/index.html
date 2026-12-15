@@ -4,747 +4,226 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SiGIC — Sistema de Gestión Institucional de Colaciones</title>
-  <meta name="description" content="Plataforma integral para organizar actos de colación, autogestión de egresados, mapa de anfiteatro y acreditación QR en puerta. Instituto Beltrán." />
+  <meta name="description" content="Plataforma integral para organizar actos de colación, autogestión de egresados, mapa de anfiteatro y acreditación QR en puerta. Instituto Tecnológico Beltrán." />
   <link rel="icon" type="image/png" href="logo-oficial.png" />
 
-  <!-- Google Fonts: Bricolage Grotesque, Plus Jakarta Sans, Caveat, DM Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- 1. NAVBAR STICKY TRANSPARENTE -->
-  <header class="nav-wrapper" id="navbar">
-    <nav class="nav-inner" aria-label="Navegación principal">
-      <a href="#top" class="nav-brand">
-        <img src="logo-oficial.png" alt="Logo SiGIC" class="nav-logo" width="30" height="30" />
-        <span class="nav-title">SiGIC</span>
+  <!-- Navegación -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#inicio" class="brand">
+        <img src="logo-oficial.png" alt="SiGIC" width="28" height="28" />
+        <span>SiGIC</span>
       </a>
 
-      <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir menú">
-        <span></span><span></span>
-      </button>
-
-      <div class="nav-links" id="navLinks">
-        <a href="#plataforma">Plataforma</a>
-        <a href="#casos-uso">Caso Beltrán</a>
-        <a href="#dispositivos">Dispositivos</a>
-        <a href="#comparativa">Antes y Después</a>
-        <a href="#dashboard">Dashboard</a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#flujo">Cómo funciona</a>
+        <a href="#modulos">Módulos</a>
+        <a href="#capturas">Vistas reales</a>
+        <a href="#comparativa">Impacto</a>
         <a href="manual.html">Manual</a>
-        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-label="Cambiar modo claro u oscuro" title="Cambiar tema">
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        </button>
-        <a href="#contacto" class="nav-cta">Empezar <span aria-hidden="true">→</span></a>
-      </div>
-    </nav>
+      </nav>
+
+      <a href="http://localhost:3000" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+        Abrir Plataforma ↗
+      </a>
+    </div>
   </header>
 
-  <main id="top">
-    <!-- 2. HERO FULL-BLEED -->
-    <section class="hero" aria-label="Presentación principal">
-      <div class="hero-carousel" aria-hidden="true">
-        <img src="assets/hero-1.jpg" alt="" class="hero-slide is-active" />
-        <img src="assets/hero-2.jpg" alt="" class="hero-slide" />
-        <img src="assets/hero-3.jpg" alt="" class="hero-slide" />
-        <img src="assets/hero-4.jpg" alt="" class="hero-slide" />
-        <img src="assets/hero-5.jpg" alt="" class="hero-slide" />
-        <img src="assets/hero-6.jpg" alt="" class="hero-slide" />
-      </div>
-      <div class="hero-gradient" aria-hidden="true"></div>
+  <main id="inicio">
+    <!-- Hero Minimalista -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Instituto Tecnológico Beltrán · Tecnicatura Superior en Analista de Sistemas
+        </div>
 
-      <div class="hero-content">
-        <h1 class="hero-title" style="margin-bottom:18px;">
-          Tu acto de graduación,<br />
-          <span style="color:#087fbd;">organizado de punta a punta.</span>
-        </h1>
+        <h1>Tu acto de colación,<br />organizado de punta a punta.</h1>
 
-        <p class="hero-subtitle" style="font-size:1.15rem; color:#1e293b; line-height:1.6; max-width:640px; margin:0 auto 32px; font-weight:500;">
-          El orden que el auditorio necesita para que cada egresado y su familia disfruten el momento, desde la invitación hasta la entrega del diploma.
+        <p class="hero-lead">
+          Centralizá el padrón de egresados, confirmaciones sin contraseñas, mapa interactivo del auditorio y acreditación QR en puerta desde una sola plataforma.
         </p>
 
-        <!-- Botones de Acción Directa con Enlaces Dinámicos -->
-        <div style="display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;">
-          <a href="#organiza" class="btn-accent" style="padding:14px 28px; font-size:0.95rem; font-weight:800; box-shadow:0 8px 24px rgba(8,127,189,0.28);">
-            Conocer cómo funciona <span aria-hidden="true">↓</span>
+        <div class="hero-actions">
+          <a href="http://localhost:3000" target="_blank" rel="noopener" class="btn btn-primary">
+            Abrir Demo en Vivo ↗
           </a>
-          <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" style="display:inline-flex; align-items:center; gap:6px; background:#ffffff; border:1px solid #cbd5e1; color:#0f172a; padding:13px 24px; border-radius:12px; font-weight:700; font-size:0.95rem; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,0.06); transition:all 0.15s ease;">
-            Ver la demo en vivo <span aria-hidden="true">↗</span>
+          <a href="#flujo" class="btn btn-ghost">
+            Ver cómo funciona ↓
           </a>
         </div>
-      </div>
 
-      <a href="#organiza" class="hero-scroll-btn" aria-label="Desplazar hacia abajo">
-        <span aria-hidden="true">↓</span>
-      </a>
+        <figure class="hero-preview">
+          <div class="window-bar">
+            <span></span><span></span><span></span>
+            <small>sigic · panel administrativo</small>
+          </div>
+          <img src="panel_admin.png" alt="Panel administrativo de SiGIC" />
+        </figure>
+      </div>
     </section>
 
-    <!-- 3. SECCIÓN 2 COLUMNAS + VISUAL ANCHO -->
-    <section class="section organ-section" id="organiza">
+    <!-- Flujo en 4 pasos -->
+    <section class="section" id="flujo">
       <div class="container">
-        <div class="organ-header">
-          <h2 class="section-title">Organizá cada colación sin planillas sueltas<span class="orb-dot" aria-hidden="true"></span></h2>
-          <div class="organ-copy">
-            <p>
-              Subí el listado de egresados, enviá las invitaciones por correo y visualizá la ocupación real del auditorio antes del acto.
-            </p>
-            <a href="#dashboard" class="btn-start-pill">
-              <span>Explorar el panel</span>
-              <span class="start-orb" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              </span>
-            </a>
-          </div>
+        <div class="section-head">
+          <span class="eyebrow">Flujo operativo</span>
+          <h2>De la planilla al diploma en cuatro pasos</h2>
         </div>
 
-        <div class="organ-visual">
-          <div class="organ-glow" aria-hidden="true"></div>
-          <div class="organ-grid" aria-label="Módulos del sistema" style="position:relative; z-index:1;">
-            <div class="organ-zone">
-              <span class="mono-tag">01 · PADRÓN</span>
-              <h3>Carga masiva Excel</h3>
-              <p>Importación directa de egresados con sus datos y carrera en segundos.</p>
-            </div>
-            <div class="organ-zone">
-              <span class="mono-tag">02 · INVITACIONES</span>
-              <h3>Confirmación sin claves</h3>
-              <p>Cada graduado confirma asistencia y registra a sus acompañantes.</p>
-            </div>
-            <div class="organ-zone">
-              <span class="mono-tag">03 · ANFITEATRO</span>
-              <h3>Mapa de butacas</h3>
-              <p>Asignación por filas, sectores y docentes entregadores de diploma.</p>
-            </div>
-            <div class="organ-zone">
-              <span class="mono-tag">04 · PORTERÍA</span>
-              <h3>Credencial grupal</h3>
-              <p>Pase único escaneable en segundos desde el celular en puerta.</p>
-            </div>
-          </div>
+        <div class="grid-4">
+          <article class="card">
+            <span class="step-num">01</span>
+            <h3>Padrón Excel</h3>
+            <p>Importación masiva de egresados, carreras y legajos sin carga manual repetitiva.</p>
+          </article>
 
-          <!-- Visual Real de la Plataforma: Plano Oficial de Butacas + Credencial Real -->
-          <div class="device-cluster" aria-hidden="true" style="position:relative; z-index:1; margin-top: 32px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 24px; align-items: end;">
-            <div class="organ-callout" style="top: -16px; left: 16px;">
-              <span style="width:8px; height:8px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399;"></span>
-              <span>162 egresados confirmados</span>
-            </div>
-            <div class="organ-callout" style="top: 24px; right: 12px;">
-              <span style="width:8px; height:8px; border-radius:50%; background:#38bdf8; box-shadow:0 0 8px #38bdf8;"></span>
-              <span>Validación en 0.8 seg</span>
-            </div>
-            <!-- Ventana del Plano Oficial de Butacas con Captura Real -->
-            <div class="mockup-tablet" style="background: #071324; border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 16px 16px 0 0; padding: 12px 14px 0; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
-              <div class="mockup-bar" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                <div style="display: flex; gap: 6px;">
-                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #ef4444;"></span>
-                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;"></span>
-                  <span style="width: 8px; height: 8px; border-radius: 50%; background: #10b981;"></span>
-                </div>
-                <small style="color: #94a3b8; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 700;">Auditorio Beltrán · 580 Butacas Numeradas</small>
-              </div>
-              <div style="border-radius: 10px 10px 0 0; overflow: hidden; background: #020617; border: 1px solid rgba(255,255,255,0.08); position: relative;">
-                <img src="assets/diseno_anfiteatro.png" alt="Plano Oficial de Asientos Auditorio Beltrán" style="width: 100%; height: auto; max-height: 250px; object-fit: cover; display: block;" />
-                <div style="position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(7, 19, 36, 0.92); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center;">
-                  <span style="color: #38bdf8; font-size: 0.74rem; font-weight: 800;">DISTRIBUCIÓN EN VIVO</span>
-                  <span style="color: #34d399; font-size: 0.72rem; font-weight: 700;">162/162 Confirmados</span>
-                </div>
-              </div>
-            </div>
+          <article class="card">
+            <span class="step-num">02</span>
+            <h3>Acceso OTP</h3>
+            <p>Cada graduado confirma asistencia y carga sus acompañantes sin recordar contraseñas.</p>
+          </article>
 
-            <!-- Teléfono Oficial con la Credencial Real / App de Portería -->
-            <div class="mockup-phone-mini" style="max-width: 290px; margin: 0 auto; background: #020617; border: 2px solid #1e293b; border-radius: 28px 28px 0 0; padding: 10px 10px 0; box-shadow: 0 20px 50px rgba(0,0,0,0.6);">
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 2px 10px 6px; font-size: 10px; color: #94a3b8; font-weight: 700;">
-                <span>18:32</span>
-                <div style="width: 50px; height: 12px; background: #000; border-radius: 8px;"></div>
-                <span style="color: #10b981;">98% ⚡</span>
-              </div>
-              <div style="border-radius: 18px 18px 0 0; overflow: hidden; background: #07101e; border: 1px solid rgba(255,255,255,0.08);">
-                <img src="assets/app_movil_acreditacion.png" alt="Acreditación Móvil SiGIC Accesos" style="width: 100%; height: auto; max-height: 250px; object-fit: cover; object-position: top; display: block;" />
-              </div>
-            </div>
-          </div>
+          <article class="card">
+            <span class="step-num">03</span>
+            <h3>Mapa de butacas</h3>
+            <p>Distribución visual del auditorio, sectores especiales y docentes entregadores.</p>
+          </article>
+
+          <article class="card">
+            <span class="step-num">04</span>
+            <h3>Portería QR</h3>
+            <p>Credencial grupal escaneable en segundos desde el celular el día de la ceremonia.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- 4. SECCIÓN 3 CARDS -->
-    <section class="section cards-section" id="plataforma">
+    <!-- 3 Módulos -->
+    <section class="section section-alt" id="modulos">
       <div class="container">
-        <h2 class="section-title centered">Todos en la misma página.</h2>
+        <div class="section-head">
+          <span class="eyebrow">Arquitectura</span>
+          <h2>Tres entornos sincronizados en tiempo real</h2>
+        </div>
 
-        <div class="cards-grid">
-          <article class="feature-card">
-            <span class="status-badge is-available">Ya disponible ✓</span>
+        <div class="grid-3">
+          <article class="card">
+            <span class="pill">Web · Staff</span>
             <h3>Panel Administrativo</h3>
-            <p>
-              Creá ceremonias, importá padrones en Excel, despachá correos masivos y diseñá la distribución del anfiteatro.
-            </p>
-            <a href="#dashboard" class="card-link">Conocer más <span aria-hidden="true">→</span></a>
+            <p>Gestión de ceremonias, importación de egresados, despacho de correos, diseño del anfiteatro y reportes institucionales.</p>
           </article>
 
-          <article class="feature-card">
-            <span class="status-badge is-sync">Sincronizada</span>
-            <h3>App Móvil de Portería</h3>
-            <p>
-              Escaneá credenciales QR en puerta con validación instantánea de egresados, acompañantes y estado de ingreso.
-            </p>
-            <a href="#porteria" class="card-link">Conocer más <span aria-hidden="true">→</span></a>
-          </article>
-
-          <article class="feature-card">
-            <span class="status-badge is-portal">Autogestión</span>
+          <article class="card">
+            <span class="pill">Web · Autogestión</span>
             <h3>Portal del Egresado</h3>
-            <p>
-              Ingreso directo desde el correo, confirmación de asistencia, registro de acompañantes, elección de butacas y pase digital.
-            </p>
-            <a href="manual.html" class="card-link">Conocer más <span aria-hidden="true">→</span></a>
+            <p>Ingreso por enlace o código OTP, confirmación de asistencia, registro de familiares, selección de butacas y credencial digital.</p>
+          </article>
+
+          <article class="card">
+            <span class="pill">Móvil · Flutter</span>
+            <h3>App de Portería</h3>
+            <p>Escaneo rápido de credenciales QR en el ingreso para validar egresados, acompañantes y asistencia en tiempo real.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 4.2. CASOS DE USO REALES: CASO BELTRÁN (DEMO EN VIVO) -->
-    <section class="section use-cases-section" id="casos-uso" aria-labelledby="cases-heading">
+    <!-- Vistas Reales con Pestañas -->
+    <section class="section" id="capturas">
       <div class="container">
-        
-        <!-- Pestaña Superior Única: Instituto Beltrán -->
-        <div class="casos-top-tabs" role="tablist" aria-label="Caso institucional activo" style="grid-template-columns: 1fr; max-width: 480px; margin-bottom: 20px;">
-          <button class="caso-top-tab is-active" id="tab-caso-beltran" role="tab" aria-selected="true" data-institution="beltran" style="border-left: 4px solid #087fbd;">
-            <div class="tab-info">
-              <strong class="tab-name">Instituto Tecnológico Beltrán</strong>
-              <span class="tab-sub">Colación de Grado · Auditorio Beltrán (580 butacas)</span>
-            </div>
-            <span class="tab-arrow" aria-hidden="true" style="font-weight: 800; color: #087fbd;">DEMO EN VIVO ↗</span>
-          </button>
+        <div class="section-head">
+          <span class="eyebrow">Producto real</span>
+          <h2>Capturas del sistema en funcionamiento</h2>
         </div>
 
-        <!-- Tarjeta Principal Oscura Estilo Visor -->
-        <div class="caso-display-card">
-          <div class="caso-hero-split">
-            <!-- Lado Izquierdo: Textos, Badge y Acciones -->
-            <div class="caso-hero-left">
-              <div class="caso-pill-badge" id="casoPillBadge">
-                <span class="caso-dot-pulse"></span>
-                <span id="casoPillText">Colación activa · Demo en vivo</span>
-              </div>
-
-              <h2 class="caso-hero-title" id="casoHeroTitle">
-                Caso Beltrán
-              </h2>
-
-              <p class="caso-hero-tagline" id="casoHeroTagline">
-                La colación institucional del Instituto Beltrán, en tiempo real.
-              </p>
-
-              <p class="caso-hero-desc" id="casoHeroDesc">
-                Explorá la ceremonia configurada con asignación de butacas, padrón de egresados, confirmaciones sin contraseñas y validación de pases en portería para la Tecnicatura Superior en Analista de Sistemas.
-              </p>
-
-              <div class="caso-hero-actions">
-                <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="btn btn-caso-primary" id="btnCasoPrimary">
-                  Abrir SiGIC Beltrán ↗
-                </a>
-                <a href="manual.html" class="btn btn-caso-secondary" id="btnCasoSecondary">
-                  <span>Ver flujo de colación</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>
-
-            <!-- Lado Derecho: Mockup de Pantalla con Barra Superior y Pie de Foto -->
-            <div class="caso-hero-right">
-              <div class="caso-window-frame">
-                <!-- Barra superior de la ventana estilo visor -->
-                <div class="caso-window-bar">
-                  <div class="caso-bar-brand">
-                    <span class="caso-bar-icon">
-                      <img src="assets/logo-oficial.png" alt="" width="16" height="16" style="object-fit:contain;" />
-                    </span>
-                    <strong id="casoWindowBeltranTitle">SiGIC Beltrán</strong>
-                    <span class="caso-bar-sep">·</span>
-                    <span id="casoWindowMode">Mapa de Auditorio y Accesos</span>
-                  </div>
-                  <div class="caso-bar-action">
-                    <button class="btn-caso-bar" id="btnCopyDemoLink">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                      <span>Copiar enlace</span>
-                    </button>
-                    <span class="caso-layer-tag">Capas</span>
-                  </div>
-                </div>
-
-                <!-- Contenedor interactivo de la pantalla -->
-                <div class="caso-window-canvas" id="casoWindowCanvas">
-                  <!-- Se inyecta la pantalla dinámica -->
-                </div>
-              </div>
-
-              <!-- Pie de foto de la ventana -->
-              <div class="caso-caption-text" id="casoCaptionText">
-                Vista general del anfiteatro y distribución de egresados publicada
-              </div>
-            </div>
-          </div>
-
-          <!-- Barra Inferior de 3 Features Estilo Sur GIS -->
-          <div class="caso-bottom-features">
-            <div class="caso-feature-col">
-              <strong class="feature-title" id="feature1Title">Encontrá tu egresado</strong>
-              <p class="feature-desc" id="feature1Desc">Buscá por DNI, legajo o apellido para ver la fila asignada, acompañantes y docente entregador.</p>
-            </div>
-            <div class="caso-feature-col">
-              <strong class="feature-title" id="feature2Title">Elegí sector y butaca</strong>
-              <p class="feature-desc" id="feature2Desc">Filtrá por carrera o sector y consultá las butacas asignadas, ocupadas o libres en el plano.</p>
-            </div>
-            <div class="caso-feature-col">
-              <strong class="feature-title" id="feature3Title">Compartí la credencial</strong>
-              <p class="feature-desc" id="feature3Desc">Generá un enlace que conserva el pase digital con los acompañantes registrados y funciona aunque no haya señal.</p>
-            </div>
-          </div>
-
-          <!-- Nota de uso institucional al pie de la tarjeta -->
-          <div class="caso-card-footer-note">
-            <strong class="note-bold" id="noteBoldLabel">Uso institucional</strong>
-            <span class="note-text" id="noteTextContent">El equipo administrativo y de portería trabaja sobre el mismo sistema para sincronizar ingresos y actas en vivo.</span>
-          </div>
+        <div class="tabs" role="tablist" aria-label="Capturas de SiGIC">
+          <button class="tab is-active" role="tab" aria-selected="true" data-img="panel_admin.png" data-caption="Dashboard institucional con métricas de confirmación y estado de la ceremonia.">Panel Admin</button>
+          <button class="tab" role="tab" aria-selected="false" data-img="diseno_anfiteatro.png" data-caption="Editor interactivo del anfiteatro con sectores y asignación de butacas.">Anfiteatro</button>
+          <button class="tab" role="tab" aria-selected="false" data-img="gestion_graduados.png" data-caption="Padrón centralizado de graduados, estados de invitación e importación Excel.">Graduados</button>
+          <button class="tab" role="tab" aria-selected="false" data-img="portal_otp.png" data-caption="Portal de autogestión del egresado con acceso seguro por código OTP.">Portal Egresado</button>
+          <button class="tab" role="tab" aria-selected="false" data-img="credencial_digital.png" data-caption="Credencial grupal con código QR lista para presentar en puerta.">Credencial QR</button>
         </div>
-      </div>
-    </section>
+
+        <figure class="viewer">
+          <img id="viewerImg" src="panel_admin.png" alt="Captura del sistema SiGIC" />
+          <figcaption id="viewerCaption">Dashboard institucional con métricas de confirmación y estado de la ceremonia.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <!-- 4.5. SECCIÓN INTERACTIVA DE DISPOSITIVOS (SUR GIS ADAPTADA A SIGIC) -->
-    <section class="section devices-section" id="dispositivos" aria-labelledby="devices-heading">
+    <!-- Comparativa minimalista -->
+    <section class="section section-alt" id="comparativa">
       <div class="container">
-        <div class="devices-card-layout">
-          <div class="devices-intro">
-            <span class="mono-tag" style="background:#e8f2fc; color:#005fae; border-color:#b9d7f2;">VISTAS POR FORMATO</span>
-            <h2 class="section-title" id="devices-heading" style="margin-top: 10px; margin-bottom: 6px;">
-              SiGIC en cada pantalla.
-            </h2>
-            <p class="typed-annotation" data-typed-annotation>
-              <span class="sr-only">Llevá la colación con vos.</span>
-              <span class="reserve" aria-hidden="true">Llevá la colación con vos.</span>
-              <span class="line" data-typed-visual aria-hidden="true">Llevá la colación con vos.</span>
-            </p>
-            <p class="devices-description">
-              Probá cómo se adapta el sistema al puesto de portería móvil, a la terminal del coordinador o a la notebook de administración del auditorio.
-            </p>
-
-            <div class="device-tablist" role="tablist" aria-label="Selector de dispositivo">
-              <button class="device-btn is-active" id="btn-phone" role="tab" aria-selected="true" aria-controls="device-stage" data-device="phone">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="7" y="2" width="10" height="20" rx="2.5"></rect>
-                  <path d="M11 18h2"></path>
-                </svg>
-                <span>Celular (Portería)</span>
-              </button>
-              <button class="device-btn" id="btn-tablet" role="tab" aria-selected="false" tabindex="-1" aria-controls="device-stage" data-device="tablet">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
-                  <circle cx="12" cy="17" r="0.5"></circle>
-                </svg>
-                <span>Tablet (Coordinación)</span>
-              </button>
-              <button class="device-btn" id="btn-notebook" role="tab" aria-selected="false" tabindex="-1" aria-controls="device-stage" data-device="notebook">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3" y="4" width="18" height="12" rx="1.5"></rect>
-                  <path d="M2 18h20"></path>
-                </svg>
-                <span>Notebook (Auditoría)</span>
-              </button>
-            </div>
-
-            <div class="devices-extra-actions">
-              <a href="pantalla-sigic.html" target="_blank" rel="noopener" class="btn-subtle">
-                Abrir visor completo en nueva pestaña <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-
-          <div class="devices-stage-wrap">
-            <div class="stage" id="device-stage" role="tabpanel" aria-labelledby="btn-phone">
-              <div class="device-viewport">
-                <div class="screen-surface">
-                  <iframe src="pantalla-sigic.html" title="Demostración interactiva en vivo de SiGIC" loading="lazy"></iframe>
-                </div>
-                <img class="device-overlay-frame" alt="" draggable="false" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 5. SECCIÓN INTERACTIVA: ANTES Y DESPUÉS (SIN SIGIC VS CON SIGIC) -->
-    <section class="section comparison-section" id="comparativa" aria-labelledby="comp-heading">
-      <div class="container">
-        <div class="comparison-header text-center" style="max-width: 680px; margin: 0 auto 36px; text-align: center;">
-          <span class="mono-tag" style="background: rgba(8,127,189,0.12); color: #087fbd; border-color: rgba(8,127,189,0.3); margin-bottom: 8px;">
-            TRANSFORMACIÓN INSTITUCIONAL
-          </span>
-          <h2 class="section-title centered" id="comp-heading" style="margin-bottom: 12px;">
-            El acto de colación: Antes y Después
-          </h2>
-          <p style="color: var(--ink-muted); font-size: 1.05rem; line-height: 1.5;">
-            Deslizá el cursor o tocá en móviles para comparar la gestión tradicional manual frente al orden automatizado con SiGIC.
-          </p>
+        <div class="section-head">
+          <span class="eyebrow">Antes y después</span>
+          <h2>Menos fricción administrativa, mejor experiencia</h2>
         </div>
 
-        <!-- Componente Comparador Interactivo con Slider (Touch & Mouse) -->
-        <div class="diff-slider-wrapper" id="diffSliderWrap">
-          <!-- Capa 1: DESPUÉS (Con SiGIC - Base a la derecha) -->
-          <div class="diff-slide diff-after">
-            <div class="diff-card-content is-after">
-              <div class="diff-badge is-after">CON SIGIC · AUTOMATIZADO</div>
-              <div class="diff-visual-preview">
-                <div class="diff-panel-box">
-                  <div class="diff-panel-bar">
-                    <span class="diff-dot-ok"></span>
-                    <strong>SiGIC Beltrán · Control Inteligente</strong>
-                    <span class="diff-pill-live">100% DIGITAL</span>
-                  </div>
-                  <div class="diff-grid-stats">
-                    <div class="diff-stat-item">
-                      <small>Tiempo de acreditación</small>
-                      <strong style="color: #38bdf8;">0.8 seg</strong>
-                      <span>Por grupo familiar</span>
-                    </div>
-                    <div class="diff-stat-item">
-                      <small>Padrón de egresados</small>
-                      <strong style="color: #34d399;">162 listos</strong>
-                      <span>Excel validado sin errores</span>
-                    </div>
-                    <div class="diff-stat-item">
-                      <small>Asignación de sala</small>
-                      <strong style="color: #ffffff;">580 butacas</strong>
-                      <span>Mapa interactivo numerado</span>
-                    </div>
-                  </div>
-                  <div class="diff-ticket-demo">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                      <div style="width: 44px; height: 44px; background: #002038; border-radius: 8px; padding: 4px; flex-shrink: 0;">
-                        <svg viewBox="0 0 24 24" fill="#ffffff" width="100%" height="100%"><path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm8-2h2v2h-2v-2zm4 0h2v2h-2v-2zm-4 4h2v2h-2v-2zm4 0h2v2h-2v-2zm2-2h2v2h-2v-2zm0 4h2v2h-2v-2zm-6 2h2v2h-2v-2z"/></svg>
-                      </div>
-                      <div>
-                        <strong style="color: #ffffff; font-size: 13px; display: block;">Credencial digital con respaldo sin señal</strong>
-                        <span style="color: #94a3b8; font-size: 11px;">Pase grupal para graduado + familiares sin colas ni planillas</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <ul class="diff-points-list is-after">
-                <li>✓ Padrón centralizado importado en 3 segundos desde Excel oficial</li>
-                <li>✓ Invitaciones por correo con acceso directo sin contraseñas</li>
-                <li>✓ Escaneo en portería en 0.8s y soporte sin internet</li>
-                <li>✓ Actas digitales cerradas de forma instantánea al finalizar la entrega</li>
-              </ul>
-            </div>
-          </div>
+        <div class="grid-2">
+          <article class="card card-muted">
+            <h3>Sin SiGIC</h3>
+            <ul class="clean-list">
+              <li>Planillas Excel desactualizadas y correos manuales uno por uno.</li>
+              <li>Incertidumbre sobre cuántos acompañantes asisten realmente.</li>
+              <li>Asignación de asientos propensa a duplicados o errores.</li>
+              <li>Filas lentas en puerta verificando listas en papel.</li>
+            </ul>
+          </article>
 
-          <!-- Capa 2: ANTES (Sin SiGIC - Superpuesta a la izquierda) -->
-          <div class="diff-slide diff-before" id="diffBeforeLayer">
-            <div class="diff-card-content is-before">
-              <div class="diff-badge is-before">SIN SIGIC · TRADICIONAL</div>
-              <div class="diff-visual-preview">
-                <div class="diff-panel-box is-old">
-                  <div class="diff-panel-bar is-old">
-                    <span class="diff-dot-warn"></span>
-                    <strong>Planillas de Papel · Búsqueda Manual</strong>
-                    <span class="diff-pill-warn">MANUAL & LENTO</span>
-                  </div>
-                  <div class="diff-grid-stats is-old">
-                    <div class="diff-stat-item is-old">
-                      <small>Tiempo de acreditación</small>
-                      <strong style="color: #ef4444;">3 a 5 min</strong>
-                      <span>Colas y esperas en la puerta</span>
-                    </div>
-                    <div class="diff-stat-item is-old">
-                      <small>Padrón y correcciones</small>
-                      <strong style="color: #f59e0b;">Hojas sueltas</strong>
-                      <span>Tachaduras y nombres faltantes</span>
-                    </div>
-                    <div class="diff-stat-item is-old">
-                      <small>Ubicación en auditorio</small>
-                      <strong style="color: #94a3b8;">Por orden de llegada</strong>
-                      <span>Discusiones y asientos duplicados</span>
-                    </div>
-                  </div>
-                  <div class="diff-ticket-demo is-old">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                      <div style="width: 44px; height: 44px; background: #334155; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #cbd5e1; font-weight: 800; font-size: 16px;">
-                        📄
-                      </div>
-                      <div>
-                        <strong style="color: #cbd5e1; font-size: 13px; display: block;">Listado impreso con resaltador</strong>
-                        <span style="color: #64748b; font-size: 11px;">Búsqueda por DNI renglón por renglón con demoras</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <ul class="diff-points-list is-before">
-                <li>✗ Planillas de cálculo impresas desactualizadas el día del evento</li>
-                <li>✗ Correos manuales o llamados telefónicos uno por uno a cada egresado</li>
-                <li>✗ Colapsos en el ingreso por falta de señal móvil o listas extraviadas</li>
-                <li>✗ Días de trabajo posterior cruzando a mano quién asistió y quién no</li>
-              </ul>
-            </div>
-          </div>
-
-          <!-- Divisor y Manija de Arrastre (Handle) -->
-          <div class="diff-handle" id="diffHandle">
-            <div class="diff-handle-line"></div>
-            <div class="diff-handle-button" aria-label="Deslizar para comparar">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="15 18 9 12 15 6"></polyline>
-              </svg>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. SECCIÓN DASHBOARD INTERACTIVO -->
-    <section class="section dashboard-section" id="dashboard">
-      <div class="container">
-        <h2 class="section-title centered">
-          Todo el control desde <span class="brand-pill">SiGIC</span>
-        </h2>
-
-        <div class="tabs-bar" role="tablist" aria-label="Vistas del panel de control">
-          <button class="tab-btn is-active" role="tab" aria-selected="true" aria-controls="panel-ceremonias" id="tab-ceremonias" data-tab="ceremonias">Ceremonias</button>
-          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-egresados" id="tab-egresados" data-tab="egresados">Egresados</button>
-          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-anfiteatro" id="tab-anfiteatro" data-tab="anfiteatro">Anfiteatro</button>
-          <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-porteria" id="tab-porteria" data-tab="porteria">Portería</button>
-        </div>
-
-        <div class="web-mockup">
-          <div class="web-topbar">
-            <div class="web-brand">
-              <span class="web-dot"></span>
-              <span>SiGIC · Panel Institucional</span>
-            </div>
-            <div class="web-search" aria-hidden="true">
-              <span>Buscar egresado o butaca...</span>
-              <kbd>Buscar</kbd>
-            </div>
-          </div>
-
-          <div class="web-body">
-            <aside class="web-sidebar" aria-hidden="true">
-              <div class="side-item is-active">Resumen general</div>
-              <div class="side-item">Padrón Excel</div>
-              <div class="side-item">Invitaciones</div>
-              <div class="side-item">Mapa de butacas</div>
-              <div class="side-item">Control de ingreso</div>
-            </aside>
-
-            <div class="web-content" id="dashboardContent" role="tabpanel" aria-labelledby="tab-ceremonias">
-              <div class="metrics-row">
-                <div class="metric-card">
-                  <span class="metric-label">Ceremonia activa</span>
-                  <strong class="metric-value">Colación 2026</strong>
-                  <span class="metric-sub">Auditorio Beltrán · 18:30 hs</span>
-                </div>
-                <div class="metric-card">
-                  <span class="metric-label">Egresados confirmados</span>
-                  <strong class="metric-value">148 / 162</strong>
-                  <span class="metric-sub">91% de asistencia confirmada</span>
-                </div>
-                <div class="metric-card">
-                  <span class="metric-label">Acompañantes</span>
-                  <strong class="metric-value">412</strong>
-                  <span class="metric-sub">Butacas asignadas</span>
-                </div>
-              </div>
-              <div class="web-preview-frame" id="dashboardView"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 7. PREGUNTAS FRECUENTES -->
-    <section class="section faq-section" id="preguntas">
-      <div class="container faq-container">
-        <h2 class="section-title centered">Preguntas frecuentes</h2>
-
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>¿Cómo se cargan los egresados al sistema?</summary>
-            <div class="faq-answer">
-              <p>Podés importar el padrón completo desde un archivo Excel (.xlsx o .csv) con nombre, DNI, legajo y correo electrónico, o cargar egresados de forma individual desde el panel.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>¿Los egresados necesitan crear una contraseña?</summary>
-            <div class="faq-answer">
-              <p>No. Cada egresado recibe un enlace único con verificación por código OTP en su correo institucional o personal, evitando olvidos de contraseñas.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>¿Cómo funciona la acreditación en puerta el día del acto?</summary>
-            <div class="faq-answer">
-              <p>El personal de portería utiliza la app móvil de SiGIC para escanear el código QR de la credencial digital. Un único pase grupal valida al egresado y a todos sus acompañantes registrados.</p>
-            </div>
-          </details>
-
-          <details class="faq-item">
-            <summary>¿Qué pasa si se corta internet en el auditorio?</summary>
-            <div class="faq-answer">
-              <p>La app de portería almacena los datos de acreditación localmente y sincroniza los ingresos registrados apenas se restablece la conexión.</p>
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. CTA FINAL FOTOGRÁFICO -->
-    <section class="section cta-section" id="contacto">
-      <div class="container">
-        <div class="cta-banner">
-          <img src="assets/cta-bg.jpg" alt="" class="cta-bg-img" aria-hidden="true" />
-          <div class="cta-overlay" aria-hidden="true"></div>
-
-          <div class="cta-grid">
-            <div class="cta-copy">
-              <h2>Tu próxima colación, ordenada de principio a fin.</h2>
-              <p>Implementá SiGIC en tu institución o solicitá una demostración guiada con el equipo técnico.</p>
-            </div>
-
-            <form class="cta-form" id="contactForm" novalidate>
-              <h3>Solicitar acceso o demo</h3>
-
-              <div class="field-group">
-                <label for="nombre">Nombre y apellido</label>
-                <input type="text" id="nombre" name="nombre" required minlength="3" placeholder="Ej. Laura Fernández" />
-                <span class="field-error">Ingresá tu nombre completo (mínimo 3 caracteres).</span>
-              </div>
-
-              <div class="field-group">
-                <label for="email">Correo institucional</label>
-                <input type="email" id="email" name="email" required placeholder="nombre@institucion.edu.ar" />
-                <span class="field-error">Ingresá un correo electrónico válido.</span>
-              </div>
-
-              <fieldset class="role-fieldset">
-                <legend>Tu rol en el acto</legend>
-                <label class="radio-option">
-                  <input type="radio" name="rol" value="directivo" checked />
-                  <span>Directivo / Bedelía</span>
-                </label>
-                <label class="radio-option">
-                  <input type="radio" name="rol" value="coordinacion" />
-                  <span>Coordinación de Actos</span>
-                </label>
-                <label class="radio-option">
-                  <input type="radio" name="rol" value="soporte" />
-                  <span>Soporte Técnico</span>
-                </label>
-              </fieldset>
-
-              <button type="submit" class="btn-accent btn-full">Solicitar demostración</button>
-              <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
-            </form>
-          </div>
+          <article class="card card-highlight">
+            <h3>Con SiGIC</h3>
+            <ul class="clean-list">
+              <li>Padrón único sincronizado con invitaciones automáticas.</li>
+              <li>Confirmaciones y acompañantes actualizados al instante.</li>
+              <li>Mapa visual del auditorio con control real de aforo.</li>
+              <li>Ingreso ágil en puerta escaneando la credencial QR.</li>
+            </ul>
+          </article>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- 9. FOOTER INSTITUCIONAL OSCURO ADAPTADO A SIGIC -->
-  <footer class="site-footer" id="pie">
-    <div class="container footer-main-layout">
-      <!-- Columna 1: Marca y Propuesta de Valor -->
-      <div class="footer-brand-pane">
-        <div class="footer-logo-row">
-          <img src="assets/logo-oficial.png" alt="SiGIC" width="32" height="32" style="object-fit:contain;" />
-          <span class="footer-brand-title">SiGIC</span>
-        </div>
-        <p class="footer-mission-text" style="color:#cbd5e1; font-size:0.92rem; line-height:1.6; max-width:300px;">
-          Plataforma pensada para que la entrega de diplomas y el ingreso de las familias sea ágil, ordenado y sin demoras.
-        </p>
-        <div class="footer-demo-action">
-          <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="btn-footer-demo" style="background:#0284c7; color:#ffffff; border:none; padding:10px 20px; font-weight:700; border-radius:10px; box-shadow:0 4px 14px rgba(2,132,199,0.35);">
-            Ver demostración en vivo ↗
-          </a>
-        </div>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>SiGIC</strong> · Sistema de Gestión Institucional de Colaciones<br />
+        <small>Instituto Tecnológico Beltrán · Tecnicatura Superior en Analista de Sistemas</small>
       </div>
-
-      <!-- Columna 2: Secciones / Navegación Simple y Amigable -->
-      <div class="footer-nav-pane">
-        <h4 class="footer-heading">Cómo funciona</h4>
-        <ul class="footer-nav-list">
-          <li><a href="#organiza">Carga de graduados</a></li>
-          <li><a href="#casos-uso">Caso Beltrán en vivo</a></li>
-          <li><a href="#dispositivos">Vista en celular y tablet</a></li>
-          <li><a href="#comparativa">Antes y después del acto</a></li>
-          <li><a href="#dashboard">Panel de la ceremonia</a></li>
-          <li><a href="#faq">Preguntas frecuentes</a></li>
-          <li><a href="manual.html">Manual de usuario</a></li>
-        </ul>
+      <div class="footer-links">
+        <a href="manual.html">Manual de Usuario</a>
+        <a href="api.html">Referencia API</a>
+        <a href="http://localhost:3000" target="_blank" rel="noopener">Plataforma ↗</a>
       </div>
-
-      <!-- Columna 3: Tarjeta de Desarrollo y Soporte (Equipo SiGIC) -->
-      <div class="footer-author-pane">
-        <div class="author-card">
-          <div class="author-card-header">
-            <div style="width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg, #0284c7, #0369a1); display:flex; align-items:center; justify-content:center; flex-shrink:0; border:2px solid rgba(56,189,248,0.4); box-shadow:0 4px 12px rgba(2,132,199,0.3);">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-            </div>
-            <div class="author-titles">
-              <span class="author-role-tag">Acompañamiento y soporte</span>
-              <strong class="author-name">Equipo SiGIC</strong>
-              <small class="author-spec">Instituto Tecnológico Beltrán</small>
-            </div>
-          </div>
-          <p class="author-bio-text">
-            Diseñado y desarrollado para acompañar a los directivos, docentes y personal de sala durante toda la jornada de colación.
-          </p>
-          <div class="author-links-row">
-            <a href="mailto:soporte@sigic.com.ar" class="btn-author-link is-primary">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-              <span>Contacto de equipo</span>
-            </a>
-            <a href="#contacto" class="btn-author-link">Mesa de soporte</a>
-            <a href="manual.html" class="btn-author-link">Manual operativo</a>
-            <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="btn-author-link">Panel en vivo</a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Barra inferior institucional -->
-    <div class="container footer-sub-bar">
-      <span>Hecho en Avellaneda, Buenos Aires, Argentina · Instituto Tecnológico Beltrán</span>
-      <a href="http://localhost:3000" data-app-link target="_blank" rel="noopener" class="footer-sub-link">
-        Ingresar a SiGIC <span aria-hidden="true">→</span>
-      </a>
     </div>
   </footer>
 
-  <!-- Botón flotante circular de contacto -->
-  <a href="#contacto" class="floating-contact-btn" aria-label="Ir al formulario de contacto">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-    </svg>
-  </a>
+  <script>
+    const tabs = document.querySelectorAll('.tab');
+    const viewerImg = document.getElementById('viewerImg');
+    const viewerCaption = document.getElementById('viewerCaption');
 
-  <script src="landing.js"></script>
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => {
+          t.classList.remove('is-active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('is-active');
+        tab.setAttribute('aria-selected', 'true');
+        viewerImg.src = tab.dataset.img;
+        viewerCaption.textContent = tab.dataset.caption;
+      });
+    });
+  </script>
 </body>
 </html>
