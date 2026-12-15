@@ -703,3 +703,29 @@ modulos/infraestructura/
 
 Para revisar (no se cambió): el cliente tiene valores de respaldo sensibles, un código TOTP fijo para «Sincronizar los 5 Tags» cuando no se escribe uno y una URI `otpauth://` con secreto fijo si el servidor no manda la suya, además de correos personales como valores por defecto del formulario NFC.
 
+
+---
+
+## Entrada 18 — Dividir Auditoría de movimientos (soporte técnico)
+
+### Problema
+`modulos/infraestructura/PanelAuditoriaMovimientos.jsx` (1.710 líneas): en un archivo están los filtros, el texto en palabras de cada movimiento, el inspector de JSON, el estado y la carga con actualización cada 15 segundos, y dos vistas completas (la simple y la detallada). Colores fijos.
+
+### Plan
+Es parte del Centro de control (equipo técnico); se conserva lo que hace, se divide y se pasa a los colores del sistema de diseño.
+```text
+modulos/infraestructura/
+├── PanelAuditoriaMovimientos.jsx   sólo elige la vista
+├── componentes/
+│   ├── VistaAuditoriaSimple.jsx      lista corta de movimientos en palabras
+│   ├── VistaAuditoriaDetallada.jsx   tabla o línea de tiempo con todos los datos
+│   ├── InsigniaAccion.jsx            etiqueta de color por categoría
+│   ├── InspectorJson.jsx
+│   └── BotonCopiar.jsx
+├── ganchos/useAuditoria.js         carga, filtros, páginas, descarga CSV
+└── datos/auditoria.js              filtros, texto en palabras, tiempo relativo, categorías
+```
+- No cambian: `obtenerRegistrosAuditoria`, `obtenerIntegridadAuditoriaYAlertas`, la clave `sigic_auditoria_minimalista`, el CSV y `generarNarrativaHumana` (sigue exportado).
+
+### Estado
+En curso.
