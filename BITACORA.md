@@ -578,4 +578,8 @@ modulos/docentes/
 - No cambian: llamadas a la API (`obtenerProfesores`, `crearProfesor`, `editarProfesor`, `eliminarProfesor`, `obtenerCarreras`, `obtenerMaterias`) ni los datos enviados (`nombre`, `dni`, `materia`, `materias_ids`), ids `btn-importar-docentes` y `btn-agregar-profesor`.
 
 ### Estado
-En curso.
+**Hecha.** `GestionProfesores.jsx` pasó de 933 a 84 líneas. Además:
+- `ModalImportarProfesores` se rehízo sobre el `Modal` del sistema (misma lógica e ids); los CSV se leen como texto UTF-8 para que los acentos no se rompan, y los errores se muestran en un aviso en lugar de `alert`.
+- Corregido: al cambiar de carrera en el formulario no aparecían materias, porque se comparaba el id numérico con el texto del selector.
+- Prueba con datos simulados: mismos pedidos que antes (`POST profesores`, `PUT profesores/:id`, `DELETE profesores/:id`, `POST profesores/importar`) y sin errores en la página.
+

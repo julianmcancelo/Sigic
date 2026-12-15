@@ -278,7 +278,7 @@ export const moduloCeremonias = {
 | `control-ingreso` | `ingreso/` | `ControlIngreso` | 1.627 |
 | `estado-ceremonia` | `en-vivo/` | `EstadoCeremonia` | 379 |
 | `panel-reportes` | `reportes/` | `PanelReportes` | 654 |
-| `gestion-profesores` | `docentes/` | `GestionProfesores` (+ `ModalImportarProfesores`) | 940 |
+| `gestion-profesores` | `docentes/` | `GestionProfesores` «Docentes» (+ `componentes/`, `ganchos/useDocentes`, `datos/`) | 84 |
 | `gestion-porteria` | `porteria/` | `GestionPorteria` | 1.644 |
 | `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
 | `ajustes` | `ajustes/` | `PanelAjustes` | 819 |
@@ -436,7 +436,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 13 | `modulos/infraestructura/CentroControl.jsx` | 1.221 | Pestañas técnicas (usuarios, BD, red, licencia) en un componente. |
 | 14 | `cliente/api/*.ts` | 1.185 | Unas 110 funciones de cliente de todos los recursos en un archivo. |
 | 15 | `modulos/convocatoria/GestionConvocatoria.jsx` | ~~999~~ 161 | **Hecha** (entrada 12): «Qué hacer ahora», grupos con nombres simples y menú «Más» por graduado. |
-| 16 | `modulos/docentes/GestionProfesores.jsx` | 940 | Docentes, carreras/materias y padrinos juntos. |
+| 16 | `modulos/docentes/GestionProfesores.jsx` | ~~940~~ 84 | **Hecha** (entrada 13): tarjetas simples, alta y edición en un modal, importación con vista previa. |
 | 17 | `modulos/ceremonias/GestionCeremonias.jsx` | ~~826~~ 115 | **Hecha** (entrada 10): tarjetas, etapas en palabras simples y modales aparte. |
 | 18 | `modulos/ajustes/PanelAjustes.jsx` | 819 | Todas las secciones de ajustes en un componente. |
 | 19 | `servidor/seguridad/licencia.ts` | 787 | Licencia, NFC, FIDO y alertas juntos. |
