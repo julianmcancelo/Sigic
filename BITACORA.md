@@ -619,3 +619,28 @@ modulos/ajustes/
 - Los errores de carreras y materias se muestran en el aviso de la pantalla en lugar de `alert`.
 - Prueba con datos simulados, vieja contra nueva: los mismos pedidos (`PUT configuracion/:clave`, `POST correo/prueba`, `POST materias`, `POST carreras`) y sin errores en la página.
 
+
+---
+
+## Entrada 15 — Reportes pensada para el administrativo
+
+### Problema
+`modulos/reportes/PanelReportes.jsx` (656 líneas): banner oscuro «Módulo Analítico · Centro de Informes SiGIC», textos como «Descargas de Auditoría», estados crudos de la base (`COMPLETO`, `CARGA_INCOMPLETA`) en la tabla, columna «ID» que en realidad es el número de fila, «Acción Manual / Acreditar» sin confirmación y con `alert` si falla, un bloque `<style>` con animaciones de orbes que no se usan, colores fijos (no se ve en modo oscuro) y código de un encabezado propio que ya no se usa (`sinEncabezado`).
+
+### Plan
+```text
+modulos/reportes/
+├── PanelReportes.jsx          sólo composición: encabezado, indicadores, pestañas
+├── componentes/
+│   ├── EncabezadoReportes.jsx   título, «Acta del acto», «Actualizar»
+│   ├── Indicadores.jsx          confirmaron, tienen butaca, llegaron (con barra)
+│   ├── PestanaResumen.jsx       detalle de graduados e invitados, mejor promedio, descargas
+│   ├── TablaGraduados.jsx       buscador y tabla con estados en palabras
+│   └── TablaInvitados.jsx       buscador, tabla y «Marcar que llegó» con confirmación
+├── ganchos/useReportes.js     carga, marcar presente, mensaje
+└── datos/reportes.js          cuentas, estados en palabras, filtros, descargas CSV
+```
+- No cambian: llamadas a la API (`obtenerGraduados`, `obtenerInvitados`, `obtenerCeremoniaActiva`, `marcarPresente`), columnas y nombres de los CSV, `ModalActaCierre`.
+
+### Estado
+En curso.
