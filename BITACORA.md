@@ -13,7 +13,7 @@
 |---|---|---|
 | 1. Pantalla inicial unificada + `src/modulos/` | `refactor/modulos-en-espanol` · PR #2 | Hecha, esperando revisión |
 | CONTEXTO.md | `refactor/modulos-en-espanol` · PR #2 | Hecha |
-| 2a. Borrar modo demo y "Versión Pro/Clásica" | `refactor/etapa-2-3-servidor-api` | En curso |
+| 2a. Borrar modo demo y "Versión Pro/Clásica" | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 2b. `src/lib` → `src/servidor` y `src/cliente` en español | `refactor/etapa-2-3-servidor-api` | Pendiente |
 | 3. API dividida por recurso | `refactor/etapa-2-3-servidor-api` | Pendiente |
 | 4 a 7. Diseño compartido, dividir pantallas grandes, `App.jsx` liviano, CSS por módulo | — | Pendiente (ver CONTEXTO.md §13) |
@@ -79,7 +79,19 @@ Estado `versionAdmin` en `App.jsx` (siempre arranca en `'clasica'`), con su opci
 `npm run build`, `npm run test:security` (mismo resultado que la línea de base, salvo lo que se ajustó del origen demo), `grep -ri "demo\|bypass" src` sin resultados funcionales, y capturas del inicio y de un módulo logueado.
 
 ### Estado
-En curso.
+**Hecha** (15/12/2026). Resultado:
+- `npm run build` compila. `npm run test:security`: igual que la línea de base (fallan 5 y 6, previas). `npx eslint src`: 704 problemas (antes 731).
+- `grep -ri "bypass" src` sin resultados. Las únicas menciones a `DEMO_MODE` quedan en la prueba 2, que verifica que ni con esa variable se aceptan bypass.
+- Capturas logueado de inicio, preparación, control de ingreso, graduados y centro de control sin errores de página.
+
+Detalles que no estaban en los pasos:
+- **`ModalResumenDemostracion`** (métricas inventadas "100%", "6 de 6 cumplidos") se quitó de `PreparacionCeremonia` y de `ControlIngreso`, junto con el botón "Cierre de Ceremonia" que lo abría.
+- **"Simular Acreditación"** de `ControlIngreso` (buscaba el código `EG-DEMO-001`) se quitó.
+- **Llave NFC de licencia** (`POST seguridad/...nfc` en el catch-all): si no encuentra una cuenta real y activa, **ya no emite** una sesión con `id: 'bypass-admin'`; simplemente no devuelve sesión. El resto de esa función (bloqueo remoto, PIN maestro por defecto, correos fijos del autor) **no se tocó**: es una función del autor, queda anotada para revisar en la etapa 3.
+- `/acreditacion` ya no usa el token falso `porteria-movil-sesion-directa` si falta `?token=`: sin token, el servidor responde 401.
+- `ModalVistaPreviaCorreo` usa `TOKEN-DE-EJEMPLO` como token de muestra. Textos de "demo" en el correo de prueba, comentarios y CSS (`.demo-watermark`, `.demo-environment-badge`) quitados.
+- `lib/types.ts` y `lib/autoridad-cancelo.ts` se borraron porque nadie los importaba.
+- El fondo animado "Thanos" de `PantallaSeleccionAcceso` y el buzón virtual de `email.ts` (cuando no hay proveedor de correo) **se mantienen**: no son demo, son funciones de la app.
 
 ---
 

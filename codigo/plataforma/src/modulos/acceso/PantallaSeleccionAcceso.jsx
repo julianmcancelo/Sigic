@@ -3,7 +3,7 @@ import { Settings, Users, GraduationCap, BookOpen, ChevronRight, Info, LogIn, Sp
 import { ModalRecorridoVideo } from '@/modulos/acceso/ModalRecorridoVideo'
 import { VERSION_LABEL } from '@/lib/version'
 
-export function PantallaSeleccionAcceso({ onSeleccionarAdmin, onSeleccionarEgresado, onSeleccionarManual, onSeleccionarLanding, enMantenimiento, accesoOculto, modoDemo = false }) {
+export function PantallaSeleccionAcceso({ onSeleccionarAdmin, onSeleccionarEgresado, onSeleccionarManual, onSeleccionarLanding, enMantenimiento, accesoOculto }) {
   const [clickCount, setClickCount] = useState(0)
   const [snapActivo, setSnapActivo] = useState(false)
   const [revelado, setRevelado] = useState(false)
@@ -153,38 +153,6 @@ export function PantallaSeleccionAcceso({ onSeleccionarAdmin, onSeleccionarEgres
     { nombre: 'Matías Frassia',          hex: '#f59e0b' },
     { nombre: 'Luis Gabriel Santillán',  hex: '#10b981' },
   ]
-
-  if (modoDemo) {
-    return (
-      <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4 py-16 text-slate-800 bg-gradient-to-tr from-slate-100 via-sky-50/50 to-blue-50/40">
-        <div className="absolute inset-0 pointer-events-none opacity-40 [background-image:radial-gradient(circle_at_20%_20%,rgba(56,189,248,.18),transparent_34%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,.12),transparent_30%)]" />
-        <section className="relative z-10 w-full max-w-3xl text-center" aria-labelledby="demo-title">
-          <img src="/logo.png" alt="SiGIC" className="mx-auto h-20 w-20 rounded-2xl bg-white object-cover shadow-xl border border-slate-200/80 p-1" />
-          <p className="mt-7 text-xs font-black uppercase tracking-[0.25em] text-sky-600">Entorno de demostración</p>
-          <h1 id="demo-title" className="mt-3 text-4xl font-black tracking-tight text-slate-900 sm:text-5xl">¿Cómo querés ingresar?</h1>
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-600">Elegí un perfil para recorrer SiGIC. No necesitás usuario ni contraseña y todos los datos son ficticios.</p>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
-            <button onClick={onSeleccionarAdmin} className="group flex min-h-40 flex-col items-start justify-between rounded-3xl border border-slate-200/90 bg-white/90 p-6 text-left shadow-md shadow-slate-200/50 backdrop-blur transition hover:-translate-y-1 hover:border-sky-400 hover:shadow-xl hover:bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-sky-300 cursor-pointer">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-sky-100 text-sky-700 group-hover:bg-sky-600 group-hover:text-white transition-colors"><Users size={24} aria-hidden="true" /></span>
-              <span><strong className="block text-xl text-slate-900">Administrador</strong><small className="mt-1 block text-sm text-slate-500">Gestionar graduados, ceremonias, ingresos y reportes</small></span>
-              <span className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-sky-600">Ingresar <ChevronRight size={15} aria-hidden="true" /></span>
-            </button>
-
-            <button onClick={onSeleccionarEgresado} className="group flex min-h-40 flex-col items-start justify-between rounded-3xl border border-slate-200/90 bg-white/90 p-6 text-left shadow-md shadow-slate-200/50 backdrop-blur transition hover:-translate-y-1 hover:border-emerald-400 hover:shadow-xl hover:bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-emerald-300 cursor-pointer">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition-colors"><GraduationCap size={24} aria-hidden="true" /></span>
-              <span><strong className="block text-xl text-slate-900">Egresado</strong><small className="mt-1 block text-sm text-slate-500">Consultar invitación, acompañantes, credencial y ubicación</small></span>
-              <span className="flex items-center gap-1 text-xs font-black uppercase tracking-wider text-emerald-600">Ingresar <ChevronRight size={15} aria-hidden="true" /></span>
-            </button>
-          </div>
-
-          <p className="mt-10 text-[9px] font-bold uppercase tracking-[0.2em] text-slate-400 font-mono">{VERSION_LABEL}</p>
-        </section>
-        {/* Modal Recorrido Interactivo */}
-      <ModalRecorridoVideo abierto={mostrarTourVideo} alCerrar={() => setMostrarTourVideo(false)} />
-    </main>
-    )
-  }
 
   return (
     <main onMouseMove={handleMouseMove} className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden select-none text-slate-800 font-sans bg-gradient-to-tr from-slate-100 via-sky-50/40 to-blue-50/30 p-4 selection:bg-sky-500 selection:text-white antialiased">

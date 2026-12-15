@@ -6,7 +6,7 @@ import {
   Users, GraduationCap, Armchair, Clock, UserCheck, RefreshCw, Volume2, 
   VolumeX, ShieldCheck, ArrowRight, Sparkles, Check, Accessibility, CalendarDays,
   Smartphone, Download, Radio, Shield, Copy, CheckCheck, Globe, Wifi, KeyRound,
-  ExternalLink, Layers, Laptop, Activity, Zap, Play, Trash2, Server, HelpCircle,
+  ExternalLink, Layers, Laptop, Activity, Zap, Trash2, Server, HelpCircle,
   CheckCircle, Signal, BatteryCharging, Info, Sliders, ChevronDown, Sun, Moon
 } from 'lucide-react'
 import { 
@@ -34,7 +34,6 @@ import {
 } from '@/lib/offline-sync'
 import { useSincronizacion, emitirCambioSync } from '@/lib/sync'
 import { QRCodeSVG } from 'qrcode.react'
-import { ModalResumenDemostracion } from '@/modulos/demostracion/ModalResumenDemostracion'
 
 // Helper para reproducir sonidos con Web Audio API sin dependencias de audio externas
 function reproducirSonido(tipo = 'exito') {
@@ -134,7 +133,6 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
   const [cambiandoCeremonia, setCambiandoCeremonia] = useState(false)
   const [stats, setStats] = useState(null)
   const [historialIngresos, setHistorialIngresos] = useState([])
-  const [mostrarResumenFinal, setMostrarResumenFinal] = useState(false)
 
   const [modalidad, setModalidad] = useState('respaldo_web') // 'flutter' | 'respaldo_web' | 'monitor'
   const [dispositivosMoviles, setDispositivosMoviles] = useState([])
@@ -145,7 +143,6 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
   const [copiadoComando, setCopiadoComando] = useState(false)
   const [editandoUrlServidor, setEditandoUrlServidor] = useState(false)
   const [redLocalInfo, setRedLocalInfo] = useState(null)
-  const [simulandoEscaneo, setSimulandoEscaneo] = useState(false)
   const [pingStatus, setPingStatus] = useState('idle') // 'idle' | 'testing' | 'ok' | 'error'
   const [pingLatencia, setPingLatencia] = useState(null)
 
@@ -241,25 +238,6 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
     setTimeout(() => {
       setPingStatus('idle')
     }, 4500)
-  }
-
-  // Simular un escaneo de prueba para verificar pipeline
-  async function simularEscaneoDePrueba() {
-    setSimulandoEscaneo(true)
-    try {
-      // Buscar el primer egresado de la ceremonia si existe
-      const manif = obtenerManifiestoOffline()
-      let codigoPrueba = 'EG-DEMO-001'
-      if (manif && Array.isArray(manif.egresados) && manif.egresados.length > 0) {
-        codigoPrueba = manif.egresados[0].dni || manif.egresados[0].codigo || 'EG-DEMO-001'
-      }
-      await ejecutarBusqueda(codigoPrueba)
-      setMensajeAccion({ tipo: 'exito', texto: `Simulación completada con código: ${codigoPrueba}` })
-    } catch (err) {
-      setMensajeAccion({ tipo: 'advertencia', texto: 'Error al simular escaneo.' })
-    } finally {
-      setSimulandoEscaneo(false)
-    }
   }
 
   function copiarTexto(texto, tipo) {
@@ -792,16 +770,6 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
             <span className="hidden sm:inline">{sonidoHabilitado ? 'Sonido' : 'Silencio'}</span>
           </button>
 
-          <button
-            id="btn-cierre-ceremonia-agradecimientos"
-            onClick={() => setMostrarResumenFinal(true)}
-            className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition active:scale-95 cursor-pointer shadow-md shadow-emerald-600/20 flex items-center gap-1.5"
-            title="Concluir acto de colación y ver balance y agradecimiento final"
-          >
-            <CheckCircle2 size={14} />
-            <span>Cierre de Ceremonia</span>
-          </button>
-
           {onVolver && (
             <button
               onClick={onVolver}
@@ -969,15 +937,6 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
                   </span>
                 </button>
 
-                <button
-                  onClick={simularEscaneoDePrueba}
-                  disabled={simulandoEscaneo}
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold transition active:scale-95 cursor-pointer"
-                  title="Simula un escaneo exitoso sin necesidad de un celular físico"
-                >
-                  <Play size={14} className={simulandoEscaneo ? 'animate-spin' : ''} />
-                  <span>Simular Acreditación</span>
-                </button>
               </div>
             </div>
           </div>
@@ -1604,23 +1563,6 @@ export function ControlIngreso({ usuario, onVolver, onCerrarSesion, sinEncabezad
         </main>
       )}
 
-      {/* MODAL DE RESUMEN EJECUTIVO, BALANCE Y AGRADECIMIENTO */}
-      {mostrarResumenFinal && (
-        <ModalResumenDemostracion
-          ceremonia={ceremonia}
-          graduados={[]}
-          invitados={[]}
-          butacasAsignadas={stats?.presentes || 0}
-          onCerrar={() => {
-            setMostrarResumenFinal(false)
-            if (onVolver) onVolver()
-          }}
-          onReiniciar={() => {
-            setMostrarResumenFinal(false)
-            window.location.reload()
-          }}
-        />
-      )}
     </div>
   )
 }

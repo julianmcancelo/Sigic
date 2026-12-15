@@ -19,7 +19,7 @@ export function ModalVistaPreviaCorreo({
 
   const nombreGraduado = graduadoEjemplo?.nombre || 'García, Sofía Milagros'
   const carreraGraduado = graduadoEjemplo?.carrera || 'Tecnicatura Superior en Analista de Sistemas'
-  const tokenGraduado = graduadoEjemplo?.token || 'sigic-demo-token-9988'
+  const tokenGraduado = graduadoEjemplo?.token || 'TOKEN-DE-EJEMPLO'
   const fechaCeremonia = ceremonia?.fecha 
     ? new Date(`${ceremonia.fecha}T12:00:00`).toLocaleDateString('es-AR', { day: '2-digit', month: 'long', year: 'numeric' })
     : '27 de Agosto de 2026'

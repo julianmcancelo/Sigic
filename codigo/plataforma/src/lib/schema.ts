@@ -1,15 +1,11 @@
-import bcrypt from 'bcryptjs';
 import { pool } from '@/lib/db';
 
 let inicializacion: Promise<void> | null = null;
 
-const CEREMONIA_DEMO_ID = '22222222-2222-4222-8222-222222222222';
-const ADMIN_DEMO_ID = '11111111-1111-4111-8111-111111111111';
-
 /**
  * Crea y actualiza el esquema mínimo de SiGIC. El repositorio histórico
  * dependía de una base preexistente; mantener el DDL junto al código permite
- * levantar entornos nuevos (como la demo) sin pasos manuales.
+ * levantar entornos nuevos sin pasos manuales.
  */
 export function inicializarBaseDatos(): Promise<void> {
   if (!inicializacion) {
@@ -336,9 +332,6 @@ async function ejecutarInicializacion() {
       );
     `);
 
-    if (process.env.DEMO_MODE === 'true') {
-      await sembrarDemo(client);
-    }
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
@@ -346,64 +339,4 @@ async function ejecutarInicializacion() {
   } finally {
     client.release();
   }
-}
-
-async function sembrarDemo(client: any) {
-  const hash = await bcrypt.hash('Demo1234', 12);
-  await client.query(
-    `INSERT INTO usuarios_sistema (id,nombre,email,password_hash,rol,activo)
-     VALUES ($1,'Administración Demo','admin@demo.com',$2,'ADMINISTRATIVO',1)
-     ON CONFLICT (email) DO NOTHING`,
-    [ADMIN_DEMO_ID, hash]
-  );
-  await client.query(
-    `UPDATE ceremonias
-     SET activa = 0
-     WHERE activa = 1 AND id <> $1`,
-    [CEREMONIA_DEMO_ID]
-  );
-  await client.query(
-    `INSERT INTO ceremonias (id,nombre,fecha,lugar,max_invitados,max_entregadores,activa)
-     VALUES ($1,'Ceremonia Demo SiGIC 2026','2026-08-27','Auditorio Instituto Beltrán',4,3,1)
-     ON CONFLICT (id) DO UPDATE SET activa=1, fecha='2026-08-27'`,
-    [CEREMONIA_DEMO_ID]
-  );
-  await client.query(
-    `INSERT INTO profesores (id,nombre,dni,materia) VALUES
-      ('33333333-3333-4333-8333-333333333331','Laura Fernández','20111222','Proyecto Final'),
-      ('33333333-3333-4333-8333-333333333332','Martín González','22333444','Programación')
-     ON CONFLICT (id) DO NOTHING`
-  );
-  await client.query(
-    `INSERT INTO egresados (id,ceremonia_id,token,nombre,legajo,dni,correo,carrera,anio_inscripcion,estado,promedio,asiento_id) VALUES
-      ('44444444-4444-4444-8444-444444444441',$1,'DEMO0001','Julieta Pérez','SIG-001','40111222','julieta.demo@sigic.com.ar','Analista de Sistemas',2023,'ACEPTADO',9.10,'baja-A-1'),
-      ('44444444-4444-4444-8444-444444444442',$1,'DEMO0002','Tomás Rodríguez','SIG-002','41222333','tomas.demo@sigic.com.ar','Analista de Sistemas',2023,'ACEPTADO',8.45,'baja-A-2'),
-      ('44444444-4444-4444-8444-444444444443',$1,'DEMO0003','Sofía Martínez','SIG-003','42333444','sofia.demo@sigic.com.ar','Desarrollo de Software',2024,'PENDIENTE',9.35,NULL),
-      ('44444444-4444-4444-8444-444444444444',$1,'DEMO0004','Mateo López','SIG-004','43444555','mateo.demo@sigic.com.ar','Desarrollo de Software',2024,'ACEPTADO',7.90,'baja-A-3')
-     ON CONFLICT (id) DO NOTHING`,
-    [CEREMONIA_DEMO_ID]
-  );
-  await client.query(
-    `INSERT INTO invitados (id,egresado_id,nombre,dni,telefono,correo,relacion,asiento_id,presente,fecha_presente) VALUES
-      ('55555555-5555-4555-8555-555555555551','44444444-4444-4444-8444-444444444441','Carlos Pérez','25111222','11 5555-1001','carlos.demo@sigic.com.ar','Padre','baja-B-1',TRUE,CURRENT_TIMESTAMP - INTERVAL '12 minutes'),
-      ('55555555-5555-4555-8555-555555555552','44444444-4444-4444-8444-444444444441','Ana Gómez','27222333','11 5555-1002','ana.demo@sigic.com.ar','Madre','baja-B-2',FALSE,NULL),
-      ('55555555-5555-4555-8555-555555555553','44444444-4444-4444-8444-444444444442','Lucía Rodríguez','28333444','11 5555-1003','lucia.demo@sigic.com.ar','Hermana','baja-B-3',TRUE,CURRENT_TIMESTAMP - INTERVAL '5 minutes'),
-      ('55555555-5555-4555-8555-555555555554','44444444-4444-4444-8444-444444444444','Valentina López','29444555','11 5555-1004','valentina.demo@sigic.com.ar','Madre','baja-B-4',FALSE,NULL)
-     ON CONFLICT (id) DO NOTHING`
-  );
-  await client.query(
-    `INSERT INTO entregadores (id,egresado_id,tipo,profesor_id,nombre,orden) VALUES
-      ('66666666-6666-4666-8666-666666666661','44444444-4444-4444-8444-444444444441','PROFESOR','33333333-3333-4333-8333-333333333331','Laura Fernández',1),
-      ('66666666-6666-4666-8666-666666666662','44444444-4444-4444-8444-444444444442','PROFESOR','33333333-3333-4333-8333-333333333332','Martín González',1)
-     ON CONFLICT (id) DO NOTHING`
-  );
-  await client.query(
-    `INSERT INTO configuracion_sistema (clave,valor,descripcion) VALUES
-      ('setup_inicial_completado','1','Demo inicializada'),
-      ('nombre_evento','Ceremonia Demo SiGIC 2026','Nombre visible'),
-      ('fecha_evento','2026-08-27','Fecha visible'),
-      ('lugar_evento','Auditorio Instituto Beltrán','Lugar visible'),
-      ('mostrar_presentacion_inicial','true','Presentación institucional')
-     ON CONFLICT (clave) DO UPDATE SET valor=EXCLUDED.valor, actualizado_en=CURRENT_TIMESTAMP`
-  );
 }

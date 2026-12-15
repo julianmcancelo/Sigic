@@ -63,16 +63,9 @@ export async function fetchDeduplicado(url: string, opciones?: RequestInit): Pro
 
 export function cabeceras() {
   const token = obtenerTokenSesion();
-  const esDemo = (typeof window !== 'undefined') && (
-    token.startsWith('bypass-') ||
-    sessionStorage.getItem('sigic_demo_activa') === 'true' ||
-    sessionStorage.getItem('sigic_demo_sandbox_activo') === 'true' ||
-    localStorage.getItem('sigic_modo_demo') === 'true'
-  );
   return {
     'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(esDemo ? { 'X-Sigic-Demo': '1' } : {})
+    ...(token ? { Authorization: `Bearer ${token}` } : {})
   };
 }
 
@@ -112,11 +105,6 @@ export async function iniciarSesionAdmin(email: string, password: string) {
     guardarTokenSesion(json.token);
   } else {
     limpiarTokenSesion();
-  }
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('sigic_modo_demo', 'false');
-    sessionStorage.removeItem('sigic_demo_activa');
-    sessionStorage.removeItem('sigic_demo_sandbox_activo');
   }
   return json;
 }

@@ -93,7 +93,6 @@ export function generarNarrativaHumana(accion, entidad, detalles = {}, r = {}) {
   // Auth / Sesión
   if (acc.includes('LOGIN') || acc.includes('INICIO_SESION')) {
     if (det.metodo === 'otp' || det.otp) return `Inicio de sesión verificado vía código OTP para ${r.usuario_correo || 'egresado'}`
-    if (det.bypass) return `Acceso de demostración otorgado con credencial bypass`
     if (acc.includes('FALLIDO') || det.error) return `Intento fallido de autenticación administrativa`
     return `Inicio de sesión administrativo exitoso en SiGIC`
   }

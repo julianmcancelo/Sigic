@@ -31,7 +31,7 @@ export function InsigniaVersion() {
     // Comprobar si ya existe sesión de administrador activa
     const esAdmin = typeof window !== 'undefined' && (
       localStorage.getItem('sesion_admin') === 'true' ||
-      Boolean(obtenerTokenSesion() && !obtenerTokenSesion().startsWith('bypass-egresado'))
+      Boolean(obtenerTokenSesion())
     )
 
     if (esAdmin) {

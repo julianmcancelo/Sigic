@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { X, FileSpreadsheet, Upload, AlertCircle, CheckCircle2, Download, Trash2, Check, Sparkles } from 'lucide-react'
+import { X, FileSpreadsheet, Upload, AlertCircle, CheckCircle2, Download, Trash2, Check } from 'lucide-react'
 import * as XLSX from 'xlsx'
 import { importarProfesoresMasivo } from '@/servicios/api'
 
@@ -12,22 +12,6 @@ export function ModalImportarProfesores({ onCerrar, onCompletado, profesoresExis
   const dnisExistentes = new Set(
     (profesoresExistentes || []).map(p => String(p.dni || '').replace(/\D/g, '')).filter(Boolean)
   )
-
-  const cargarDocentesDemo = () => {
-    const plantelModelo = [
-      { nombre: 'Lic. Mariano Benítez', dni: '28456123', carrera: 'Desarrollo de Software', materia: 'Programación III' },
-      { nombre: 'Ing. Valeria Rossi', dni: '31987654', carrera: 'Desarrollo de Software', materia: 'Bases de Datos' },
-      { nombre: 'Prof. Carlos Méndez', dni: '25678912', carrera: 'Análisis de Sistemas', materia: 'Análisis de Sistemas II' },
-      { nombre: 'Ing. Laura Gómez', dni: '33456789', carrera: 'Redes y Telecomunicaciones', materia: 'Seguridad de la Información' },
-      { nombre: 'Lic. Fernando Morales', dni: '29876543', carrera: 'Administración General', materia: 'Planeamiento Estratégico' },
-      { nombre: 'Dra. Silvina Álvarez', dni: '27123987', carrera: 'Higiene y Seguridad', materia: 'Seguridad Laboral I' },
-      { nombre: 'Ing. Diego Fernández', dni: '32543210', carrera: 'Desarrollo de Software', materia: 'Sistemas Operativos' },
-      { nombre: 'Lic. Patricia Romero', dni: '30432198', carrera: 'Administración General', materia: 'Costos y Presupuestos' }
-    ]
-
-    setArchivo({ name: 'Plantel_Docente_Modelo_Beltran.xlsx' })
-    setPrevisualizacion(plantelModelo)
-  }
 
   const manejarArchivo = (e) => {
     const file = e.target.files[0]
@@ -130,18 +114,10 @@ export function ModalImportarProfesores({ onCerrar, onCompletado, profesoresExis
               {/* Barra de plantilla */}
               <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-sky-50 border border-sky-100 rounded-xl">
                 <div>
-                  <p className="text-xs font-black text-sky-950">Plantel Modelo y Plantilla Excel</p>
-                  <p className="text-[10px] text-sky-700 font-medium">Subí tu archivo .xlsx o probá con el plantel institucional de prueba.</p>
+                  <p className="text-xs font-black text-sky-950">Plantilla de importación</p>
+                  <p className="text-[10px] text-sky-700 font-medium">Descargá la plantilla .xlsx con los encabezados esperados.</p>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    id="btn-cargar-docentes-demo"
-                    type="button"
-                    onClick={cargarDocentesDemo}
-                    className="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-[10.5px] font-black shadow-xs transition active:scale-95 cursor-pointer"
-                  >
-                    <Sparkles size={12} /> Cargar Plantel Modelo (8)
-                  </button>
                   <button
                     type="button"
                     onClick={descargarPlantilla}

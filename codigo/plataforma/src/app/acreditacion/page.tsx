@@ -44,7 +44,7 @@ interface ResultadoAcreditacion {
 
 function ContenidoLectorMovil() {
   const searchParams = useSearchParams()
-  const tokenParam = searchParams.get('token') || 'porteria-movil-sesion-directa'
+  const tokenParam = searchParams.get('token') || ''
 
   // Estados de cámara y hardware
   const [iniciandoCamara, setIniciandoCamara] = useState(false)
@@ -244,8 +244,7 @@ function ContenidoLectorMovil() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': tokenAuth,
-          'x-sigic-demo': '1'
+          'Authorization': tokenAuth
         },
         body: JSON.stringify({ codigo })
       })
@@ -300,8 +299,7 @@ function ContenidoLectorMovil() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': tokenAuth,
-          'x-sigic-demo': '1'
+          'Authorization': tokenAuth
         },
         body: JSON.stringify({
           acreditarEgresado: true,
@@ -351,8 +349,7 @@ function ContenidoLectorMovil() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': tokenAuth,
-          'x-sigic-demo': '1'
+          'Authorization': tokenAuth
         }
       })
 

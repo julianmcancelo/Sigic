@@ -17,7 +17,7 @@ export function validarFormularioLogin({ correo, clave }) {
   }
 
   // La contraseña tambien es obligatoria.
-  // Ademas exigimos una longitud mínima para esta demo.
+  // Además exigimos una longitud mínima.
   if (!clave.trim()) {
     errores.clave = 'La contraseña es obligatoria.'
   } else if (clave.trim().length < 6) {

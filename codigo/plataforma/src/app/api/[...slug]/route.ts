@@ -18,7 +18,6 @@ import {
   verificarSerialLicencia,
   verificarTokenNFC,
   verificarCodigoTOTP,
-  generarCodigoTOTP,
   obtenerUriProvisionamientoTOTP,
   emitirGafeteNFC,
   sembrarGafetesEquipoOficial,
@@ -1136,16 +1135,7 @@ export async function GET(
       }
 
       const result = await query('SELECT * FROM usuarios_sistema WHERE id = $1', [userId]);
-      let usuario = result.rows[0];
-      if (!usuario && (userId === 'bypass-admin' || userId === 'bypass-support')) {
-        usuario = {
-          id: userId,
-          rol: userId === 'bypass-support' ? 'SOPORTE' : 'ADMINISTRATIVO',
-          nombre: 'Administrador Demo',
-          activo: 1,
-          session_version: 1,
-        };
-      }
+      const usuario = result.rows[0];
 
       const rolesPermitidos = ['PORTERIA', 'ADMINISTRATIVO', 'SUPER_ADMIN', 'ADMIN', 'SOPORTE', 'SEGURIDAD'];
       if (!usuario || !rolesPermitidos.includes(usuario.rol?.toUpperCase()) || Number(usuario.activo) !== 1) {
@@ -1542,7 +1532,6 @@ export async function GET(
           ? {
               tokenNfcMaestro: TOKEN_NFC_MAESTRO_FIRMADO,
               totpProvisioning: obtenerUriProvisionamientoTOTP(),
-              codigoTotpActualDemo: generarCodigoTOTP(),
             }
           : {}),
       }, { headers });
@@ -1915,38 +1904,34 @@ export async function POST(
           [correoTarget]
         ).catch(() => ({ rows: [] }));
 
-        const u = userRes.rows[0] || {
-          id: 'bypass-admin',
-          nombre: verifNfc.datos?.propietario || 'Cancelo Julian',
-          email: correoTarget,
-          rol: verifNfc.datos?.rol || 'SUPER_ADMIN',
-          session_version: 1,
-        };
+        // Solo se emite sesión para una cuenta real y activa de usuarios_sistema.
+        const u = userRes.rows[0];
+        if (u) {
+          const jwtToken = firmar(
+            {
+              tipo: 'personal',
+              id: u.id,
+              nombre: verifNfc.datos?.propietario || u.nombre,
+              email: u.email,
+              rol: verifNfc.datos?.rol || u.rol || 'SUPER_ADMIN',
+              sessionVersion: Number(u.session_version || 1),
+              autorizadoPorNfc: uidLlave,
+            },
+            12 * 60 * 60
+          );
 
-        const jwtToken = firmar(
-          {
-            tipo: 'personal',
-            id: u.id,
-            nombre: verifNfc.datos?.propietario || u.nombre,
-            email: u.email,
-            rol: verifNfc.datos?.rol || u.rol || 'SUPER_ADMIN',
-            sessionVersion: Number(u.session_version || 1),
-            autorizadoPorNfc: uidLlave,
-          },
-          12 * 60 * 60
-        );
-
-        sesionEmitida = {
-          token: jwtToken,
-          usuario: {
-            id: u.id,
-            nombre: verifNfc.datos?.propietario || u.nombre,
-            correo: u.email,
-            email: u.email,
-            rol: verifNfc.datos?.rol || u.rol || 'SUPER_ADMIN',
-            autorizadoPorNfc: uidLlave,
-          },
-        };
+          sesionEmitida = {
+            token: jwtToken,
+            usuario: {
+              id: u.id,
+              nombre: verifNfc.datos?.propietario || u.nombre,
+              correo: u.email,
+              email: u.email,
+              rol: verifNfc.datos?.rol || u.rol || 'SUPER_ADMIN',
+              autorizadoPorNfc: uidLlave,
+            },
+          };
+        }
       }
 
       await registrarAuditoria({
@@ -4019,7 +4004,7 @@ export async function POST(
       if (!graduado.correo) return NextResponse.json({ error: 'El graduado no tiene un correo configurado' }, { status: 400, headers });
 
       // La invitación debe volver al mismo entorno que la generó. Esto evita
-      // que una variable global de producción mande la demo a otro login.
+      // que una variable global de producción mande la invitación a otro login.
       const hostBase = obtenerOrigenGraduados(req);
       const linkAcceso = `${hostBase}/?token=${graduado.token}`;
       const plantilla = generarPlantillaInvitacion(graduado.nombre, linkAcceso, hostBase);

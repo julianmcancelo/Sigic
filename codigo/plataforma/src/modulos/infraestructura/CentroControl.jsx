@@ -551,24 +551,6 @@ export function CentroControl({ usuario, onVolver }) {
                   </div>
                 </div>
 
-                {estadoLicencia?.codigoTotpActualDemo && (
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Codigo Dinamico Actual (Celular 30s)
-                    </span>
-                    <code
-                      className="inline-block mt-0.5 text-sm font-black font-mono tracking-widest px-2.5 py-0.5 rounded-lg"
-                      style={{
-                        backgroundColor: tema.colorAcentoLight,
-                        color: acento,
-                        border: `1px solid ${tema.colorAcentoBorder}`,
-                      }}
-                    >
-                      {estadoLicencia.codigoTotpActualDemo}
-                    </code>
-                  </div>
-                )}
-
                 <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
                   <button
                     type="button"
