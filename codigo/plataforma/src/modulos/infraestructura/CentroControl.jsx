@@ -12,7 +12,7 @@ import { ModalReinicio } from './componentes/ModalReinicio'
 
 const PESTANAS = [
   { id: 'auditoria', texto: 'Movimientos', icono: Activity },
-  { id: 'acceso', texto: 'PIN y bloqueo', icono: Smartphone },
+  { id: 'acceso', texto: 'Código y bloqueo', icono: Smartphone },
   { id: 'gafetes-nfc', texto: 'Llaves NFC', icono: SmartphoneNfc },
   { id: 'certificado', texto: 'Licencia', icono: KeyRound },
   { id: 'infraestructura', texto: 'Base de datos', icono: Database },

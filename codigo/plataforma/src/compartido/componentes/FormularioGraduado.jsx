@@ -481,7 +481,7 @@ export function FormularioGraduado({ onCreado, onCancelar, enModal = false }) {
               label="Correo Personal"
               valor={form.correo_personal}
               onChange={(v) => setForm((p) => ({ ...p, correo_personal: v }))}
-              placeholder="ejemplo@gmail.com"
+              placeholder="nombre@correo.com"
               icon={Mail}
               type="email"
             />

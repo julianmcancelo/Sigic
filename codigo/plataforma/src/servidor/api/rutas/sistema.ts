@@ -11,6 +11,7 @@ import crypto from 'crypto';
 import os from 'os';
 import { obtenerCache, guardarCache, invalidarCache } from '@/servidor/base-datos/cache-memoria';
 import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
+import { secreto } from '@/servidor/seguridad/cuentas-dueno';
 import { RONDAS_BCRYPT, LARGO_MINIMO_PASSWORD } from '@/servidor/api/ayudantes';
 import type { Ruta } from '@/servidor/api/enrutador';
 
@@ -369,15 +370,14 @@ export const rutasSistema: Ruta[] = [
     metodo: 'POST',
     coincide: ({ path }) => path === 'setup/initialize',
     manejar: async ({ req, headers, body }) => {
-      const claveInstalacion = process.env.SIGIC_SETUP_KEY || '04051990J';
+      // La clave sale sólo de la variable de entorno del servidor; sin ella, no hay primer inicio.
+      const claveInstalacion = secreto('SIGIC_SETUP_KEY');
       const claveIngresada = String(body.setupKey || '').trim();
-      const hashIngresada = crypto.createHash('sha256').update(claveIngresada).digest();
-      const hashEsperada = crypto.createHash('sha256').update(claveInstalacion).digest();
-      const hashDefault = crypto.createHash('sha256').update('35230531').digest();
-
-      let esValida = (claveIngresada === '04051990J') || (claveIngresada === '35230531') || 
-                       crypto.timingSafeEqual(hashIngresada, hashEsperada) || 
-                       crypto.timingSafeEqual(hashIngresada, hashDefault);
+      const esValida = Boolean(claveInstalacion) &&
+        crypto.timingSafeEqual(
+          crypto.createHash('sha256').update(claveIngresada).digest(),
+          crypto.createHash('sha256').update(String(claveInstalacion)).digest()
+        );
 
       if (!esValida) {
         return NextResponse.json({ error: 'Clave de instalación inválida.' }, { status: 403, headers });

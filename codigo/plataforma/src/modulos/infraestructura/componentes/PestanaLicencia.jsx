@@ -84,7 +84,7 @@ export function PestanaLicencia({ c }) {
               type="email"
               value={correoAlertas}
               onChange={(e) => setCorreoAlertas(e.target.value)}
-              placeholder="jcancelo.dev@gmail.com"
+              placeholder="correo@institucion.edu.ar"
               className="flex-1 rounded-xl bg-fondo border border-borde px-3 py-2 text-xs text-texto outline-none focus:bg-superficie"
             />
             <button

@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { NextRequest, NextResponse } from 'next/server';
 import { pool } from '@/servidor/base-datos/conexion';
 import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
+import { cuentasDueno } from '@/servidor/seguridad/cuentas-dueno';
 
 const LARGO_MINIMO = 8;
 
@@ -59,14 +60,16 @@ export async function POST(req: NextRequest) {
       const usuario = { id: tokenInfo.id };
 
       const hash = await bcrypt.hash(clave, 12);
-      // Sincroniza la nueva contraseña también en las cuentas alias del organizador principal
+      // Si es una cuenta del dueño (SIGIC_CUENTAS_DUENO), la contraseña nueva vale para todos sus correos.
+      const duenos = cuentasDueno();
       await cliente.query(
-        `UPDATE usuarios_sistema 
-         SET password_hash = $1, session_version = session_version + 1 
-         WHERE id = $2 
-            OR (email IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com') 
-                AND EXISTS (SELECT 1 FROM usuarios_sistema WHERE id = $2 AND email IN ('juliancancelo@gmail.com', 'jcancelo.dev@gmail.com', 'julianmcancelo@gmail.com')))`,
-        [hash, usuario.id]
+        `UPDATE usuarios_sistema
+         SET password_hash = $1, session_version = session_version + 1
+         WHERE id = $2
+            OR (cardinality($3::text[]) > 0
+                AND LOWER(email) = ANY($3::text[])
+                AND EXISTS (SELECT 1 FROM usuarios_sistema WHERE id = $2 AND LOWER(email) = ANY($3::text[])))`,
+        [hash, usuario.id, duenos]
       );
       await cliente.query('UPDATE tokens_recuperacion_contrasena SET usado_en = CURRENT_TIMESTAMP WHERE token_hash = $1', [tokenHash]);
       await cliente.query('DELETE FROM tokens_recuperacion_contrasena WHERE usuario_id = $1 AND token_hash <> $2', [usuario.id, tokenHash]);

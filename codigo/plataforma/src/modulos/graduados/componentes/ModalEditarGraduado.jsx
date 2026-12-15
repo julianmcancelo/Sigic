@@ -115,7 +115,7 @@ export function ModalEditarGraduado({ graduado, alCerrar, alGuardar }) {
         )}
 
         <CampoTexto etiqueta="Nombre completo *" value={form.nombre} onChange={cambiar('nombre')} placeholder="Ej. Cancelo Julian" icono={Users} />
-        <CampoTexto etiqueta="DNI *" value={form.dni} onChange={cambiar('dni')} placeholder="Ej. 35230531" icono={BadgeCheck} />
+        <CampoTexto etiqueta="DNI *" value={form.dni} onChange={cambiar('dni')} placeholder="Ej. 40123456" icono={BadgeCheck} />
         <CampoTexto etiqueta="Legajo" value={form.legajo} onChange={cambiar('legajo')} placeholder="Ej. TSAS-2025-0100" icono={GraduationCap} />
         <CampoTexto etiqueta="Teléfono / WhatsApp" type="tel" value={form.telefono} onChange={cambiar('telefono')} placeholder="Ej. 11 3456-7890" icono={Phone} />
 
@@ -125,10 +125,10 @@ export function ModalEditarGraduado({ graduado, alCerrar, alGuardar }) {
               + Beltrán (@itbeltran.com.ar)
             </button>
           )}
-          <CampoTexto etiqueta="Correo institucional" type="email" value={form.correo} onChange={cambiar('correo')} placeholder="35230531@itbeltran.com.ar" icono={Mail} />
+          <CampoTexto etiqueta="Correo institucional" type="email" value={form.correo} onChange={cambiar('correo')} placeholder="40123456@itbeltran.com.ar" icono={Mail} />
         </div>
 
-        <CampoTexto className="sm:col-span-2" etiqueta="Correo personal (opcional)" type="email" value={form.correo_personal} onChange={cambiar('correo_personal')} placeholder="ejemplo@gmail.com" icono={Mail} />
+        <CampoTexto className="sm:col-span-2" etiqueta="Correo personal (opcional)" type="email" value={form.correo_personal} onChange={cambiar('correo_personal')} placeholder="nombre@correo.com" icono={Mail} />
 
         <div className="space-y-2 sm:col-span-2">
           <Selector
