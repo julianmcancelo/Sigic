@@ -19,6 +19,9 @@ import { resolverVista } from '@/aplicacion/resolverVista'
 import { VistaInvitacion } from '@/aplicacion/vistas/VistaInvitacion'
 import { VistaGraduado } from '@/aplicacion/vistas/VistaGraduado'
 import { VistaAdministrador } from '@/aplicacion/vistas/VistaAdministrador'
+import { useSesionAdmin } from '@/aplicacion/ganchos/useSesionAdmin'
+import { useSesionGraduado } from '@/aplicacion/ganchos/useSesionGraduado'
+import { useInterceptor401 } from '@/aplicacion/ganchos/useInterceptor401'
 import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
 
 // Importación de Páginas
@@ -38,17 +41,15 @@ import { MenuInicio } from '@/compartido/componentes/MenuInicio'
 import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLicencia'
 import PantallaPuenteQrNfcMovil from '@/compartido/componentes/PantallaPuenteQrNfcMovil'
 import { obtenerVistaInicial, puedeAccederVista, esPorteria } from '@/compartido/permisos'
-import { normalizarCorreoInstitucional } from '@/compartido/datos/correo'
 import {
   leerTokenInvitacion, leerDesafioQrNfc, leerModoPreview, leerSesionAdminInicial,
   leerUsuarioAdminInicial, leerSesionGraduadoInicial, leerUsuarioGraduadoInicial,
 } from '@/aplicacion/lecturaInicial'
 
 // Servicios
-import { validarToken, responderInvitacion } from '@/cliente/api/graduados'
+import { validarToken } from '@/cliente/api/graduados'
 import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
-import { limpiarTokenSesion, guardarTokenSesion, obtenerTokenSesion } from '@/cliente/api/base'
-import { cerrarSesionServidor } from '@/cliente/api/sesion'
+import { limpiarTokenSesion, obtenerTokenSesion } from '@/cliente/api/base'
 
 
 function App() {
@@ -194,52 +195,23 @@ function App() {
     setYaMostroSplashSesion,
   })
 
-  // ─── 3.0.1 INTERCEPTOR DE 401 Y SESIÓN EXPIRADA ───
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !window.__fetch_interceptado) {
-      window.__fetch_interceptado = true
-      const originalFetch = window.fetch
-      window.fetch = async function (...args) {
-        const urlParam = args[0]
-        let url = ''
-        if (typeof urlParam === 'string') {
-          url = urlParam
-        } else if (urlParam && typeof urlParam === 'object') {
-          url = urlParam.url || ''
-        }
+  const { manejarLoginAdminExitoso, cerrarSesionAdmin } = useSesionAdmin({
+    setAdminUser, setAdminActivo,
+    setGraduadoActivo, setGraduadoUsuario,
+    setPantallaAdmin, setVistaLogin,
+  })
 
-        const response = await originalFetch(...args)
-        
-        const esRutaAuth = url.includes('/verificar-otp') || 
-                           url.includes('/auth/') || 
-                           url.includes('/egresados/token/') ||
-                           url.includes('/solicitar-otp')
+  const {
+    manejarLoginGraduadoExitoso, cerrarSesionGraduado,
+    manejarAceptarInvitacion, manejarRechazarInvitacion, limpiarTodo,
+  } = useSesionGraduado({
+    esModoPreview, setEsModoPreview,
+    graduadoUsuario, setGraduadoUsuario, setGraduadoActivo,
+    setAdminActivo, setAdminUser,
+    setVistaLogin, setTokenURL,
+  })
 
-        const token = obtenerTokenSesion()
-
-        if (token && (response.status === 401 || response.status === 403) && !esRutaAuth) {
-          // No cerrar la sesión si el admin está en modo preview del egresado
-          const esAdminPreview = sessionStorage.getItem('sigic_admin_preview') === '1'
-          if (!esAdminPreview) {
-            window.dispatchEvent(new CustomEvent('sigic-desautorizado'))
-          }
-        }
-        return response;
-      }
-    }
-
-    const manejarDesautorizado = () => {
-      console.warn('La sesión expiró o ya no tiene autorización. Cerrando el acceso actual...')
-      if (adminActivoRef.current) cerrarSesionAdmin()
-      if (graduadoActivoRef.current) cerrarSesionGraduado()
-    }
-
-
-    window.addEventListener('sigic-desautorizado', manejarDesautorizado)
-    return () => {
-      window.removeEventListener('sigic-desautorizado', manejarDesautorizado)
-    }
-  }, [])
+  useInterceptor401({ adminActivoRef, graduadoActivoRef, cerrarSesionAdmin, cerrarSesionGraduado })
 
   // Las inscripciones rechazadas o finalizadas conservan acceso de consulta.
   useEffect(() => {
@@ -325,158 +297,6 @@ function App() {
       window.removeEventListener('ir-a-manual', manejarManual)
     }
   }, [])
-
-  // ─── 4. LÓGICA DE ADMINISTRACIÓN ───
-  function manejarLoginAdminExitoso(datos) {
-    // Limpiar sesión de graduado previa para disparar la sincronización en otras pestañas
-    localStorage.removeItem('sesion_graduado')
-    localStorage.removeItem('graduado_usuario')
-    setGraduadoActivo(false)
-    setGraduadoUsuario(null)
-
-    const datosNormalizados = { ...datos, correo: normalizarCorreoInstitucional(datos?.correo) }
-    setAdminUser(datosNormalizados)
-    setAdminActivo(true)
-    localStorage.setItem('sesion_admin', 'true')
-    localStorage.setItem('admin_user', JSON.stringify(datosNormalizados))
-    
-    if (datosNormalizados?.rol === 'ADMINISTRATIVO') {
-      setPantallaAdmin('bienvenida')
-    } else if (datosNormalizados && (datosNormalizados.rol === 'PORTERIA' || datosNormalizados.rol === 'SEGURIDAD')) {
-      setPantallaAdmin('control-ingreso')
-    } else {
-      setPantallaAdmin('bienvenida')
-    }
-    
-    setVistaLogin(null)
-  }
-
-  async function cerrarSesionAdmin() {
-    setAdminUser({ nombre: '', correo: '' })
-    setAdminActivo(false)
-    localStorage.removeItem('sesion_admin')
-    localStorage.removeItem('admin_user')
-    limpiarTokenSesion()
-    try {
-      await cerrarSesionServidor()
-    } catch (_) {}
-    setVistaLogin(null)
-    if (typeof window !== 'undefined') {
-      window.location.href = '/'
-    }
-  }
-
-  // ─── 5. LÓGICA DE GRADUADO ───
-  function manejarLoginGraduadoExitoso(datos) {
-    const esAdmin = typeof window !== 'undefined' && localStorage.getItem('sesion_admin') === 'true'
-    const esPreview = esModoPreview || esAdmin
-
-    if (!esPreview) {
-      // Limpiar sesión de administrador previa para disparar la sincronización en otras pestañas
-      localStorage.removeItem('sesion_admin')
-      localStorage.removeItem('admin_user')
-      setAdminActivo(false)
-      setAdminUser({ nombre: '', correo: '' })
-
-      setGraduadoUsuario(datos)
-      setGraduadoActivo(true)
-      localStorage.setItem('sesion_graduado', 'true')
-      localStorage.setItem('graduado_usuario', JSON.stringify(datos))
-    } else {
-      // Modo vista previa de administración: aislamiento total en sessionStorage
-      setGraduadoUsuario(datos)
-      setGraduadoActivo(true)
-      if (typeof window !== 'undefined') {
-        sessionStorage.setItem('preview_graduado_usuario', JSON.stringify(datos))
-      }
-    }
-    
-    // En vista previa de administración se conserva el JWT real del administrador:
-    // el servidor lo autoriza como personal para leer y editar al graduado.
-    const tokenActual = obtenerTokenSesion()
-    if (esPreview && tokenActual && typeof window !== 'undefined' && !sessionStorage.getItem('sigic_admin_token_backup')) {
-      sessionStorage.setItem('sigic_admin_token_backup', tokenActual)
-    }
-    
-    setVistaLogin(null)
-    setTokenURL(null)
-    if (typeof window !== 'undefined' && !esPreview) {
-      window.history.replaceState({}, document.title, "/")
-    }
-  }
-
-  function cerrarSesionGraduado() {
-    setGraduadoUsuario(null)
-    setGraduadoActivo(false)
-
-    if (typeof window !== 'undefined') {
-      // Restaurar el JWT del admin si salimos del modo preview
-      const tokenBackup = sessionStorage.getItem('sigic_admin_token_backup')
-      if (tokenBackup) {
-        guardarTokenSesion(tokenBackup)
-        sessionStorage.removeItem('sigic_admin_token_backup')
-      }
-      sessionStorage.removeItem('preview_graduado_usuario')
-      sessionStorage.removeItem('sigic_admin_preview')
-    }
-
-    if (!esModoPreview) {
-      localStorage.removeItem('sesion_graduado')
-      localStorage.removeItem('graduado_usuario')
-      limpiarTokenSesion()
-    }
-
-    setTokenURL(null)
-    setEsModoPreview(false)
-
-    if (esModoPreview && typeof window !== 'undefined' && window.opener) {
-      window.close()
-    } else if (typeof window !== 'undefined') {
-      window.history.replaceState({}, document.title, "/")
-    }
-  }
-
-  // ─── 5.1 FLUJO DE ACEPTACIÓN/RECHAZO ───
-  async function manejarAceptarInvitacion() {
-    await responderInvitacion(graduadoUsuario.id, 'ACEPTADO')
-    const historial = (graduadoUsuario.historial || []).map((registro) =>
-      String(registro.id) === String(graduadoUsuario.id) ? { ...registro, estado: 'ACEPTADO' } : registro
-    )
-    const actualizado = { ...graduadoUsuario, estado: 'ACEPTADO', historial }
-    setGraduadoUsuario(actualizado)
-    if (!esModoPreview) {
-      localStorage.setItem('graduado_usuario', JSON.stringify(actualizado))
-    } else if (typeof window !== 'undefined') {
-      sessionStorage.setItem('preview_graduado_usuario', JSON.stringify(actualizado))
-    }
-  }
-
-  async function manejarRechazarInvitacion() {
-    await responderInvitacion(graduadoUsuario.id, 'RECHAZADO')
-    const historial = (graduadoUsuario.historial || []).map((registro) =>
-      String(registro.id) === String(graduadoUsuario.id) ? { ...registro, estado: 'RECHAZADO' } : registro
-    )
-    const actualizado = { ...graduadoUsuario, estado: 'RECHAZADO', historial }
-    setGraduadoUsuario(actualizado)
-    if (!esModoPreview) {
-      localStorage.setItem('graduado_usuario', JSON.stringify(actualizado))
-    } else if (typeof window !== 'undefined') {
-      sessionStorage.setItem('preview_graduado_usuario', JSON.stringify(actualizado))
-    }
-  }
-
-  function limpiarTodo() {
-    if (esModoPreview) {
-      if (typeof window !== 'undefined' && window.opener) {
-        window.close()
-      } else {
-        cerrarSesionGraduado()
-      }
-      return
-    }
-    localStorage.clear()
-    window.location.href = '/'
-  }
 
   // ──────────────────────────────────────────────────────────────
   // ─── 6. RENDERIZADO DINÁMICO (Orquestador de Vistas) ───

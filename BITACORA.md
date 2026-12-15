@@ -1043,3 +1043,11 @@ Hecha. `App.jsx` baja de 804 a 687 líneas (desde 1.123 al empezar la etapa 6b).
 
 ## Entrada 35 — Documentos al día
 CONTEXTO.md (estado de la etapa 6, estructura de `src/aplicacion/`) y RELEVO.md (tabla de PR, qué sigue) puestos al día hasta la entrada 34, a pedido del dueño. Copia de RELEVO.md en `/mnt/project-files/sigic/`.
+
+## Entrada 36 — Etapa 6i: sesiones e interceptor de 401 salen de `App.jsx`
+
+### Plan
+Tres ganchos nuevos en `aplicacion/ganchos/`: `useSesionAdmin` (iniciar y cerrar sesión del personal), `useSesionGraduado` (iniciar y cerrar sesión del graduado, aceptar o rechazar la invitación y `limpiarTodo`) y `useInterceptor401` (el `fetch` que avisa cuando la sesión venció). Las funciones se mueven tal cual. Una mejora: el interceptor se registra una sola vez, pero antes llamaba a las funciones de cierre de la primera pintada, con valores viejos (por ejemplo `esModoPreview`); ahora llama siempre a la última versión mediante `ref`.
+
+### Estado
+Hecha. `App.jsx` baja de 687 a 507 líneas (desde 2.261). Build OK, `tsc` con los mismos 9 errores, eslint con los mismos 2 errores. Probado: prueba nueva `prueba_401.js` (una respuesta 401 con la sesión del personal abierta cierra la sesión y vuelve a `/`), más panel, inicio de sesión del personal, ingreso del graduado, pantalla de inicio, portal del graduado y cierre entre pestañas, sin errores de página.
