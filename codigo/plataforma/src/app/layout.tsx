@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "@jcancelo/mapa-asientos-sigic/dist/style.css";
-import { BadgeVersion } from "../componentes/BadgeVersion";
+import { InsigniaVersion } from "@/compartido/componentes/InsigniaVersion";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -33,7 +33,7 @@ export default function RootLayout({
     <html lang="es" className="h-full antialiased">
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         {children}
-        <BadgeVersion />
+        <InsigniaVersion />
       </body>
     </html>
   );
