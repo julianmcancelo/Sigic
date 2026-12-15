@@ -28,6 +28,7 @@ import {
 } from 'lucide-react'
 import { BASE, cabeceras } from '../../servicios/api'
 import { puedeAccederVista, normalizarRol } from '../../lib/permisos'
+import { AnimatedThemeToggler } from '../../componentes/AnimatedThemeToggler'
 
 function obtenerSaludo(hora) {
   if (hora < 12) return 'Buenos días'
@@ -55,9 +56,19 @@ export function PanelInicioAdministrativo({
 }) {
   const [ahora, setAhora] = useState(() => new Date())
   const [pasoSeleccionado, setPasoSeleccionado] = useState(0)
-  const [mostrarResumen, setMostrarResumen] = useState(true)
+  const [mostrarResumen, setMostrarResumen] = useState(false)
   const [modoVista, setModoVista] = useState('tarjetas') // 'tarjetas' | 'lista' | 'compacta'
-  const [oscuro, setOscuro] = useState(false)
+  const [oscuro, setOscuro] = useState(() =>
+    typeof document !== 'undefined' ? document.documentElement.classList.contains('dark') : false
+  )
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return
+    const syncTema = () => setOscuro(document.documentElement.classList.contains('dark'))
+    const obs = new MutationObserver(syncTema)
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => obs.disconnect()
+  }, [])
   const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false)
   const [statsLocal, setStatsLocal] = useState(null)
   const [graduadosLocal, setGraduadosLocal] = useState([])
@@ -285,15 +296,7 @@ export function PanelInicioAdministrativo({
             )}
 
             <div className="ml-auto flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setOscuro((v) => !v)}
-                style={{ background: c.surface, borderColor: c.border, color: c.text2 }}
-                className="inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border text-sm font-bold cursor-pointer"
-              >
-                {oscuro ? <Sun size={17} /> : <Moon size={17} />}
-                <span className="hidden sm:inline">{oscuro ? 'Claro' : 'Oscuro'}</span>
-              </button>
+              <AnimatedThemeToggler />
 
               <div className="relative">
                 <button
@@ -531,7 +534,7 @@ export function PanelInicioAdministrativo({
                 {[
                   { id: 'tarjetas', label: 'Tarjetas' },
                   { id: 'lista', label: 'Lista' },
-                  { id: 'compacta', label: 'Compacta' },
+                  { id: 'compacta', label: 'Íconos' },
                 ].map((v) => (
                   <button
                     key={v.id}
