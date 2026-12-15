@@ -840,3 +840,34 @@ Hecha. Las tres pantallas quedaron en 21 a 100 líneas cada una, con colores del
 - el enlace a Google Calendar pasó de la fecha fija 27/08/2026 a la de la ceremonia (por ejemplo, 20/12/2026 de 18 a 21 h);
 - los botones dicen «Ahora sí quiero participar», «Volver» y «Sí, no voy a participar».
 
+
+## Entrada 23 — Acceso: inicio de sesión del personal
+
+### Problema
+El inicio de sesión del personal está repartido en archivos sueltos en la raíz de `modulos/acceso/`. `FormularioInicioSesion.jsx` (329 líneas) junta en un solo archivo el formulario, la recuperación de clave, el bloqueo por intentos, el aviso de mayúsculas y los accesos de ayuda. `DisenoAutenticacion.jsx` y `CampoFormulario.jsx` usan colores fijos, sin el sistema de diseño.
+
+### Plan
+Es lo primero que ve el personal cada día: simple y claro. Se conserva lo que hace.
+```text
+modulos/acceso/
+├── PaginaInicioSesion.jsx          sólo compone (igual que antes)
+├── FormularioInicioSesion.jsx      sólo compone: ingreso o recuperación
+├── DisenoAutenticacion.jsx         con tokens (panel institucional con bg-marca)
+├── CampoFormulario.jsx             con tokens
+├── componentes/
+│   ├── FormularioIngreso.jsx        correo, clave, recordar, mayúsculas, bloqueo
+│   ├── RecuperarClave.jsx           pedir el enlace para restablecer
+│   └── AccesosAyuda.jsx             «¿Sos egresado?», manual y soporte
+├── ganchos/useInicioSesion.js      estado, envío, bloqueo y recuperación
+└── datos/pasosCircuito.js          los 4 pasos del panel institucional
+```
+- Textos más simples: «Ingresar», «Restablecer tu contraseña», «Ingresá un correo válido».
+- No cambian las llamadas al servidor, la clave `sigic_correo_recordado` de `localStorage` ni el evento `ir-a-login-egresado`.
+- El acceso de graduados, la pantalla de selección, el restablecimiento y el video quedan para las entradas siguientes.
+
+### Estado
+Hecha.
+- El panel institucional va siempre oscuro: en vez de `bg-marca` (que en modo oscuro se vuelve claro) la sección lleva la clase `dark`, que aplica los tokens oscuros sólo ahí.
+- Se arregló el bloqueo por intentos: `cliente/api/sesion.ts` no pasaba `segundosRestantes` en el error, así que la cuenta regresiva del botón nunca aparecía. Ahora el botón dice «Esperá 2:05 para volver a intentar».
+- Se sacó la etiqueta de versión del pie del panel (dato técnico).
+- Probado con Playwright en escritorio, celular, modo claro y oscuro: campos vacíos, clave incorrecta, bloqueo y recuperación de clave. Mismos pedidos al servidor que antes y ningún error de página.

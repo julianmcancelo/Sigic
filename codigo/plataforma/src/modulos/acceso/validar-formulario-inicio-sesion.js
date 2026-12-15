@@ -13,7 +13,7 @@ export function validarFormularioLogin({ correo, clave }) {
   if (!correo.trim()) {
     errores.correo = 'El correo es obligatorio.'
   } else if (!validarCorreo(correo)) {
-    errores.correo = 'Ingresa un correo con formato válido.'
+    errores.correo = 'Ingresá un correo con formato válido.'
   }
 
   // La contraseña tambien es obligatoria.
