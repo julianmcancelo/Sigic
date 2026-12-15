@@ -16,7 +16,8 @@
 | 2a. Borrar modo demo y "Versión Pro/Clásica" | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 2b. `src/lib` → `src/servidor` y `src/cliente` en español | `refactor/etapa-2-3-servidor-api` | Hecha |
 | 3. API dividida por recurso | `refactor/etapa-2-3-servidor-api` | Hecha |
-| 4 a 7. Diseño compartido, dividir pantallas grandes, `App.jsx` liviano, CSS por módulo | — | Pendiente (ver CONTEXTO.md §13) |
+| 4. Sistema de diseño compartido | `refactor/etapa-4-diseno` (sale de la rama de etapas 2 y 3) | En curso |
+| 5 a 7. Dividir pantallas grandes, `App.jsx` liviano, CSS por módulo | — | Pendiente (ver CONTEXTO.md §13) |
 
 La rama `refactor/etapa-2-3-servidor-api` sale de `refactor/modulos-en-espanol`, así que su PR se apila sobre el PR #2.
 
@@ -218,4 +219,29 @@ Hallazgos para revisar (no se cambiaron, para no mezclar con el refactor):
 - `POST setup/initialize` acepta claves de instalación fijas en el código además de `SIGIC_SETUP_KEY`. Sólo sirve mientras el sistema no fue inicializado (después responde 409), pero conviene quitarlas.
 - `POST seguridad/desbloquear-nfc` usa un PIN maestro por defecto y correos fijos del autor si faltan variables de entorno.
 - `GET ceremonias` responde sin sesión.
+
+---
+
+## Entrada 4 — Sistema de diseño compartido
+
+**Pedido:** "segui" (continuar con el plan). El usuario va a rehacer las pantallas, así que primero hace falta una base común de colores y componentes.
+
+### Problema
+Cada pantalla define su propia paleta en JavaScript (`const c = oscuro ? {...} : {...}`) y la repite. Hay pantallas que quedan blancas en modo oscuro porque usan `bg-white` fijo.
+
+### Decisiones
+- **Los colores son variables CSS** (`--sg-*`) en `src/compartido/diseno/tokens.css`, con un valor para claro (`:root`) y otro para oscuro (`.dark`). El cambio de tema lo hace el navegador solo: **ningún componente necesita saber si está en oscuro**.
+- Tailwind 4 las expone como colores con `@theme inline`, así que se usan como clases: `bg-superficie`, `border-borde`, `text-texto`, `text-texto-secundario`, `text-apagado`, `bg-suave`, `bg-entrada`, `bg-fondo`, `text-acento`, `bg-acento`, `text-exito`/`bg-exito-suave`, `text-alerta`/`bg-alerta-suave`, `text-peligro`/`bg-peligro-suave`.
+- `src/compartido/diseno/tokens.js` exporta lo mismo para estilos en línea y gráficos: `COLORES.superficie` vale `'var(--sg-superficie)'`. También `PALETA.claro` / `PALETA.oscuro` con los valores reales, por si algo necesita el hex (por ejemplo un PDF).
+- Componentes en `src/compartido/diseno/componentes/`, uno por archivo, todos en español: `Boton`, `Tarjeta`, `Insignia`, `CampoTexto`, `Selector`, `Pestanas`, `Tabla`, `EncabezadoModulo`, `EstadoVacio`, `Cargando`, `Modal`.
+- Valores de la paleta: los de CONTEXTO.md §10 (los del encabezado y del inicio), sin inventar colores nuevos.
+- Se migran a tokens los tres archivos que ya tenían la paleta "oficial" (`EncabezadoGlobal`, `MarcoAdministrativo`, `PanelInicioAdministrativo`): se cambia `const c = oscuro ? … : …` por `COLORES`, que apunta a las variables. El aspecto no cambia.
+- Página de catálogo en `/diseno` (sólo lectura, sin datos) que muestra todos los componentes en claro y oscuro, para usar de referencia al rehacer pantallas.
+- Las demás pantallas **no** se tocan en esta etapa: se migran cuando se rehagan (etapa 5).
+
+### Cómo verificar
+Build, lint sin problemas nuevos, capturas del inicio en claro y oscuro antes y después (deben verse iguales) y captura de `/diseno` en ambos modos.
+
+### Estado
+En curso.
 
