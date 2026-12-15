@@ -614,4 +614,8 @@ modulos/ajustes/
 - No cambian: claves de ajustes, llamadas a la API (`obtenerAjustes`, `actualizarAjuste`, `enviarCorreoPrueba`, `obtenerCarreras`, `crearCarrera`, `obtenerMaterias`, `crearMateria`, `obtenerProfesores`), eventos `sigic-*-cambiado(a)` y claves de localStorage.
 
 ### Estado
-En curso.
+**Hecha.** `PanelAjustes.jsx` pasó de 817 a 49 líneas. Además:
+- Pausar el portal de graduados pide confirmación antes, porque deja afuera a todos los graduados.
+- Los errores de carreras y materias se muestran en el aviso de la pantalla en lugar de `alert`.
+- Prueba con datos simulados, vieja contra nueva: los mismos pedidos (`PUT configuracion/:clave`, `POST correo/prueba`, `POST materias`, `POST carreras`) y sin errores en la página.
+
