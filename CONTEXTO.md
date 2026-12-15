@@ -277,7 +277,7 @@ export const moduloCeremonias = {
 | `despacho-credenciales` | `credenciales/` | `DespachoCredenciales` | 608 |
 | `control-ingreso` | `ingreso/` | `ControlIngreso` | 1.627 |
 | `estado-ceremonia` | `en-vivo/` | `EstadoCeremonia` | 379 |
-| `panel-reportes` | `reportes/` | `PanelReportes` | 654 |
+| `panel-reportes` | `reportes/` | `PanelReportes` (+ `componentes/`, `ganchos/useReportes`, `datos/`) | 61 |
 | `gestion-profesores` | `docentes/` | `GestionProfesores` «Docentes» (+ `componentes/`, `ganchos/useDocentes`, `datos/`) | 84 |
 | `gestion-porteria` | `porteria/` | `GestionPorteria` | 1.644 |
 | `seleccion-asientos` | `anfiteatro/` | `EditorAnfiteatro` | 582 |
