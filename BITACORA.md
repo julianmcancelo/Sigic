@@ -900,3 +900,27 @@ Hecha.
 - El pedido automático con `emailInicial` ahora se hace una sola vez (con un `useRef`), aunque React monte dos veces en desarrollo.
 - El campo del código acepta sólo números y usa `autoComplete="one-time-code"` para que el celular lo sugiera.
 - Probado con Playwright (celular y escritorio): elegir entre varias inscripciones, código incorrecto, volver y pedir con DNI (el DNI se limpia a números) y espera por demasiados pedidos. Mismos pedidos al servidor que antes y sin errores de página.
+
+## Entrada 25 — Acceso: restablecer la contraseña
+
+### Problema
+`RestablecerContrasena.jsx` (280 líneas) repite a mano los campos de contraseña (ya existe `CampoFormulario`), mezcla las reglas con la vista y usa colores fijos. Si se abre sin enlace válido, recién avisa al tocar «Guardar». El tilde de «Mayúsculas y minúsculas» queda invisible cuando se cumple (blanco sobre verde claro).
+
+### Plan
+La usa el personal al recibir el correo para crear o cambiar su contraseña: tiene que ser obvio qué falta.
+```text
+modulos/acceso/
+├── RestablecerContrasena.jsx              sólo compone (mismo nombre, sin props)
+├── componentes/restablecer/
+│   ├── RequisitosContrasena.jsx            medidor y lista de requisitos
+│   ├── EnlaceInvalido.jsx                  sin enlace: explica cómo pedir otro
+│   └── ContrasenaGuardada.jsx              éxito e ir a ingresar
+├── ganchos/useRestablecerContrasena.js    estado y envío
+└── datos/reglasContrasena.js               evaluar la contraseña (función pura)
+```
+- Los dos campos usan `CampoFormulario`.
+- Sin `token` en la URL se muestra de entrada el aviso con el botón para pedir otro enlace.
+- No cambian `restablecerContrasena(token, password)`, la regla de envío (8 caracteres, número o símbolo, coinciden) ni la ruta `/restablecer-contrasena`.
+
+### Estado
+Hecha. Probado con Playwright (celular y escritorio): sin enlace, contraseñas distintas (botón deshabilitado), error del servidor y éxito. Mismo pedido al servidor que antes y sin errores de página. Se arregló el tilde invisible de «Mayúsculas y minúsculas».

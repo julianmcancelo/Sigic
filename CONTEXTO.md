@@ -207,7 +207,7 @@ Estado persistido en `localStorage` (**no renombrar**): `admin_user`, `sesion_ad
 | Selección de acceso | `PantallaSeleccionAcceso` (654 líneas) | Portada por defecto. Elige Administrador / Egresado / Manual / Landing. |
 | Login administrativo | `PaginaInicioSesion` + `FormularioInicioSesion` + `DisenoAutenticacion` | `/admin`, `app.sigic.com.ar`. Diseño partido: panel siempre oscuro con los 4 pasos (`datos/pasosCircuito.js`) + formulario con tokens. Lógica en `ganchos/useInicioSesion.js`; partes en `componentes/` (FormularioIngreso, RecuperarClave, AccesosAyuda). |
 | Login de graduado (OTP) | `InicioSesionGraduado` (compone; lógica en `ganchos/useIngresoGraduado.js`, partes en `componentes/graduado/`) | `/egresado`, `/graduado`, `/carga`, `graduados.sigic.com.ar` |
-| Recuperar contraseña | `RestablecerContrasena` | `/restablecer-contrasena` |
+| Recuperar contraseña | `RestablecerContrasena` (compone; reglas en `datos/reglasContrasena.js`, partes en `componentes/restablecer/`) | `/restablecer-contrasena` |
 | Recorrido en video | `ModalRecorridoVideo` | Desde la selección de acceso |
 
 Alias de URL que fijan la vista inicial: `/landing`, `/evento`, `/nerd`, `?vista=landing` → portal institucional; `/manual`; `/admin`; `/egresado`, `/graduado`, `/carga`.
