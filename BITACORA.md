@@ -729,3 +729,29 @@ modulos/infraestructura/
 
 ### Estado
 Hecha. `PanelAuditoriaMovimientos.jsx` quedó en 15 líneas. Prueba con datos simulados en las dos vistas (simple y detallada): mismo texto en pantalla, mismos pedidos (`GET /api/auditoria?limite=300`, `GET /api/seguridad/auditoria-integridad`) y ningún error, igual que la versión anterior.
+
+## Entrada 19 — Rehacer el Manual de uso para el personal administrativo
+
+### Problema
+`modulos/manual/ManualUsuarioWeb.jsx` (2.077 líneas) más `MotorLibroManual.jsx`: el manual es un libro que se da vuelta hoja por hoja, con sonido, zoom y pantalla completa. El texto es diminuto (8 a 11 px), difícil de leer, y usa palabras técnicas («endpoint», «token», «pipeline», «OTP», «JWT», «IP y puerto»). Además, la página 10 tiene un interruptor que **activa o desactiva el modo mantenimiento** y el manual también se abre sin iniciar sesión en `/manual`: un manual no debe cambiar la configuración del sistema.
+
+### Plan
+Reconstruirlo como una guía de lectura simple:
+```text
+modulos/manual/
+├── ManualUsuarioWeb.jsx        compone índice + sección + botones Anterior/Siguiente
+├── componentes/
+│   ├── IndiceManual.jsx        lista de temas (en celular, un selector)
+│   ├── SeccionManual.jsx       dibuja los bloques de un tema
+│   ├── ImagenManual.jsx        captura con «Ampliar» (usa Modal)
+│   └── CredencialManual.jsx    tarjeta imprimible con QR al manual (se conserva)
+└── datos/secciones.js          todo el texto del manual, en lenguaje simple
+```
+- Texto de tamaño normal, colores del sistema de diseño, buscador de temas.
+- El contenido es el mismo, reescrito sin palabras técnicas. Se suma «Quiénes hicimos SiGIC» con el equipo y el contacto de ayuda.
+- Se quita el interruptor de mantenimiento: el manual explica que lo maneja el equipo técnico desde Ajustes › Soporte técnico.
+- Se borra `MotorLibroManual.jsx`. La dependencia `react-pageflip` queda en `package.json` hasta poder regenerar el `package-lock` (en la nube `npm` no llega a cdn.sheetjs.com).
+- No cambian: la ruta `/manual`, las imágenes de `public/manual/`, el `id` del módulo (`manual-usuario`) ni la credencial con QR.
+
+### Estado
+En curso.
