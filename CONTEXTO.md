@@ -497,6 +497,7 @@ src/app/diseno/    catálogo visual en /diseno
 **Graduados: hecha** (ver BITACORA entrada 5). Es el ejemplo a copiar: `GestionGraduados.jsx` sólo compone; `componentes/`, `ganchos/`, `datos/`; tokens en vez de colores fijos; `sinTarjeta: true` en `modulo.jsx` para que la tarjeta exterior también use tokens.
 **Ingreso: hecha** (BITACORA entrada 6). Se borró el código muerto de acreditación; la acreditación real sigue en `app/acreditacion/page.tsx`.
 **Portería: hecha** (BITACORA entrada 7). Datos del APK en `compartido/datos/app-porteria.js`; `useCopiar` en `compartido/ganchos/`. Rehecha para el administrativo en la entrada 9: pestañas Equipo y Celulares, sin métricas ni datos técnicos.
+**Ceremonias: hecha** (entrada 10): una tarjeta por ceremonia con qué falta y la acción que sigue; `Aviso` compartido.
 **Preparación: hecha** (BITACORA entrada 8). `Buscador` compartido en `compartido/diseno/componentes/`.
 
 **Criterio para todas las pantallas (pedido del usuario, 15/12/2026):** las usa a diario el personal administrativo, no la parte técnica. Textos simples y en lenguaje común, lo justo a la vista, sin tokens, ids, configuraciones ni jerga («pincel», «capa», «telemetría»). Si una pantalla no se entiende, se reconstruye.
