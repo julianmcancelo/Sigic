@@ -13,7 +13,7 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import { activarSerialLicenciaCriptografica, desbloquearConTarjetaNFC, conmutarBloqueoSeguridad, crearDesafioLoginQrNfc, consultarEstadoDesafioQrNfc } from '@/cliente/api/seguridad'
 import { guardarTokenSesion } from '@/cliente/api/base'
-import { obtenerTemaActual } from '@/compartido/datos/fondos-pantalla';
+import { obtenerTemaActual, FONDO_POR_DEFECTO } from '@/compartido/datos/fondos-pantalla';
 
 export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado, onLoginExitoso }) {
   const [metodoActivo, setMetodoActivo] = useState('totp'); // 'totp' | 'nfc' | 'serial'
@@ -68,13 +68,13 @@ export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado
   }, [metodoActivo, desafioQrNfc?.challengeId]);
 
   const [temaId, setTemaId] = useState(() =>
-    typeof window !== 'undefined' ? localStorage.getItem('sigic_fondo') || 'beltran' : 'beltran'
+    typeof window !== 'undefined' ? localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO : FONDO_POR_DEFECTO
   );
 
   useEffect(() => {
     const manejarCambioTema = (e) => {
       if (e?.detail) setTemaId(e.detail);
-      else if (typeof window !== 'undefined') setTemaId(localStorage.getItem('sigic_fondo') || 'beltran');
+      else if (typeof window !== 'undefined') setTemaId(localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO);
     };
     window.addEventListener('sigic-fondo-cambiado', manejarCambioTema);
     return () => window.removeEventListener('sigic-fondo-cambiado', manejarCambioTema);

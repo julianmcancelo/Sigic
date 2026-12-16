@@ -115,7 +115,10 @@ export const FONDOS_DISPONIBLES = [
   }
 ]
 
-export function obtenerTemaActual(id = 'beltran') {
+/** Fondo que se usa cuando nadie eligió otro: el claro. El oscuro es una opción (Ajustes o el interruptor de la barra). */
+export const FONDO_POR_DEFECTO = 'alabaster'
+
+export function obtenerTemaActual(id = FONDO_POR_DEFECTO) {
   return FONDOS_DISPONIBLES.find(f => f.id === id) || FONDOS_DISPONIBLES[0]
 }
 
@@ -123,7 +126,7 @@ export function obtenerTemaActual(id = 'beltran') {
  * Inyecta las variables CSS del tema directamente en el elemento documentElement (HTML).
  * Esto permite que cualquier pantalla, botón, badge o componente herede el tema instantáneamente.
  */
-export function aplicarTemaGlobal(id = 'beltran') {
+export function aplicarTemaGlobal(id = FONDO_POR_DEFECTO) {
   if (typeof window === 'undefined' || !document.documentElement) return
   const tema = obtenerTemaActual(id)
 

@@ -151,12 +151,12 @@ export const SelectorTemaAnimado: React.FC<AnimatedThemeTogglerProps> = ({
   ...props
 }) => {
   const [internalDark, setInternalDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
+    if (typeof window === 'undefined') return false;
     const fondo = localStorage.getItem('sigic_fondo');
-    if (fondo === 'alabaster' || fondo === 'original') return false;
+    if (fondo) return !(fondo === 'alabaster' || fondo === 'original');
     const guardado = localStorage.getItem('sigic_tema');
     if (guardado) return guardado === 'oscuro';
-    return true; // Por defecto oscuro (Azul Beltrán oficial)
+    return false; // Por defecto claro; el oscuro es una opción
   });
 
   const labelRef = useRef<HTMLLabelElement | null>(null);
@@ -200,7 +200,7 @@ export const SelectorTemaAnimado: React.FC<AnimatedThemeTogglerProps> = ({
         } catch {}
 
         // Sincronizar con el fondo adecuado si es necesario
-        const fondoActual = localStorage.getItem('sigic_fondo') || 'beltran';
+        const fondoActual = localStorage.getItem('sigic_fondo') || 'alabaster';
         let nuevoFondo = fondoActual;
         if (!nextDark && (fondoActual !== 'alabaster' && fondoActual !== 'original')) {
           // Cambiando a claro: pasar a alabaster o preservar original

@@ -1,6 +1,6 @@
 'use client'
 import { useState, useEffect } from 'react'
-import { aplicarTemaGlobal, obtenerTemaActual } from '@/compartido/datos/fondos-pantalla'
+import { aplicarTemaGlobal, obtenerTemaActual, FONDO_POR_DEFECTO } from '@/compartido/datos/fondos-pantalla'
 
 const hayVentana = () => typeof window !== 'undefined'
 
@@ -9,7 +9,7 @@ const hayVentana = () => typeof window !== 'undefined'
  * Se mantiene al día escuchando los eventos que disparan los Ajustes.
  */
 export function useAparienciaGlobal() {
-  const [fondoIdGlobal, setFondoIdGlobal] = useState(() => (hayVentana() ? localStorage.getItem('sigic_fondo') || 'beltran' : 'beltran'))
+  const [fondoIdGlobal, setFondoIdGlobal] = useState(() => (hayVentana() ? localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO : FONDO_POR_DEFECTO))
   const [cuadriculaActivaGlobal, setCuadriculaActivaGlobal] = useState(() => (hayVentana() ? localStorage.getItem('sigic_cuadricula') !== 'false' : true))
   const [marcaAguaActivaGlobal, setMarcaAguaActivaGlobal] = useState(() => (hayVentana() ? localStorage.getItem('sigic_marca_agua') !== 'false' : true))
 
