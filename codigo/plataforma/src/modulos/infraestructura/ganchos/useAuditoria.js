@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { obtenerRegistrosAuditoria } from '@/cliente/api/sistema'
 import { obtenerIntegridadAuditoriaYAlertas } from '@/cliente/api/seguridad'
-import { generarNarrativaHumana } from '../datos/auditoria'
+import { generarNarrativaHumana, formatearTiempoRelativo } from '../datos/auditoria'
 
 /** Movimientos de auditoría: carga (cada 15 s si está en vivo), filtros, páginas y descarga CSV. */
 export function useAuditoria() {
