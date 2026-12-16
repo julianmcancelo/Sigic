@@ -197,8 +197,9 @@ button.sigic-seat[data-rol="jura_patria"]:hover:not(:disabled) {
   --sigic-seat-h: 48px !important;
   --sigic-gap-asientos: 7px !important;
   --sigic-gap-filas: 10px !important;
-  width: 100% !important;
-  max-width: 100% !important;
+  width: fit-content !important;
+  min-width: 100% !important;
+  max-width: none !important;
 }
 
 .sigic-wrapper .sigic-mapa {
@@ -209,7 +210,8 @@ button.sigic-seat[data-rol="jura_patria"]:hover:not(:disabled) {
   padding: 24px 32px 32px !important;
   margin-inline: auto !important;
   width: 100% !important;
-  max-width: 100% !important;
+  min-width: max-content !important;
+  max-width: none !important;
 }
 
 .sigic-wrapper .sigic-escenario {
