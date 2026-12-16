@@ -84,7 +84,7 @@ namespace SiGICLauncher
 
         public BotonRedondeado()
         {
-            Radio = 8;
+            Radio = 14;
             ColorBorde = Color.Transparent;
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
@@ -168,9 +168,9 @@ namespace SiGICLauncher
 
         public TarjetaWin11()
         {
-            Radio = 10;
+            Radio = 16;
             BackColor = Color.White;
-            ColorBorde = Color.FromArgb(226, 232, 240);
+            ColorBorde = Color.FromArgb(232, 232, 237);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
         }
 
@@ -206,13 +206,13 @@ namespace SiGICLauncher
         private const int PuertoWeb = 3000;
         private const int PuertoDb = 5432;
 
-        // Paleta Windows 11 Fluent Light
-        private static readonly Color CanvasLight = Color.FromArgb(243, 244, 246);
-        private static readonly Color TextoPrimario = Color.FromArgb(17, 24, 39);
-        private static readonly Color TextoSecundario = Color.FromArgb(100, 116, 139);
-        private static readonly Color AcentoWin11 = Color.FromArgb(0, 103, 192);
-        private static readonly Color AcentoWin11Hover = Color.FromArgb(0, 90, 170);
-        private static readonly Color BordeSuave = Color.FromArgb(226, 232, 240);
+        // Paleta editorial SiGIC 1.0 (estilo Apple + Beltrán)
+        private static readonly Color CanvasLight = Color.FromArgb(245, 245, 247);
+        private static readonly Color TextoPrimario = Color.FromArgb(29, 29, 31);
+        private static readonly Color TextoSecundario = Color.FromArgb(110, 110, 115);
+        private static readonly Color AcentoWin11 = Color.FromArgb(0, 113, 227);
+        private static readonly Color AcentoWin11Hover = Color.FromArgb(0, 119, 237);
+        private static readonly Color BordeSuave = Color.FromArgb(232, 232, 237);
 
         private readonly string _dirPlataforma;
         private readonly string _scriptLocal;
