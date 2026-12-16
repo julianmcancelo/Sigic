@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "test:security": "node --test tests/seguridad.test.cjs",
+    "test:acceso": "node --test tests/control-acceso.test.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

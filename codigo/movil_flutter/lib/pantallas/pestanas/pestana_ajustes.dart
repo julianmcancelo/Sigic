@@ -16,7 +16,7 @@ import '../../widgets/modales_autenticacion.dart';
 import '../../widgets/sigic_ui.dart';
 
 /// Versión que se muestra al pie de Ajustes.
-const String _versionApp = '1.2.2';
+const String _versionApp = '1.2.3';
 
 class PestanaAjustes extends StatefulWidget {
   const PestanaAjustes({
