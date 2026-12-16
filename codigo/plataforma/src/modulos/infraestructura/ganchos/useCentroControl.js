@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { obtenerEstadoConfiguracionInicial } from '@/cliente/api/ajustes'
 import { exportarBaseDatos, reiniciarSistema } from '@/cliente/api/sistema'
 import { obtenerEstadoLicenciaSeguridad, obtenerIntegridadAuditoriaYAlertas, activarSerialLicenciaCriptografica, conmutarBloqueoSeguridad, configurarAlertasSeguridad, emitirGafeteNfcAutorizacion, revocarGafeteNfcAutorizacion, emitirLoteNfcEquipoOficial } from '@/cliente/api/seguridad'
-import { obtenerTemaActual } from '@/compartido/datos/fondos-pantalla'
+import { obtenerTemaActual, FONDO_POR_DEFECTO } from '@/compartido/datos/fondos-pantalla'
 
 /** Estado y acciones del centro de control: diagnóstico, licencia, bloqueo, llaves NFC, alertas, respaldo y reinicio. */
 export function useCentroControl() {
@@ -36,13 +36,13 @@ export function useCentroControl() {
 
 
   const [temaId, setTemaId] = useState(() =>
-    typeof window !== 'undefined' ? localStorage.getItem('sigic_fondo') || 'beltran' : 'beltran'
+    typeof window !== 'undefined' ? localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO : FONDO_POR_DEFECTO
   )
 
   useEffect(() => {
     const manejarCambioTema = (e) => {
       if (e?.detail) setTemaId(e.detail)
-      else if (typeof window !== 'undefined') setTemaId(localStorage.getItem('sigic_fondo') || 'beltran')
+      else if (typeof window !== 'undefined') setTemaId(localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO)
     }
     window.addEventListener('sigic-fondo-cambiado', manejarCambioTema)
     return () => window.removeEventListener('sigic-fondo-cambiado', manejarCambioTema)

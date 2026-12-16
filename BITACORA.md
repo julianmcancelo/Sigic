@@ -1127,3 +1127,11 @@ El dueño mandó una captura de la pantalla vieja («Distribución y Asignación
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, y `prueba_preparacion.js` en claro y oscuro sin errores de página y con los mismos pedidos al servidor que antes (guardar plano, volver a incluir, repartir). Pendientes que NO se tocaron: el selector Baja/Alta del plano viene de la librería `@jcancelo/mapa-asientos-sigic` y sigue claro; la primera columna de butacas se ve recortada a la izquierda con el zoom por defecto (ya pasaba antes); `ModalAsignarAsientos.jsx` sigue con colores claros fijos.
+
+## Entrada 46 — El modo claro pasa a ser el de siempre; el oscuro queda como opción
+
+### Plan
+El dueño pidió que todo arranque en modo claro y que el oscuro se pueda elegir después. El tema se decide por el «fondo» (`sigic_fondo` en el navegador): hasta ahora, si nadie había elegido uno, se usaba `beltran` (oscuro). Se agrega `FONDO_POR_DEFECTO = 'alabaster'` (claro) en `compartido/datos/fondos-pantalla.js` y se usa en todos los lugares donde se leía ese valor con `'beltran'` como respaldo (apariencia global, Ajustes, Centro de control, pantalla de licencia y el interruptor día/noche de la barra). El interruptor ahora arranca en «claro» salvo que ya haya un fondo oscuro guardado. Quien ya eligió un fondo oscuro lo conserva. El oscuro se elige con el interruptor de la barra o en Ajustes > Apariencia.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Se sacaron capturas de las 17 pantallas en claro y oscuro con el tema realmente forzado (`herramientas/capturas_tema_real.js`; las capturas «claro» de pasos anteriores usaban el fondo oscuro por defecto, por eso esta pasada de revisión). Pendiente de mirar con calma: las pantallas de Preparación, Graduados y Portal en claro.

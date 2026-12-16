@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { actualizarAjuste } from '@/cliente/api/ajustes'
+import { FONDO_POR_DEFECTO } from '@/compartido/datos/fondos-pantalla'
 
 const leer = (clave, defecto) => (typeof window !== 'undefined' ? localStorage.getItem(clave) ?? defecto : defecto)
 
 /** Fondo de pantalla, cuadrícula y marca de agua. Se guardan en este equipo y avisan al marco con eventos. */
 export function useApariencia(avisar) {
-  const [fondoId, setFondoId] = useState(() => leer('sigic_fondo', 'beltran'))
+  const [fondoId, setFondoId] = useState(() => leer('sigic_fondo', FONDO_POR_DEFECTO))
   const [cuadricula, setCuadricula] = useState(() => leer('sigic_cuadricula', 'true') !== 'false')
   const [marcaAgua, setMarcaAgua] = useState(() => leer('sigic_marca_agua', 'true') !== 'false')
 
