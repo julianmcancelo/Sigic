@@ -16,6 +16,26 @@
     return document.getElementById(id);
   }
 
+  // ─── Selector de tema claro / oscuro ──────────────────────
+  var botonTema = $('botonTema');
+  function actualizarBotonTema(esOscuro) {
+    if (!botonTema) return;
+    botonTema.setAttribute('aria-label', esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    botonTema.setAttribute('aria-pressed', esOscuro ? 'true' : 'false');
+  }
+  if (botonTema) {
+    actualizarBotonTema(document.documentElement.getAttribute('data-tema') === 'oscuro');
+    botonTema.addEventListener('click', function () {
+      var actual = document.documentElement.getAttribute('data-tema') === 'oscuro';
+      var siguiente = actual ? 'claro' : 'oscuro';
+      document.documentElement.setAttribute('data-tema', siguiente);
+      actualizarBotonTema(siguiente === 'oscuro');
+      try {
+        localStorage.setItem('sigic_landing_tema', siguiente);
+      } catch (e) {}
+    });
+  }
+
   // ─── Topbar estilo Apple + píldora activa al desplazar ────
   var topbar = $('topbar');
   var pildoras = Array.prototype.slice.call(document.querySelectorAll('.pill-item[data-seccion]'));

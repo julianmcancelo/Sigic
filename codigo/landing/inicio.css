@@ -1637,3 +1637,245 @@ h1 {
     transition: none;
   }
 }
+
+/* ─── Botón de tema en menú de píldoras ──────────────────── */
+
+.pill-tema {
+  width: 38px;
+  padding: 0;
+  cursor: pointer;
+}
+
+.pill-tema svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pill-tema .icono-sol {
+  display: none;
+}
+
+[data-tema='oscuro'] .pill-tema .icono-luna {
+  display: none;
+}
+
+[data-tema='oscuro'] .pill-tema .icono-sol {
+  display: block;
+}
+
+/* ─── Modo oscuro completo (Apple Dark + Beltrán) ────────── */
+
+[data-tema='oscuro'] {
+  color-scheme: dark;
+  --tinta: #f5f5f7;
+  --texto-2: #a1a1a6;
+  --apagado: #86868b;
+  --gris-apple: #111318;
+  --borde: rgba(255, 255, 255, 0.1);
+  --azul: #2997ff;
+  --azul-hover: #47a6ff;
+  --azul-suave: rgba(41, 151, 255, 0.16);
+  --sombra: 0 12px 34px -14px rgba(0, 0, 0, 0.5);
+  --sombra-alta: 0 30px 64px -24px rgba(0, 0, 0, 0.72);
+}
+
+[data-tema='oscuro'] body,
+[data-tema='oscuro'] .page,
+[data-tema='oscuro'] .seccion-blanca,
+[data-tema='oscuro'] .seccion-cierre {
+  background: #000000;
+  color: var(--tinta);
+}
+
+[data-tema='oscuro'] .aurora-bg {
+  background:
+    radial-gradient(ellipse 65% 48% at 50% -8%, rgba(41, 151, 255, 0.18), transparent 70%),
+    radial-gradient(ellipse 40% 34% at 84% 20%, rgba(56, 189, 248, 0.12), transparent 70%);
+}
+
+[data-tema='oscuro'] .topbar-apple {
+  background: rgba(0, 0, 0, 0.72);
+}
+
+[data-tema='oscuro'] .topbar-apple.con-sombra {
+  background: rgba(10, 12, 16, 0.88);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-tema='oscuro'] .pill-item {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.08);
+  color: #f5f5f7;
+}
+
+[data-tema='oscuro'] .pill-item:hover {
+  background: #2c2c2e;
+}
+
+[data-tema='oscuro'] .pill-item.activo {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #000000;
+}
+
+[data-tema='oscuro'] .pill-item.pill-brillo {
+  background: #1c1c1e;
+  color: #ffffff;
+  box-shadow:
+    -6px 2px 18px -4px rgba(255, 138, 76, 0.42),
+    6px 2px 18px -4px rgba(56, 189, 248, 0.48),
+    0 4px 16px -4px rgba(168, 85, 247, 0.35);
+}
+
+[data-tema='oscuro'] .logo-flotante {
+  background: #161922;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 22px 48px -18px rgba(41, 151, 255, 0.45);
+}
+
+[data-tema='oscuro'] .status-pill,
+[data-tema='oscuro'] .chapita,
+[data-tema='oscuro'] .mira {
+  background: #1c1c1e;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+}
+
+[data-tema='oscuro'] .mira:hover {
+  background: #2c2c2e;
+}
+
+[data-tema='oscuro'] .step-card {
+  background: #161922;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #f5f5f7;
+}
+
+[data-tema='oscuro'] .step-card.is-dark {
+  background: var(--azul);
+  border-color: var(--azul);
+  color: #ffffff;
+}
+
+[data-tema='oscuro'] .steps-track .line {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+[data-tema='oscuro'] .bento-clara {
+  background: #161922;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #f5f5f7;
+}
+
+[data-tema='oscuro'] .bento-azul {
+  background: linear-gradient(155deg, #0d2137 0%, #091829 100%);
+  border: 1px solid rgba(56, 189, 248, 0.18);
+  color: #f5f5f7;
+}
+
+[data-tema='oscuro'] .bento-azul p {
+  color: #cbd5e1;
+}
+
+[data-tema='oscuro'] .bento-icono {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--cian);
+}
+
+[data-tema='oscuro'] .bento-azul .bento-icono {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--cian);
+}
+
+[data-tema='oscuro'] .vitrina {
+  background: #111318;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+[data-tema='oscuro'] .demo-mail,
+[data-tema='oscuro'] .demo-lista,
+[data-tema='oscuro'] .demo-sala {
+  background: #161922;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-tema='oscuro'] .mail-barra {
+  background: #1c202b;
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-tema='oscuro'] .mail-puntos i {
+  background: #475569;
+}
+
+[data-tema='oscuro'] .mail-codigo {
+  background: rgba(41, 151, 255, 0.14);
+  color: var(--cian);
+}
+
+[data-tema='oscuro'] .mail-codigo b {
+  color: #ffffff;
+}
+
+[data-tema='oscuro'] .mail-boton {
+  background: var(--azul);
+  color: #ffffff;
+}
+
+[data-tema='oscuro'] .lista-fila {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+[data-tema='oscuro'] .lista-progreso {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+[data-tema='oscuro'] .lista-juramento {
+  background: #1c202b;
+  color: #cbd5e1;
+}
+
+[data-tema='oscuro'] .lista-juramento.hecho {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #6ee7b7;
+}
+
+[data-tema='oscuro'] .tilde {
+  border-color: #475569;
+}
+
+[data-tema='oscuro'] .sala-escenario {
+  background: #0284c7;
+}
+
+[data-tema='oscuro'] .butaca {
+  background: #272c3a;
+}
+
+[data-tema='oscuro'] .butaca.ocupada {
+  background: #1d4ed8;
+}
+
+[data-tema='oscuro'] .puerta-resultado {
+  background: #161922;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+[data-tema='oscuro'] .puerta-resultado strong {
+  color: #34d399;
+}
+
+[data-tema='oscuro'] [data-estado='no'] .puerta-resultado strong {
+  color: #f87171;
+}
+
+[data-tema='oscuro'] .pie {
+  background: #0a0c10;
+  border-top-color: rgba(255, 255, 255, 0.08);
+}

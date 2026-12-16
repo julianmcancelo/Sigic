@@ -15,8 +15,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css?v=3" />
-  <link rel="stylesheet" href="inicio.css?v=2.0.0" />
-  <script>document.documentElement.classList.remove('sin-js');</script>
+  <link rel="stylesheet" href="inicio.css?v=2.1.0" />
+  <script>
+    document.documentElement.classList.remove('sin-js');
+    (function () {
+      try {
+        var guardado = localStorage.getItem('sigic_landing_tema');
+        var oscuro = guardado ? guardado === 'oscuro' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body class="en-intro">
   <!-- Menú de píldoras flotantes estilo Apple OS -->
@@ -31,6 +40,10 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 3v4M17 5h4" /></svg>
         Ingresar a SiGIC
       </a>
+      <button type="button" class="pill-item pill-tema" id="botonTema" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
+        <svg class="icono-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+        <svg class="icono-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+      </button>
     </nav>
   </header>
 
