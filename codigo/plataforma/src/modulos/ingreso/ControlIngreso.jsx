@@ -6,6 +6,7 @@ import { useConexionIngreso } from './ganchos/useConexionIngreso'
 import { useDispositivosMoviles } from './ganchos/useDispositivosMoviles'
 import { useUrlServidor } from './ganchos/useUrlServidor'
 import { useCopiar } from '@/compartido/ganchos/useCopiar'
+import { useUltimaVersionApp } from '@/compartido/ganchos/useUltimaVersionApp'
 import { Aviso } from '@/compartido/diseno/componentes/Aviso'
 import { EncabezadoIngreso } from './componentes/EncabezadoIngreso'
 import { ResumenIngreso } from './componentes/ResumenIngreso'
@@ -29,6 +30,7 @@ export function ControlIngreso({ onVolver, onCerrarSesion }) {
   const conexion = useConexionIngreso({ avisar, alSincronizar: entorno.cargarEntorno, sonidoHabilitado })
   const terminales = useDispositivosMoviles(avisar)
   const servidor = useUrlServidor()
+  const app = useUltimaVersionApp()
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 font-sans text-texto">
@@ -41,10 +43,10 @@ export function ControlIngreso({ onVolver, onCerrarSesion }) {
       />
       <Aviso mensaje={aviso} alCerrar={() => setAviso(null)} />
       <ResumenIngreso stats={entorno.stats} conexion={conexion} />
-      <ConectarConApp urlServidor={servidor.urlServidor} copiado={copiado} alCopiar={copiar} />
+      <ConectarConApp app={app} urlServidor={servidor.urlServidor} copiado={copiado} alCopiar={copiar} />
       <CelularesConectados terminales={terminales} />
       <SinInstalar urlServidor={servidor.urlServidor} copiado={copiado} alCopiar={copiar} />
-      <OpcionesAvanzadas servidor={servidor} dispositivos={terminales.dispositivos} copiado={copiado} alCopiar={copiar} />
+      <OpcionesAvanzadas app={app} servidor={servidor} dispositivos={terminales.dispositivos} copiado={copiado} alCopiar={copiar} />
     </div>
   )
 }

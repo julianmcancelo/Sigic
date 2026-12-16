@@ -74,7 +74,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #34 | `refactor/preparacion-reconstruida` | Preparación (butacas): encabezado, avance y filtros simples; plano en modo oscuro | 45 |
 | #35 | `refactor/modo-claro-por-defecto` | TODO el apilado en un solo PR contra master: modo claro por defecto (46), arreglos del panel de inicio y auditoría, manual reconstruido (47), pantalla de inicio con el diseño y la animación de la landing (48, 50), arreglo del bucle de sesión (49, 51), menús de fila sin cortes (52). **Antes de mergear: cargar las variables de SEGURIDAD.md en Vercel.** | 46–52 |
 | #37 | `refactor/pantallas-restantes` | En vivo rehecha, «Asignar butaca» en tokens, plano sin cortes, Asistente operativo y Portal institucional borrados, pantalla «Antes de entrar» (licencia/desbloqueo) reescrita: ya no da «éxito» si la licencia sigue inválida (55). | 53–55 |
-| #38 | `refactor/ingreso-simple` → **master** | Ingreso (paso 5) simple para la persona de la puerta: una sola vista sin pestañas, contador grande, la app primero, celulares conectados, plan B sin instalar y lo técnico en «Opciones avanzadas». | 57 |
+| #38 | `refactor/ingreso-simple` → **master** | Ingreso (paso 5) simple para la persona de la puerta: una sola vista sin pestañas, contador grande, la app primero, celulares conectados, plan B sin instalar y lo técnico en «Opciones avanzadas». El QR de la app busca solo la última versión en GitHub (58). | 57–58 |
 
 **El PR #35 ya está mergeado en master.** Desde el 16/12/2026 el repositorio tiene una sola rama, `master`, y el trabajo nuevo sale de ahí. Lo último: portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
 

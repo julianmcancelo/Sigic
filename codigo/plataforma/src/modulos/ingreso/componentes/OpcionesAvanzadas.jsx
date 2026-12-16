@@ -1,6 +1,6 @@
 import { ChevronDown, Activity, ExternalLink } from 'lucide-react'
 import { Boton } from '@/compartido/diseno/componentes/Boton'
-import { URL_GITHUB_RELEASES, URL_APK_ESPEJO, VERSION_APK_COMPLETA, TAMANO_APK } from '@/compartido/datos/app-porteria'
+import { URL_GITHUB_RELEASES } from '@/compartido/datos/app-porteria'
 import { EditorUrlServidor } from './EditorUrlServidor'
 
 /**
@@ -8,7 +8,7 @@ import { EditorUrlServidor } from './EditorUrlServidor'
  * prueba de conexión, otras descargas de la app y los datos de cada celular.
  * Sólo hace falta si algo no conecta.
  */
-export function OpcionesAvanzadas({ servidor, dispositivos, copiado, alCopiar }) {
+export function OpcionesAvanzadas({ app, servidor, dispositivos, copiado, alCopiar }) {
   const { estadoPrueba, latencia, probarConexion } = servidor
   const textoPrueba = {
     probando: 'Probando...',
@@ -46,12 +46,16 @@ export function OpcionesAvanzadas({ servidor, dispositivos, copiado, alCopiar })
 
         <section className="space-y-1.5 text-sm">
           <h4 className="m-0 font-bold text-texto">App de portería</h4>
-          <p className="m-0 text-apagado">Versión {VERSION_APK_COMPLETA} · {TAMANO_APK}</p>
+          <p className="m-0 text-apagado">
+            {app.version
+              ? `Última versión publicada: ${app.version}${app.tamano ? ` · ${app.tamano}` : ''}${app.fecha ? ` · ${new Date(app.fecha).toLocaleDateString('es-AR')}` : ''}`
+              : 'El código de descarga siempre lleva a la última versión publicada.'}
+          </p>
+          <p className="m-0 break-all font-mono text-xs text-apagado">{app.url}</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <a href={URL_GITHUB_RELEASES} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-bold text-acento hover:underline">
               <ExternalLink size={13} aria-hidden="true" /> Ver todas las versiones
             </a>
-            <a href={URL_APK_ESPEJO} download className="font-bold text-acento hover:underline">Bajar desde este servidor</a>
           </div>
         </section>
 

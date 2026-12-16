@@ -1,18 +1,21 @@
 import { Download, Copy, Check } from 'lucide-react'
 import { Tarjeta } from '@/compartido/diseno/componentes/Tarjeta'
-import { URL_APK_OFICIAL, NOMBRE_ARCHIVO_APK } from '@/compartido/datos/app-porteria'
+import { NOMBRE_ARCHIVO_APK } from '@/compartido/datos/app-porteria'
 import { CodigoQr } from './CodigoQr'
 
-/** Los dos pasos para usar la app: bajarla y conectar el celular a esta ceremonia. */
-export function ConectarConApp({ urlServidor, copiado, alCopiar }) {
+/**
+ * Los dos pasos para usar la app: bajarla y conectar el celular a esta ceremonia.
+ * app: { url, version } de useUltimaVersionApp (siempre la última publicada).
+ */
+export function ConectarConApp({ app, urlServidor, copiado, alCopiar }) {
   return (
     <Tarjeta titulo="Conectá tu celular con la app" descripcion="Es lo más cómodo para la puerta: escanea rápido y sigue andando aunque se corte internet.">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Paso numero={1} titulo="Bajá la app" texto="Apuntá la cámara del celular a este código, o tocá el botón si estás en el celular. Solo hace falta la primera vez.">
-          <CodigoQr valor={URL_APK_OFICIAL} etiqueta="Código para bajar la app" />
+        <Paso numero={1} titulo="Bajá la app" detalle={app.version ? `Última versión: ${app.version}` : null} texto="Apuntá la cámara del celular a este código, o tocá el botón si estás en el celular. Solo hace falta la primera vez.">
+          <CodigoQr valor={app.url} etiqueta="Código para bajar la app" />
           <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
             <a
-              href={URL_APK_OFICIAL}
+              href={app.url}
               download={NOMBRE_ARCHIVO_APK}
               target="_blank"
               rel="noopener noreferrer"
@@ -22,7 +25,7 @@ export function ConectarConApp({ urlServidor, copiado, alCopiar }) {
             </a>
             <button
               type="button"
-              onClick={() => alCopiar(URL_APK_OFICIAL, 'apk')}
+              onClick={() => alCopiar(app.url, 'apk')}
               className="inline-flex h-9 items-center gap-1.5 rounded-control border border-borde bg-superficie px-3.5 text-sm font-bold text-texto-secundario transition hover:bg-entrada cursor-pointer"
             >
               {copiado === 'apk' ? <Check size={15} className="text-exito" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
@@ -40,13 +43,16 @@ export function ConectarConApp({ urlServidor, copiado, alCopiar }) {
   )
 }
 
-function Paso({ numero, titulo, texto, children }) {
+function Paso({ numero, titulo, texto, detalle, children }) {
   return (
     <div className="flex flex-col gap-3 rounded-tarjeta border border-borde bg-entrada p-4">
       <div className="flex items-start gap-3">
         <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primario text-sm font-black text-sobre-primario">{numero}</span>
         <div>
-          <h4 className="m-0 text-base font-black text-texto">{titulo}</h4>
+          <h4 className="m-0 flex flex-wrap items-center gap-2 text-base font-black text-texto">
+            {titulo}
+            {detalle && <span className="rounded-full bg-exito-suave px-2.5 py-0.5 text-xs font-bold text-exito">{detalle}</span>}
+          </h4>
           <p className="m-0 mt-0.5 text-sm text-texto-secundario">{texto}</p>
         </div>
       </div>
