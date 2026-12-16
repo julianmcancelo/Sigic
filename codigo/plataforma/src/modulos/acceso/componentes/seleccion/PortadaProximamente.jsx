@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ArrowRight, Armchair, Check, LogIn, Mail, QrCode } from 'lucide-react'
+import { TituloEscrito } from './TituloEscrito'
 import { VERSION_LABEL } from '@/compartido/version'
 import { fraseAlAzar } from '@/modulos/acceso/datos/frasesLogo'
 
@@ -31,9 +32,7 @@ export function PortadaProximamente({ r, posicion, onIngresar, onConsultarPase, 
       <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-borde bg-superficie px-4 py-1.5 text-xs font-bold text-acento animate-entrar-1">
         <span className="h-2 w-2 animate-pulse rounded-full bg-acento" aria-hidden="true" /> Estamos terminando los últimos detalles
       </span>
-      <h1 className="mx-auto max-w-2xl text-4xl font-black leading-[1.1] tracking-tight text-texto sm:text-6xl animate-entrar-2">
-        El día de tu graduación, <span className="text-acento">sin complicaciones.</span>
-      </h1>
+      <TituloEscrito className="mx-auto max-w-2xl text-4xl font-black leading-[1.1] tracking-tight text-texto sm:text-6xl animate-entrar-2" />
       <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-texto-secundario sm:text-lg animate-entrar-3">
         Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar. Muy pronto disponible para tu institución.
       </p>
