@@ -1,11 +1,11 @@
 /**
- * App de portería (Flutter): versión publicada y enlaces de descarga.
- * La usan las pantallas de Ingreso y de Portería.
+ * App de portería (Flutter): enlaces de descarga. La usan Ingreso y Portería.
+ * Los releases de la app se publican en GitHub con la etiqueta «apk-v…» y el
+ * archivo «SiGIC-Porteria.apk». La versión exacta la averigua en vivo
+ * useUltimaVersionApp (compartido/ganchos); estos son los valores de respaldo.
  */
-export const VERSION_APK = '1.0.9'
-export const VERSION_APK_COMPLETA = '1.0.9+10'
-export const TAMANO_APK = '68.6 MB'
-export const URL_GITHUB_RELEASES = 'https://github.com/julianmcancelo/Sigic/releases/latest'
-export const URL_APK_OFICIAL = `https://github.com/julianmcancelo/Sigic/releases/latest/download/SIGIC-Porteria-Release-v${VERSION_APK}.apk`
-export const URL_APK_ESPEJO = `/descargas/SIGIC-Porteria-${VERSION_APK}.apk`
-export const NOMBRE_ARCHIVO_APK = `SIGIC-Porteria-Release-v${VERSION_APK}.apk`
+export const REPOSITORIO_APP = 'julianmcancelo/Sigic'
+export const NOMBRE_ARCHIVO_APK = 'SiGIC-Porteria.apk'
+export const URL_GITHUB_RELEASES = `https://github.com/${REPOSITORIO_APP}/releases`
+/** GitHub redirige este enlace al último release publicado: nunca queda viejo. */
+export const URL_APK_OFICIAL = `https://github.com/${REPOSITORIO_APP}/releases/latest/download/${NOMBRE_ARCHIVO_APK}`
