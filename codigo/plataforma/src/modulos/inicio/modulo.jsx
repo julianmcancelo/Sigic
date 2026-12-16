@@ -16,7 +16,6 @@ export const moduloInicio = {
       usuario={contexto.usuario}
       ceremoniaActiva={contexto.ceremoniaActiva}
       onNavegar={contexto.navegar}
-      onCerrarSesion={contexto.cerrarSesion}
     />
   ),
 }

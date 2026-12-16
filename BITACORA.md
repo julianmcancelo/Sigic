@@ -1167,3 +1167,11 @@ El dueño pidió que el título nuevo de la pantalla de inicio tenga la animaci�
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, sin errores de página. Capturas del tipeo, la corrección y la goma en `capturas/comparativas/manual/despues-titulo-*.png`.
+
+## Entrada 51 — Dos arreglos más del bucle de sesión
+
+### Plan
+Probando con el login real aparecieron dos causas más: (1) `PanelInicioAdministrativo.jsx` cerraba la sesión por su cuenta ante un 401 de `/stats` o `/egresados`, salteándose el interceptor (que ignora los 401 de tokens viejos), y además tenía `onCerrarSesion` en las dependencias del efecto, que cambia en cada render y lo hacía correr una y otra vez. Ahora el panel no cierra sesión (lo hace el interceptor) y se sacó la propiedad `onCerrarSesion` (también de `modulos/inicio/modulo.jsx`). (2) `useSesionAdmin.cerrarSesionAdmin` borraba el token antes de llamar a `/auth/logout`, así que el cierre salía sólo con la cookie —que podía ser de la sesión nueva— y la revocaba (sube `session_version`). Ahora llama al servidor primero, con el token que se está cerrando, y recién después limpia el navegador. Reproducido y confirmado por el dueño con el login real en su PC.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin errores.
