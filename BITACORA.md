@@ -1218,3 +1218,16 @@ La búsqueda de credenciales (`invitados/buscar`, GET y POST) no filtraba por ce
 
 ### Estado
 Hecha. `npm run test:acceso`: 10 pruebas OK (acepta graduado e invitado de la activa; rechaza graduado, invitado, DNI y legajo de otra ceremonia sin cambiar la activa; DNI repetido en dos ceremonias toma la activa; código desconocido 404; sin ceremonia activa rechaza; detecta ids ajenos al acreditar; el log guarda el código enmascarado). `tsc` con los mismos 9 errores; eslint sin avisos nuevos en los archivos tocados. App móvil 1.2.3: `flutter analyze` sin problemas en GitHub Actions. Las rutas del servidor no se pudieron ejecutar contra una base real desde acá.
+
+## Entrada 57 — Butacas: colores de sector fuera del plano y forma de sala personalizada
+
+### Problema
+En **Preparación → Plano de la sala**, el panel «Sectores de la sala» (colores para pintar butacas, botón «Editar sectores» y tamaño del plano) quedaba en una columna angosta al costado del plano: se veía apretado y le quitaba ancho al mapa. Además, la sala sólo podía ser una grilla rectangular (filas × butacas por fila iguales): no había forma de cargar una sala real con filas de distinto largo, pasillos o forma de anfiteatro.
+
+### Plan
+1. **Colores fuera del plano.** El panel pasa a ser una barra a lo ancho, arriba del plano (`componentes/BarraSectores.jsx`): los colores en fila, con el aviso de «plano protegido» y el tamaño del plano a la derecha. El plano usa todo el ancho. «Ver colores / Ocultar colores» sigue funcionando.
+2. **Forma de la sala.** Cada planta guarda, además de `filas` y `asientos`, un objeto opcional `forma` dentro de la misma `estructura` (no cambia la tabla, la columna ni la URL): `butacasPorFila` (lista, una por fila), `pasillos` (después de qué butaca va un pasillo), `curvatura` (0 recta – 100 muy curva) y `escenario` (ancho: `angosto`, `mediano`, `ancho`). `asientos` queda como el largo de la fila más larga, así lo que lee sólo `filas`/`asientos` sigue funcionando. Los ids de butaca no cambian (`baja-A-3`).
+3. **Funciones puras compartidas** en `src/compartido/plano/formaSala.js`: filas de una planta, butacas que existen, capacidad. Las usan la pantalla, el plano y la asignación automática del servidor (que ahora no ubica a nadie en butacas que no existen).
+4. **Plano propio** `src/compartido/componentes/PlanoSala.jsx`: dibuja filas de distinto largo centradas, pasillos y la curva, con las mismas clases CSS (`sigic-seat`, `data-rol`, `data-id`) que la librería, así los colores, el modo oscuro y las pruebas siguen igual. `SeleccionAsientos` lo usa en lugar de `MapaAsientos`, de modo que la forma se ve en Preparación, en «Asignar butaca» y en el Editor del anfiteatro.
+5. **Pestaña «Forma de la sala»** (antes «Tamaño de la sala»), con vista previa en vivo: filas, butacas por fila (igual para todas o una por una), pasillos, curvatura y ancho del escenario. Modelo nuevo «Anfiteatro en abanico» (filas que crecen, pasillos y curva).
+6. Capturas antes/después en claro y oscuro en `capturas/comparativas/plano-personalizado/`.
