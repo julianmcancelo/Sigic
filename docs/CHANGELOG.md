@@ -1,5 +1,15 @@
 # Changelog SiGIC
 
+## 1.0.0 — 2026-12-16 (versión final)
+- Todas las pantallas del personal rehechas para el uso diario: simples, en lenguaje claro y sin datos técnicos a la vista. Modo claro por defecto.
+- Código todo en español y dividido en módulos (`codigo/plataforma/src/modulos/`), con sistema de diseño compartido.
+- Secretos fuera del código: todo por variables de entorno (ver `codigo/plataforma/SEGURIDAD.md`).
+- Ingreso simple para la puerta, con la app primero; la app 1.2.3 sólo acredita gente de la ceremonia activa.
+- Plano de sala con forma personalizada (filas de distinto largo, pasillos, curva).
+- Detalle completo en `BITACORA.md` (entradas 1 a 61).
+
+---
+
 ## 2026-09-07
 ### Plataforma Web — Portal del Egresado
 - **Pantalla de credencial confirmada:** nueva vista `PantallaCredencialConfirmada.jsx` que se muestra al completar el flujo de inscripción. Presenta un layout Bento Grid institucional con la credencial 3D interactiva, estadísticas de la ceremonia y acciones de descarga.

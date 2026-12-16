@@ -8,6 +8,7 @@ import {
   Search, X, Loader2, Wifi, WifiOff, Check, UserCheck, Armchair
 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
+import { VERSION_APP } from '@/compartido/version'
 
 interface EgresadoDatos {
   id: string
@@ -396,7 +397,7 @@ function ContenidoLectorMovil() {
             <div className="flex items-center gap-2">
               <h1 className="text-sm font-black tracking-wide text-white">SiGIC LECTOR</h1>
               <span className="text-[10px] font-black uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                v0.3.6
+                v{VERSION_APP}
               </span>
             </div>
             <div className="flex items-center gap-1.5 mt-0.5">
