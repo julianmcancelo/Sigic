@@ -17,7 +17,7 @@ class ReleaseDisponible {
 
 class ServicioRelease {
   // Versión base de la aplicación Flutter
-  static const versionInstalada = '1.2.2+14';
+  static const versionInstalada = '1.2.3+15';
   static const _githubApiUrl =
       'https://api.github.com/repos/julianmcancelo/Sigic/releases/latest';
 
