@@ -1265,3 +1265,11 @@ Con los PR #35, #37, #38 y #39 mergeados, `master` ya tiene toda la versión nue
 
 ### Estado
 Hecha en parte. README reescrito, versión 1.0.0 en `package.json`, `.env.example` (y las referencias en `CONTEXTO.md` y `codigo/plataforma/README.md`) con `SMTP_*`, y `RELEVO.md` al día. Se cerraron con comentario los PR #4–#19 y #21–#34. **Las ramas no se pudieron borrar desde la nube** (el acceso de escritura a GitHub de esta sesión no permite borrar ramas): quedan para que las borre el dueño. No se tocaron las ramas con commits fuera de `master`.
+
+## Entrada 61 — Versión 1.0 en todas las pantallas y ramas borradas
+
+### Plan
+El dueño pidió (16/12/2026) dejar todo en 1.0 final y borrar lo que haya que borrar. (1) Las pantallas que mostraban «v0.3.6» escrito a mano (Acerca de, Lector de acreditación) pasan a leer la versión de `package.json` con `VERSION_APP` (`compartido/version.ts`), así no vuelven a quedar viejas. La landing (`codigo/landing/pantalla-sigic.html`, HTML estático) pasa a «v1.0.0». (2) `docs/CHANGELOG.md` suma la entrada 1.0.0. (3) Se borran todas las ramas viejas, también las siete que tenían commits fuera de `master` (el dueño lo aprobó): `beta`, `demo`, `claude/sigic-status-xnxv1o`, `docs/relevo-tras-merge`, `fix/quitar-bypass-egresado` (PR #3), `hotfix/secretos-fuera-del-codigo` (PR #20) y `refactor/cierre-etapas-5-6-7`. Sólo quedan `master` y `rediseno-movil`. (4) Etiqueta `v1.0.0`. El borrado de ramas y la etiqueta se hacen desde la compu del dueño, porque desde la nube GitHub no lo permite.
+
+### Estado
+Hecha. Acerca de y el Lector de acreditación muestran la versión de `package.json` (1.0.0); la landing dice v1.0.0; CHANGELOG con la entrada 1.0.0. Ramas y etiqueta: se hacen desde la compu del dueño con los comandos de `herramientas/borrar-ramas-viejas.txt` (carpeta del proyecto).
