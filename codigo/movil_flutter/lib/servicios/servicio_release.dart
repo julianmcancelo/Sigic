@@ -17,7 +17,7 @@ class ReleaseDisponible {
 
 class ServicioRelease {
   // Versión base de la aplicación Flutter
-  static const versionInstalada = '1.1.0+11';
+  static const versionInstalada = '1.2.2+14';
   static const _githubApiUrl =
       'https://api.github.com/repos/julianmcancelo/Sigic/releases/latest';
 
@@ -33,7 +33,7 @@ class ServicioRelease {
       if (respuesta.statusCode == 200) {
         final datos = jsonDecode(respuesta.body) as Map<String, dynamic>;
         final tagName = datos['tag_name']?.toString() ?? '';
-        final cleanVersion = tagName.replaceAll(RegExp(r'^movil-v?|^v'), '');
+        final cleanVersion = tagName.replaceAll(RegExp(r'^(apk|movil)-v?|^v'), '');
         final assets = datos['assets'] as List<dynamic>? ?? [];
         String apkUrl = '';
         for (final asset in assets) {

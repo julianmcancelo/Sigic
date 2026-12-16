@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../nucleo/tema/tema_sigic.dart';
 import '../servicios/servicio_almacenamiento.dart';
 import '../servicios/servicio_api.dart';
 import '../servicios/servicio_shorebird.dart';
@@ -33,7 +34,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   bool _inicializandoSistema = true;
   bool _tieneSesion = false;
   bool _buscandoActualizaciones = false;
-  String _estadoInicio = 'Verificando actualizaciones seguras...';
+  String _estadoInicio = 'Preparando todo…';
   Timer? _timerHeartbeat;
 
   @override
@@ -70,32 +71,27 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   }
 
   void _mostrarAvisoAccesoRequerido() {
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: const Row(
-          children: [
-            Icon(Icons.lock_outline_rounded, color: Colors.white, size: 20),
-            SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                'Acceso restringido: Debes identificarte en Porteria para acceder a Asistencia o Ajustes.',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: const Row(
+            children: [
+              Icon(Icons.lock_outline_rounded, color: Colors.white, size: 20),
+              SizedBox(width: 10),
+              Expanded(
+                child: Text('Iniciá sesión para ver Asistencia y Ajustes.'),
               ),
-            ),
-          ],
+            ],
+          ),
+          action: SnackBarAction(
+            label: 'Ingresar',
+            textColor: const Color(0xFF7DD3FC),
+            onPressed: _abrirModalLoginDesdePrincipal,
+          ),
+          duration: const Duration(seconds: 4),
         ),
-        action: SnackBarAction(
-          label: 'Ingresar',
-          textColor: const Color(0xFF38BDF8),
-          onPressed: _abrirModalLoginDesdePrincipal,
-        ),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 4),
-        backgroundColor: const Color(0xFF0F172A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      ),
-    );
+      );
   }
 
   Future<void> _abrirModalLoginDesdePrincipal() async {
@@ -127,7 +123,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   Future<void> _buscarActualizacionesEnSplash() async {
     setState(() {
       _buscandoActualizaciones = true;
-      _estadoInicio = 'Consultando parches en Shorebird y servidores...';
+      _estadoInicio = 'Buscando novedades…';
     });
     try {
       final mensaje = await _servicioShorebird.buscarYDescargarActualizacion();
@@ -140,8 +136,8 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
         _estadoInicio =
             mensaje ??
             (release != null
-                ? 'Nueva version ${release.version} disponible.'
-                : 'Sistema al dia. No hay actualizaciones pendientes.');
+                ? 'Hay una versión nueva disponible.'
+                : 'Todo al día.');
       });
       if (release != null) {
         await _avisarNuevaRelease();
@@ -150,7 +146,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       if (!mounted) return;
       setState(() {
         _buscandoActualizaciones = false;
-        _estadoInicio = 'No se pudo verificar actualizaciones de red.';
+        _estadoInicio = 'No se pudo verificar actualizaciones.';
       });
     }
   }
@@ -168,7 +164,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
     }
     setState(() {
       _mensajeShorebird = mensaje;
-      _estadoInicio = mensaje ?? 'Sistema verificado. Iniciando operaciones...';
+      _estadoInicio = mensaje ?? '¡Listo!';
       _inicializandoSistema = false;
     });
     _servicioApi.registrarDispositivo();
@@ -185,15 +181,24 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       context: context,
       barrierDismissible: !release.required,
       builder: (context) => AlertDialog(
-        title: const Text('Nueva version disponible'),
-        content: Text(
-          'SiGIC ${release.version} esta disponible. ${release.notes}',
+        icon: const Icon(
+          Icons.system_update_rounded,
+          size: 34,
+          color: TemaSigic.azulPrincipal,
         ),
+        title: const Text('Hay una versión nueva', textAlign: TextAlign.center),
+        content: Text(
+          release.notes.trim().isEmpty
+              ? 'Descargá SiGIC ${release.version} para tener las últimas mejoras.'
+              : release.notes,
+          textAlign: TextAlign.center,
+        ),
+        actionsAlignment: MainAxisAlignment.center,
         actions: [
           if (!release.required)
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Mas tarde'),
+              child: const Text('Más tarde'),
             ),
           FilledButton(
             onPressed: () async {
@@ -202,7 +207,8 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
                 await launchUrl(url, mode: LaunchMode.externalApplication);
               }
             },
-            child: const Text('Descargar APK'),
+            style: FilledButton.styleFrom(minimumSize: const Size(150, 48)),
+            child: const Text('Descargar'),
           ),
         ],
       ),
@@ -226,7 +232,7 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Presiona de nuevo para salir de la app'),
+          content: Text('Tocá de nuevo para salir'),
           duration: Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
@@ -286,8 +292,10 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
       child: Scaffold(
         body: IndexedStack(index: _indiceActual, children: pantallas),
         bottomNavigationBar: DecoratedBox(
-          decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Color(0xFFE2EAF0))),
+          decoration: BoxDecoration(
+            border: Border(
+              top: BorderSide(color: PaletaSigic.de(context).borde),
+            ),
           ),
           child: NavigationBar(
             labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
@@ -303,41 +311,37 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
             },
             destinations: [
               const NavigationDestination(
-                icon: Icon(Icons.qr_code_scanner_outlined),
-                selectedIcon: Icon(Icons.qr_code_scanner),
+                icon: Icon(Icons.qr_code_scanner_rounded),
+                selectedIcon: Icon(Icons.qr_code_scanner_rounded),
                 label: 'Escanear',
               ),
               NavigationDestination(
                 icon: Icon(
                   _tieneSesion
-                      ? Icons.groups_2_outlined
+                      ? Icons.people_alt_outlined
                       : Icons.lock_outline_rounded,
                 ),
-                selectedIcon: Icon(
-                  _tieneSesion ? Icons.groups_2 : Icons.lock_rounded,
-                ),
-                label: _tieneSesion ? 'Asistencia' : 'Protegido',
+                selectedIcon: const Icon(Icons.people_alt_rounded),
+                label: 'Asistencia',
               ),
               NavigationDestination(
                 icon: Badge(
                   isLabelVisible: _releasePendiente != null,
-                  backgroundColor: const Color(0xFFEF4444),
+                  backgroundColor: TemaSigic.error,
                   smallSize: 8,
                   child: Icon(
                     _tieneSesion
-                        ? Icons.settings_outlined
+                        ? Icons.tune_rounded
                         : Icons.lock_outline_rounded,
                   ),
                 ),
                 selectedIcon: Badge(
                   isLabelVisible: _releasePendiente != null,
-                  backgroundColor: const Color(0xFFEF4444),
+                  backgroundColor: TemaSigic.error,
                   smallSize: 8,
-                  child: Icon(
-                    _tieneSesion ? Icons.settings : Icons.lock_rounded,
-                  ),
+                  child: const Icon(Icons.tune_rounded),
                 ),
-                label: _tieneSesion ? 'Ajustes' : 'Acceso',
+                label: 'Ajustes',
               ),
             ],
           ),
