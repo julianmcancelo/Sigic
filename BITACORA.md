@@ -1119,3 +1119,11 @@ El dueño pidió mejorar estéticamente el portal que usa el graduado. Lo que m�
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, portal sin errores de página (aceptación, historial, pase, y la prueba nueva `prueba_juramento.js`: elegir fórmula y guardar mensaje mandan el mismo PUT). Capturas antes/después en `/mnt/project-files/sigic/capturas/comparativas/portal-del-graduado/`; las hace `herramientas/capturas_portal_panel.js`.
+
+## Entrada 45 — Preparación de ceremonia (butacas): se simplifica la pantalla
+
+### Plan
+El dueño mandó una captura de la pantalla vieja («Distribución y Asignación de Butacas», la que está en producción) y pidió reconstruirla. Esa versión ya estaba rehecha en el PR #9; este paso la lleva más lejos con el mismo criterio (personal administrativo, simple, sin jerga): el encabezado deja a la vista sólo «Repartir butacas» y «Guardar plano» (alta de graduado e importación pasan al menú «Más»), con un aviso claro del paso siguiente («Terminar y enviar credenciales»); los cinco recuadros de números se reemplazan por una barra de avance («Personas con butaca: 2 de 5») con tres datos (sin butaca, ocupadas, libres); los tres grupos de botones de filtro del padrón pasan a un filtro rápido por butaca y dos listas (respuesta y juramento); y el plano de la sala deja de ser blanco en modo oscuro (suelo, butaca libre y reservada usan los tokens `--sg-*` en `mapa-asientos.css`). Los colores por rol de butaca no cambian.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, y `prueba_preparacion.js` en claro y oscuro sin errores de página y con los mismos pedidos al servidor que antes (guardar plano, volver a incluir, repartir). Pendientes que NO se tocaron: el selector Baja/Alta del plano viene de la librería `@jcancelo/mapa-asientos-sigic` y sigue claro; la primera columna de butacas se ve recortada a la izquierda con el zoom por defecto (ya pasaba antes); `ModalAsignarAsientos.jsx` sigue con colores claros fijos.

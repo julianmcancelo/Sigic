@@ -3,7 +3,7 @@
  *
  * Código oficial de colores de butacas (SiGIC):
  *   Azul: egresados (reciben diploma) · Verde: acompañantes · Rojo: ocupado por otro graduado
- *   Gris claro: libre · Gris oscuro: reservado (organización, autoridades, protocolo)
+ *   Gris (se adapta al tema): libre · Gris oscuro: reservado (organización, autoridades, protocolo)
  *   Violeta: preferencial (movilidad reducida)
  */
 
@@ -105,16 +105,16 @@ button.sigic-seat[data-rol="ocupado"]:hover {
 }
 
 button.sigic-seat[data-rol="disponible"] {
-  background: #f1f5f9 !important;
-  color: #64748b !important;
-  border: 1.5px solid #cbd5e1 !important;
+  background: var(--sg-pista) !important;
+  color: var(--sg-apagado) !important;
+  border: 1.5px solid color-mix(in srgb, var(--sg-tenue) 55%, transparent) !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
 }
 
 button.sigic-seat[data-rol="disponible"]:hover:not(:disabled) {
-  background: #e2e8f0 !important;
-  border-color: #94a3b8 !important;
-  color: #0f172a !important;
+  background: var(--sg-borde) !important;
+  border-color: var(--sg-tenue) !important;
+  color: var(--sg-texto) !important;
   transform: translateY(-2px) scale(1.05);
   box-shadow: 0 4px 12px rgba(148, 163, 184, 0.3) !important;
 }
@@ -125,7 +125,7 @@ button.sigic-seat[data-rol="protocolo"],
 button.sigic-seat[data-rol="reservado"] {
   background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%) !important;
   color: #94a3b8 !important;
-  border: 1.5px solid #0f172a !important;
+  border: 1.5px solid var(--sg-tenue) !important;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.5) !important;
   opacity: 0.92 !important;
 }
@@ -202,8 +202,8 @@ button.sigic-seat[data-rol="jura_patria"]:hover:not(:disabled) {
 }
 
 .sigic-wrapper .sigic-mapa {
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
+  background: var(--sg-superficie) !important;
+  border: 1px solid var(--sg-borde) !important;
   border-radius: 24px !important;
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
   padding: 24px 32px 32px !important;
