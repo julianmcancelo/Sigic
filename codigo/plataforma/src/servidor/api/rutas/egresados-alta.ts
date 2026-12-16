@@ -333,9 +333,9 @@ export const rutasEgresadosAlta: Ruta[] = [
       // Si ya se le había mandado, sale como recordatorio.
       const recordatorio = Boolean(graduado.invitacion_enviada);
       const ceremoniaRes = graduado.ceremonia_id
-        ? await consultar('SELECT nombre, fecha, lugar FROM ceremonias WHERE id = $1', [graduado.ceremonia_id]).catch(() => ({ rows: [] as any[] }))
-        : { rows: [] as any[] };
-      const ceremonia = ceremoniaRes.rows[0] || {};
+        ? await consultar('SELECT nombre, fecha, lugar FROM ceremonias WHERE id = $1', [graduado.ceremonia_id]).catch(() => null)
+        : null;
+      const ceremonia: { nombre?: string; fecha?: string | Date; lugar?: string } = ceremoniaRes?.rows[0] || {};
       const fechaCeremonia = ceremonia.fecha instanceof Date ? ceremonia.fecha.toISOString() : ceremonia.fecha;
       const plantilla = generarPlantillaInvitacion(graduado.nombre, linkAcceso, hostBase, {
         ceremonia: ceremonia.nombre, fecha: fechaCeremonia, lugar: ceremonia.lugar, recordatorio,
@@ -511,8 +511,7 @@ export const rutasEgresadosAlta: Ruta[] = [
          WHERE id = $2`,
         [otp, graduado.id]
       );
-      const hostBase = new URL(req.url).origin;
-      const htmlOTP = generarPlantillaOTP(otp, hostBase);
+      const htmlOTP = generarPlantillaOTP(otp);
       const envio = await enviarCorreo(graduado.correo, ASUNTO_CODIGO, htmlOTP);
       await registrarAuditoriaOTP(graduado.id, otpHash, ip, 'ENVIADO');
       return NextResponse.json({

@@ -3,7 +3,7 @@ import { marcoCorreo, parrafo, aviso, notaChica, escaparHTML, COLORES_CORREO as 
 export const ASUNTO_CODIGO = 'Tu código para entrar';
 
 /** Código de 6 números para entrar al portal del graduado. Vence a los 10 minutos. */
-export function generarPlantillaOTP(codigo: string, _hostBase?: string) {
+export function generarPlantillaOTP(codigo: string) {
   const caja = `<table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin:8px 0 20px;"><tr>
     <td bgcolor="${C.suave}" style="padding:16px 28px;border-radius:14px;font-family:'Courier New', Courier, monospace;font-size:34px;font-weight:700;letter-spacing:8px;color:${C.marca};">${escaparHTML(codigo)}</td>
   </tr></table>`;

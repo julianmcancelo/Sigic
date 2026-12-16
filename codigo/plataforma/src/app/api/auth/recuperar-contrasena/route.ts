@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     const origen = obtenerOrigenPublico(req);
     const enlace = `${origen}/restablecer-contrasena?token=${token}`;
-    await enviarCorreo(usuario.email, ASUNTO_RECUPERAR, generarPlantillaRecuperacionContrasena(usuario.nombre, enlace, origen));
+    await enviarCorreo(usuario.email, ASUNTO_RECUPERAR, generarPlantillaRecuperacionContrasena(usuario.nombre, enlace));
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('Error solicitando recuperación de contraseña:', error);

@@ -3,7 +3,7 @@ import { marcoCorreo, parrafo, boton, enlaceRespaldo, notaChica, escaparHTML, pr
 export const ASUNTO_RECUPERAR = 'Cambiá tu contraseña de SiGIC';
 
 /** Enlace para elegir una contraseña nueva. Vence a los 30 minutos. */
-export function generarPlantillaRecuperacionContrasena(nombre: string, enlace: string, _hostBase?: string) {
+export function generarPlantillaRecuperacionContrasena(nombre: string, enlace: string) {
   return marcoCorreo({
     tituloDocumento: ASUNTO_RECUPERAR,
     vistaPrevia: 'Tocá el botón para elegir una contraseña nueva.',

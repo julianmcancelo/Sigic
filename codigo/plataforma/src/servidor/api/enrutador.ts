@@ -25,6 +25,7 @@ import { rutasDispositivos } from '@/servidor/api/rutas/dispositivos';
 import { rutasInvitados } from '@/servidor/api/rutas/invitados';
 import { rutasEgresados } from '@/servidor/api/rutas/egresados';
 import { rutasSeguridad } from '@/servidor/api/rutas/seguridad';
+import { rutasComunicados } from '@/servidor/api/rutas/comunicados';
 
 export type MetodoHttp = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
@@ -61,6 +62,7 @@ export const RUTAS: Ruta[] = [
   ...rutasInvitados,
   ...rutasEgresados,
   ...rutasSeguridad,
+  ...rutasComunicados,
 ];
 
 const req_ = (contexto: ContextoRuta) => contexto.req;
