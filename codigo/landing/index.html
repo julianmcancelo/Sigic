@@ -12,32 +12,39 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles.css?v=3" />
-  <link rel="stylesheet" href="inicio.css?v=1.0.0" />
+  <link rel="stylesheet" href="inicio.css?v=2.0.0" />
   <script>document.documentElement.classList.remove('sin-js');</script>
 </head>
-<body>
-  <div class="page">
-    <div class="grid-bg" aria-hidden="true"></div>
-
-    <header class="topbar">
-      <a href="#" class="brand" aria-label="SiGIC, inicio">
-        <div class="brand-logo">
-          <img src="assets/logo-sigic.png" alt="" width="24" height="24" />
-        </div>
-        <span class="brand-name">SiGIC</span>
+<body class="en-intro">
+  <!-- Menú de píldoras flotantes estilo Apple OS -->
+  <header class="topbar-apple" id="topbar">
+    <nav class="pills-nav" aria-label="Secciones">
+      <a href="#inicio" class="pill-item activo" data-seccion="inicio">Inicio</a>
+      <a href="#seccion-novedades" class="pill-item" data-seccion="seccion-novedades">Novedades</a>
+      <a href="#como-funciona" class="pill-item" data-seccion="como-funciona">Cómo funciona</a>
+      <a href="#paso-3" class="pill-item" data-seccion="paso-3">Anfiteatro</a>
+      <a href="#paso-4" class="pill-item" data-seccion="paso-4">Credencial y QR</a>
+      <a href="https://app.sigic.com.ar" data-app-link class="pill-item pill-brillo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 3v4M17 5h4" /></svg>
+        Ingresar a SiGIC
       </a>
-      <a href="https://app.sigic.com.ar" data-app-link class="btn btn-outline-sm">Ingresar</a>
-    </header>
+    </nav>
+  </header>
+
+  <!-- ─── Portada / Intro (bloquea el resto del landing hasta finalizar) ─── -->
+  <div class="page" id="inicio">
+    <div class="aurora-bg" aria-hidden="true"></div>
 
     <main class="hero">
       <div class="hero-inner portada">
         <!-- Logo que flota y sigue al mouse -->
         <div class="logo-flotante up" id="logoFlotante" aria-hidden="true">
           <span class="logo-halo"></span>
-          <img src="assets/logo-sigic.png" alt="" width="60" height="60" />
+          <span class="logo-pulso" id="logoPulso"></span>
+          <img src="assets/logo-sigic.png" alt="" width="64" height="64" />
         </div>
 
         <!-- Momento 1: la presentación (se escribe, se corrige y la goma la borra) -->
@@ -63,7 +70,7 @@
           </h1>
 
           <p class="up d3 lead">
-            Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar. Ya disponible para tu institución.
+            Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar.
           </p>
         </div>
 
@@ -73,22 +80,21 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" /><path d="M19 3v4M17 5h4" /></svg>
             Versión 1.0 · ya está lista
           </span>
-          <p class="entrar saludo" style="animation-delay:.2s">¡Hola, Beltrán!</p>
+          <p class="entrar saludo" style="animation-delay:.18s">¡Hola, Beltrán!</p>
           <h1 id="tituloBienvenida" class="titulo-bienvenida">
-            <span class="palabra" style="animation-delay:.35s">¡Llegamos </span><span class="palabra" style="animation-delay:.47s">a </span><span class="palabra" style="animation-delay:.59s">la </span><span class="palabra" style="animation-delay:.71s">versión </span><span class="palabra brillo" style="animation-delay:.83s">1.0!</span>
+            <span class="palabra" style="animation-delay:.28s">¡Llegamos </span><span class="palabra" style="animation-delay:.38s">a </span><span class="palabra" style="animation-delay:.48s">la </span><span class="palabra" style="animation-delay:.58s">versión </span><span class="palabra brillo" style="animation-delay:.70s">1.0!</span>
           </h1>
-          <p class="entrar lead" style="animation-delay:1s">
-            Después de muchas pruebas, ideas y algún que otro «¿y si lo hacemos así?», SiGIC quedó terminado. Esto es lo que trae:
+          <p class="entrar lead" style="animation-delay:.88s">
+            Después de muchas pruebas, ideas y algún que otro «¿y si lo hacemos así?», SiGIC quedó terminado.
           </p>
         </section>
 
-        <!-- Botones: siempre en el mismo lugar -->
-        <div class="up d4 actions">
-          <a href="https://app.sigic.com.ar" data-app-link class="btn btn-dark" id="botonPase">
+        <!-- Botones principales -->
+        <div class="up d4 actions" id="accionesHero">
+          <a href="https://app.sigic.com.ar" data-app-link class="btn-apple-primario" id="botonPase">
             Consultar mi pase <span class="flechita" aria-hidden="true">→</span>
           </a>
-          <a href="https://app.sigic.com.ar" data-app-link class="btn btn-light">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /></svg>
+          <a href="https://app.sigic.com.ar" data-app-link class="btn-apple-secundario">
             Soy organizador
           </a>
         </div>
@@ -126,166 +132,260 @@
           </ol>
         </div>
 
-        <!-- Momento 2: lo que trae la versión 1.0 -->
-        <div class="momento novedades-caja" id="novedades" hidden>
-          <ul class="novedades">
-            <li class="novedad" style="animation-delay:1.3s">
-              <span class="novedad-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg></span>
-              <div><h2>Pantallas nuevas y más claras</h2><p>Rehicimos todo para el uso de cada día: más simple, más prolijo y en modo claro. Si preferís el oscuro, también está.</p></div>
-            </li>
-            <li class="novedad" style="animation-delay:1.45s">
-              <span class="novedad-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg></span>
-              <div><h2>Un manual que se entiende</h2><p>Una guía paso a paso, con buscador, para sacarse las dudas sin tener que preguntarle a nadie.</p></div>
-            </li>
-            <li class="novedad" style="animation-delay:1.6s">
-              <span class="novedad-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14" /><path d="M2 20h3M13 20h9M10 12v.01" /><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56z" /></svg></span>
-              <div><h2>Entrar a la ceremonia, más fácil</h2><p>En la puerta se acredita con el celular. La compu queda de respaldo, por si las moscas.</p></div>
-            </li>
-            <li class="novedad" style="animation-delay:1.75s">
-              <span class="novedad-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" /><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" /><path d="M5 18v2M19 18v2" /></svg></span>
-              <div><h2>El anfiteatro, tal cual es</h2><p>El plano se arma a medida: filas de distinto largo, pasillos y la curva de la sala.</p></div>
-            </li>
-            <li class="novedad" style="animation-delay:1.9s">
-              <span class="novedad-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg></span>
-              <div><h2>Todo más cuidado</h2><p>Las claves y los datos de los graduados quedaron mejor protegidos. Tranquilos, de eso nos ocupamos nosotros.</p></div>
-            </li>
-            <li class="novedad" style="animation-delay:2.05s">
-              <span class="novedad-icono"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></svg></span>
-              <div><h2>La app, siempre al día</h2><p>El QR para bajarla trae siempre la última versión, y sólo deja pasar a la gente de la ceremonia del día.</p></div>
-            </li>
-          </ul>
-          <p class="entrar cierre-bienvenida" style="animation-delay:2.3s">Gracias a todos los que probaron, preguntaron y opinaron. Ahora sí: a disfrutar las ceremonias.</p>
-          <button type="button" class="entrar repetir" id="repetir" style="animation-delay:2.5s">
+        <div class="hero-pie-controles" id="heroControles">
+          <a href="#seccion-novedades" class="mira" id="enlaceMira">
+            Descubrí la versión 1.0
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
+          </a>
+          <button type="button" class="repetir" id="repetir">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></svg>
             Ver la presentación otra vez
           </button>
         </div>
-
-        <a href="#como-funciona" class="up d5 mira">
-          Mirá cómo funciona
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"></path></svg>
-        </a>
       </div>
     </main>
   </div>
 
   <div class="confeti" id="confeti" aria-hidden="true"></div>
 
-  <!-- ─── Cómo funciona: los mismos cuatro pasos, de cerca ─── -->
-  <section class="funciona" id="como-funciona">
-    <div class="funciona-titulo revelar">
-      <span class="status-pill">Cómo funciona</span>
-      <h2>Cuatro pasos. <span class="accent">Cero planillas.</span></h2>
-      <p>Lo que antes eran mails, listas impresas y llamados de último momento, ahora sigue un solo camino.</p>
-    </div>
+  <!-- ─── Resto del landing (oculto y bloqueado hasta que finaliza la intro) ─── -->
+  <div class="resto-landing" id="restoLanding">
 
-    <ol class="pasos">
-      <li class="paso" id="paso-1">
-        <div class="paso-texto revelar">
-          <span class="paso-num">01</span>
-          <h3>Invitación enviada</h3>
-          <p>Cada graduado recibe un correo con su código personal. Con eso entra a su portal desde el celular, sin crear usuarios ni contraseñas.</p>
+    <!-- ─── SECCIÓN 1: Bento Grid de Novedades (estilo Apple iOS) ─── -->
+    <section class="seccion-gris" id="seccion-novedades">
+      <div class="contenedor">
+        <div class="encabezado-seccion revelar">
+          <h2>Pensado para cada detalle<br />de la ceremonia.</h2>
+          <p>Todo lo que rediseñamos para que organizar y vivir la colación se sienta simple desde el primer minuto.</p>
         </div>
-        <div class="paso-demo revelar">
-          <div class="demo-mail">
-            <div class="mail-sobre" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-ancha bento-clara revelar">
+            <div class="bento-icono">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></svg>
             </div>
-            <div class="mail-cuerpo">
-              <span class="mail-de">SiGIC · Instituto Tecnológico Beltrán</span>
-              <strong>Tu colación ya tiene fecha</strong>
-              <span class="mail-texto">Hola Martina, entrá a tu portal para confirmar tu lugar e invitar a tu familia.</span>
-              <span class="mail-codigo">Tu código <b>K7Q-4F2</b></span>
-              <span class="mail-boton">Abrir mi portal →</span>
+            <h3>Pantallas nuevas y más claras.</h3>
+            <p>Rehicimos todo para el uso de cada día: más simple, más prolijo y en modo claro. Si preferís el oscuro, también está.</p>
+          </article>
+
+          <article class="bento-card bento-azul revelar">
+            <div class="bento-icono">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" /><path d="M3 16a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z" /><path d="M5 18v2M19 18v2" /></svg>
             </div>
-            <span class="mail-nuevo">Nuevo</span>
+            <h3>El anfiteatro, tal cual es.</h3>
+            <p>El plano se arma a medida: filas de distinto largo, pasillos y la curva real de la sala.</p>
+          </article>
+
+          <article class="bento-card bento-clara revelar">
+            <div class="bento-icono">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>
+            </div>
+            <h3>Un manual que se entiende.</h3>
+            <p>Guía paso a paso, con buscador, para sacarse las dudas sin tener que preguntarle a nadie.</p>
+          </article>
+
+          <article class="bento-card bento-oscura bento-ancha revelar">
+            <div class="bento-icono">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>
+            </div>
+            <h3>Todo más cuidado.</h3>
+            <p>Las claves y los datos de los graduados quedaron mejor protegidos. Tranquilos, de eso nos ocupamos nosotros.</p>
+          </article>
+
+          <article class="bento-card bento-clara revelar">
+            <div class="bento-icono">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14" /><path d="M2 20h3M13 20h9M10 12v.01" /><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56z" /></svg>
+            </div>
+            <h3>Entrar a la ceremonia, más fácil.</h3>
+            <p>En la puerta se acredita con el celular. La compu queda de respaldo, por si las moscas.</p>
+          </article>
+
+          <article class="bento-card bento-ancha bento-clara revelar">
+            <div class="bento-icono">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" /><path d="M12 18h.01" /></svg>
+            </div>
+            <h3>La app, siempre al día.</h3>
+            <p>El QR para bajarla trae siempre la última versión, y sólo deja pasar a la gente de la ceremonia del día.</p>
+          </article>
+        </div>
+
+        <p class="cierre-bento revelar">Gracias a todos los que probaron, preguntaron y opinaron. Ahora sí: a disfrutar las ceremonias.</p>
+      </div>
+    </section>
+
+    <!-- ─── SECCIÓN 2: Cómo funciona (paneles editoriales Apple) ─── -->
+    <section class="seccion-blanca" id="como-funciona">
+      <div class="contenedor">
+        <div class="encabezado-seccion revelar">
+          <h2>Cuatro pasos.<br /><span class="accent">Cero planillas.</span></h2>
+          <p>Lo que antes eran mails, listas impresas y llamados de último momento, ahora sigue un solo camino.</p>
+        </div>
+
+        <div class="vitrinas">
+          <!-- Vitrina 1 -->
+          <article class="vitrina revelar" id="paso-1">
+            <div class="vitrina-texto">
+              <span class="vitrina-num">Paso 01</span>
+              <h3>Invitación enviada.</h3>
+              <p>Cada graduado recibe un correo con su código personal. Con eso entra a su portal desde el celular, sin crear usuarios ni contraseñas.</p>
+            </div>
+            <div class="vitrina-escena">
+              <div class="demo-mail">
+                <div class="mail-barra" aria-hidden="true">
+                  <span class="mail-puntos"><i></i><i></i><i></i></span>
+                  <span class="mail-asunto-bar">Bandeja de entrada</span>
+                </div>
+                <div class="mail-contenido">
+                  <div class="mail-sobre" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg>
+                  </div>
+                  <div class="mail-cuerpo">
+                    <span class="mail-de">SiGIC · Instituto Tecnológico Beltrán</span>
+                    <strong>Tu colación ya tiene fecha</strong>
+                    <span class="mail-texto">Hola Martina, entrá a tu portal para confirmar tu lugar e invitar a tu familia.</span>
+                    <span class="mail-codigo">Tu código <b>K7Q-4F2</b></span>
+                    <span class="mail-boton">Abrir mi portal →</span>
+                  </div>
+                </div>
+                <span class="mail-nuevo">Nuevo</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitrina 2 -->
+          <article class="vitrina invertida revelar" id="paso-2">
+            <div class="vitrina-texto">
+              <span class="vitrina-num">Paso 02</span>
+              <h3>Asistencia confirmada.</h3>
+              <p>El graduado confirma que va, acepta su juramento y carga a sus invitados con nombre y DNI. Cada uno recibe su propio pase.</p>
+            </div>
+            <div class="vitrina-escena">
+              <div class="demo-lista" id="lista">
+                <div class="lista-cabeza">
+                  <strong>Mis invitados</strong>
+                  <span class="lista-cuenta"><b id="cuentaLista">0</b> de 3 confirmados</span>
+                </div>
+                <div class="lista-progreso" aria-hidden="true"><span id="barraLista"></span></div>
+                <div class="lista-fila"><span class="tilde"></span><span class="lista-nombre">Carlos Rossi<small>Padre</small></span></div>
+                <div class="lista-fila"><span class="tilde"></span><span class="lista-nombre">Laura Gómez<small>Madre</small></span></div>
+                <div class="lista-fila"><span class="tilde"></span><span class="lista-nombre">Sofía Rossi<small>Hermana</small></span></div>
+                <div class="lista-juramento"><span class="tilde"></span>Juramento aceptado</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitrina 3 -->
+          <article class="vitrina revelar" id="paso-3">
+            <div class="vitrina-texto">
+              <span class="vitrina-num">Paso 03</span>
+              <h3>Ubicación asignada.</h3>
+              <p>La organización dibuja la sala tal como es y asigna las butacas, a mano o de forma automática. Cada familia sabe dónde sentarse antes de llegar.</p>
+            </div>
+            <div class="vitrina-escena">
+              <div class="demo-sala">
+                <div class="sala-escenario">Escenario</div>
+                <div class="sala-plano" id="plano" aria-hidden="true"></div>
+                <div class="sala-pie">
+                  <span class="sala-etiqueta"><span class="cuadro tuyo"></span>Tu butaca <b>B-14</b></span>
+                  <span class="sala-etiqueta"><span class="cuadro ocupada"></span>Asignadas</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Vitrina 4 (Credencial Google Wallet + Escaneo QR en puerta) -->
+          <article class="vitrina vitrina-oscura invertida revelar" id="paso-4">
+            <div class="vitrina-texto">
+              <span class="vitrina-num">Paso 04</span>
+              <h3>Tu credencial en Google Wallet. Acceso en un segundo.</h3>
+              <p>Cada graduado guarda su pase institucional en el celular. En la puerta se escanea el QR y en un segundo confirma si la persona entra. Si es de otra ceremonia, lo rechaza. Y si se corta internet, sigue funcionando.</p>
+              <div class="puerta-estado-vivo" id="puerta" data-estado="ok">
+                <div class="puerta-resultado">
+                  <span class="puerta-icono" aria-hidden="true">
+                    <svg class="si" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+                    <svg class="no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"></path></svg>
+                  </span>
+                  <div class="puerta-textos">
+                    <strong id="puertaTitulo">Puede pasar</strong>
+                    <span id="puertaDetalle">Martina Rossi + 3 · Butaca B-14</span>
+                  </div>
+                </div>
+              </div>
+              <a class="btn-apple-claro-chico" href="https://github.com/julianmcancelo/Sigic/releases/latest/download/SiGIC-Porteria.apk">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+                App de portería para Android
+              </a>
+            </div>
+            <div class="vitrina-escena">
+              <div class="wallet-card">
+                <div class="wallet-top">
+                  <div class="wallet-logo-circulo">
+                    <img src="assets/logo-sigic.png" alt="SiGIC" width="42" height="42" />
+                  </div>
+                  <span class="wallet-inst">Instituto Tecnológico Beltrán</span>
+                  <strong class="wallet-titular">Martina Rossi</strong>
+                  <span class="wallet-sede">Sede Beltrán</span>
+                </div>
+
+                <div class="wallet-qr-caja" aria-hidden="true">
+                  <div class="qr" data-qr="SIGIC-291F0109"></div>
+                  <span class="puerta-linea"></span>
+                </div>
+                <span class="wallet-acceso">Acceso 291F0109</span>
+
+                <div class="wallet-datos">
+                  <div>
+                    <small>Fecha</small>
+                    <b>16 dic 2026</b>
+                  </div>
+                  <div class="wallet-der">
+                    <small>Hora</small>
+                    <b>5:00 p.m.</b>
+                  </div>
+                </div>
+
+                <div class="wallet-pie">
+                  <div class="wallet-pie-izq">
+                    <span class="wallet-pie-circulo">
+                      <img src="assets/logo-sigic.png" alt="" width="20" height="20" />
+                    </span>
+                    <strong>SiGIC</strong>
+                  </div>
+                  <span class="wallet-sep" aria-hidden="true"></span>
+                  <div class="wallet-pie-der">
+                    <span>CREDENCIAL INSTITUCIONAL</span>
+                    <small>Instituto Tecnológico Beltrán</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── SECCIÓN 3: Cierre monumental ─── -->
+    <section class="seccion-cierre revelar">
+      <div class="contenedor">
+        <div class="final">
+          <h2>Tu ceremonia ya te está esperando.</h2>
+          <p>Ingresá con tu código de graduado o accedé al panel de organización.</p>
+          <div class="actions">
+            <a href="https://app.sigic.com.ar" data-app-link class="btn-apple-claro">
+              Consultar mi pase <span class="flechita" aria-hidden="true">→</span>
+            </a>
+            <a href="https://app.sigic.com.ar" data-app-link class="btn-apple-borde">Soy organizador</a>
           </div>
         </div>
-      </li>
+      </div>
+    </section>
 
-      <li class="paso invertido" id="paso-2">
-        <div class="paso-texto revelar">
-          <span class="paso-num">02</span>
-          <h3>Asistencia confirmada</h3>
-          <p>El graduado confirma que va, acepta su juramento y carga a sus invitados con nombre y DNI. Cada uno recibe su propio pase.</p>
-        </div>
-        <div class="paso-demo revelar">
-          <div class="demo-lista" id="lista">
-            <div class="lista-cabeza">
-              <strong>Mis invitados</strong>
-              <span class="lista-cuenta"><b id="cuentaLista">0</b> de 3 confirmados</span>
-            </div>
-            <div class="lista-fila"><span class="tilde"></span><span class="lista-nombre">Carlos Rossi<small>Padre</small></span></div>
-            <div class="lista-fila"><span class="tilde"></span><span class="lista-nombre">Laura Gómez<small>Madre</small></span></div>
-            <div class="lista-fila"><span class="tilde"></span><span class="lista-nombre">Sofía Rossi<small>Hermana</small></span></div>
-            <div class="lista-juramento"><span class="tilde"></span>Juramento aceptado</div>
-          </div>
-        </div>
-      </li>
+    <footer class="footer pie">
+      <span>Instituto Tecnológico Beltrán · Tecnicatura Superior en Analista de Sistemas</span>
+      <span class="pie-version">SiGIC v1.0.0</span>
+    </footer>
+  </div>
 
-      <li class="paso" id="paso-3">
-        <div class="paso-texto revelar">
-          <span class="paso-num">03</span>
-          <h3>Ubicación asignada</h3>
-          <p>La organización dibuja la sala tal como es y asigna las butacas, a mano o de forma automática. Cada familia sabe dónde sentarse antes de llegar.</p>
-        </div>
-        <div class="paso-demo revelar">
-          <div class="demo-sala">
-            <div class="sala-escenario">Escenario</div>
-            <div class="sala-plano" id="plano" aria-hidden="true"></div>
-            <div class="sala-pie">
-              <span class="sala-etiqueta"><span class="cuadro tuyo"></span>Tu butaca <b>B-14</b></span>
-              <span class="sala-etiqueta"><span class="cuadro ocupada"></span>Asignadas</span>
-            </div>
-          </div>
-        </div>
-      </li>
-
-      <li class="paso invertido" id="paso-4">
-        <div class="paso-texto revelar">
-          <span class="paso-num">04</span>
-          <h3>Acceso con QR</h3>
-          <p>En la puerta se escanea el pase y en un segundo dice si la persona entra. Si el pase es de otra ceremonia, lo rechaza. Y si se corta internet, sigue funcionando.</p>
-          <a class="btn btn-light chico" href="https://github.com/julianmcancelo/Sigic/releases/latest/download/SiGIC-Porteria.apk">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
-            App de portería para Android
-          </a>
-        </div>
-        <div class="paso-demo revelar">
-          <div class="demo-puerta" id="puerta" data-estado="ok">
-            <div class="puerta-qr" aria-hidden="true">
-              <div class="qr" data-qr="SIGIC-B14"></div>
-              <span class="puerta-linea"></span>
-            </div>
-            <div class="puerta-resultado">
-              <span class="puerta-icono" aria-hidden="true">
-                <svg class="si" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
-                <svg class="no" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"></path></svg>
-              </span>
-              <strong id="puertaTitulo">Puede pasar</strong>
-              <span id="puertaDetalle">Martina Rossi + 3 · Butaca B-14</span>
-            </div>
-          </div>
-        </div>
-      </li>
-    </ol>
-  </section>
-
-  <section class="final revelar">
-    <h2>Tu ceremonia ya te está esperando.</h2>
-    <div class="actions">
-      <a href="https://app.sigic.com.ar" data-app-link class="btn btn-dark">
-        Consultar mi pase <span class="flechita" aria-hidden="true">→</span>
-      </a>
-      <a href="https://app.sigic.com.ar" data-app-link class="btn btn-light">Soy organizador</a>
-    </div>
-  </section>
-
-  <footer class="footer pie">
-    <span>Instituto Tecnológico Beltrán</span>
-    <span class="pie-version">SiGIC v1.0.0</span>
-  </footer>
-
-  <script src="inicio.js?v=1.0.0" defer></script>
+  <script src="inicio.js?v=2.0.0" defer></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// SiGIC 1.0 · landing: presentación, bienvenida a la versión 1.0 y demostraciones.
+// SiGIC 1.0 · landing estilo editorial Apple iOS: intro bloqueada, bento grid y vitrinas animadas.
 (function () {
   'use strict';
 
@@ -16,6 +16,29 @@
     return document.getElementById(id);
   }
 
+  // ─── Topbar estilo Apple + píldora activa al desplazar ────
+  var topbar = $('topbar');
+  var pildoras = Array.prototype.slice.call(document.querySelectorAll('.pill-item[data-seccion]'));
+  if (topbar) {
+    window.addEventListener(
+      'scroll',
+      function () {
+        topbar.classList.toggle('con-sombra', window.scrollY > 12);
+        var actual = 'inicio';
+        var y = window.scrollY + 180;
+        pildoras.forEach(function (pill) {
+          var id = pill.getAttribute('data-seccion');
+          var sec = $(id);
+          if (sec && sec.offsetTop <= y) actual = id;
+        });
+        pildoras.forEach(function (pill) {
+          pill.classList.toggle('activo', pill.getAttribute('data-seccion') === actual);
+        });
+      },
+      { passive: true }
+    );
+  }
+
   // ─── Logo que sigue al mouse ──────────────────────────────
   var logo = $('logoFlotante');
   if (logo && !sinMovimiento) {
@@ -23,18 +46,19 @@
       var x = evento.clientX / window.innerWidth - 0.5;
       var y = evento.clientY / window.innerHeight - 0.5;
       logo.style.transform =
-        'perspective(600px) rotateY(' + (x * 14).toFixed(1) + 'deg) rotateX(' + (y * -14).toFixed(1) + 'deg)';
+        'perspective(700px) rotateY(' + (x * 16).toFixed(1) + 'deg) rotateX(' + (y * -16).toFixed(1) + 'deg)';
     });
   }
 
   // ─── Momentos de la portada ───────────────────────────────
-  // «presentacion» (título que se escribe y la goma borra) → «saliendo» → «bienvenida».
+  // «presentacion» (bloquea el resto del landing) → «saliendo» → «bienvenida» (desbloquea el landing).
   var presentacion = $('presentacion');
   var pasosPresentacion = $('pasosPresentacion');
   var bienvenida = $('bienvenida');
-  var novedades = $('novedades');
   var confeti = $('confeti');
+  var logoPulso = $('logoPulso');
   var temporizadorTitulo = null;
+  var temporizadorDesbloqueo = null;
 
   var INICIO = 'El día de tu graduación, ';
   var CON_ERROR = INICIO + 'sin complicasiones';
@@ -47,25 +71,44 @@
   var cursor = $('caretWrap');
   var goma = $('eraserBox');
 
+  function bloquearLanding() {
+    clearTimeout(temporizadorDesbloqueo);
+    document.body.classList.add('en-intro');
+    document.body.classList.remove('intro-lista');
+  }
+
+  function desbloquearLanding(inmediato) {
+    clearTimeout(temporizadorDesbloqueo);
+    if (inmediato) {
+      document.body.classList.remove('en-intro');
+      document.body.classList.add('intro-lista');
+      return;
+    }
+    temporizadorDesbloqueo = setTimeout(function () {
+      document.body.classList.remove('en-intro');
+      document.body.classList.add('intro-lista');
+    }, 850);
+  }
+
   function armarPasos() {
-    var pasos = [{ espera: 700 }];
+    var pasos = [{ espera: 550 }];
     function escribir(texto, desde) {
       for (var i = desde + 1; i <= texto.length; i++) {
-        pasos.push({ texto: texto.slice(0, i), espera: 50 + Math.random() * 70 });
+        pasos.push({ texto: texto.slice(0, i), espera: 42 + Math.random() * 58 });
       }
     }
     escribir(CON_ERROR, 0);
-    pasos.push({ espera: 550 });
+    pasos.push({ espera: 480 });
     for (var i = CON_ERROR.length - 1; i >= A_CORREGIR.length; i--) {
-      pasos.push({ texto: CON_ERROR.slice(0, i), espera: 55 });
+      pasos.push({ texto: CON_ERROR.slice(0, i), espera: 48 });
     }
-    pasos.push({ espera: 250 });
+    pasos.push({ espera: 220 });
     escribir(CORRECTO, A_CORREGIR.length);
-    pasos.push({ espera: 2800 });
-    pasos.push({ goma: true, x: 100, espera: 300 });
-    for (var k = 1; k <= 45; k++) pasos.push({ x: 100 - k * (104 / 45), espera: 32 });
-    pasos.push({ goma: false, espera: 250 });
-    pasos.push({ texto: '', x: 100, espera: 200 });
+    pasos.push({ espera: 2200 });
+    pasos.push({ goma: true, x: 100, espera: 260 });
+    for (var k = 1; k <= 44; k++) pasos.push({ x: 100 - k * (104 / 44), espera: 28 });
+    pasos.push({ goma: false, espera: 200 });
+    pasos.push({ texto: '', x: 100, espera: 160 });
     return pasos;
   }
 
@@ -108,8 +151,10 @@
   }
 
   function reiniciarAnimacion(elemento) {
-    // Vuelve a disparar las animaciones CSS de un bloque que reaparece.
-    var piezas = [elemento].concat(Array.prototype.slice.call(elemento.querySelectorAll('.up, .entrar, .palabra, .novedad')));
+    if (!elemento) return;
+    var piezas = [elemento].concat(
+      Array.prototype.slice.call(elemento.querySelectorAll('.up, .entrar, .palabra'))
+    );
     piezas.forEach(function (el) {
       el.style.animation = 'none';
       void el.offsetWidth;
@@ -119,22 +164,30 @@
 
   function tirarConfeti() {
     if (!confeti || sinMovimiento) return;
-    var colores = ['#1662d6', '#0b1220', '#12b076', '#f5a524', '#f3a6b7', '#1aa3e8'];
+    var colores = ['#0071e3', '#002038', '#10b981', '#38bdf8', '#f59e0b', '#22d3ee'];
     confeti.innerHTML = '';
-    for (var i = 0; i < 40; i++) {
+    for (var i = 0; i < 54; i++) {
       var p = document.createElement('span');
-      p.className = 'papelito' + (i % 3 === 0 ? ' redondo' : '');
-      p.style.left = ((i * 37) % 100) + '%';
+      var forma = i % 3 === 0 ? ' redondo' : i % 5 === 0 ? ' cinta' : '';
+      p.className = 'papelito' + forma;
+      p.style.left = ((i * 29 + 7) % 100) + '%';
       p.style.background = colores[i % colores.length];
-      p.style.animationDelay = (i % 9) * 0.12 + 's';
-      p.style.animationDuration = 2.6 + (i % 5) * 0.35 + 's';
-      p.style.setProperty('--deriva', ((i % 7) - 3) * 22 + 'px');
+      p.style.animationDelay = (i % 10) * 0.1 + 's';
+      p.style.animationDuration = 2.4 + (i % 5) * 0.38 + 's';
+      p.style.setProperty('--deriva', ((i % 9) - 4) * 24 + 'px');
       p.style.setProperty('--giro', 360 + (i % 4) * 180 + 'deg');
       confeti.appendChild(p);
     }
     setTimeout(function () {
       confeti.innerHTML = '';
-    }, 5200);
+    }, 5400);
+  }
+
+  function dispararPulsoLogo() {
+    if (!logoPulso || sinMovimiento) return;
+    logoPulso.classList.remove('activo');
+    void logoPulso.offsetWidth;
+    logoPulso.classList.add('activo');
   }
 
   function mostrarBienvenida(conConfeti) {
@@ -143,26 +196,33 @@
     presentacion.classList.remove('borrar');
     pasosPresentacion.classList.remove('borrar');
     bienvenida.hidden = false;
-    novedades.hidden = false;
     reiniciarAnimacion(bienvenida);
-    reiniciarAnimacion(novedades);
-    if (conConfeti) tirarConfeti();
+    if (conConfeti) {
+      dispararPulsoLogo();
+      tirarConfeti();
+      desbloquearLanding(false);
+    } else {
+      desbloquearLanding(true);
+    }
   }
 
   function terminarPresentacion() {
     presentacion.classList.add('borrar');
     pasosPresentacion.classList.add('borrar');
-    setTimeout(function () {
+    temporizadorTitulo = setTimeout(function () {
       mostrarBienvenida(true);
-    }, 700);
+    }, 620);
   }
 
   function empezarPresentacion() {
     clearTimeout(temporizadorTitulo);
+    bloquearLanding();
+    window.scrollTo({ top: 0, behavior: 'instant' });
     bienvenida.hidden = true;
-    novedades.hidden = true;
     presentacion.hidden = false;
     pasosPresentacion.hidden = false;
+    presentacion.classList.remove('borrar');
+    pasosPresentacion.classList.remove('borrar');
     reiniciarAnimacion(presentacion);
     reiniciarAnimacion(pasosPresentacion);
     animarTitulo(terminarPresentacion);
@@ -181,7 +241,7 @@
     if (botonPase) botonPase.focus({ preventScroll: true });
   });
 
-  // ─── Aparición al desplazar ───────────────────────────────
+  // ─── Aparición al desplazar (estilo Apple scale + fade) ───
   var revelables = document.querySelectorAll('.revelar');
   var alMostrar = [];
 
@@ -204,20 +264,23 @@
     alVerse(lista, function () {
       var filas = lista.querySelectorAll('.lista-fila, .lista-juramento');
       var cuenta = $('cuentaLista');
+      var barra = $('barraLista');
       function tildar() {
         var confirmados = 0;
         filas.forEach(function (fila) {
           fila.classList.remove('hecho');
         });
         if (cuenta) cuenta.textContent = '0';
+        if (barra) barra.style.width = '0%';
         filas.forEach(function (fila, i) {
           setTimeout(function () {
             fila.classList.add('hecho');
             if (fila.classList.contains('lista-fila')) {
               confirmados++;
               if (cuenta) cuenta.textContent = String(confirmados);
+              if (barra) barra.style.width = Math.round((confirmados / 3) * 100) + '%';
             }
-          }, sinMovimiento ? 0 : 500 + i * 650);
+          }, sinMovimiento ? 0 : 450 + i * 620);
         });
       }
       tildar();
@@ -251,7 +314,6 @@
     });
 
     alVerse(plano, function () {
-      // Orden fijo, mezclado, para que siempre se vea igual.
       var orden = butacas
         .map(function (butaca, i) {
           return { butaca: butaca, clave: (i * 7919) % 97 };
@@ -271,11 +333,11 @@
         orden.slice(0, ocupar).forEach(function (butaca, i) {
           setTimeout(function () {
             butaca.classList.add('ocupada');
-          }, sinMovimiento ? 0 : i * 28);
+          }, sinMovimiento ? 0 : i * 26);
         });
         setTimeout(function () {
           if (tuya) tuya.classList.add('tuya');
-        }, sinMovimiento ? 0 : ocupar * 28 + 200);
+        }, sinMovimiento ? 0 : ocupar * 26 + 200);
       }
       llenar();
       if (!sinMovimiento) setInterval(llenar, 9000);
@@ -284,7 +346,6 @@
 
   // ─── Demo 4: la puerta valida y a veces rechaza ───────────
   document.querySelectorAll('.qr').forEach(function (qr) {
-    // Dibujo fijo con forma de QR; no es un código real.
     var lado = 21;
     var semilla = 0;
     var texto = qr.getAttribute('data-qr') || 'SIGIC';
@@ -353,7 +414,7 @@
           lanzarAcciones(entrada.target);
         });
       },
-      { threshold: 0.2, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.14, rootMargin: '0px 0px -60px 0px' }
     );
     revelables.forEach(function (elemento) {
       observador.observe(elemento);
