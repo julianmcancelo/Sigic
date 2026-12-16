@@ -74,7 +74,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #34 | `refactor/preparacion-reconstruida` | Preparación (butacas): encabezado, avance y filtros simples; plano en modo oscuro | 45 |
 | #35 | `refactor/modo-claro-por-defecto` | TODO el apilado en un solo PR contra master: modo claro por defecto (46), arreglos del panel de inicio y auditoría, manual reconstruido (47), pantalla de inicio con el diseño y la animación de la landing (48, 50), arreglo del bucle de sesión (49, 51), menús de fila sin cortes (52). **Antes de mergear: cargar las variables de SEGURIDAD.md en Vercel.** | 46–52 |
 
-**El PR #35 (`refactor/modo-claro-por-defecto`) reúne todo y es lo que se mergea a master.** El próximo trabajo sale de esa rama.
+**El PR #35 ya está mergeado a master (16/12/2026, commit 3252de1): toda la versión nueva está en producción.** Los PR #2–#34 y #3/#20 quedaron abiertos pero su contenido ya está en master; se pueden cerrar. El próximo trabajo sale de `master`. Pendiente: rehacer Asistente operativo, En vivo y Portal institucional (no siguen el patrón nuevo); reemitir llaves NFC y cambiar contraseñas del equipo tras cargar las variables de SEGURIDAD.md (las claves se pegaron en un chat: conviene regenerarlas).
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
