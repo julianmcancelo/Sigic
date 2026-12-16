@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/lib/auth-middleware';
-import { enviarCorreo } from '@/lib/email';
+import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/servidor/autenticacion/verificar-sesion';
+import { enviarCorreo } from '@/servidor/correo/correo';
 
 const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
   try {
     const resultado = await enviarCorreo(
       correo,
-      'Prueba de correo de la demo · SiGIC',
+      'Prueba de correo · SiGIC',
       `
         <div style="background:#f8fafc;padding:32px;font-family:Arial,sans-serif;color:#1e293b">
           <div style="max-width:560px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:18px;overflow:hidden">
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
             <div style="padding:34px">
               <p style="margin:0 0 8px;color:#0ea5e9;font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:1px">Prueba de funcionamiento</p>
               <h1 style="font-size:24px;margin:0 0 16px">El correo de SiGIC funciona correctamente</h1>
-              <p style="font-size:15px;line-height:1.6;color:#475569">Este mensaje fue enviado desde la demo administrativa mediante Resend.</p>
+              <p style="font-size:15px;line-height:1.6;color:#475569">Este mensaje fue enviado desde el panel administrativo mediante Resend.</p>
               <p style="font-size:12px;color:#94a3b8;margin-top:28px">Fecha: ${new Date().toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}</p>
             </div>
           </div>

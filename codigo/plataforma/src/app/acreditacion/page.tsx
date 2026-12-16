@@ -44,7 +44,7 @@ interface ResultadoAcreditacion {
 
 function ContenidoLectorMovil() {
   const searchParams = useSearchParams()
-  const tokenParam = searchParams.get('token') || 'porteria-movil-sesion-directa'
+  const tokenParam = searchParams.get('token') || ''
 
   // Estados de cámara y hardware
   const [iniciandoCamara, setIniciandoCamara] = useState(false)
@@ -244,8 +244,7 @@ function ContenidoLectorMovil() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': tokenAuth,
-          'x-sigic-demo': '1'
+          'Authorization': tokenAuth
         },
         body: JSON.stringify({ codigo })
       })
@@ -300,8 +299,7 @@ function ContenidoLectorMovil() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': tokenAuth,
-          'x-sigic-demo': '1'
+          'Authorization': tokenAuth
         },
         body: JSON.stringify({
           acreditarEgresado: true,
@@ -351,8 +349,7 @@ function ContenidoLectorMovil() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': tokenAuth,
-          'x-sigic-demo': '1'
+          'Authorization': tokenAuth
         }
       })
 
@@ -726,7 +723,7 @@ function ContenidoLectorMovil() {
                   pattern="[0-9]*"
                   value={dniManual}
                   onChange={(e) => setDniManual(e.target.value.replace(/\D/g, ''))}
-                  placeholder="Ej: 35230531"
+                  placeholder="Ej: 40123456"
                   className="w-full h-12 px-4 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono text-base focus:outline-none focus:ring-2 focus:ring-sky-500 tracking-wider"
                   autoFocus
                   required

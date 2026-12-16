@@ -6,5 +6,5 @@
   "remote": {
     "urls": ["https://*.sigic.com.ar/*", "https://app.sigic.com.ar/*", "http://localhost:3000/*"]
   },
-  "permissions": ["core:default", "updater:default"]
+  "permissions": ["core:default"]
 }

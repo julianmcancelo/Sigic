@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from 'react'
 import { Award, GraduationCap, Sparkles, Users, Maximize2, Minimize2 } from 'lucide-react'
-import { obtenerGraduadoEnEstrado, obtenerCeremoniaActiva } from '@/servicios/api'
+import { obtenerGraduadoEnEstrado } from '@/cliente/api/acreditacion'
+import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
 
 export default function PaginaProyeccionEscenario() {
   const [graduado, setGraduado] = useState<any>(null)

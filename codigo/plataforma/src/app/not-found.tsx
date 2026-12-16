@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import './not-found.css'
 
 export default function PaginaNoEncontrada() {
   const audioRef = useRef<HTMLAudioElement | null>(null);

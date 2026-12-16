@@ -23,8 +23,6 @@ if (!existsSync(envFile)) {
       '# Generado automáticamente por scripts/dev-local.mjs (no se sube a Git).',
       `JWT_SECRET="${randomBytes(48).toString('hex')}"`,
       'NEXT_PUBLIC_APP_URL="http://localhost:3000"',
-      'DEMO_MODE="false"',
-      'NEXT_PUBLIC_DEMO_MODE="false"',
       '',
     ].join('\n'),
   );

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { obtenerUsuarioAutenticado, ROLES_LECTURA } from '@/lib/auth-middleware';
-import { query } from '@/lib/db';
-import { inicializarBaseDatos } from '@/lib/schema';
+import { obtenerUsuarioAutenticado, ROLES_LECTURA } from '@/servidor/autenticacion/verificar-sesion';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
 
 /**
  * GET /api/auth/sesion
@@ -17,22 +17,9 @@ export async function GET(req: NextRequest) {
 
   const usuario = auth.datos!;
 
-  if (typeof usuario.id === 'string' && usuario.id.startsWith('bypass-')) {
-    return NextResponse.json({
-      ok: true,
-      usuario: {
-        id: usuario.id,
-        nombre: usuario.nombre || 'Administrador Demo',
-        email: usuario.email || usuario.correo || 'admin.demo@beltran.edu.ar',
-        rol: usuario.rol || 'SUPER_ADMIN',
-        expira: Math.floor(Date.now() / 1000) + 86400
-      }
-    }, { headers: { 'Cache-Control': 'no-store' } });
-  }
-
   try {
     // Verificar si el usuario sigue activo en la base de datos
-    const userCheck = await query('SELECT nombre, email, activo, rol FROM usuarios_sistema WHERE id = $1', [usuario.id]);
+    const userCheck = await consultar('SELECT nombre, email, activo, rol FROM usuarios_sistema WHERE id = $1', [usuario.id]);
     const usuarioActual = userCheck.rows[0];
     const activo = usuarioActual && [true, 1, '1', 't', 'true'].includes(usuarioActual.activo);
     if (!usuarioActual || !activo) {
@@ -42,7 +29,7 @@ export async function GET(req: NextRequest) {
     // La sesión puede mantenerse mientras el usuario conserve al menos una
     // ceremonia asignada. Cada acreditación comprueba además la ceremonia activa.
     if (usuarioActual.rol === 'PORTERIA') {
-      const authCheck = await query(
+      const authCheck = await consultar(
         'SELECT 1 FROM ceremonias_usuarios_autorizados WHERE usuario_id = $1 LIMIT 1',
         [usuario.id]
       );
