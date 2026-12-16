@@ -1262,3 +1262,6 @@ Con los PR #35, #37, #38 y #39 mergeados, `master` ya tiene toda la versión nue
 2. **README.** Se reescribe: qué es SiGIC, sus módulos, cómo correrlo, las variables de entorno (sólo nombres, sin valores; detalle en `codigo/plataforma/SEGURIDAD.md`) y el estado 1.0. Se sacan las credenciales de demostración.
 3. **Versión.** `codigo/plataforma/package.json` pasa de 0.3.6 a 1.0.0. `.env.example` usa los nombres `SMTP_*` que lee el código (decía `EMAIL_*`).
 4. Se actualiza `RELEVO.md` y, después del merge, se crea la etiqueta `v1.0.0` sobre `master`.
+
+### Estado
+Hecha en parte. README reescrito, versión 1.0.0 en `package.json`, `.env.example` (y las referencias en `CONTEXTO.md` y `codigo/plataforma/README.md`) con `SMTP_*`, y `RELEVO.md` al día. Se cerraron con comentario los PR #4–#19 y #21–#34. **Las ramas no se pudieron borrar desde la nube** (el acceso de escritura a GitHub de esta sesión no permite borrar ramas): quedan para que las borre el dueño. No se tocaron las ramas con commits fuera de `master`.
