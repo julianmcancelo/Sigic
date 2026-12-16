@@ -1183,3 +1183,11 @@ En Invitaciones, con pocos graduados, el menú «…» de la fila («Mandar por 
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_menu_fila.js` (Invitaciones con 1 graduado que confirmó): el menú se abre hacia arriba, completo y por encima de todo, y se cierra con Escape; sin errores de página.
+
+## Entrada 53 — «En vivo» reconstruida, y Butacas (cuadro «Asignar butaca» en oscuro, plano cortado)
+
+### Plan
+Tras mergear el PR #35 quedaban pantallas fuera del patrón nuevo. La única visible en el menú es **En vivo** (`modulos/en-vivo`): una tarjeta blanca fija (en modo oscuro quedaba un bloque blanco), letras de 9–10 px y palabras técnicas («telemetría», «entorno en curso», «métricas de operación»). Se rehace con el criterio administrativo: `sinTarjeta`, tokens, texto en lenguaje de todos los días y números grandes. Estructura: `componentes/` (banner con barra de avance «96 de 330 ya entraron», cuatro números, gráfico de entradas por hora, entradas por parentesco, últimas entradas, siguiente ceremonia), `ganchos/useEstadoCeremonia.js` (misma carga y refresco cada 15 s) y `datos/fase.js`. Se conserva el Acta oficial (`ModalActaCierre`, id `btn-abrir-acta-oficial`). «Asistente operativo» y «Portal institucional» están fuera del menú (`enMenu: false`): se evalúa su uso aparte. En Butacas se corrige el cuadro «Asignar butaca» en modo oscuro y la primera columna cortada del plano.
+
+### Estado
+En curso.
