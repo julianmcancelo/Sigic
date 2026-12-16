@@ -1,7 +1,7 @@
 # RELEVO.md — Cómo seguir el trabajo con otra IA
 
 > Este archivo es para que otra IA, u otra persona, tome el trabajo sin preguntar nada.
-> Se actualiza al cerrar cada pantalla o PR. Última actualización: 15/12/2026.
+> Se actualiza al cerrar cada pantalla o PR. Última actualización: 16/12/2026.
 
 ## 1. Leer en este orden
 
@@ -74,7 +74,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #34 | `refactor/preparacion-reconstruida` | Preparación (butacas): encabezado, avance y filtros simples; plano en modo oscuro | 45 |
 | #35 | `refactor/modo-claro-por-defecto` | TODO el apilado en un solo PR contra master: modo claro por defecto (46), arreglos del panel de inicio y auditoría, manual reconstruido (47), pantalla de inicio con el diseño y la animación de la landing (48, 50), arreglo del bucle de sesión (49, 51), menús de fila sin cortes (52). **Antes de mergear: cargar las variables de SEGURIDAD.md en Vercel.** | 46–52 |
 
-**El PR #35 (`refactor/modo-claro-por-defecto`) reúne todo y es lo que se mergea a master.** El próximo trabajo sale de esa rama.
+**El PR #35 ya está mergeado en master.** Desde el 16/12/2026 el repositorio tiene una sola rama, `master`, y el trabajo nuevo sale de ahí. Lo último: portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 

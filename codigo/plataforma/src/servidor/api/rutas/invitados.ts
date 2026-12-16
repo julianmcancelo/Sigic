@@ -6,8 +6,13 @@ import { NextResponse } from 'next/server';
 import { consultar, pool } from '@/servidor/base-datos/conexion';
 import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_OPERACION, ROLES_LECTURA } from '@/servidor/autenticacion/verificar-sesion';
 import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
-import { esAutorizadoPersonalOEgresado, esPersonalValido, interpretarCodigoAcreditacion } from '@/servidor/api/ayudantes';
+import { esAutorizadoPersonalOEgresado, esPersonalValido } from '@/servidor/api/ayudantes';
 import type { Ruta } from '@/servidor/api/enrutador';
+import {
+  responderBusquedaCredencial,
+  validarAcreditacionEnCeremonia,
+  auditarIngresoInvitado,
+} from '@/servidor/api/acceso-ceremonia';
 
 export const rutasInvitados: Ruta[] = [
   // INVITADOS
@@ -52,6 +57,7 @@ export const rutasInvitados: Ruta[] = [
       const isPersonal = await esPersonalValido(req, ROLES_OPERACION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
+      // Sólo responde si la credencial es de la ceremonia activa (ver BITACORA.md, entrada 53).
       const codigoRaw = slug.slice(2).join('/');
       let codigoDecodificado = codigoRaw;
       try {
@@ -59,99 +65,7 @@ export const rutasInvitados: Ruta[] = [
       } catch {
         codigoDecodificado = codigoRaw;
       }
-
-      const parsed = interpretarCodigoAcreditacion(codigoDecodificado);
-      const valor = parsed.codigoLimpio || codigoDecodificado;
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-      // 1. Si coincide con UUID de un invitado individual
-      if (uuidRegex.test(valor)) {
-        const invRes = await consultar(`
-          SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
-                 e.asiento_id as "egresadoAsiento",
-                 c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
-          FROM invitados i 
-          JOIN egresados e ON i.egresado_id = e.id 
-          JOIN ceremonias c ON e.ceremonia_id = c.id
-          WHERE i.id = $1
-        `, [valor]);
-
-        if (invRes.rows.length > 0) {
-          const inv = invRes.rows[0];
-          const egrRes = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-          const invsRes = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
-          return NextResponse.json({
-            tipo: 'individual',
-            datos: inv,
-            invitado: inv,
-            egresado: egrRes.rows[0] || null,
-            egresadoNombre: inv.egresadoNombre,
-            invitadosGrupo: invsRes.rows,
-            ceremonia: { id: inv.ceremoniaId, nombre: inv.ceremoniaNombre, activa: inv.ceremoniaActiva }
-          }, { headers });
-        }
-      }
-
-      // 2. Búsqueda de egresado por Token, ID (UUID), DNI, Legajo o Google Wallet
-      const egrRes = await consultar(`
-        SELECT e.*, c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva", c.fecha as "ceremoniaFecha", c.lugar as "ceremoniaLugar"
-        FROM egresados e
-        JOIN ceremonias c ON e.ceremonia_id = c.id
-        WHERE UPPER(e.token) = UPPER($1)
-           OR e.id::text = $1
-           OR e.dni = $1
-           OR UPPER(e.legajo) = UPPER($1)
-           OR e.google_wallet_object_id = $1
-           OR e.google_wallet_object_id LIKE '%' || $1
-        ORDER BY c.activa DESC, e.creado_en DESC
-        LIMIT 1
-      `, [valor]);
-
-      if (egrRes.rows.length > 0) {
-        const egr = egrRes.rows[0];
-        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egr.id]);
-        return NextResponse.json({
-          tipo: 'grupo',
-          egresado: egr,
-          invitados: invs.rows,
-          ceremonia: {
-            id: egr.ceremonia_id,
-            nombre: egr.ceremoniaNombre,
-            activa: egr.ceremoniaActiva,
-            fecha: egr.ceremoniaFecha,
-            lugar: egr.ceremoniaLugar
-          }
-        }, { headers });
-      }
-
-      // 3. Buscar si el código o DNI pertenece a un invitado registrado
-      const invDniRes = await consultar(`
-        SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
-               c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
-        FROM invitados i
-        JOIN egresados e ON i.egresado_id = e.id
-        JOIN ceremonias c ON e.ceremonia_id = c.id
-        WHERE i.id::text = $1 OR i.dni = $1
-        ORDER BY c.activa DESC
-        LIMIT 1
-      `, [valor]);
-
-      if (invDniRes.rows.length > 0) {
-        const inv = invDniRes.rows[0];
-        const egr = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
-        return NextResponse.json({
-          tipo: 'individual',
-          datos: inv,
-          invitado: inv,
-          egresado: egr.rows[0] || null,
-          egresadoNombre: inv.egresadoNombre,
-          invitadosGrupo: invs.rows,
-          ceremonia: { id: inv.ceremoniaId, nombre: inv.ceremoniaNombre, activa: inv.ceremoniaActiva }
-        }, { headers });
-      }
-
-      return NextResponse.json({ error: 'Credencial o código no encontrado para esta ceremonia' }, { status: 404, headers });
+      return responderBusquedaCredencial(req, codigoDecodificado, headers);
     },
   },
   {
@@ -195,99 +109,8 @@ export const rutasInvitados: Ruta[] = [
       if (!codigoRaw) {
         return NextResponse.json({ error: 'Código de acreditación requerido' }, { status: 400, headers });
       }
-
-      const parsed = interpretarCodigoAcreditacion(codigoRaw);
-      const valor = parsed.codigoLimpio || codigoRaw;
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-      // 1. Si coincide con UUID de un invitado individual
-      if (uuidRegex.test(valor)) {
-        const invRes = await consultar(`
-          SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
-                 e.asiento_id as "egresadoAsiento",
-                 c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
-          FROM invitados i 
-          JOIN egresados e ON i.egresado_id = e.id 
-          JOIN ceremonias c ON e.ceremonia_id = c.id
-          WHERE i.id = $1
-        `, [valor]);
-
-        if (invRes.rows.length > 0) {
-          const inv = invRes.rows[0];
-          const egrRes = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-          const invsRes = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
-          return NextResponse.json({
-            tipo: 'individual',
-            datos: inv,
-            invitado: inv,
-            egresado: egrRes.rows[0] || null,
-            egresadoNombre: inv.egresadoNombre,
-            invitadosGrupo: invsRes.rows,
-            ceremonia: { id: inv.ceremoniaId, nombre: inv.ceremoniaNombre, activa: inv.ceremoniaActiva }
-          }, { headers });
-        }
-      }
-
-      // 2. Búsqueda de egresado por Token, ID (UUID), DNI, Legajo o Google Wallet
-      const egrRes = await consultar(`
-        SELECT e.*, c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva", c.fecha as "ceremoniaFecha", c.lugar as "ceremoniaLugar"
-        FROM egresados e
-        JOIN ceremonias c ON e.ceremonia_id = c.id
-        WHERE UPPER(e.token) = UPPER($1)
-           OR e.id::text = $1
-           OR e.dni = $1
-           OR UPPER(e.legajo) = UPPER($1)
-           OR e.google_wallet_object_id = $1
-           OR e.google_wallet_object_id LIKE '%' || $1
-        ORDER BY c.activa DESC, e.creado_en DESC
-        LIMIT 1
-      `, [valor]);
-
-      if (egrRes.rows.length > 0) {
-        const egr = egrRes.rows[0];
-        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [egr.id]);
-        return NextResponse.json({
-          tipo: 'grupo',
-          egresado: egr,
-          invitados: invs.rows,
-          ceremonia: {
-            id: egr.ceremonia_id,
-            nombre: egr.ceremoniaNombre,
-            activa: egr.ceremoniaActiva,
-            fecha: egr.ceremoniaFecha,
-            lugar: egr.ceremoniaLugar
-          }
-        }, { headers });
-      }
-
-      // 3. Buscar si el código o DNI pertenece a un invitado registrado
-      const invDniRes = await consultar(`
-        SELECT i.*, e.nombre as "egresadoNombre", e.dni as "egresadoDni", e.carrera as "egresadoCarrera",
-               c.id as "ceremoniaId", c.nombre as "ceremoniaNombre", c.activa as "ceremoniaActiva"
-        FROM invitados i
-        JOIN egresados e ON i.egresado_id = e.id
-        JOIN ceremonias c ON e.ceremonia_id = c.id
-        WHERE i.id::text = $1 OR i.dni = $1
-        ORDER BY c.activa DESC
-        LIMIT 1
-      `, [valor]);
-
-      if (invDniRes.rows.length > 0) {
-        const inv = invDniRes.rows[0];
-        const egr = await consultar('SELECT * FROM egresados WHERE id = $1', [inv.egresado_id]);
-        const invs = await consultar('SELECT * FROM invitados WHERE egresado_id = $1 ORDER BY nombre ASC', [inv.egresado_id]);
-        return NextResponse.json({
-          tipo: 'individual',
-          datos: inv,
-          invitado: inv,
-          egresado: egr.rows[0] || null,
-          egresadoNombre: inv.egresadoNombre,
-          invitadosGrupo: invs.rows,
-          ceremonia: { id: inv.ceremoniaId, nombre: inv.ceremoniaNombre, activa: inv.ceremoniaActiva }
-        }, { headers });
-      }
-
-      return NextResponse.json({ error: 'Credencial o código no encontrado para esta ceremonia' }, { status: 404, headers });
+      // Sólo responde si la credencial es de la ceremonia activa (ver BITACORA.md, entrada 53).
+      return responderBusquedaCredencial(req, codigoRaw, headers);
     },
   },
   {
@@ -409,6 +232,8 @@ export const rutasInvitados: Ruta[] = [
       const id = slug[1];
       const isPersonal = await esPersonalValido(req, ROLES_OPERACION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
+      const rechazo = await validarAcreditacionEnCeremonia(req, headers, { invitadoIds: [String(id)] });
+      if (rechazo) return rechazo;
 
       const result = await consultar(
         "UPDATE invitados SET presente = TRUE, fecha_presente = CURRENT_TIMESTAMP WHERE id = $1 AND presente = FALSE RETURNING *",
@@ -426,6 +251,7 @@ export const rutasInvitados: Ruta[] = [
         }
         return NextResponse.json({ error: 'Invitado no encontrado' }, { status: 404, headers });
       }
+      await auditarIngresoInvitado(req, result.rows[0]);
       return NextResponse.json({ ok: true, yaAcreditado: false, mensaje: 'Ingreso confirmado', invitado: result.rows[0] }, { headers });
     },
   },
@@ -438,6 +264,8 @@ export const rutasInvitados: Ruta[] = [
 
       const { ids } = body;
       if (!Array.isArray(ids) || ids.length === 0) return NextResponse.json({ error: 'IDs requeridos' }, { status: 400, headers });
+      const rechazo = await validarAcreditacionEnCeremonia(req, headers, { invitadoIds: ids.map(String) });
+      if (rechazo) return rechazo;
 
       const placeholders = ids.map((_, index) => `$${index + 1}`).join(',');
       const result = await consultar(

@@ -1183,3 +1183,14 @@ En Invitaciones, con pocos graduados, el menú «…» de la fila («Mandar por 
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_menu_fila.js` (Invitaciones con 1 graduado que confirmó): el menú se abre hacia arriba, completo y por encima de todo, y se cierra con Escape; sin errores de página.
+
+## Entrada 53 — Portería: sólo se acredita gente de la ceremonia activa
+
+### Problema
+La búsqueda de credenciales (`invitados/buscar`, GET y POST) no filtraba por ceremonia: con el evento A activo, el QR, el DNI o el legajo de una persona del evento B la encontraba igual y se la podía acreditar. Las rutas de acreditación (`egresados/:id/presente`, `egresados/:id/presente-grupo`, `invitados/:id/presente`, `invitados/presente-masivo` y `acreditacion/sincronizar-lote`) tampoco lo verificaban. Los rechazos no quedaban en la auditoría y el ingreso de un invitado suelto no se registraba.
+
+### Plan
+(1) Regla única en `servidor/acreditacion/control-acceso.ts`: busca la credencial en todas las ceremonias, se queda con la de la activa (si el mismo DNI está en dos, gana la activa) y, si no está en la activa, la rechaza: otra ceremonia → 409 `OTRA_CEREMONIA`; no existe → 404 `NO_ENCONTRADA`; sin ceremonia activa → 409 `SIN_CEREMONIA_ACTIVA`. Nunca cambia la ceremonia activa. (2) `servidor/api/acceso-ceremonia.ts` arma las respuestas y graba cada rechazo en la auditoría (`ESCANEO_RECHAZADO`, `ACREDITACION_RECHAZADA`), con el código enmascarado. (3) Todas las rutas de acreditación verifican que los ids sean de la ceremonia activa; el lote offline acredita lo que corresponde y rechaza (y audita) el resto. Se audita también el ingreso de invitados sueltos (`ACREDITACION_INGRESO_INVITADO`). Las URLs no cambian. (4) Pruebas con base en memoria (PGlite): `npm run test:acceso`. (5) App móvil 1.2.3: pantalla roja «No puede pasar» con el motivo, vibración y sonido; un QR de conexión o un Pase QR de otro usuario pide confirmación si hay sesión abierta.
+
+### Estado
+Hecha. `npm run test:acceso`: 10 pruebas OK (acepta graduado e invitado de la activa; rechaza graduado, invitado, DNI y legajo de otra ceremonia sin cambiar la activa; DNI repetido en dos ceremonias toma la activa; código desconocido 404; sin ceremonia activa rechaza; detecta ids ajenos al acreditar; el log guarda el código enmascarado). `tsc` con los mismos 9 errores; eslint sin avisos nuevos en los archivos tocados. App móvil 1.2.3: `flutter analyze` sin problemas en GitHub Actions. Las rutas del servidor no se pudieron ejecutar contra una base real desde acá.
