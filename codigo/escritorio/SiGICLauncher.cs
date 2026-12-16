@@ -239,6 +239,7 @@ namespace SiGICLauncher
 
         private bool _saliendoDefinitivo;
         private bool _instalandoDeps;
+        private bool _ventanaSetupMostrada;
 
         public VentanaCentroControl(string dirPlataforma)
         {
@@ -686,7 +687,12 @@ namespace SiGICLauncher
             AplicarEntornoNode(psi);
 
             _procesoServidor = new Process { StartInfo = psi, EnableRaisingEvents = true };
-            _procesoServidor.OutputDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) AgregarLog(e.Data); };
+            _procesoServidor.OutputDataReceived += (s, e) =>
+            {
+                if (string.IsNullOrEmpty(e.Data)) return;
+                AgregarLog(e.Data);
+                DetectarClaveSetupEnLog(e.Data);
+            };
             _procesoServidor.ErrorDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) AgregarLog("[info] " + e.Data); };
             _procesoServidor.Exited += (s, e) => AgregarLog("Servidor detenido.");
 
@@ -903,6 +909,194 @@ namespace SiGICLauncher
             _txtLog.AppendText("[" + DateTime.Now.ToString("HH:mm:ss") + "] " + texto + Environment.NewLine);
             _txtLog.SelectionStart = _txtLog.TextLength;
             _txtLog.ScrollToCaret();
+        }
+
+        private void DetectarClaveSetupEnLog(string linea)
+        {
+            if (_ventanaSetupMostrada || string.IsNullOrEmpty(linea)) return;
+            var m = Regex.Match(linea, @"SIGIC_SETUP_KEY[^\:]*:\s*([A-Za-z0-9_-]+)");
+            if (!m.Success) return;
+            _ventanaSetupMostrada = true;
+            string clave = m.Groups[1].Value.Trim();
+            try
+            {
+                BeginInvoke(new Action(() => MostrarVentanaClaveYResend(clave)));
+            }
+            catch { }
+        }
+
+        private void MostrarVentanaClaveYResend(string claveSetup)
+        {
+            string resendActual = "";
+            try
+            {
+                if (File.Exists(_rutaEnv))
+                {
+                    string contenido = File.ReadAllText(_rutaEnv);
+                    var m = Regex.Match(contenido, @"^RESEND_API_KEY=""?([^""\r\n]+)""?", RegexOptions.Multiline);
+                    if (m.Success) resendActual = m.Groups[1].Value.Trim();
+                }
+            }
+            catch { }
+
+            using (var dlg = new Form())
+            {
+                dlg.Text = "SiGIC · Configuración Inicial Local";
+                dlg.Size = new Size(490, 355);
+                dlg.FormBorderStyle = FormBorderStyle.FixedDialog;
+                dlg.MaximizeBox = false;
+                dlg.MinimizeBox = false;
+                dlg.StartPosition = FormStartPosition.CenterParent;
+                dlg.BackColor = CanvasLight;
+                dlg.ForeColor = TextoPrimario;
+                dlg.Font = new Font("Segoe UI", 9.5f);
+                dlg.Padding = new Padding(20);
+                try { dlg.Icon = Icon; } catch { }
+
+                var lblTitulo = new Label
+                {
+                    Text = "Clave de instalación inicial (SIGIC_SETUP_KEY)",
+                    Font = new Font("Segoe UI", 11f, FontStyle.Bold),
+                    ForeColor = TextoPrimario,
+                    AutoSize = true,
+                    Location = new Point(22, 18)
+                };
+
+                var lblSub = new Label
+                {
+                    Text = "Copiá esta clave para pegarla en el Paso 3 del asistente web:",
+                    ForeColor = TextoSecundario,
+                    AutoSize = true,
+                    Location = new Point(22, 44)
+                };
+
+                var txtClave = new TextBox
+                {
+                    Text = claveSetup,
+                    ReadOnly = true,
+                    Font = new Font("Consolas", 13f, FontStyle.Bold),
+                    TextAlign = HorizontalAlignment.Center,
+                    BackColor = Color.White,
+                    ForeColor = Color.FromArgb(0, 32, 56),
+                    Location = new Point(22, 72),
+                    Size = new Size(290, 32)
+                };
+
+                var btnCopiar = new BotonRedondeado
+                {
+                    Text = "Copiar clave",
+                    Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                    Location = new Point(322, 70),
+                    Size = new Size(130, 34)
+                };
+                btnCopiar.ConfigurarColores(AcentoWin11, AcentoWin11Hover, Color.White, Color.Transparent);
+                btnCopiar.Click += (s, e) =>
+                {
+                    try
+                    {
+                        Clipboard.SetText(claveSetup);
+                        btnCopiar.Text = "¡Copiada!";
+                    }
+                    catch { }
+                };
+
+                var sep = new Panel
+                {
+                    BackColor = BordeSuave,
+                    Location = new Point(22, 122),
+                    Size = new Size(430, 1)
+                };
+
+                var lblResendTitulo = new Label
+                {
+                    Text = "API Key de Resend (opcional)",
+                    Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+                    ForeColor = TextoPrimario,
+                    AutoSize = true,
+                    Location = new Point(22, 138)
+                };
+
+                var lblResendSub = new Label
+                {
+                    Text = "Si querés enviar correos reales (invitaciones y OTP), pegá tu clave re_...\nSi lo dejás vacío, SiGIC funciona igual en modo local.",
+                    ForeColor = TextoSecundario,
+                    Size = new Size(430, 36),
+                    Location = new Point(22, 162)
+                };
+
+                var txtResend = new TextBox
+                {
+                    Text = resendActual,
+                    Font = new Font("Consolas", 10f),
+                    BackColor = Color.White,
+                    ForeColor = TextoPrimario,
+                    Location = new Point(22, 206),
+                    Size = new Size(430, 28)
+                };
+
+                var btnOmitir = new BotonRedondeado
+                {
+                    Text = "Omitir / Cerrar",
+                    Font = new Font("Segoe UI", 9.5f),
+                    Location = new Point(176, 258),
+                    Size = new Size(132, 36)
+                };
+                btnOmitir.ConfigurarColores(Color.White, Color.FromArgb(241, 245, 249), TextoPrimario, BordeSuave);
+                btnOmitir.Click += (s, e) => dlg.Close();
+
+                var btnGuardar = new BotonRedondeado
+                {
+                    Text = "Guardar en .env",
+                    Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+                    Location = new Point(318, 258),
+                    Size = new Size(134, 36)
+                };
+                btnGuardar.ConfigurarColores(AcentoWin11, AcentoWin11Hover, Color.White, Color.Transparent);
+                btnGuardar.Click += (s, e) =>
+                {
+                    string apiKey = txtResend.Text.Trim();
+                    if (!string.IsNullOrEmpty(apiKey))
+                    {
+                        GuardarResendEnEnv(apiKey);
+                        AgregarLog("RESEND_API_KEY guardada en .env.local.");
+                    }
+                    dlg.Close();
+                };
+
+                dlg.Controls.AddRange(new Control[]
+                {
+                    lblTitulo, lblSub, txtClave, btnCopiar, sep,
+                    lblResendTitulo, lblResendSub, txtResend, btnOmitir, btnGuardar
+                });
+
+                dlg.ShowDialog(this);
+            }
+        }
+
+        private void GuardarResendEnEnv(string apiKey)
+        {
+            try
+            {
+                string contenido = File.Exists(_rutaEnv) ? File.ReadAllText(_rutaEnv) : "";
+                if (Regex.IsMatch(contenido, @"^RESEND_API_KEY=", RegexOptions.Multiline))
+                {
+                    contenido = Regex.Replace(contenido, @"^RESEND_API_KEY=.*$", "RESEND_API_KEY=\"" + apiKey + "\"", RegexOptions.Multiline);
+                }
+                else
+                {
+                    if (contenido.Length > 0 && !contenido.EndsWith("\n")) contenido += Environment.NewLine;
+                    contenido += "RESEND_API_KEY=\"" + apiKey + "\"" + Environment.NewLine;
+                }
+                if (!Regex.IsMatch(contenido, @"^EMAIL_FROM=", RegexOptions.Multiline))
+                {
+                    contenido += "EMAIL_FROM=\"SiGIC <no-responder@notificaciones.sigic.com.ar>\"" + Environment.NewLine;
+                }
+                File.WriteAllText(_rutaEnv, contenido);
+            }
+            catch (Exception ex)
+            {
+                AgregarLog("No se pudo guardar RESEND_API_KEY en .env.local: " + ex.Message);
+            }
         }
 
         private static bool ExisteNodeEnSistema()
