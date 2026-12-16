@@ -197,13 +197,14 @@ function Aplicacion() {
           setEstadoLicenciaSeguridad(nuevoEstado || { bloqueado: false, valida: true })
         }}
         onConfiguracionFinalizada={(res) => {
-          if (res?.usuario) {
+          setRequiereSetup(false)
+          if (res?.usuario && res?.token) {
             manejarLoginAdminExitoso(res.usuario)
-            setRequiereSetup(false)
             setPantallaAdmin('bienvenida')
             sincronizarEntornoCeremonia()
           } else {
-            window.location.href = '/'
+            // Sin token emitido en setup: ir directo al inicio de sesión administrativo para evitar 401.
+            setAccesoDirectoAdmin(true)
           }
         }}
       />
