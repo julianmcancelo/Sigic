@@ -21,8 +21,6 @@ import { moduloAjustes } from './ajustes/modulo'
 import { moduloAnfiteatro } from './anfiteatro/modulo'
 import { moduloManual } from './manual/modulo'
 import { moduloInfraestructura } from './infraestructura/modulo'
-import { moduloAsistenteOperativo } from './asistente-operativo/modulo'
-import { moduloPortalInstitucional } from './portal-institucional/modulo'
 
 /** Todos los módulos, en el orden en que aparecen en el menú. */
 export const MODULOS = [
@@ -41,8 +39,6 @@ export const MODULOS = [
   moduloAnfiteatro,
   moduloManual,
   moduloInfraestructura,
-  moduloAsistenteOperativo,
-  moduloPortalInstitucional,
 ]
 
 export const ID_MODULO_INICIO = moduloInicio.id

@@ -1191,3 +1191,11 @@ Tras mergear el PR #35 quedaban pantallas fuera del patrón nuevo. La única vis
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin errores nuevos. **En vivo** rehecha (capturas antes/después en claro y oscuro en `capturas/comparativas/en-vivo/`, script `herramientas/captura_envivo.js`). **Butacas:** `compartido/componentes/ModalAsignarAsientos.jsx` pasa a tokens (era blanco fijo en oscuro) y sube los textos de 8–10 px a 11–12 px (`herramientas/captura_modal_asientos.js`); en `mapa-asientos.css` el plano ya no se corta por la izquierda: el marco crece hasta contener todas las columnas y, si no entran, se desplaza hacia el costado (antes se centraba y cortaba la primera columna). `SeleccionAsientos.jsx` alinea a la izquierda con `mx-auto` en los hijos. **Quedan sin rehacer** `asistente-operativo` y `portal-institucional`: están fuera del menú (`enMenu: false`) y nada los enlaza; se propone borrarlos (decisión del dueño).
+
+## Entrada 54 — Se borran «Asistente operativo» y «Portal institucional»
+
+### Plan
+El dueño decidió borrarlos (16/12/2026: «borralo nomas»). El **Asistente operativo** estaba oculto del menú (`enMenu: false`) y nada lo enlazaba. El **Portal institucional** era una página informativa vieja (portada, circuito, cronograma, autoridades, preguntas frecuentes) con datos escritos a mano; sólo se llegaba por las direcciones `/landing`, `/evento`, `/nerd` o `?vista=landing`, y su función la cubren la landing pública y la pantalla de inicio nueva. Se borran `modulos/asistente-operativo/` y `modulos/portal-institucional/`, sus entradas en `modulos/registro.js` y `compartido/permisos.ts`, el caso `portal-institucional` de `aplicacion/vistas/VistaAcceso.jsx`, la propiedad `onSeleccionarLanding` y la regla de `resolverVista.js` / `lecturaInicial.js`. Esas direcciones viejas pasan a mostrar la pantalla de inicio. No se toca `codigo/landing` (la landing pública).
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_rutas_borradas.js`: `?vista=landing` ahora muestra la pantalla de inicio; `/manual` y `/` siguen bien; sin errores de página. (`/landing` y `/evento` ya daban 404 de Next, no había página en `app/` para ellas.)

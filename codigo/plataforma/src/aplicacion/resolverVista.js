@@ -24,6 +24,5 @@ export function resolverVista({
   if (!esHostGraduados && (vistaLogin === 'admin' || (host === HOST_APP && !vistaLogin))) return 'acceso-personal'
   if (vistaLogin === 'graduado' || esHostGraduados) return 'acceso-graduado'
   if (vistaLogin === 'manual') return 'manual'
-  if (vistaLogin === 'landing') return 'portal-institucional'
   return 'seleccion'
 }

@@ -4,7 +4,6 @@ import { PaginaInicioSesion } from '@/modulos/acceso/PaginaInicioSesion'
 import { InicioSesionGraduado } from '@/modulos/acceso/InicioSesionGraduado'
 import { PantallaSeleccionAcceso } from '@/modulos/acceso/PantallaSeleccionAcceso'
 import { ManualUsuarioWeb } from '@/modulos/manual/ManualUsuarioWeb'
-import { PortalInstitucionalBeltran } from '@/modulos/portal-institucional/PortalInstitucionalBeltran'
 
 /**
  * Pantallas para quien todavía no inició sesión: acceso del personal, ingreso
@@ -38,15 +37,6 @@ export function VistaAcceso({
       )
     case 'manual':
       return <ManualUsuarioWeb onVolver={() => onCambiarVista(null)} />
-    case 'portal-institucional':
-      return (
-        <PortalInstitucionalBeltran
-          onIrAEgresado={() => onCambiarVista('graduado')}
-          onIrAAdmin={() => onCambiarVista('admin')}
-          onIrAManual={() => onCambiarVista('manual')}
-          onVolver={() => onCambiarVista(null)}
-        />
-      )
     default:
       return (
         <PantallaSeleccionAcceso
@@ -55,7 +45,6 @@ export function VistaAcceso({
           onSeleccionarAdmin={() => onCambiarVista('admin')}
           onSeleccionarEgresado={() => onCambiarVista('graduado')}
           onSeleccionarManual={() => onCambiarVista('manual')}
-          onSeleccionarLanding={() => onCambiarVista('landing')}
           onLoginAdminExitoso={onLoginAdminExitoso}
           onLoginGraduadoExitoso={onLoginGraduadoExitoso}
         />
