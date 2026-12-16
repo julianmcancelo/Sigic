@@ -135,7 +135,7 @@ export function SeleccionAsientos({
   };
 
   return (
-    <div className={`flex flex-col items-center w-full max-w-full sigic-zoom-por-variables ${compacto ? 'gap-2' : 'gap-4'}`} style={variablesZoom}>
+    <div className={`flex flex-col items-start [&>*]:mx-auto w-full max-w-full sigic-zoom-por-variables ${compacto ? 'gap-2' : 'gap-4'}`} style={variablesZoom}>
       <MapaAsientos
         estructura={estructura}
         mapaRoles={mapaRoles}
