@@ -4,7 +4,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import { spawn } from 'node:child_process';
-import { existsSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, appendFileSync, mkdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +14,7 @@ const dataDir = path.join(raiz, '.pglite-data');
 const port = Number(process.env.PGLITE_PORT || 5432);
 const databaseUrl = `postgresql://postgres:postgres@localhost:${port}/postgres?sslmode=disable`;
 
-// 1) .env.local con secretos aleatorios locales, solo si todavía no existe.
+// 1) .env.local con secretos aleatorios locales (crea o completa SIGIC_SETUP_KEY si falta).
 const envFile = path.join(raiz, '.env.local');
 if (!existsSync(envFile)) {
   const claveSetup = randomBytes(6).toString('hex').toUpperCase();
@@ -30,6 +30,16 @@ if (!existsSync(envFile)) {
   );
   console.log('[dev-local] Creado .env.local con JWT_SECRET y SIGIC_SETUP_KEY aleatorios.');
   console.log(`[dev-local] Clave de instalación inicial (SIGIC_SETUP_KEY): ${claveSetup}`);
+} else {
+  const contenido = readFileSync(envFile, 'utf8');
+  const match = contenido.match(/^SIGIC_SETUP_KEY="?([^"\r\n]+)"?/m);
+  if (match && match[1]) {
+    console.log(`[dev-local] Clave de instalación (SIGIC_SETUP_KEY): ${match[1]}`);
+  } else {
+    const claveSetup = randomBytes(6).toString('hex').toUpperCase();
+    appendFileSync(envFile, `\nSIGIC_SETUP_KEY="${claveSetup}"\n`);
+    console.log(`[dev-local] Agregada SIGIC_SETUP_KEY a .env.local: ${claveSetup}`);
+  }
 }
 
 // 2) Base PGlite persistente en .pglite-data
