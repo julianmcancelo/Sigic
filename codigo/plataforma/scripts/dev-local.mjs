@@ -14,19 +14,22 @@ const dataDir = path.join(raiz, '.pglite-data');
 const port = Number(process.env.PGLITE_PORT || 5432);
 const databaseUrl = `postgresql://postgres:postgres@localhost:${port}/postgres?sslmode=disable`;
 
-// 1) .env.local con secreto JWT aleatorio, solo si todavía no existe.
+// 1) .env.local con secretos aleatorios locales, solo si todavía no existe.
 const envFile = path.join(raiz, '.env.local');
 if (!existsSync(envFile)) {
+  const claveSetup = randomBytes(6).toString('hex').toUpperCase();
   writeFileSync(
     envFile,
     [
       '# Generado automáticamente por scripts/dev-local.mjs (no se sube a Git).',
       `JWT_SECRET="${randomBytes(48).toString('hex')}"`,
+      `SIGIC_SETUP_KEY="${claveSetup}"`,
       'NEXT_PUBLIC_APP_URL="http://localhost:3000"',
       '',
     ].join('\n'),
   );
-  console.log('[dev-local] Creado .env.local con JWT_SECRET aleatorio.');
+  console.log('[dev-local] Creado .env.local con JWT_SECRET y SIGIC_SETUP_KEY aleatorios.');
+  console.log(`[dev-local] Clave de instalación inicial (SIGIC_SETUP_KEY): ${claveSetup}`);
 }
 
 // 2) Base PGlite persistente en .pglite-data

@@ -71,8 +71,8 @@ const req_ = (contexto: ContextoRuta) => contexto.req;
  * así el navegador sabe que tiene que volver a iniciar sesión. Con la sesión válida
  * pero sin permiso, sigue siendo 403.
  */
-async function sesionInvalidaEs401(req: NextRequest, respuesta: Response, headers: ReturnType<typeof cabecerasCors>): Promise<Response> {
-  if (respuesta.status !== 403) return respuesta;
+async function sesionInvalidaEs401(req: NextRequest, respuesta: Response, headers: ReturnType<typeof cabecerasCors>, path: string): Promise<Response> {
+  if (respuesta.status !== 403 || path === 'setup/initialize') return respuesta;
   const auth = await obtenerUsuarioAutenticado(req);
   if (auth.valido) return respuesta;
   return NextResponse.json({ error: auth.error || 'Sesión requerida. Iniciá sesión para continuar.' }, { status: 401, headers });
@@ -84,7 +84,7 @@ export async function despachar(metodo: MetodoHttp, contexto: ContextoRuta): Pro
     for (const ruta of RUTAS) {
       if (ruta.metodo !== metodo || !ruta.coincide(contexto)) continue;
       const respuesta = await ruta.manejar(contexto);
-      if (respuesta !== undefined) return await sesionInvalidaEs401(req_(contexto), respuesta, headers);
+      if (respuesta !== undefined) return await sesionInvalidaEs401(req_(contexto), respuesta, headers, path);
     }
     return NextResponse.json({ error: `Ruta ${metodo} '${path}' no encontrada` }, { status: 404, headers });
   } catch (error: any) {
