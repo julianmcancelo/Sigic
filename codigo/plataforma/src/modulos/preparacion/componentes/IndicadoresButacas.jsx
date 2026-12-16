@@ -1,27 +1,39 @@
-import { Armchair, CheckCircle2, Layers, UserCheck, Users } from 'lucide-react'
-
-/** Cinco números del anfiteatro: capacidad, ubicados y libres. totales: resumen() de datos/padron.js. */
+/** Avance de la ubicación (personas con butaca sobre el total) y tres números de la sala. totales: resumen() de datos/padron.js. */
 export function IndicadoresButacas({ totales }) {
-  const tarjetas = [
-    { titulo: 'Capacidad', valor: `${totales.capacidad} butacas`, icono: Layers, color: 'text-texto-secundario', fondo: 'bg-entrada' },
-    { titulo: 'Graduados', valor: totales.graduadosUbicados, extra: `/ ${totales.graduados}`, icono: UserCheck, color: 'text-acento', fondo: 'bg-suave' },
-    { titulo: 'Acompañantes', valor: totales.invitadosUbicados, extra: `/ ${totales.invitados}`, icono: Users, color: 'text-alerta', fondo: 'bg-alerta-suave' },
-    { titulo: 'Ocupadas', valor: `${totales.ocupadas} asientos`, icono: Armchair, color: 'text-indigo-500', fondo: 'bg-indigo-500/10' },
-    { titulo: 'Disponibles', valor: `${totales.libres} libres`, icono: CheckCircle2, color: 'text-exito', fondo: 'bg-exito-suave' },
-  ]
+  const personas = totales.graduados + totales.invitados
+  const ubicadas = totales.graduadosUbicados + totales.invitadosUbicados
+  const porcentaje = personas > 0 ? Math.round((ubicadas / personas) * 100) : 0
+  const completo = personas > 0 && ubicadas === personas
   return (
-    <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
-      {tarjetas.map(({ titulo, valor, extra, icono: Icono, color, fondo }, i) => (
-        <div key={titulo} className={`flex items-center gap-2.5 rounded-xl border border-borde bg-superficie p-3 ${i === 4 ? 'col-span-2 sm:col-span-1' : ''}`}>
-          <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${fondo} ${color}`}><Icono size={16} /></div>
-          <div className="min-w-0">
-            <p className="truncate text-[10px] font-black uppercase tracking-wider text-apagado">{titulo}</p>
-            <p className="truncate text-sm font-black leading-tight text-texto">
-              {valor} {extra && <span className="text-[10px] font-bold text-tenue">{extra}</span>}
-            </p>
-          </div>
+    <section aria-label="Avance de la ubicación" className="grid gap-4 rounded-2xl border border-borde bg-superficie p-4 sm:p-5 lg:grid-cols-[1.6fr_1fr]">
+      <div>
+        <div className="flex items-baseline justify-between gap-3">
+          <p className="m-0 text-sm font-bold text-texto-secundario">Personas con butaca</p>
+          <p className="m-0 text-sm font-black text-texto tabular-nums">{ubicadas} <span className="font-semibold text-apagado">de {personas}</span></p>
         </div>
-      ))}
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-pista" role="progressbar" aria-valuenow={porcentaje} aria-valuemin={0} aria-valuemax={100} aria-label="Personas con butaca">
+          <div className={`h-full rounded-full transition-all ${completo ? 'bg-exito' : 'bg-acento'}`} style={{ width: `${porcentaje}%` }} />
+        </div>
+        <p className="m-0 mt-2 text-xs text-apagado">
+          {totales.graduadosUbicados} de {totales.graduados} graduados y {totales.invitadosUbicados} de {totales.invitados} acompañantes ubicados.
+        </p>
+      </div>
+
+      <dl className="m-0 grid grid-cols-3 gap-2 text-center">
+        <Dato titulo="Sin butaca" valor={totales.sinButaca} tono={totales.sinButaca > 0 ? 'text-alerta' : 'text-exito'} />
+        <Dato titulo="Ocupadas" valor={totales.ocupadas} tono="text-texto" />
+        <Dato titulo="Libres" valor={totales.libres} tono="text-texto" extra={`de ${totales.capacidad}`} />
+      </dl>
+    </section>
+  )
+}
+
+function Dato({ titulo, valor, tono, extra }) {
+  return (
+    <div className="rounded-xl bg-entrada px-2 py-2.5">
+      <dt className="text-[11px] font-bold text-apagado">{titulo}</dt>
+      <dd className={`m-0 mt-0.5 text-xl font-black tabular-nums ${tono}`}>{valor}</dd>
+      {extra && <p className="m-0 text-[10px] text-tenue">{extra}</p>}
     </div>
   )
 }
