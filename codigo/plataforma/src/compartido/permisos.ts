@@ -52,9 +52,6 @@ export const VISTAS_POR_ROL: Record<RolOficial, readonly string[]> = {
     'configuracion',
     'manual-usuario',
     'manual',
-    'landing-page',
-    'landing',
-    'asistente-operativo',
   ],
   PORTERIA: [
     'control-ingreso',
