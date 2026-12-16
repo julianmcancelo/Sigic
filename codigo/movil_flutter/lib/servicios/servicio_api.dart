@@ -255,6 +255,10 @@ class ServicioApi {
       return ResultadoEscaneo.desdeMapa(
         (datos as Map).cast<String, dynamic>(),
       );
+    } on ExcepcionApi {
+      // El servidor respondió (rechazo, no encontrado, sin permiso):
+      // no hay que reintentar por otra ruta.
+      rethrow;
     } catch (_) {
       final codigoNormalizado = Uri.encodeComponent(codigoLimpio);
       final datos = await _request('/invitados/buscar/$codigoNormalizado');
@@ -506,8 +510,11 @@ class ServicioApi {
       if (respuesta.statusCode == 401) {
         await cerrarSesion();
       }
-      throw Exception(
+      throw ExcepcionApi(
         (json['error'] ?? 'Error en la peticion al servidor').toString(),
+        estado: respuesta.statusCode,
+        codigo: json['codigo']?.toString(),
+        datos: json is Map ? json.cast<String, dynamic>() : const {},
       );
     }
     return json;
@@ -566,4 +573,33 @@ class ServicioApi {
     }
     return valor;
   }
+}
+
+/// Error que devolvió el servidor, con su código de motivo.
+///
+/// `codigo` puede ser `OTRA_CEREMONIA`, `NO_ENCONTRADA` o
+/// `SIN_CEREMONIA_ACTIVA` cuando la credencial no corresponde a la
+/// ceremonia activa.
+class ExcepcionApi implements Exception {
+  const ExcepcionApi(
+    this.mensaje, {
+    this.estado,
+    this.codigo,
+    this.datos = const {},
+  });
+
+  final String mensaje;
+  final int? estado;
+  final String? codigo;
+  final Map<String, dynamic> datos;
+
+  /// La credencial no es de la ceremonia que se está controlando.
+  bool get esRechazoDeAcceso =>
+      codigo == 'OTRA_CEREMONIA' ||
+      codigo == 'NO_ENCONTRADA' ||
+      codigo == 'SIN_CEREMONIA_ACTIVA';
+
+  // Mantiene el formato de Exception para el código que ya lo usa.
+  @override
+  String toString() => 'Exception: $mensaje';
 }

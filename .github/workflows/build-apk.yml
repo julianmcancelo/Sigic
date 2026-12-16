@@ -112,6 +112,8 @@ jobs:
           body: |
             Instalador oficial de la app móvil **SiGIC Portería** (v${{ steps.version.outputs.completa }}).
             - Pantallas rediseñadas: más claras y simples para el uso diario
+            - Rechaza credenciales de otra ceremonia o desconocidas, con aviso claro y registro en el historial de seguridad
+            - Pide confirmación antes de cambiar de usuario o de conexión con un QR
             - Escáner QR de credenciales en tiempo real
             - Control de asistencia
             - Modo sin conexión y ajustes de conexión
