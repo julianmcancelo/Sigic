@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { obtenerOrigenGraduados } from '@/servidor/origen/origen-publico';
 import { consultar, pool } from '@/servidor/base-datos/conexion';
 import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/servidor/autenticacion/verificar-sesion';
-import { enviarCorreo, generarPlantillaCierreInscripcion } from '@/servidor/correo/correo';
+import { enviarCorreo, generarPlantillaCierreInscripcion, asuntoInscripcion } from '@/servidor/correo/correo';
 import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
 import { esAutorizadoPersonalOEgresado, esPersonalValido } from '@/servidor/api/ayudantes';
 import { despacharCredencialEgresado } from '@/servidor/api/credenciales';
@@ -57,7 +57,7 @@ export const rutasEgresadosAsientos: Ruta[] = [
           const hostBase = obtenerOrigenGraduados(req);
           await enviarCorreo(
             graduado.correo,
-            `Inscripción confirmada · ${graduado.ceremonia_nombre || 'Ceremonia de Colación'}`,
+            asuntoInscripcion(graduado.ceremonia_nombre),
             generarPlantillaCierreInscripcion(graduado.nombre, hostBase, {
               formulaJuramento: graduado.formula_juramento,
               ceremonia: graduado.ceremonia_nombre,

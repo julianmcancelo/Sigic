@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import { cuentasDueno, secreto } from '@/servidor/seguridad/cuentas-dueno';
 import { consultar } from '@/servidor/base-datos/conexion';
-import { enviarCorreo } from '@/servidor/correo/correo';
+import { enviarCorreo, generarPlantillaAlertaLicencia, asuntoAlertaLicencia } from '@/servidor/correo/correo';
 
 /**
  * CLAVES ED25519. Salen sólo de las variables de entorno del servidor
@@ -769,28 +769,8 @@ export async function registrarAlertaForense({
 
     // Enviar correo de alerta forense al autor (sin bloquear el hilo)
     if (correoDestino && correoDestino.includes('@')) {
-      enviarCorreo({
-        para: correoDestino,
-        asunto: `[ALERTA DE SEGURIDAD SiGIC] ${tipoAlerta} en ${dominioDetectado} (${idIncidente})`,
-        html: `
-          <div style="font-family:Segoe UI,Arial,sans-serif;max-width:600px;margin:0 auto;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-            <div style="background:#0f172a;color:#ffffff;padding:20px 24px;">
-              <h2 style="margin:0;font-size:18px;">Alerta Forense de Licenciamiento SiGIC</h2>
-              <p style="margin:4px 0 0 0;font-size:12px;color:#38bdf8;">Incidente: ${idIncidente}</p>
-            </div>
-            <div style="padding:24px;color:#1e293b;font-size:13.5px;line-height:1.6;">
-              <p>El motor de seguridad de <strong>SiGIC</strong> ha registrado un evento de control de licencia o ejecucion no autorizada:</p>
-              <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:12.5px;">
-                <tr><td style="padding:6px 0;font-weight:bold;color:#475569;">Evento:</td><td>${tipoAlerta}</td></tr>
-                <tr><td style="padding:6px 0;font-weight:bold;color:#475559;">Dominio / Host:</td><td>${dominioDetectado}</td></tr>
-                <tr><td style="padding:6px 0;font-weight:bold;color:#475569;">Direccion IP:</td><td>${ipOrigen}</td></tr>
-                <tr><td style="padding:6px 0;font-weight:bold;color:#475569;">User-Agent:</td><td>${agenteUsuario}</td></tr>
-                <tr><td style="padding:6px 0;font-weight:bold;color:#475569;">Timestamp:</td><td>${new Date().toISOString()}</td></tr>
-              </table>
-            </div>
-          </div>
-        `,
-      }).catch(() => {});
+      const datosAlerta = { idIncidente, tipoAlerta, dominio: dominioDetectado, ip: ipOrigen, navegador: agenteUsuario };
+      enviarCorreo(correoDestino, asuntoAlertaLicencia(datosAlerta), generarPlantillaAlertaLicencia(datosAlerta)).catch(() => {});
     }
   } catch (err) {
     console.error('Error registrando alerta forense:', err);
