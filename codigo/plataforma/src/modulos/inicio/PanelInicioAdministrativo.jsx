@@ -43,6 +43,7 @@ export function PanelInicioAdministrativo({
   stats: statsProp,
   graduados: graduadosProp,
   onNavegar,
+  onCerrarSesion,
 }) {
   const [ahora, setAhora] = useState(() => new Date())
   const [pasoSeleccionado, setPasoSeleccionado] = useState(0)
