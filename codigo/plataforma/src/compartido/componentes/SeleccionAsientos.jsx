@@ -1,19 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { MapaAsientos, ROLES } from '@jcancelo/mapa-asientos-sigic';
-import { Award } from 'lucide-react';
+import { PlanoSala } from '@/compartido/componentes/PlanoSala'
 import { BASE_API } from '@/cliente/api/base'
 import { obtenerCeremoniaActiva } from '@/cliente/api/ceremonias'
 import '@/compartido/componentes/mapa-asientos.css'
-
-if (ROLES && !ROLES.padrino) {
-  ROLES.padrino = {
-    label: 'Padrinos',
-    clase: 'sigic-seat--padrino',
-    Icono: Award,
-    orden: 2.5,
-    descripcion: 'Sector exclusivo para padrinos y entregadores de diploma.'
-  };
-}
 
 const LEYENDA = [
   { rol: 'egresado', color: 'bg-blue-600', label: 'Azul (Egresados)' },
@@ -29,7 +18,6 @@ export function SeleccionAsientos({
   nivel: nivelProp,
   setNivel: setNivelProp,
   zoom: zoomProp,
-  setZoom: setZoomProp,
   estructura: estructuraProp,
   mapaRoles: mapaRolesProp,
   seleccionados: seleccionadosProp,
@@ -40,10 +28,11 @@ export function SeleccionAsientos({
   estaCargando = false,
   onAsientoClick,
   compacto = false,
-  datosPorAsiento = {}
+  datosPorAsiento = {},
+  ajustarAlAncho = true
 }) {
   const [nivelLocal, setNivelLocal] = useState('baja');
-  const [zoomLocal, setZoomLocal] = useState(1);
+  const [zoomLocal] = useState(1);
   const [estructuraLocal, setEstructuraLocal] = useState({
     baja: { filas: 8, asientos: 16 },
     alta: { filas: 6, asientos: 20 }
@@ -56,7 +45,6 @@ export function SeleccionAsientos({
   const nivel = nivelProp || nivelLocal;
   const setNivel = setNivelProp || setNivelLocal;
   const zoom = zoomProp || zoomLocal;
-  const setZoom = setZoomProp || setZoomLocal;
   const estructura = estructuraProp || estructuraLocal;
   const mapaRoles = mapaRolesProp || mapaRolesLocal;
   const seleccionados = seleccionadosProp || seleccionadosLocal;
@@ -119,35 +107,23 @@ export function SeleccionAsientos({
 
   if (cargando || !estructura) return <div className="p-20 text-center text-tenue font-bold animate-pulse">Cargando Mapa...</div>;
 
-  // En modo autónomo el mapa muestra sus propios controles de zoom; cuando lo
-  // controla una pantalla externa (Editor del Anfiteatro), esa pantalla ya
-  // tiene los suyos y acá solo sincronizamos el estado.
-  const esAutonomo = !nivelProp && !compacto;
-
-  // El zoom se aplica como tamaño real de asiento (variables CSS) en lugar
-  // del transform: scale() de la librería, que rompía el layout y la
-  // posición de los tooltips (ver index.css, ".sigic-zoom-por-variables").
-  const variablesZoom = {
-    '--mapa-seat-w': `${Math.round(38 * zoom)}px`,
-    '--mapa-seat-h': `${Math.round(44 * zoom)}px`,
-    '--mapa-gap-asientos': `${Math.max(2, Math.round(6 * zoom))}px`,
-    '--mapa-gap-filas': `${Math.max(2, Math.round(8 * zoom))}px`,
-  };
-
+  // El plano dibuja la forma real de la sala (filas de distinto largo,
+  // pasillos y curva). Si la pantalla no maneja la planta, el plano muestra
+  // sus propias pestañas «Platea baja / Pullman».
   return (
-    <div className={`flex flex-col items-start [&>*]:mx-auto w-full max-w-full sigic-zoom-por-variables ${compacto ? 'gap-2' : 'gap-4'}`} style={variablesZoom}>
-      <MapaAsientos
+    <div className={`flex flex-col items-center w-full max-w-full ${compacto ? 'gap-2' : 'gap-4'}`}>
+      <PlanoSala
         estructura={estructura}
         mapaRoles={mapaRoles}
         seleccionados={seleccionados}
-        alHacerClick={manejarClickAsiento}
+        alTocar={manejarClickAsiento}
         zoom={zoom}
-        onZoomChange={setZoom}
-        mostrarControlesZoom={esAutonomo}
-        nivelActivo={nivel}
+        nivel={nivel}
         alCambiarNivel={setNivel}
-        maxSeleccionados={!onAsientoClick && maxSeleccion > 0 ? maxSeleccion : undefined}
+        mostrarNiveles={!nivelProp}
+        limite={!onAsientoClick && maxSeleccion > 0 ? maxSeleccion : undefined}
         datosPorAsiento={datosPorAsiento}
+        ajustarAlAncho={ajustarAlAncho}
       />
 
       {/* Leyenda */}

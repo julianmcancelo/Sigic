@@ -10,6 +10,7 @@ import { obtenerGraduados } from '@/cliente/api/graduados'
 import { obtenerInvitados } from '@/cliente/api/invitados'
 import { useSincronizacion, emitirCambioSincronizacion } from '@/cliente/sincronizacion/sincronizacion';
 import { SeleccionAsientos } from '@/compartido/componentes/SeleccionAsientos';
+import { cambiarFilas, capacidadPlanta, igualarButacas } from '@/compartido/plano/formaSala';
 
 export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
   const [cargando, setCargando] = useState(true);
@@ -230,10 +231,9 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
   const actualizarEstructura = (nivelKey, campo, valor) => {
     const num = parseInt(valor) || 1;
     const nuevoValor = Math.min(Math.max(num, 1), 50);
-    setEstructura(prev => ({
-      ...prev,
-      [nivelKey]: { ...prev[nivelKey], [campo]: nuevoValor }
-    }));
+    // Con la forma personalizada, «asientos» iguala todas las filas.
+    const cambiar = campo === 'filas' ? cambiarFilas : igualarButacas;
+    setEstructura(prev => ({ ...prev, [nivelKey]: cambiar(prev[nivelKey], nuevoValor) }));
   };
 
   const asignarRolAsiento = (idAsiento) => {
@@ -553,6 +553,7 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
                   maxSeleccion={0}
                   onAsientoClick={asignarRolAsiento}
                   compacto={true}
+                  ajustarAlAncho={false}
                 />
               </div>
             </div>
@@ -562,11 +563,11 @@ export function EditorAnfiteatro({ ceremoniaId, onVolver, sinEncabezado }) {
               <div className="flex items-center gap-2">
                 <span>Capacidad Total:</span>
                 <strong className="text-texto font-black">
-                  {estructura.baja.filas * estructura.baja.asientos + estructura.alta.filas * estructura.alta.asientos} Butacas
+                  {capacidadPlanta(estructura.baja) + capacidadPlanta(estructura.alta)} Butacas
                 </strong>
                 <span className="text-tenue">•</span>
                 <span className="text-texto-secundario">
-                  ({estructura.baja.filas * estructura.baja.asientos} Platea + {estructura.alta.filas * estructura.alta.asientos} Pullman)
+                  ({capacidadPlanta(estructura.baja)} Platea + {capacidadPlanta(estructura.alta)} Pullman)
                 </span>
               </div>
               <div className="flex items-center gap-2">
