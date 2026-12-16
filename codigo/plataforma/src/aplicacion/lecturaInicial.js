@@ -88,11 +88,10 @@ export function leerPantallaAdminInicial() {
   return 'bienvenida'
 }
 
-/** Pantalla de acceso que pide la dirección (`/admin`, `/graduado`, `/manual`, `/landing`…). */
+/** Pantalla de acceso que pide la dirección (`/admin`, `/graduado`, `/manual`…). */
 export function leerVistaLoginInicial() {
   if (!enNavegador()) return null
   const ruta = window.location.pathname
-  if (ruta === '/landing' || ruta === '/evento' || ruta === '/nerd' || parametros().get('vista') === 'landing') return 'landing'
   if (ruta === '/manual') return 'manual'
   if (ruta === '/admin') {
     return localStorage.getItem('acceso_directo_admin') === 'false' ? null : 'admin'
