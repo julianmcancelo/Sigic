@@ -4,9 +4,11 @@
 // y devuelve una respuesta.
 import { NextResponse } from 'next/server';
 import { consultar } from '@/servidor/base-datos/conexion';
-import { ROLES_OPERACION } from '@/servidor/autenticacion/verificar-sesion';
+import { obtenerUsuarioAutenticado, ROLES_OPERACION } from '@/servidor/autenticacion/verificar-sesion';
+import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
 import { esPersonalValido } from '@/servidor/api/ayudantes';
 import type { Ruta } from '@/servidor/api/enrutador';
+import { obtenerCeremoniaOperativa, idsFueraDeCeremonia } from '@/servidor/api/acceso-ceremonia';
 
 export const rutasAcreditacion: Ruta[] = [
   // MANIFIESTO OFFLINE PARA PORTERÍA
@@ -77,28 +79,65 @@ export const rutasAcreditacion: Ruta[] = [
 
       const items = Array.isArray(body.items) ? body.items : [];
       let procesados = 0;
+      const rechazados: Array<{ egresadoId?: string; invitadoIds?: string[] }> = [];
+      // Sólo se sincroniza lo que es de la ceremonia activa (ver BITACORA.md, entrada 53).
+      const activa = await obtenerCeremoniaOperativa(consultar);
 
       for (const item of items) {
         const { egresadoId, invitadoIds, acreditarEgresado, timestamp } = item;
         const fechaValida = timestamp || new Date().toISOString();
+        const idsInvitados: string[] = Array.isArray(invitadoIds) ? invitadoIds.map(String) : [];
 
-        if (acreditarEgresado && egresadoId) {
+        if (!activa) {
+          rechazados.push({ egresadoId, invitadoIds: idsInvitados });
+          continue;
+        }
+        const fuera = await idsFueraDeCeremonia(consultar, activa.id, {
+          egresadoIds: acreditarEgresado && egresadoId ? [String(egresadoId)] : [],
+          invitadoIds: idsInvitados,
+        });
+        const egresadoValido = Boolean(acreditarEgresado && egresadoId && fuera.egresados.length === 0);
+        const invitadosValidos = idsInvitados.filter((id) => !fuera.invitados.includes(id));
+        if (fuera.egresados.length > 0 || fuera.invitados.length > 0) {
+          rechazados.push({ egresadoId: fuera.egresados[0], invitadoIds: fuera.invitados });
+        }
+
+        if (egresadoValido) {
           await consultar(
             'UPDATE egresados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, $1) WHERE id = $2',
             [fechaValida, egresadoId]
           );
         }
 
-        if (Array.isArray(invitadoIds) && invitadoIds.length > 0) {
+        if (invitadosValidos.length > 0) {
           await consultar(
             'UPDATE invitados SET presente = TRUE, fecha_presente = COALESCE(fecha_presente, $1) WHERE id = ANY($2::text[])',
-            [fechaValida, invitadoIds]
+            [fechaValida, invitadosValidos]
           );
         }
-        procesados++;
+        if (egresadoValido || invitadosValidos.length > 0) procesados++;
       }
 
-      return NextResponse.json({ ok: true, procesados, mensaje: `${procesados} acreditaciones sincronizadas` }, { headers });
+      const auth = await obtenerUsuarioAutenticado(req, ROLES_OPERACION);
+      await registrarAuditoria({
+        usuarioId: auth.datos?.id,
+        usuarioCorreo: auth.datos?.email || auth.datos?.correo,
+        rol: auth.datos?.rol,
+        accion: rechazados.length > 0 ? 'SINCRONIZACION_LOTE_CON_RECHAZOS' : 'SINCRONIZACION_LOTE',
+        entidad: 'acreditacion',
+        entidadId: activa?.id ?? null,
+        detalles: { recibidos: items.length, procesados, rechazados, ceremoniaActiva: activa?.nombre ?? null },
+        req,
+      });
+
+      return NextResponse.json({
+        ok: true,
+        procesados,
+        rechazados: rechazados.length,
+        mensaje: rechazados.length > 0
+          ? `${procesados} acreditaciones sincronizadas. ${rechazados.length} no eran de la ceremonia activa y se rechazaron.`
+          : `${procesados} acreditaciones sincronizadas`,
+      }, { headers });
     },
   },
 ];

@@ -47,6 +47,9 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   bool _mostrandoCamara = false;
   bool _escaneoBloqueado = false;
   ResultadoEscaneo? _resultado;
+
+  /// Rechazo del último escaneo (otra ceremonia, desconocido, etc.).
+  ExcepcionApi? _rechazo;
   final TextEditingController _controladorCodigoManual =
       TextEditingController();
 
@@ -196,7 +199,10 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   }
 
   Future<void> _procesarCodigo(String codigo) async {
-    if (_escaneoBloqueado || _cargandoEscaneo || _resultado != null) {
+    if (_escaneoBloqueado ||
+        _cargandoEscaneo ||
+        _resultado != null ||
+        _rechazo != null) {
       return;
     }
 
@@ -213,6 +219,17 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
           throw Exception(
             'Ese código no sirve para el celular. Pedí uno nuevo en la compu.',
           );
+        }
+        // Con la sesión abierta, un QR de conexión no cambia nada sin preguntar.
+        if (_token != null) {
+          final seguir = await confirmarSigic(
+            context,
+            titulo: '¿Cambiar la conexión?',
+            mensaje:
+                'Este QR conecta la app a otro servidor y cierra tu sesión. Hacelo solo si te lo pidió un coordinador.',
+            accion: 'Cambiar',
+          );
+          if (!seguir) return;
         }
         await widget.servicioApi.guardarApiUrl(url);
         await _mostrarMensaje(
@@ -235,6 +252,18 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         } else if (codigo.startsWith('sigic-token:')) {
           token = codigo.substring('sigic-token:'.length).trim();
         }
+        // Con la sesión abierta, un Pase QR de otra persona no la reemplaza
+        // sin preguntar.
+        if (_token != null && _usuario != null) {
+          final seguir = await confirmarSigic(
+            context,
+            titulo: '¿Cambiar de usuario?',
+            mensaje:
+                'Este es un Pase QR de ingreso. Si seguís, se cierra la sesión de ${primerNombre(_usuario!.nombre)} y entra otra persona.',
+            accion: 'Cambiar',
+          );
+          if (!seguir) return;
+        }
         final usuario = await widget.servicioApi.iniciarSesionConToken(token);
         _cerrarCamara();
         await _cargarPantalla();
@@ -256,6 +285,12 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
       setState(() {
         _resultado = resultado;
       });
+    } on ExcepcionApi catch (error) {
+      if (error.esRechazoDeAcceso) {
+        _mostrarRechazo(error);
+      } else {
+        await _mostrarMensaje('Error', error.mensaje);
+      }
     } catch (error) {
       await _mostrarMensaje(
         'Error',
@@ -318,6 +353,12 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
           );
         }
       }
+    } on ExcepcionApi catch (error) {
+      if (error.esRechazoDeAcceso) {
+        _mostrarRechazo(error);
+      } else {
+        await _mostrarMensaje('Error', error.mensaje);
+      }
     } catch (error) {
       await _mostrarMensaje(
         'Error',
@@ -351,6 +392,12 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
           yaAcreditado ? 'El graduado ya había entrado' : '¡Listo, el graduado puede pasar!',
           tipo: yaAcreditado ? TipoAviso.aviso : TipoAviso.exito,
         );
+      }
+    } on ExcepcionApi catch (error) {
+      if (error.esRechazoDeAcceso) {
+        _mostrarRechazo(error);
+      } else {
+        await _mostrarMensaje('Error', error.mensaje);
       }
     } catch (error) {
       await _mostrarMensaje(
@@ -406,6 +453,12 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
               : '¡Listo! Pasaron $acreditados personas$detalleOmitidos',
           tipo: TipoAviso.exito,
         );
+      }
+    } on ExcepcionApi catch (error) {
+      if (error.esRechazoDeAcceso) {
+        _mostrarRechazo(error);
+      } else {
+        await _mostrarMensaje('Error', error.mensaje);
       }
     } catch (error) {
       await _mostrarMensaje(
@@ -510,6 +563,18 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   void _cerrarTarjetaFlotante() {
     setState(() {
       _resultado = null;
+      _rechazo = null;
+    });
+  }
+
+  /// Muestra el rechazo en rojo, con vibración y sonido de alerta.
+  /// El servidor ya lo dejó grabado en la auditoría.
+  void _mostrarRechazo(ExcepcionApi error) {
+    ServicioFeedback.accesoDenegado();
+    if (!mounted) return;
+    setState(() {
+      _resultado = null;
+      _rechazo = error;
     });
   }
 
@@ -531,13 +596,14 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
-    final tieneAccionAtras = _resultado != null || _mostrandoCamara;
+    final tieneAccionAtras =
+        _resultado != null || _rechazo != null || _mostrandoCamara;
 
     return PopScope(
       canPop: !tieneAccionAtras,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
-        if (_resultado != null) {
+        if (_resultado != null || _rechazo != null) {
           _cerrarTarjetaFlotante();
         } else if (_mostrandoCamara) {
           _cerrarCamara();
@@ -872,7 +938,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
       key: const ValueKey('inicio-con-tarjeta'),
       children: [
         Positioned.fill(child: _construirVistaInicio(context)),
-        if (_resultado != null)
+        if (_resultado != null || _rechazo != null)
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
@@ -882,13 +948,25 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
                 alignment: Alignment.bottomCenter,
                 child: GestureDetector(
                   onTap: () {},
-                  child: _construirTarjetaFlotante(context, _resultado!),
+                  child: _construirHojaResultado(context),
                 ),
               ),
             ),
           ),
       ],
     );
+  }
+
+  /// Hoja de abajo: el resultado del escaneo o el rechazo.
+  Widget _construirHojaResultado(BuildContext context) {
+    final rechazo = _rechazo;
+    if (rechazo != null) {
+      return _construirContenedorHoja(
+        context,
+        _TarjetaRechazo(error: rechazo, alCerrar: _cerrarTarjetaFlotante),
+      );
+    }
+    return _construirTarjetaFlotante(context, _resultado!);
   }
 
   // ─── CAMARA + TARJETA FLOTANTE ─────────────────────────────────
@@ -911,14 +989,14 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
                   enVivo: _resultado?.tipo == TipoResultadoEscaneo.individual,
                 ),
         ),
-        if (_resultado != null)
+        if (_resultado != null || _rechazo != null)
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {},
               child: Align(
                 alignment: Alignment.bottomCenter,
-                child: _construirTarjetaFlotante(context, _resultado!),
+                child: _construirHojaResultado(context),
               ),
             ),
           ),
@@ -926,10 +1004,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
     );
   }
 
-  Widget _construirTarjetaFlotante(
-    BuildContext context,
-    ResultadoEscaneo resultado,
-  ) {
+  Widget _construirContenedorHoja(BuildContext context, Widget contenido) {
     final p = PaletaSigic.de(context);
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -968,38 +1043,43 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
                     ),
                   ),
                 ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    child:
-                        resultado.tipo == TipoResultadoEscaneo.individual &&
-                            resultado.invitado != null
-                        ? _TarjetaFlotanteInvitado(
-                            invitado: resultado.invitado!,
-                            egresadoNombre: resultado.egresadoNombre ?? '',
-                            cargando: _cargandoEscaneo,
-                            alAcreditar: () =>
-                                _acreditarInvitado(resultado.invitado!.id),
-                            alCerrar: _cerrarTarjetaFlotante,
-                          )
-                        : resultado.tipo == TipoResultadoEscaneo.grupal &&
-                              resultado.grupoEgresado != null
-                        ? _TarjetaFlotanteGrupo(
-                            resultado: resultado,
-                            cargando: _cargandoEscaneo,
-                            alAcreditarGraduado: _acreditarGraduado,
-                            alAcreditarInvitado: _acreditarInvitado,
-                            alAcreditarPendientes: _acreditarPendientes,
-                            alCerrar: _cerrarTarjetaFlotante,
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
+                Flexible(child: SingleChildScrollView(child: contenido)),
               ],
             ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _construirTarjetaFlotante(
+    BuildContext context,
+    ResultadoEscaneo resultado,
+  ) {
+    final Widget contenido;
+    if (resultado.tipo == TipoResultadoEscaneo.individual &&
+        resultado.invitado != null) {
+      contenido = _TarjetaFlotanteInvitado(
+        invitado: resultado.invitado!,
+        egresadoNombre: resultado.egresadoNombre ?? '',
+        cargando: _cargandoEscaneo,
+        alAcreditar: () => _acreditarInvitado(resultado.invitado!.id),
+        alCerrar: _cerrarTarjetaFlotante,
+      );
+    } else if (resultado.tipo == TipoResultadoEscaneo.grupal &&
+        resultado.grupoEgresado != null) {
+      contenido = _TarjetaFlotanteGrupo(
+        resultado: resultado,
+        cargando: _cargandoEscaneo,
+        alAcreditarGraduado: _acreditarGraduado,
+        alAcreditarInvitado: _acreditarInvitado,
+        alAcreditarPendientes: _acreditarPendientes,
+        alCerrar: _cerrarTarjetaFlotante,
+      );
+    } else {
+      contenido = const SizedBox.shrink();
+    }
+    return _construirContenedorHoja(context, contenido);
   }
 
   Widget _construirVistaEscaneoWeb(BuildContext context) {
@@ -2025,4 +2105,160 @@ String? _horaDe(String? fechaIso) {
   final fecha = DateTime.tryParse(fechaIso);
   if (fecha == null) return null;
   return DateFormat('HH:mm', 'es_AR').format(fecha.toLocal());
+}
+
+/// Rechazo en rojo: credencial de otra ceremonia, desconocida o sin
+/// ceremonia activa. No deja pasar y explica por qué.
+class _TarjetaRechazo extends StatelessWidget {
+  const _TarjetaRechazo({required this.error, required this.alCerrar});
+
+  final ExcepcionApi error;
+  final VoidCallback alCerrar;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
+    final persona = (error.datos['persona'] as Map?)?['nombre']?.toString();
+    final otra = (error.datos['ceremoniaCredencial'] as Map?)?['nombre']
+        ?.toString();
+    final activa = (error.datos['ceremoniaActiva'] as Map?)?['nombre']
+        ?.toString();
+
+    final (titulo, icono) = switch (error.codigo) {
+      'OTRA_CEREMONIA' => ('Es de otra ceremonia', Icons.event_busy_rounded),
+      'SIN_CEREMONIA_ACTIVA' => (
+        'No hay ceremonia elegida',
+        Icons.event_note_rounded,
+      ),
+      _ => ('Código desconocido', Icons.help_outline_rounded),
+    };
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Center(
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              color: p.errorSuave,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Container(
+              width: 58,
+              height: 58,
+              decoration: const BoxDecoration(
+                color: Color(0xFFDC2626),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icono, color: Colors.white, size: 30),
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          'No puede pasar',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+            color: p.errorTexto,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          titulo,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 23,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.4,
+            color: p.texto,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          error.mensaje,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: 14.5, height: 1.45, color: p.textoSuave),
+        ),
+        if (persona != null || otra != null || activa != null) ...[
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: p.fondo,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: p.borde),
+            ),
+            child: Column(
+              children: [
+                if (persona != null && persona.isNotEmpty)
+                  _FilaDato(etiqueta: 'Persona', valor: persona),
+                if (otra != null && otra.isNotEmpty)
+                  _FilaDato(etiqueta: 'Su ceremonia', valor: otra),
+                if (activa != null && activa.isNotEmpty)
+                  _FilaDato(etiqueta: 'Esta ceremonia', valor: activa),
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.verified_user_outlined, size: 16, color: p.textoTenue),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                'Quedó registrado en el historial de seguridad.',
+                style: TextStyle(fontSize: 12, color: p.textoTenue),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        BotonPrincipal(texto: 'Seguir escaneando', onPressed: alCerrar),
+      ],
+    );
+  }
+}
+
+class _FilaDato extends StatelessWidget {
+  const _FilaDato({required this.etiqueta, required this.valor});
+
+  final String etiqueta;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 112,
+            child: Text(
+              etiqueta,
+              style: TextStyle(fontSize: 13, color: p.textoSuave),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              valor,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: p.texto,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

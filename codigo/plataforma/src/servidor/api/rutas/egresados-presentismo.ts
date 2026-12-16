@@ -6,6 +6,7 @@ import { obtenerUsuarioAutenticado, ROLES_OPERACION } from '@/servidor/autentica
 import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
 import { esPersonalValido } from '@/servidor/api/ayudantes';
 import type { Ruta } from '@/servidor/api/enrutador';
+import { validarAcreditacionEnCeremonia } from '@/servidor/api/acceso-ceremonia';
 
 export const rutasEgresadosPresentismo: Ruta[] = [
   // ACREDITACIÓN DE GRUPO (EGRESADO + ACOMPAÑANTES)
@@ -18,6 +19,11 @@ export const rutasEgresadosPresentismo: Ruta[] = [
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
 
       const { acreditarEgresado = true, invitadoIds = [] } = body || {};
+      const rechazo = await validarAcreditacionEnCeremonia(req, headers, {
+        egresadoIds: [String(egresadoId)],
+        invitadoIds: Array.isArray(invitadoIds) ? invitadoIds.map(String) : [],
+      });
+      if (rechazo) return rechazo;
 
       if (acreditarEgresado) {
         await consultar(
@@ -83,6 +89,8 @@ export const rutasEgresadosPresentismo: Ruta[] = [
       const id = slug[1];
       const isPersonal = await esPersonalValido(req, ROLES_OPERACION);
       if (!isPersonal) return NextResponse.json({ error: 'No autorizado' }, { status: 403, headers });
+      const rechazo = await validarAcreditacionEnCeremonia(req, headers, { egresadoIds: [String(id)] });
+      if (rechazo) return rechazo;
 
       const result = await consultar(
         'UPDATE egresados SET presente = TRUE, fecha_presente = CURRENT_TIMESTAMP WHERE id = $1 AND COALESCE(presente, FALSE) = FALSE RETURNING *',
