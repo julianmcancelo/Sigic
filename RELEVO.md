@@ -73,6 +73,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #33 | `refactor/portal-graduado-estetica` | Portal del graduado: juramento rehecho, colores a tokens | 44 |
 | #34 | `refactor/preparacion-reconstruida` | Preparación (butacas): encabezado, avance y filtros simples; plano en modo oscuro | 45 |
 | #35 | `refactor/modo-claro-por-defecto` | TODO el apilado en un solo PR contra master: modo claro por defecto (46), arreglos del panel de inicio y auditoría, manual reconstruido (47), pantalla de inicio con el diseño y la animación de la landing (48, 50), arreglo del bucle de sesión (49, 51), menús de fila sin cortes (52). **Antes de mergear: cargar las variables de SEGURIDAD.md en Vercel.** | 46–52 |
+| #37 | `refactor/pantallas-restantes` | En vivo rehecha, «Asignar butaca» en tokens, plano sin cortes, Asistente operativo y Portal institucional borrados, pantalla «Antes de entrar» (licencia/desbloqueo) reescrita: ya no da «éxito» si la licencia sigue inválida (55). | 53–55 |
 
 **El PR #35 (`refactor/modo-claro-por-defecto`) reúne todo y es lo que se mergea a master.** El próximo trabajo sale de esa rama.
 
