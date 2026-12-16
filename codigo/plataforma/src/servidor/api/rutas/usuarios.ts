@@ -8,7 +8,7 @@ import { cambiarAccesoUsuario } from '@/servidor/autenticacion/acceso-usuarios';
 import { consultar } from '@/servidor/base-datos/conexion';
 import { firmar } from '@/servidor/autenticacion/tokens';
 import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_OPERACION } from '@/servidor/autenticacion/verificar-sesion';
-import { enviarCorreo, generarPlantillaInvitacionEquipo } from '@/servidor/correo/correo';
+import { enviarCorreo, generarPlantillaInvitacionEquipo, ASUNTO_EQUIPO } from '@/servidor/correo/correo';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
@@ -129,7 +129,7 @@ export const rutasUsuarios: Ruta[] = [
           const enlace = `${origen}/restablecer-contrasena?token=${token}`;
           await enviarCorreo(
             email.toLowerCase(),
-            'Bienvenido/a al equipo SiGIC · Activá tu cuenta institucional',
+            ASUNTO_EQUIPO,
             generarPlantillaInvitacionEquipo({
               nombre,
               email: email.toLowerCase(),
@@ -198,7 +198,7 @@ export const rutasUsuarios: Ruta[] = [
       const enlace = `${origen}/restablecer-contrasena?token=${token}`;
       await enviarCorreo(
         targetUser.email,
-        'Bienvenido/a al equipo SiGIC · Activá tu cuenta institucional',
+        ASUNTO_EQUIPO,
         generarPlantillaInvitacionEquipo({
           nombre: targetUser.nombre,
           email: targetUser.email,

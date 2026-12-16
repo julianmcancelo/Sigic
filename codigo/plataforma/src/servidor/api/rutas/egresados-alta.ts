@@ -6,7 +6,7 @@ import { consultar, pool } from '@/servidor/base-datos/conexion';
 import { firmar } from '@/servidor/autenticacion/tokens';
 import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/servidor/autenticacion/verificar-sesion';
 import * as GestorOTP from '@/servidor/autenticacion/otp';
-import { enviarCorreo, generarPlantillaInvitacion, generarPlantillaOTP } from '@/servidor/correo/correo';
+import { enviarCorreo, generarPlantillaInvitacion, generarPlantillaOTP, asuntoInvitacion, ASUNTO_CODIGO } from '@/servidor/correo/correo';
 import crypto from 'crypto';
 import { generarPaseGoogleWallet } from '@/servidor/billetera/billetera-google';
 import { invalidarCache } from '@/servidor/base-datos/cache-memoria';
@@ -330,9 +330,18 @@ export const rutasEgresadosAlta: Ruta[] = [
       // que una variable global de producción mande la invitación a otro login.
       const hostBase = obtenerOrigenGraduados(req);
       const linkAcceso = `${hostBase}/?token=${graduado.token}`;
-      const plantilla = generarPlantillaInvitacion(graduado.nombre, linkAcceso, hostBase);
-      
-      await enviarCorreo(graduado.correo, 'Invitación a Ceremonia de Colación - SiGIC', plantilla);
+      // Si ya se le había mandado, sale como recordatorio.
+      const recordatorio = Boolean(graduado.invitacion_enviada);
+      const ceremoniaRes = graduado.ceremonia_id
+        ? await consultar('SELECT nombre, fecha, lugar FROM ceremonias WHERE id = $1', [graduado.ceremonia_id]).catch(() => null)
+        : null;
+      const ceremonia: { nombre?: string; fecha?: string | Date; lugar?: string } = ceremoniaRes?.rows[0] || {};
+      const fechaCeremonia = ceremonia.fecha instanceof Date ? ceremonia.fecha.toISOString() : ceremonia.fecha;
+      const plantilla = generarPlantillaInvitacion(graduado.nombre, linkAcceso, hostBase, {
+        ceremonia: ceremonia.nombre, fecha: fechaCeremonia, lugar: ceremonia.lugar, recordatorio,
+      });
+
+      await enviarCorreo(graduado.correo, asuntoInvitacion(recordatorio), plantilla);
       const actualizado = await consultar(
         `UPDATE egresados
          SET invitacion_enviada = TRUE,
@@ -502,9 +511,8 @@ export const rutasEgresadosAlta: Ruta[] = [
          WHERE id = $2`,
         [otp, graduado.id]
       );
-      const hostBase = new URL(req.url).origin;
-      const htmlOTP = generarPlantillaOTP(otp, hostBase);
-      const envio = await enviarCorreo(graduado.correo, 'Tu código de acceso - SiGIC', htmlOTP);
+      const htmlOTP = generarPlantillaOTP(otp);
+      const envio = await enviarCorreo(graduado.correo, ASUNTO_CODIGO, htmlOTP);
       await registrarAuditoriaOTP(graduado.id, otpHash, ip, 'ENVIADO');
       return NextResponse.json({
         ok: true,

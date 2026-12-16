@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { consultar } from '@/servidor/base-datos/conexion';
 import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
-import { enviarCorreo, generarPlantillaRecuperacionContrasena } from '@/servidor/correo/correo';
+import { enviarCorreo, generarPlantillaRecuperacionContrasena, ASUNTO_RECUPERAR } from '@/servidor/correo/correo';
 import { obtenerOrigenPublico } from '@/servidor/origen/origen-publico';
 
 import { verificarLimiteIntentos } from '@/servidor/autenticacion/limite-intentos';
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     const origen = obtenerOrigenPublico(req);
     const enlace = `${origen}/restablecer-contrasena?token=${token}`;
-    await enviarCorreo(usuario.email, 'SiGIC · Restablecé tu contraseña', generarPlantillaRecuperacionContrasena(usuario.nombre, enlace, origen));
+    await enviarCorreo(usuario.email, ASUNTO_RECUPERAR, generarPlantillaRecuperacionContrasena(usuario.nombre, enlace));
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error('Error solicitando recuperación de contraseña:', error);

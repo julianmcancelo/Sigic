@@ -2,7 +2,7 @@
 import { NextRequest } from 'next/server';
 import { obtenerOrigenGraduados } from '@/servidor/origen/origen-publico';
 import { consultar } from '@/servidor/base-datos/conexion';
-import { enviarCorreo, generarPdfCredencial, generarPlantillaCredencialCeremonia } from '@/servidor/correo/correo';
+import { enviarCorreo, generarPdfCredencial, generarPlantillaCredencialCeremonia, asuntoCredencial } from '@/servidor/correo/correo';
 import { generarPaseGoogleWallet } from '@/servidor/billetera/billetera-google';
 
 export async function despacharCredencialEgresado(graduadoId: string, req: NextRequest) {
@@ -117,7 +117,7 @@ export async function despacharCredencialEgresado(graduadoId: string, req: NextR
 
   await enviarCorreo(
     graduado.correo,
-    `Credencial oficial y confirmación de ubicaciones · ${graduado.ceremonia_nombre}`,
+    asuntoCredencial(graduado.ceremonia_nombre),
     plantillaHTML,
     [{ filename: `Credencial-SiGIC-${graduado.token}.pdf`, content: pdf, contentType: 'application/pdf' }]
   );

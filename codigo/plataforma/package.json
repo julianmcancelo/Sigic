@@ -5,6 +5,7 @@
   "scripts": {
     "test:security": "node --test tests/seguridad.test.cjs",
     "test:acceso": "node --test tests/control-acceso.test.cjs",
+    "test:comunicados": "node --test tests/comunicados.test.cjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
