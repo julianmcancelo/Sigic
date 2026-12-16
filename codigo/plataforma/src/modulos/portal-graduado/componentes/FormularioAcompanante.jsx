@@ -95,14 +95,14 @@ export function FormularioAcompanante({
             />
           </label>
 
-          <div className="flex items-center justify-between gap-4 rounded-2xl border border-indigo-100 bg-indigo-50/70 p-4 md:col-span-2">
+          <div className="flex items-center justify-between gap-4 rounded-2xl border border-borde bg-suave p-4 md:col-span-2">
             <div className="flex items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-indigo-100 text-indigo-600">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-suave text-acento">
                 <AlertCircle size={17} />
               </span>
               <div>
                 <p className="text-xs font-black text-indigo-950">Necesita ubicación accesible</p>
-                <p className="mt-0.5 text-[10px] text-indigo-600/70">Lo tendremos en cuenta al elegir las butacas.</p>
+                <p className="mt-0.5 text-[10px] text-acento">Lo tendremos en cuenta al elegir las butacas.</p>
               </div>
             </div>
             <label className="relative inline-flex shrink-0 cursor-pointer items-center">
@@ -113,7 +113,7 @@ export function FormularioAcompanante({
                 checked={datosForm.discapacidad}
                 onChange={e => setDatosForm({ ...datosForm, discapacidad: e.target.checked })}
               />
-              <span className="h-6 w-11 rounded-full bg-pista transition peer-checked:bg-indigo-500 peer-focus-visible:ring-4 peer-focus-visible:ring-indigo-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-superficie after:shadow after:transition after:content-[''] peer-checked:after:translate-x-full" />
+              <span className="h-6 w-11 rounded-full bg-pista transition peer-checked:bg-acento peer-focus-visible:ring-4 peer-focus-visible:ring-acento/30 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:bg-superficie after:shadow after:transition after:content-[''] peer-checked:after:translate-x-full" />
             </label>
           </div>
 

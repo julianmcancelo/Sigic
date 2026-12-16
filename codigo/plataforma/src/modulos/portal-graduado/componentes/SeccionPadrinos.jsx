@@ -40,7 +40,7 @@ export function SeccionPadrinos({
       {/* TÍTULO Y DESCRIPCIÓN MINIMALISTA */}
       <div className="flex flex-col gap-1">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100/80 text-[10px] font-black uppercase tracking-wider text-indigo-600">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-suave border border-borde text-[10px] font-black uppercase tracking-wider text-acento">
             <HeartHandshake size={12} />
             Entrega de Diploma
           </span>
@@ -66,16 +66,16 @@ export function SeccionPadrinos({
               key={orden}
               className={`relative overflow-hidden rounded-2xl border transition-all duration-200 ${
                 entregadorActual 
-                  ? 'border-indigo-100 bg-gradient-to-b from-indigo-50/40 via-white to-white p-4 shadow-2xs' 
-                  : 'border-dashed border-borde bg-fondo p-4 hover:border-indigo-300 hover:bg-indigo-50/20'
+                  ? 'border-borde bg-superficie p-4 shadow-2xs' 
+                  : 'border-dashed border-borde bg-fondo p-4 hover:border-acento/40 hover:bg-suave'
               }`}
             >
               <div className="flex items-center justify-between mb-3">
-                <span className="text-[10px] font-black uppercase tracking-widest text-indigo-500/80">
+                <span className="text-[10px] font-black uppercase tracking-widest text-acento">
                   {orden}° Entrega
                 </span>
                 {entregadorActual && (
-                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100">
+                  <span className="inline-flex items-center gap-1 text-[9px] font-bold text-acento bg-suave px-2 py-0.5 rounded-md border border-borde">
                     {entregadorActual.tipo === 'PROFESOR' ? <GraduationCap size={10} /> : <Users size={10} />}
                     {entregadorActual.tipo === 'PROFESOR' ? 'Docente' : 'Familiar'}
                   </span>
@@ -115,9 +115,9 @@ export function SeccionPadrinos({
                   id={orden === 1 ? 'btn-agregar-padrino' : undefined}
                   onClick={() => setMostrarSelector(true)}
                   disabled={entregadores.length >= 3}
-                  className="w-full flex flex-row sm:flex-col items-center justify-center gap-2 py-4 text-apagado hover:text-indigo-600 transition-all disabled:opacity-40 cursor-pointer"
+                  className="w-full flex flex-row sm:flex-col items-center justify-center gap-2 py-4 text-apagado hover:text-acento transition-all disabled:opacity-40 cursor-pointer"
                 >
-                  <div className="h-9 w-9 rounded-xl bg-superficie border border-borde flex items-center justify-center text-indigo-500 shadow-2xs">
+                  <div className="h-9 w-9 rounded-xl bg-superficie border border-borde flex items-center justify-center text-acento shadow-2xs">
                     <Plus size={16} strokeWidth={2.5} />
                   </div>
                   <span className="text-xs font-bold">Asignar persona</span>
@@ -164,7 +164,7 @@ export function SeccionPadrinos({
                       : 'text-texto-secundario hover:text-texto'
                   }`}
                 >
-                  <GraduationCap size={14} className={tabSelector === 'PROFESORES' ? 'text-indigo-600' : ''} />
+                  <GraduationCap size={14} className={tabSelector === 'PROFESORES' ? 'text-acento' : ''} />
                   <span>Profesores ({profesores.length})</span>
                 </button>
                 <button
@@ -225,11 +225,11 @@ export function SeccionPadrinos({
                           className={`w-full flex items-center justify-between p-3 rounded-xl text-left transition-all ${
                             yaAsignado
                               ? 'bg-fondo opacity-50 cursor-not-allowed'
-                              : 'hover:bg-indigo-50/60 active:scale-[0.99] border border-transparent hover:border-indigo-100 cursor-pointer'
+                              : 'hover:bg-suave active:scale-[0.99] border border-transparent hover:border-acento/40 cursor-pointer'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="h-9 w-9 shrink-0 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs border border-indigo-100">
+                            <div className="h-9 w-9 shrink-0 rounded-xl bg-suave text-acento flex items-center justify-center font-bold text-xs border border-borde">
                               {prof.nombre?.charAt(0)?.toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -247,7 +247,7 @@ export function SeccionPadrinos({
                               <CheckCircle2 size={11} /> Asignado
                             </span>
                           ) : (
-                            <span className="text-[10px] font-black uppercase tracking-wider text-indigo-600 shrink-0 flex items-center gap-1">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-acento shrink-0 flex items-center gap-1">
                               Elegir <ChevronRight size={12} />
                             </span>
                           )}
@@ -280,7 +280,7 @@ export function SeccionPadrinos({
                           className={`w-full flex items-center justify-between p-3 rounded-xl text-left transition-all ${
                             yaAsignado
                               ? 'bg-fondo opacity-50 cursor-not-allowed'
-                              : 'hover:bg-sky-50/60 active:scale-[0.99] border border-transparent hover:border-sky-100 cursor-pointer'
+                              : 'hover:bg-suave active:scale-[0.99] border border-transparent hover:border-acento/40 cursor-pointer'
                           }`}
                         >
                           <div className="flex items-center gap-3 min-w-0">

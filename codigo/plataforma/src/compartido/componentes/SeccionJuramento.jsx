@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Check, CheckCircle2, Flag, LoaderCircle, ScrollText, Sparkles, BookOpen, MessageSquare } from 'lucide-react'
+import { Check, CheckCircle2, LoaderCircle, Sparkles, MessageSquare } from 'lucide-react'
 import { actualizarJuramentoGraduado } from '@/cliente/api/graduados'
 
 export const FORMULAS_JURAMENTO = {
@@ -8,14 +8,20 @@ export const FORMULAS_JURAMENTO = {
     titulo: 'Por Dios y por La Patria',
     subtitulo: 'Fórmula tradicional',
     textoCompleto: 'JURO POR DIOS Y LA PATRIA, AJUSTAR MI CONDUCTA AL BIEN COMUN Y EN EL MARCO DE LA LEY, DEDICAR MIS ESFUERZOS AL DESARROLLO SOSTENIBLE DE LA NACION Y PONER AL SERVICIO DE LA SOCIEDAD LOS CONOCIMIENTOS DE MI PROFESION.',
-    etiquetaCorta: 'Dios y Patria'
+    etiquetaCorta: 'Dios y Patria',
+    textoLeible: 'Juro por Dios y la Patria, ajustar mi conducta al bien común y en el marco de la ley, dedicar mis esfuerzos al desarrollo sostenible de la Nación y poner al servicio de la sociedad los conocimientos de mi profesión.',
+    numero: 'I',
+    elementoId: 'tarjeta-formula-dios-patria'
   },
   PATRIA: {
     id: 'PATRIA',
     titulo: 'Por La Patria',
     subtitulo: 'Fórmula cívica',
     textoCompleto: 'JURO POR LA PATRIA, AJUSTAR MI CONDUCTA AL BIEN COMUN Y EN EL MARCO DE LA LEY, DEDICAR MIS ESFUERZOS AL DESARROLLO SOSTENIBLE DE LA NACION Y PONER AL SERVICIO DE LA SOCIEDAD LOS CONOCIMIENTOS DE MI PROFESION.',
-    etiquetaCorta: 'Por la Patria'
+    etiquetaCorta: 'Por la Patria',
+    textoLeible: 'Juro por la Patria, ajustar mi conducta al bien común y en el marco de la ley, dedicar mis esfuerzos al desarrollo sostenible de la Nación y poner al servicio de la sociedad los conocimientos de mi profesión.',
+    numero: 'II',
+    elementoId: 'tarjeta-formula-patria'
   }
 }
 
@@ -44,146 +50,70 @@ export function SeccionJuramento({ graduado, onActualizar }) {
 
   return (
     <div className="space-y-6">
-      {/* ENCABEZADO MINIMALISTA */}
-      <div className="flex flex-col gap-1">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-100/80 text-[10px] font-black uppercase tracking-wider text-sky-600">
-            <BookOpen size={12} />
-            Protocolo Académico
-          </span>
-          <span className="text-[11px] font-bold text-slate-400">
-            Fórmula seleccionada: {FORMULAS_JURAMENTO[formulaSeleccionada]?.etiquetaCorta}
-          </span>
-        </div>
-        <h2 className="text-xl sm:text-2xl font-black tracking-tight text-slate-900 mt-1">
-          Fórmula de Juramento
-        </h2>
-        <p className="text-xs sm:text-sm font-medium text-slate-500 leading-relaxed max-w-xl">
-          Elegí la fórmula protocolar bajo la cual prestarás juramento frente a las autoridades en el acto.
+      <div>
+        <h2 className="m-0 text-xl font-black tracking-tight text-texto sm:text-2xl">Tu juramento</h2>
+        <p className="m-0 mt-1 max-w-xl text-sm leading-relaxed text-apagado">
+          Elegí con qué fórmula vas a jurar en el acto. Podés cambiarla hasta que confirmes tu inscripción.
         </p>
       </div>
 
       {mensaje && (
-        <div className="flex items-center gap-2.5 rounded-2xl border border-emerald-100 bg-emerald-50/80 px-4 py-3 text-xs font-bold text-emerald-800 animate-in fade-in">
-          <CheckCircle2 size={15} className="text-emerald-600 shrink-0" />
+        <div role="status" className="flex items-center gap-2.5 rounded-2xl bg-exito-suave px-4 py-3 text-sm font-semibold text-exito">
+          <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
           <span>{mensaje}</span>
         </div>
       )}
 
-      {/* TARJETAS DE FÓRMULA OFICIAL (MOBILE FIRST GRID) */}
-      <div className="grid gap-3.5 sm:grid-cols-2">
-        {/* OPCION 1: DIOS Y PATRIA */}
-        <div
-          id="tarjeta-formula-dios-patria"
-          onClick={() => guardarFormula('DIOS_Y_PATRIA')}
-          className={`relative rounded-2xl border p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-            formulaSeleccionada === 'DIOS_Y_PATRIA'
-              ? 'border-sky-500 bg-sky-50/30 shadow-xs ring-2 ring-sky-500/20'
-              : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs'
-          }`}
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-sky-600">
-                Fórmula I
+      <div role="radiogroup" aria-label="Fórmula de juramento" className="grid gap-3.5 sm:grid-cols-2">
+        {Object.values(FORMULAS_JURAMENTO).map((formula) => {
+          const elegida = formulaSeleccionada === formula.id
+          return (
+            <button
+              key={formula.id}
+              id={formula.elementoId}
+              type="button"
+              role="radio"
+              aria-checked={elegida}
+              onClick={() => guardarFormula(formula.id)}
+              className={`flex flex-col rounded-2xl border p-4 text-left transition sm:p-5 cursor-pointer ${
+                elegida ? 'border-acento bg-suave ring-2 ring-acento/25' : 'border-borde bg-superficie hover:border-acento/50 hover:bg-entrada'
+              }`}
+            >
+              <span className="flex items-start justify-between gap-3">
+                <span>
+                  <span className="block text-base font-black tracking-tight text-texto sm:text-lg">{formula.titulo}</span>
+                  <span className="mt-0.5 block text-xs font-semibold text-apagado">{formula.subtitulo}</span>
+                </span>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition ${
+                  elegida ? 'border-acento bg-acento text-fondo' : 'border-borde bg-superficie text-transparent'
+                }`}>
+                  <Check size={13} strokeWidth={3} aria-hidden="true" />
+                </span>
               </span>
-              <div
-                className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
-                  formulaSeleccionada === 'DIOS_Y_PATRIA'
-                    ? 'border-sky-600 bg-sky-600 text-white shadow-2xs'
-                    : 'border-slate-300 bg-white'
-                }`}
-              >
-                {formulaSeleccionada === 'DIOS_Y_PATRIA' && <Check size={12} strokeWidth={3} />}
-              </div>
-            </div>
-
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-              Por Dios y por La Patria
-            </h3>
-            <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
-              Fórmula tradicional
-            </p>
-
-            <div className="mt-3.5 p-3.5 rounded-xl bg-white border border-slate-150/80 shadow-2xs">
-              <p className="text-[11px] font-medium leading-relaxed text-slate-700 font-mono uppercase">
-                &ldquo;JURO POR DIOS Y LA PATRIA, AJUSTAR MI CONDUCTA AL BIEN COMÚN Y EN EL MARCO DE LA LEY, DEDICAR MIS ESFUERZOS AL DESARROLLO SOSTENIBLE DE LA NACIÓN Y PONER AL SERVICIO DE LA SOCIEDAD LOS CONOCIMIENTOS DE MI PROFESIÓN.&rdquo;
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-[11px] font-medium text-slate-400">Respuesta en estrado:</span>
-            <span className="font-black text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded-md text-[11px]">
-              ¡Sí, juro!
-            </span>
-          </div>
-        </div>
-
-        {/* OPCION 2: POR LA PATRIA */}
-        <div
-          id="tarjeta-formula-patria"
-          onClick={() => guardarFormula('PATRIA')}
-          className={`relative rounded-2xl border p-4 sm:p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between ${
-            formulaSeleccionada === 'PATRIA'
-              ? 'border-indigo-500 bg-indigo-50/30 shadow-xs ring-2 ring-indigo-500/20'
-              : 'border-slate-200/80 bg-white hover:border-slate-300 hover:bg-slate-50/40 shadow-2xs'
-          }`}
-        >
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-widest text-indigo-600">
-                Fórmula II
+              <span className="mt-4 block rounded-xl border border-borde bg-fondo p-3.5 text-sm italic leading-relaxed text-texto-secundario">
+                &ldquo;{formula.textoLeible}&rdquo;
               </span>
-              <div
-                className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
-                  formulaSeleccionada === 'PATRIA'
-                    ? 'border-indigo-600 bg-indigo-600 text-white shadow-2xs'
-                    : 'border-slate-300 bg-white'
-                }`}
-              >
-                {formulaSeleccionada === 'PATRIA' && <Check size={12} strokeWidth={3} />}
-              </div>
-            </div>
-
-            <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
-              Por La Patria
-            </h3>
-            <p className="text-[11px] font-semibold text-slate-400 mt-0.5">
-              Fórmula cívica
-            </p>
-
-            <div className="mt-3.5 p-3.5 rounded-xl bg-white border border-slate-150/80 shadow-2xs">
-              <p className="text-[11px] font-medium leading-relaxed text-slate-700 font-mono uppercase">
-                &ldquo;JURO POR LA PATRIA, AJUSTAR MI CONDUCTA AL BIEN COMÚN Y EN EL MARCO DE LA LEY, DEDICAR MIS ESFUERZOS AL DESARROLLO SOSTENIBLE DE LA NACIÓN Y PONER AL SERVICIO DE LA SOCIEDAD LOS CONOCIMIENTOS DE MI PROFESIÓN.&rdquo;
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-            <span className="text-[11px] font-medium text-slate-400">Respuesta en estrado:</span>
-            <span className="font-black text-slate-800 bg-slate-100 px-2.5 py-0.5 rounded-md text-[11px]">
-              ¡Sí, juro!
-            </span>
-          </div>
-        </div>
+              <span className="mt-4 flex items-center justify-between gap-2 border-t border-borde pt-3 text-xs text-apagado">
+                <span>Cuando te lo pregunten, respondés:</span>
+                <span className="rounded-lg bg-pista px-2.5 py-1 font-black text-texto">¡Sí, juro!</span>
+              </span>
+            </button>
+          )
+        })}
       </div>
 
-      {/* COMENTARIOS ADICIONALES */}
-      <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5 shadow-2xs space-y-3">
-        <div className="flex items-center gap-2">
-          <MessageSquare size={14} className="text-slate-400" />
-          <label className="text-xs font-black text-slate-800">
-            Observaciones o consultas para la organización (opcional)
-          </label>
-        </div>
+      <div className="space-y-3 rounded-2xl border border-borde bg-superficie p-4 sm:p-5">
+        <label htmlFor="textarea-juramento-comentarios" className="flex items-center gap-2 text-sm font-bold text-texto">
+          <MessageSquare size={15} className="text-apagado" aria-hidden="true" />
+          ¿Querés avisarnos algo? <span className="font-medium text-apagado">(opcional)</span>
+        </label>
         <textarea
           id="textarea-juramento-comentarios"
           rows={3}
           value={comentarios}
           onChange={(e) => setComentarios(e.target.value)}
-          placeholder="Dejanos cualquier duda o requerimiento especial para el acto..."
-          className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 text-xs font-semibold text-slate-800 placeholder:text-slate-400 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/10"
+          placeholder="Una duda, o algo que necesites para el acto…"
+          className="w-full rounded-xl border border-borde bg-entrada p-3.5 text-sm text-texto outline-none transition placeholder:text-tenue focus:border-acento focus:ring-2 focus:ring-acento/20"
         />
         <div className="flex justify-end">
           <button
@@ -191,10 +121,10 @@ export function SeccionJuramento({ graduado, onActualizar }) {
             type="button"
             onClick={() => guardarFormula(formulaSeleccionada, comentarios)}
             disabled={guardando}
-            className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-slate-900 hover:bg-sky-600 px-4 text-xs font-black text-white shadow-2xs transition active:scale-[0.98] cursor-pointer disabled:opacity-50"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primario px-4 text-sm font-black text-sobre-primario transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
           >
-            {guardando ? <LoaderCircle size={14} className="animate-spin" /> : <Sparkles size={14} />}
-            <span>{guardando ? 'Guardando...' : 'Guardar observaciones'}</span>
+            {guardando ? <LoaderCircle size={15} className="animate-spin" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
+            <span>{guardando ? 'Guardando…' : 'Guardar mensaje'}</span>
           </button>
         </div>
       </div>

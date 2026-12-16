@@ -1111,3 +1111,11 @@ Hecha. **No se pudo compilar:** en este entorno no hay Flutter ni Dart, así que
 
 ### Estado
 Hecha. Misma cantidad de rutas (22 y 13), build OK, `tsc` con los mismos 9 errores, eslint con los mismos 50 avisos de antes (heredados), API respondiendo y panel sin errores de página.
+
+## Entrada 44 — Portal del graduado: la pantalla del juramento se rehace y se limpian los colores sueltos
+
+### Plan
+El dueño pidió mejorar estéticamente el portal que usa el graduado. Lo que más desentonaba: la pestaña **Juramento** (`compartido/componentes/SeccionJuramento.jsx`) tenía colores fijos de modo claro (blanco, `slate-*`), así que sobre el fondo oscuro del portal quedaba un título invisible y tarjetas blancas; además usaba letra de máquina en mayúsculas y jerga («Protocolo Académico», «Respuesta en estrado»). Se rehace con tokens y textos simples: título «Tu juramento», dos opciones tipo selector (`role=radio`, con el texto en frase normal y cursiva) y «¿Querés avisarnos algo?». Se conservan los id `tarjeta-formula-dios-patria`, `tarjeta-formula-patria`, `textarea-juramento-comentarios` y `btn-guardar-juramento`, y el guardado (mismo PUT). También: la separación entre el resumen y las pestañas (un `m-0` anulaba el `space-y`), y los restos de `indigo-50`/`sky-50`/`white` en Padrinos, Acompañantes y el formulario, pasados a tokens.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, portal sin errores de página (aceptación, historial, pase, y la prueba nueva `prueba_juramento.js`: elegir fórmula y guardar mensaje mandan el mismo PUT). Capturas antes/después en `/mnt/project-files/sigic/capturas/comparativas/portal-del-graduado/`; las hace `herramientas/capturas_portal_panel.js`.
