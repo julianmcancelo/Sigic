@@ -59,7 +59,7 @@ export function ListaAcompanantes({
 
       {/* ESTADO VACÍO — MOBILE FIRST MINIMALISTA */}
       {invitados.length === 0 ? (
-        <div className="rounded-3xl border border-dashed border-borde bg-white/70 p-6 sm:p-10 text-center flex flex-col items-center justify-center">
+        <div className="rounded-3xl border border-dashed border-borde bg-superficie p-6 sm:p-10 text-center flex flex-col items-center justify-center">
           <div className="relative grid h-16 w-16 place-items-center rounded-2xl bg-suave text-acento mb-4 border border-acento/30 shadow-2xs">
             <Users size={26} strokeWidth={1.8} />
             <span className="absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-sky-600 text-white shadow-2xs">
@@ -103,14 +103,14 @@ export function ListaAcompanantes({
               className="group flex items-center justify-between gap-3 rounded-2xl border border-borde bg-superficie p-4 shadow-2xs transition-all hover:border-sky-200 hover:shadow-xs"
             >
               <div className="flex min-w-0 items-center gap-3">
-                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-sky-50 to-entrada border border-acento/30 text-xs font-black text-acento">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-suave to-entrada border border-acento/30 text-xs font-black text-acento">
                   {obtenerIniciales(inv.nombre)}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <h3 className="truncate text-xs sm:text-sm font-black text-texto">{inv.nombre}</h3>
                     {(inv.discapacidad === 1 || inv.discapacidad === true) && (
-                      <span className="rounded-md bg-indigo-50 px-1 py-0.5 text-[9px] font-bold text-indigo-600 flex items-center gap-0.5" title="Requiere ubicación accesible">
+                      <span className="rounded-md bg-suave px-1 py-0.5 text-[9px] font-bold text-acento flex items-center gap-0.5" title="Requiere ubicación accesible">
                         <AlertCircle size={10} /> Accesible
                       </span>
                     )}
@@ -130,7 +130,7 @@ export function ListaAcompanantes({
                 <button
                   onClick={() => onEditar(inv)}
                   aria-label={`Editar a ${inv.nombre}`}
-                  className="grid h-8 w-8 place-items-center rounded-lg text-apagado hover:bg-sky-50 hover:text-sky-600 transition-colors cursor-pointer"
+                  className="grid h-8 w-8 place-items-center rounded-lg text-apagado hover:bg-suave hover:text-acento transition-colors cursor-pointer"
                 >
                   <Edit3 size={14} />
                 </button>

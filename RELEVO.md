@@ -70,8 +70,9 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #30 | `refactor/deudas-1` | Se saca `react-pageflip`; modo oscuro de asientos y del editor del anfiteatro | 40–41 |
 | #31 | `refactor/flutter-sin-demo` | App móvil: se sacan los botones de ingreso de demostración (sin compilar, falta `flutter analyze`) | 42 |
 | #32 | `refactor/api-dividida` | La API: `egresados.ts` y `seguridad.ts` divididos en tramos | 43 |
+| #33 | `refactor/portal-graduado-estetica` | Portal del graduado: juramento rehecho, colores a tokens | 44 |
 
-**La punta de la pila es `refactor/api-dividida` (#32).** El próximo trabajo sale de esa rama.
+**La punta de la pila es `refactor/portal-graduado-estetica` (#33).** El próximo trabajo sale de esa rama.
 
 Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 

@@ -10,7 +10,7 @@ export function ResumenCeremonia({ fechaCeremonia, lugarCeremonia, formulaJurame
     { titulo: 'Padrinos', valor: cantidadPadrinos > 0 ? `${cantidadPadrinos}/3 asignados` : 'Sin asignar', icono: GraduationCap },
   ]
   return (
-    <dl className="m-0 grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
       {datos.map(({ titulo, valor, icono: Icono }) => (
         <div key={titulo} className="rounded-2xl border border-borde bg-superficie p-3 sm:p-4">
           <dt className="text-xs font-bold text-apagado">{titulo}</dt>
