@@ -74,7 +74,7 @@ function TarjetaGraduado({ graduado, invitados, acciones, verificando }) {
         <div className="flex items-center gap-2">
           <BotonesGraduado graduado={graduado} alEditar={acciones.editar} alAsignar={acciones.asignar} />
         </div>
-        <MenuAccionesGraduado graduado={graduado} haciaArriba acciones={acciones} verificando={verificando} />
+        <MenuAccionesGraduado graduado={graduado} acciones={acciones} verificando={verificando} />
       </div>
     </article>
   )

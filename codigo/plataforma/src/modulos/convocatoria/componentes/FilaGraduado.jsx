@@ -1,5 +1,6 @@
 import { Copy, ExternalLink, MessageCircle, MoreHorizontal, Pencil, RotateCcw, Send, UserCheck, Users } from 'lucide-react'
 import { Boton } from '@/compartido/diseno/componentes/Boton'
+import { MenuDesplegable } from '@/compartido/diseno/componentes/MenuDesplegable'
 import { Insignia } from '@/compartido/diseno/componentes/Insignia'
 import { confirmo, estadoInvitacion, noAsiste } from '../datos/convocatoria'
 
@@ -40,19 +41,21 @@ export function FilaGraduado({ graduado: g, marcado, ocupado, copiado, alMarcar,
         ) : !confirmo(g) && (
           <Boton tamano="chico" variante="suave" icono={UserCheck} disabled={ocupado} onClick={alConfirmar} title="Confirmó por teléfono o en persona">Confirmar asistencia</Boton>
         )}
-        <details className="relative">
-          <summary aria-label={`Más opciones de ${g.nombre}`} className="grid h-8 w-8 cursor-pointer list-none place-items-center rounded-control border border-borde text-apagado hover:bg-entrada [&::-webkit-details-marker]:hidden">
-            <MoreHorizontal size={16} />
-          </summary>
-          <div className="absolute right-0 z-20 mt-1 w-60 rounded-xl border border-borde bg-superficie p-1 shadow-xl" onClick={(e) => { if (e.target.closest('button')) e.currentTarget.parentElement.open = false }}>
-            {g.correo && confirmo(g) && <Opcion icono={Send} onClick={alInvitar}>Reenviar invitación</Opcion>}
-            <Opcion icono={MessageCircle} onClick={alWhatsApp}>Mandar por WhatsApp</Opcion>
-            <Opcion icono={Copy} onClick={alCopiar}>{copiado ? 'Enlace copiado' : 'Copiar su enlace'}</Opcion>
-            <Opcion icono={ExternalLink} onClick={alVerPortal}>Ver lo que ve el graduado</Opcion>
-            <Opcion icono={Users} onClick={alFamiliares}>Cargar acompañantes</Opcion>
-            <Opcion icono={Pencil} onClick={alCorreo}>{g.correo ? 'Corregir correo' : 'Cargar correo'}</Opcion>
-          </div>
-        </details>
+        <MenuDesplegable
+          etiqueta={`Más opciones de ${g.nombre}`}
+          boton={({ alternar, ref, ariaProps }) => (
+            <button type="button" ref={ref} onClick={alternar} {...ariaProps} className="grid h-8 w-8 cursor-pointer place-items-center rounded-control border border-borde text-apagado hover:bg-entrada">
+              <MoreHorizontal size={16} />
+            </button>
+          )}
+        >
+          {g.correo && confirmo(g) && <Opcion icono={Send} onClick={alInvitar}>Reenviar invitación</Opcion>}
+          <Opcion icono={MessageCircle} onClick={alWhatsApp}>Mandar por WhatsApp</Opcion>
+          <Opcion icono={Copy} onClick={alCopiar}>{copiado ? 'Enlace copiado' : 'Copiar su enlace'}</Opcion>
+          <Opcion icono={ExternalLink} onClick={alVerPortal}>Ver lo que ve el graduado</Opcion>
+          <Opcion icono={Users} onClick={alFamiliares}>Cargar acompañantes</Opcion>
+          <Opcion icono={Pencil} onClick={alCorreo}>{g.correo ? 'Corregir correo' : 'Cargar correo'}</Opcion>
+        </MenuDesplegable>
       </div>
     </li>
   )
@@ -60,7 +63,7 @@ export function FilaGraduado({ graduado: g, marcado, ocupado, copiado, alMarcar,
 
 function Opcion({ icono: Icono, onClick, children }) {
   return (
-    <button type="button" onClick={onClick} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-texto-secundario hover:bg-entrada cursor-pointer">
+    <button type="button" role="menuitem" onClick={onClick} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-texto-secundario hover:bg-entrada cursor-pointer">
       <Icono size={15} className="shrink-0 text-apagado" /> {children}
     </button>
   )

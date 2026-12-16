@@ -1175,3 +1175,11 @@ Probando con el login real aparecieron dos causas más: (1) `PanelInicioAdminist
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin errores.
+
+## Entrada 52 — Menús de fila: ya no los corta la tabla
+
+### Plan
+En Invitaciones, con pocos graduados, el menú «…» de la fila («Mandar por WhatsApp», «Copiar su enlace»…) quedaba cortado dentro de la tabla (tiene `overflow`) y tapaba la fila. Se crea `compartido/diseno/componentes/MenuDesplegable.jsx`: el panel se dibuja en el `<body>` con posición fija, se abre hacia abajo y, si no entra, hacia arriba; se cierra con Escape, al tocar afuera, al elegir una opción o al mover la pantalla. Se usa en `convocatoria/componentes/FilaGraduado.jsx` y en `graduados/componentes/MenuAccionesGraduado.jsx` (la propiedad `haciaArriba` ya no hace falta). Se revisaron los otros menús: los de `BarraHerramientasPadron`, `EncabezadoPreparacion` y `EncabezadoGlobal` están en encabezados, fuera de contenedores con scroll, y no se cortan.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_menu_fila.js` (Invitaciones con 1 graduado que confirmó): el menú se abre hacia arriba, completo y por encima de todo, y se cierra con Escape; sin errores de página.
