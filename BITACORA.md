@@ -1135,3 +1135,11 @@ El dueño pidió que todo arranque en modo claro y que el oscuro se pueda elegir
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Se sacaron capturas de las 17 pantallas en claro y oscuro con el tema realmente forzado (`herramientas/capturas_tema_real.js`; las capturas «claro» de pasos anteriores usaban el fondo oscuro por defecto, por eso esta pasada de revisión). Pendiente de mirar con calma: las pantallas de Preparación, Graduados y Portal en claro.
+
+## Entrada 47 — Manual de uso: se reconstruye como guía por etapas, con portada y avance
+
+### Plan
+El dueño pidió reconstruir y mejorar todo el manual (ya estaba simplificado en el PR #18, pero sigue siendo un índice plano de 13 temas y entrar a «Preguntas frecuentes» es lo único que se ve de entrada). Cambios: (1) **portada** con «¿Qué necesitás hacer?» (accesos directos por tarea) y los temas agrupados por etapa (Preparar la ceremonia, El día del acto, Después y ayuda); (2) índice lateral agrupado por etapa, con tilde en los temas ya leídos y barra de avance (se guarda en el navegador, clave nueva `sigic_manual_vistos`); (3) cada tema muestra tiempo de lectura; (4) nuevo bloque **checklist** (lista para tildar) en «Antes de empezar» y «El día del acto»; (5) buscador que muestra resultados con el fragmento donde aparece la palabra. No se tocan textos de fondo ni imágenes; la ruta pública `/manual` sigue igual.
+
+### Estado
+En curso.
