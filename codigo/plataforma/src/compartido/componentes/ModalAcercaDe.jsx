@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { VERSION_APP } from '../version'
 import { 
   Info, BookOpen, GraduationCap, Users, Calendar, 
   MapPin, Shield, CheckCircle, ExternalLink, Sparkles, 
@@ -83,7 +84,7 @@ export function ModalAcercaDe({ abierto, onCerrar, onAbrirManual }) {
               <div className="flex items-center gap-2">
                 <h3>SiGIC</h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-400">
-                  v0.3.6 Oficial
+                  v{VERSION_APP}
                 </span>
               </div>
               <p>Sistema de Gestión Institucional de Colaciones</p>

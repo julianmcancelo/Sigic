@@ -35,7 +35,7 @@
 
 ## 3. Estado de los PR
 
-**Versión 1.0 final (16/12/2026, BITACORA 60).** Todo lo de esta tabla ya está en `master`. Los PR #4–#19 y #21–#34 se cerraron con un comentario (su contenido entró con el #35). Etiqueta `v1.0.0` sobre `master`. Ramas que quedan y por qué: `master`; `rediseno-movil` (trabajo activo de la app); y, a la espera de que el dueño decida, `beta`, `demo`, `claude/sigic-status-xnxv1o`, `docs/relevo-tras-merge`, `fix/quitar-bypass-egresado` (#3), `hotfix/secretos-fuera-del-codigo` (#20) y `refactor/cierre-etapas-5-6-7`, que tienen commits fuera de `master` o parecen ramas de despliegue. Las ramas `refactor/*` ya incluidas en `master` se borran (desde la nube no se puede: lo hace el dueño o una sesión en su compu).
+**Versión 1.0 final (16/12/2026, BITACORA 60).** Todo lo de esta tabla ya está en `master`. Los PR #4–#19 y #21–#34 se cerraron con un comentario (su contenido entró con el #35). Etiqueta `v1.0.0` sobre `master`. Ramas que quedan: `master` y `rediseno-movil` (trabajo activo de la app). Todas las demás se borraron con aprobación del dueño (BITACORA 61); los PR #3 y #20 se cerraron (su arreglo ya estaba rehecho en `master`). Desde la nube GitHub no deja borrar ramas ni subir etiquetas: eso se hace desde la compu del dueño.
 
 Tabla histórica (cada PR salía de la rama del anterior):
 
