@@ -35,14 +35,17 @@ export function useSesionAdmin({
   }
 
   async function cerrarSesionAdmin() {
+    // Primero se avisa al servidor con el token que se está cerrando; recién después se borra.
+    // Si se borrara antes, el pedido saldría sólo con la cookie (que puede ser de una sesión
+    // nueva) y el servidor revocaría la sesión equivocada.
+    try {
+      await cerrarSesionServidor()
+    } catch (_) {}
     setAdminUser({ nombre: '', correo: '' })
     setAdminActivo(false)
     localStorage.removeItem('sesion_admin')
     localStorage.removeItem('admin_user')
     limpiarTokenSesion()
-    try {
-      await cerrarSesionServidor()
-    } catch (_) {}
     setVistaLogin(null)
     if (typeof window !== 'undefined') {
       window.location.href = '/'

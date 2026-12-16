@@ -72,7 +72,7 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #32 | `refactor/api-dividida` | La API: `egresados.ts` y `seguridad.ts` divididos en tramos | 43 |
 | #33 | `refactor/portal-graduado-estetica` | Portal del graduado: juramento rehecho, colores a tokens | 44 |
 | #34 | `refactor/preparacion-reconstruida` | Preparación (butacas): encabezado, avance y filtros simples; plano en modo oscuro | 45 |
-| #35 | `refactor/modo-claro-por-defecto` | TODO el apilado en un solo PR contra master: modo claro por defecto (46), arreglos del panel de inicio y auditoría, manual reconstruido (47), pantalla de inicio con el diseño y la animación de la landing (48, 50), arreglo del bucle de sesión (49). **Antes de mergear: cargar las variables de SEGURIDAD.md en Vercel.** | 46–50 |
+| #35 | `refactor/modo-claro-por-defecto` | TODO el apilado en un solo PR contra master: modo claro por defecto (46), arreglos del panel de inicio y auditoría, manual reconstruido (47), pantalla de inicio con el diseño y la animación de la landing (48, 50), arreglo del bucle de sesión (49, 51). **Antes de mergear: cargar las variables de SEGURIDAD.md en Vercel.** | 46–51 |
 
 **El PR #35 (`refactor/modo-claro-por-defecto`) reúne todo y es lo que se mergea a master.** El próximo trabajo sale de esa rama.
 

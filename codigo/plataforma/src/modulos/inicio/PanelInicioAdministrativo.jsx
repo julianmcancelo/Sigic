@@ -43,7 +43,6 @@ export function PanelInicioAdministrativo({
   stats: statsProp,
   graduados: graduadosProp,
   onNavegar,
-  onCerrarSesion,
 }) {
   const [ahora, setAhora] = useState(() => new Date())
   const [pasoSeleccionado, setPasoSeleccionado] = useState(0)
@@ -71,10 +70,9 @@ export function PanelInicioAdministrativo({
     ])
       .then(async ([rSt, rGr]) => {
         if (!activo) return
-        if (rSt.status === 401 || rGr.status === 401) {
-          onCerrarSesion?.()
-          return
-        }
+        // Ante un 401 no se cierra la sesión desde acá: de eso se ocupa el interceptor global,
+        // que distingue si el pedido salió con la sesión vigente o con un token viejo.
+        if (rSt.status === 401 || rGr.status === 401) return
         const st = rSt.ok ? await rSt.json().catch(() => null) : null
         const gr = rGr.ok ? await rGr.json().catch(() => []) : []
         if (st) setStatsLocal(st)
@@ -82,7 +80,7 @@ export function PanelInicioAdministrativo({
       })
       .catch(() => {})
     return () => { activo = false }
-  }, [usuario, ceremoniaActiva?.id, statsProp, graduadosProp, onCerrarSesion])
+  }, [usuario, ceremoniaActiva?.id, statsProp, graduadosProp])
 
   const primerNombre = useMemo(() => {
     const n = (usuario?.nombre || 'Organizador').trim()
