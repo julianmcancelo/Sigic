@@ -3,7 +3,7 @@ name: Compilar APK Flutter (SiGIC Portería)
 on:
   workflow_dispatch:
   push:
-    branches: [master]
+    branches: [master, 'rediseno-**']
     paths:
       - 'codigo/movil_flutter/**'
       - '.github/workflows/build-apk.yml'
@@ -38,6 +38,56 @@ jobs:
       - name: Instalar dependencias Flutter
         run: flutter pub get
 
+      - name: Revisar el código (flutter analyze)
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Leer versión de pubspec.yaml
+        id: version
+        run: |
+          VERSION_COMPLETA=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          echo "completa=$VERSION_COMPLETA" >> "$GITHUB_OUTPUT"
+          echo "corta=${VERSION_COMPLETA%%+*}" >> "$GITHUB_OUTPUT"
+
+      # Firma oficial: si existen los secretos del repositorio, la APK se firma
+      # con la clave de SiGIC (así se instala encima de la versión anterior).
+      # Secretos: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
+      #           ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+      - name: Preparar firma de la APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > android/app/sigic-release.keystore
+            {
+              echo "storeFile=sigic-release.keystore"
+              echo "storePassword=$KEYSTORE_PASSWORD"
+              echo "keyAlias=$KEY_ALIAS"
+              echo "keyPassword=$KEY_PASSWORD"
+            } > android/key.properties
+            echo "Firma oficial de SiGIC configurada."
+          else
+            echo "::warning::No hay secretos de firma: la APK se firma con una clave de prueba."
+          fi
+
+      # A veces la descarga del NDK sale corrupta en los servidores de GitHub:
+      # lo instalamos antes, con reintentos.
+      - name: Instalar NDK de Android
+        run: |
+          NDK=$(grep -oP 'ndkVersion\s*=\s*"\K[^"]+' android/app/build.gradle.kts)
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for intento in 1 2 3; do
+            rm -rf "$ANDROID_HOME/ndk/$NDK"
+            if yes | "$SDKM" --install "ndk;$NDK" > /dev/null; then
+              echo "NDK $NDK instalado."; exit 0
+            fi
+            echo "Falló la descarga del NDK (intento $intento), reintento..."
+            sleep 10
+          done
+          exit 1
+
       - name: Compilar APK Release
         run: flutter build apk --release
 
@@ -47,20 +97,24 @@ jobs:
       - name: Subir APK como Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: SiGIC-Porteria-APK
+          name: SiGIC-Porteria-APK-${{ steps.version.outputs.corta }}
           path: codigo/movil_flutter/build/app/outputs/flutter-apk/SiGIC-Porteria.apk
           retention-days: 30
 
+      # Solo lo que llega a master se publica como versión nueva
+      # (la app avisa a los celulares cuando aparece una).
       - name: Publicar APK en GitHub Release
+        if: github.ref == 'refs/heads/master'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: apk-v1.2.1
-          name: SiGIC Portería v1.2.1 (APK Android)
+          tag_name: apk-v${{ steps.version.outputs.corta }}
+          name: SiGIC Portería v${{ steps.version.outputs.corta }} (APK Android)
           body: |
-            Instalador oficial de la app móvil **SiGIC Portería** (v1.2.1+13) — versión minimalista de portería.
+            Instalador oficial de la app móvil **SiGIC Portería** (v${{ steps.version.outputs.completa }}).
+            - Pantallas rediseñadas: más claras y simples para el uso diario
             - Escáner QR de credenciales en tiempo real
             - Control de asistencia
-            - Modo offline y ajustes de conexión
+            - Modo sin conexión y ajustes de conexión
           files: codigo/movil_flutter/build/app/outputs/flutter-apk/SiGIC-Porteria.apk
           make_latest: true
         env:

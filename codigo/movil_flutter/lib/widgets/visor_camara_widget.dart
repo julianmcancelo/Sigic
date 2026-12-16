@@ -1,37 +1,57 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-import '../../modelos/estadisticas_acceso.dart';
-import '../../nucleo/tema/tema_sigic.dart';
+import '../modelos/estadisticas_acceso.dart';
 
+/// Cámara para escanear QR, con el cuadro guía, la linterna y
+/// el acceso a "Buscar a mano".
 class VisorCamaraWidget extends StatefulWidget {
   const VisorCamaraWidget({
     super.key,
     required this.controlador,
     required this.alDetectarCodigo,
     required this.alCerrar,
+    this.alBuscarAMano,
     this.estadisticas,
     this.token,
+    this.nombreCeremonia,
     this.enVivo = false,
   });
 
   final MobileScannerController controlador;
   final ValueChanged<String> alDetectarCodigo;
   final VoidCallback alCerrar;
+  final VoidCallback? alBuscarAMano;
   final EstadisticasAcceso? estadisticas;
+
+  /// Sin token la cámara se usa para leer el Pase QR de inicio de sesión.
   final String? token;
+  final String? nombreCeremonia;
   final bool enVivo;
 
   @override
   State<VisorCamaraWidget> createState() => _VisorCamaraWidgetState();
 }
 
-class _VisorCamaraWidgetState extends State<VisorCamaraWidget> {
+class _VisorCamaraWidgetState extends State<VisorCamaraWidget>
+    with SingleTickerProviderStateMixin {
   bool _linternaEncendida = false;
+
+  late final AnimationController _linea = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _linea.dispose();
+    super.dispose();
+  }
 
   Future<void> _alternarLinterna() async {
     try {
       await widget.controlador.toggleTorch();
+      if (!mounted) return;
       setState(() {
         _linternaEncendida = !_linternaEncendida;
       });
@@ -40,225 +60,301 @@ class _VisorCamaraWidgetState extends State<VisorCamaraWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final estadisticas = widget.estadisticas;
+    final paraIniciarSesion = widget.token == null;
+    final stats = widget.estadisticas;
+    final chip = paraIniciarSesion
+        ? 'Iniciar sesión'
+        : (widget.nombreCeremonia ??
+              (stats == null
+                  ? null
+                  : '${stats.presentes} de ${stats.totalInvitados} adentro'));
 
-    return Stack(
-      children: [
-        MobileScanner(
-          controller: widget.controlador,
-          onDetect: (captura) {
-            final codigos = captura.barcodes;
-            for (final codigo in codigos) {
-              final valor = codigo.rawValue;
-              if (valor != null && valor.trim().isNotEmpty) {
-                widget.alDetectarCodigo(valor.trim());
-                break;
+    return ColoredBox(
+      color: const Color(0xFF0B1622),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          MobileScanner(
+            controller: widget.controlador,
+            onDetect: (captura) {
+              for (final codigo in captura.barcodes) {
+                final valor = codigo.rawValue;
+                if (valor != null && valor.trim().isNotEmpty) {
+                  widget.alDetectarCodigo(valor.trim());
+                  break;
+                }
               }
-            }
-          },
-        ),
-        SafeArea(
-          child: Column(
-            children: [
-              // Barra superior: Cerrar, Linterna, Estadisticas
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    CircleAvatar(
-                      backgroundColor: Colors.black.withValues(alpha: 0.55),
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
-                        onPressed: widget.alCerrar,
+            },
+          ),
+          // Oscurece los bordes para que se note el cuadro.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color(0xCC0B1622),
+                  Color(0x330B1622),
+                  Color(0x330B1622),
+                  Color(0xE60B1622),
+                ],
+                stops: [0, 0.3, 0.62, 1],
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      _BotonRedondo(
+                        icono: Icons.arrow_back_rounded,
+                        etiqueta: 'Volver',
+                        alTocar: widget.alCerrar,
                       ),
-                    ),
-                    Row(
-                      children: [
-                        // Botón de Linterna
-                        CircleAvatar(
-                          backgroundColor: _linternaEncendida
-                              ? const Color(0xFFF59E0B)
-                              : Colors.black.withValues(alpha: 0.55),
-                          child: IconButton(
-                            icon: Icon(
-                              _linternaEncendida ? Icons.flash_on : Icons.flash_off,
-                              color: Colors.white,
-                              size: 20,
-                            ),
-                            onPressed: _alternarLinterna,
-                            tooltip: 'Linterna',
-                          ),
-                        ),
-                        if (estadisticas != null) ...[
-                          const SizedBox(width: 8),
-                          Container(
+                      const Spacer(),
+                      if (chip != null)
+                        Flexible(
+                          flex: 6,
+                          child: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
+                              horizontal: 14,
+                              vertical: 9,
                             ),
                             decoration: BoxDecoration(
-                              color: TemaSigic.exito.withValues(alpha: 0.25),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: TemaSigic.exito.withValues(alpha: 0.5),
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(999),
+                            ),
+                            child: Text(
+                              chip,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  margin: const EdgeInsets.only(right: 6),
-                                  decoration: const BoxDecoration(
-                                    color: TemaSigic.exito,
-                                    shape: BoxShape.circle,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    paraIniciarSesion
+                        ? 'Escaneá tu Pase QR'
+                        : 'Escaneá el QR',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    paraIniciarSesion
+                        ? 'Lo encontrás en SiGIC Web, al lado de tu nombre'
+                        : widget.enVivo
+                        ? 'La cámara sigue lista para el siguiente'
+                        : 'Centrá la credencial dentro del cuadro',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFFC3D3E2),
+                      fontSize: 14,
+                    ),
+                  ),
+                  const Spacer(),
+                  SizedBox(
+                    width: 270,
+                    height: 270,
+                    child: Stack(
+                      children: [
+                        const Positioned.fill(child: _Esquinas()),
+                        Positioned.fill(
+                          child: AnimatedBuilder(
+                            animation: _linea,
+                            builder: (context, _) => Align(
+                              alignment: Alignment(
+                                0,
+                                -0.78 + 1.56 * _linea.value,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 28,
+                                ),
+                                child: Container(
+                                  height: 3,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF22D3EE),
+                                    borderRadius: BorderRadius.circular(3),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0x8C22D3EE),
+                                        blurRadius: 16,
+                                        spreadRadius: 2,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                Text(
-                                  '${estadisticas.presentes}/${estadisticas.totalInvitados}',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w800,
-                                    fontFamily: 'monospace',
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
                           ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              // Marco de encuadre
-              Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: 292,
-                    height: 292,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(40),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        width: 1.4,
-                      ),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Color(0x66000000),
-                          blurRadius: 28,
-                          spreadRadius: 4,
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(
-                    width: 274,
-                    height: 274,
-                    child: CustomPaint(painter: _MarcoEscanerPainter()),
+                  const Spacer(flex: 2),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _BotonPildora(
+                        icono: _linternaEncendida
+                            ? Icons.flashlight_on_rounded
+                            : Icons.flashlight_off_rounded,
+                        texto: 'Linterna',
+                        activo: _linternaEncendida,
+                        alTocar: _alternarLinterna,
+                      ),
+                      if (widget.alBuscarAMano != null && !paraIniciarSesion) ...[
+                        const SizedBox(width: 12),
+                        _BotonPildora(
+                          icono: Icons.keyboard_alt_outlined,
+                          texto: 'Buscar a mano',
+                          alTocar: widget.alBuscarAMano!,
+                        ),
+                      ],
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              // Cartel inferior informativo
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 28),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 14,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(22),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.15),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: TemaSigic.azulBrillante.withValues(alpha: 0.25),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: Icon(
-                        widget.enVivo
-                            ? Icons.autorenew
-                            : Icons.center_focus_strong,
-                        color: Colors.white,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.enVivo
-                            ? 'Apunta la credencial QR para escanear y validar el ingreso al instante.'
-                            : 'Enfoca la credencial digital del graduado o invitado.',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                          height: 1.35,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 28),
-            ],
+            ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Esquinas extends StatelessWidget {
+  const _Esquinas();
+
+  @override
+  Widget build(BuildContext context) {
+    const color = Color(0xFF22D3EE);
+    const lado = BorderSide(color: color, width: 5);
+    const radio = Radius.circular(30);
+    Widget esquina(Alignment a, BorderRadius r, Border b) => Align(
+      alignment: a,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(border: b, borderRadius: r),
+      ),
+    );
+
+    return Stack(
+      children: [
+        esquina(
+          Alignment.topLeft,
+          const BorderRadius.only(topLeft: radio),
+          const Border(top: lado, left: lado),
+        ),
+        esquina(
+          Alignment.topRight,
+          const BorderRadius.only(topRight: radio),
+          const Border(top: lado, right: lado),
+        ),
+        esquina(
+          Alignment.bottomLeft,
+          const BorderRadius.only(bottomLeft: radio),
+          const Border(bottom: lado, left: lado),
+        ),
+        esquina(
+          Alignment.bottomRight,
+          const BorderRadius.only(bottomRight: radio),
+          const Border(bottom: lado, right: lado),
         ),
       ],
     );
   }
 }
 
-class _MarcoEscanerPainter extends CustomPainter {
+class _BotonRedondo extends StatelessWidget {
+  const _BotonRedondo({
+    required this.icono,
+    required this.etiqueta,
+    required this.alTocar,
+  });
+
+  final IconData icono;
+  final String etiqueta;
+  final VoidCallback alTocar;
+
   @override
-  void paint(Canvas canvas, Size size) {
-    const longitud = 28.0;
-    const radio = 18.0;
-    final pincel = Paint()
-      ..color = const Color(0xFF38BDF8)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
-      ..strokeCap = StrokeCap.round;
-
-    final esquinas = [
-      Path()
-        ..moveTo(0, longitud)
-        ..lineTo(0, radio)
-        ..quadraticBezierTo(0, 0, radio, 0)
-        ..lineTo(longitud, 0),
-      Path()
-        ..moveTo(size.width - longitud, 0)
-        ..lineTo(size.width - radio, 0)
-        ..quadraticBezierTo(size.width, 0, size.width, radio)
-        ..lineTo(size.width, longitud),
-      Path()
-        ..moveTo(0, size.height - longitud)
-        ..lineTo(0, size.height - radio)
-        ..quadraticBezierTo(0, size.height, radio, size.height)
-        ..lineTo(longitud, size.height),
-      Path()
-        ..moveTo(size.width - longitud, size.height)
-        ..lineTo(size.width - radio, size.height)
-        ..quadraticBezierTo(size.width, size.height, size.width, size.height - radio)
-        ..lineTo(size.width, size.height - longitud),
-    ];
-
-    for (final esquina in esquinas) {
-      canvas.drawPath(esquina, pincel);
-    }
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: alTocar,
+        borderRadius: BorderRadius.circular(14),
+        child: SizedBox(
+          width: 46,
+          height: 46,
+          child: Icon(icono, color: Colors.white, semanticLabel: etiqueta),
+        ),
+      ),
+    );
   }
+}
+
+class _BotonPildora extends StatelessWidget {
+  const _BotonPildora({
+    required this.icono,
+    required this.texto,
+    required this.alTocar,
+    this.activo = false,
+  });
+
+  final IconData icono;
+  final String texto;
+  final VoidCallback alTocar;
+  final bool activo;
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context) {
+    final fondo = activo
+        ? const Color(0xFFFDE68A)
+        : Colors.white.withValues(alpha: 0.14);
+    final color = activo ? const Color(0xFF78350F) : Colors.white;
+    return Material(
+      color: fondo,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: alTocar,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icono, size: 19, color: color),
+              const SizedBox(width: 8),
+              Text(
+                texto,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
