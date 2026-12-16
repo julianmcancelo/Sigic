@@ -31,8 +31,11 @@ function armarPasos() {
  * Título «El día de tu graduación, sin complicaciones.» con el efecto de la landing:
  * se escribe con una falta, se corrige y una goma lo borra. Se actualiza el DOM directo
  * (sin estado de React) porque cambia unas 20 veces por segundo.
+ * Si recibe `alTerminar`, lo llama cuando la goma termina en lugar de volver a empezar.
  */
-export function TituloEscrito({ className = '' }) {
+export function TituloEscrito({ className = '', alTerminar }) {
+  const alTerminarRef = useRef(alTerminar)
+  useEffect(() => { alTerminarRef.current = alTerminar }, [alTerminar])
   const capa = useRef(null)
   const parteA = useRef(null)
   const parteB = useRef(null)
@@ -63,7 +66,11 @@ export function TituloEscrito({ className = '' }) {
     }
 
     const siguiente = () => {
-      if (indice >= pasos.length) { pasos = armarPasos(); indice = 0 }
+      if (indice >= pasos.length) {
+        if (alTerminarRef.current) { alTerminarRef.current(); return }
+        pasos = armarPasos()
+        indice = 0
+      }
       const paso = pasos[indice++]
       if ('texto' in paso) texto = paso.texto
       if ('x' in paso) x = paso.x

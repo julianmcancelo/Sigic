@@ -45,3 +45,66 @@
   100% { transform: scale(.88) translateY(-30px) rotate(1.5deg); filter: blur(16px) brightness(.6); opacity: 0; }
 }
 .animate-desintegrar { animation: sg-desintegrar 1.6s cubic-bezier(.25, .46, .45, .94) forwards; }
+
+/* ── Bienvenida a la versión 1.0 ─────────────────────────────────────────────
+   Cuando la goma termina, la presentación se borra y entra la bienvenida. */
+@keyframes sg-borrar {
+  to { opacity: 0; transform: translateY(-18px) scale(.98); filter: blur(8px); }
+}
+.sg-borrar { animation: sg-borrar .7s cubic-bezier(.55, 0, .7, .2) forwards; pointer-events: none; }
+
+@keyframes sg-bienvenida-entrar {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.sg-bienvenida-entrar { animation: sg-bienvenida-entrar .7s cubic-bezier(.16, 1, .3, 1) both; }
+
+/* Cada palabra del título cae en su lugar, una detrás de otra. */
+@keyframes sg-palabra {
+  from { opacity: 0; transform: translateY(.45em) rotate(4deg); filter: blur(6px); }
+  to { opacity: 1; transform: translateY(0) rotate(0); filter: blur(0); }
+}
+.sg-palabra { display: inline-block; white-space: pre; animation: sg-palabra .8s cubic-bezier(.16, 1, .3, 1) both; }
+
+/* El «1.0!» con un brillo que pasa de un lado al otro. */
+@keyframes sg-brillo { from { background-position: 0% 50%; } to { background-position: 200% 50%; } }
+.sg-brillo {
+  background: linear-gradient(90deg, var(--sg-acento), var(--color-exito), var(--sg-acento), var(--color-exito));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sg-palabra .8s cubic-bezier(.16, 1, .3, 1) both, sg-brillo 4s linear 1.5s infinite;
+}
+
+@keyframes sg-novedad {
+  from { opacity: 0; transform: translateY(18px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sg-novedad { animation: sg-novedad .6s cubic-bezier(.16, 1, .3, 1) both; }
+
+/* Papelitos de festejo: caen una sola vez y no tapan los clics. */
+.sg-confeti { position: fixed; inset: 0; z-index: 40; overflow: hidden; pointer-events: none; }
+.sg-papelito {
+  position: absolute;
+  top: -24px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation-name: sg-caer;
+  animation-timing-function: cubic-bezier(.3, .6, .5, 1);
+  animation-fill-mode: forwards;
+}
+.sg-papelito-redondo { width: 10px; height: 10px; border-radius: 50%; }
+@keyframes sg-caer {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--deriva), 105vh) rotate(var(--giro)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-borrar, .sg-bienvenida-entrar, .sg-palabra, .sg-novedad { animation: none; }
+  .sg-brillo { animation: none; }
+  .sg-confeti { display: none; }
+}

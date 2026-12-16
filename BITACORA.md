@@ -1273,3 +1273,19 @@ El dueño pidió (16/12/2026) dejar todo en 1.0 final y borrar lo que haya que b
 
 ### Estado
 Hecha. Acerca de y el Lector de acreditación muestran la versión de `package.json` (1.0.0); la landing dice v1.0.0; CHANGELOG con la entrada 1.0.0. Ramas y etiqueta: se hacen desde la compu del dueño con los comandos de `herramientas/borrar-ramas-viejas.txt` (carpeta del proyecto).
+
+## Entrada 62 — Bienvenida a la versión 1.0 en la pantalla de inicio
+
+### Problema
+La pantalla de inicio de la plataforma (`modulos/acceso`, portada pública) sigue diciendo «Estamos terminando los últimos detalles» y «Muy pronto disponible», cuando la versión 1.0 ya está cerrada. El dueño pidió (16/12/2026) que, cuando termine la animación del título (se escribe, se corrige y la goma lo borra), se borre todo y aparezca, animada, una bienvenida a la versión final 1.0 que muestre lo que se hizo, con tono amistoso de compañeros de trabajo y sin nada técnico. Los botones para entrar tienen que seguir a mano.
+
+### Plan
+1. `TituloEscrito` acepta `alTerminar`: si se lo pasan, después de la primera pasada de la goma avisa en lugar de volver a empezar.
+2. La portada pasa por dos momentos: **presentación** (la de siempre, con la chapita «Versión 1.0 · ya está lista») y **bienvenida**. Al terminar la goma, la presentación se va (se desvanece hacia arriba) y entra la bienvenida.
+3. Componente nuevo `componentes/seleccion/BienvenidaVersion.jsx`, textos en `datos/novedadesVersion.js`: saludo, título «¡Llegamos a la versión 1.0!», un párrafo corto de agradecimiento y tarjetas con lo que se hizo (pantallas nuevas en modo claro, manual nuevo, Ingreso simple, plano de la sala a medida, más seguridad, invitaciones y pase del graduado, la app de la puerta), que entran una por una. Los botones «Consultar mi pase» y «Soy organizador» siguen ahí, más un enlace «Ver la presentación otra vez».
+4. Con `prefers-reduced-motion` se muestra la bienvenida directamente, sin animaciones.
+5. Las animaciones van en `seleccion-acceso.css` (no en `globals.css`), colores sólo con tokens para que se vea bien en claro y oscuro.
+6. Capturas antes y después (claro, oscuro, celular) en `capturas/comparativas/bienvenida-1.0/` de la carpeta del proyecto.
+
+### Estado
+Hecha. La presentación da una sola vuelta (la chapita ya dice «Versión 1.0 · ya está lista» y el texto «Ya disponible para tu institución»); cuando la goma termina, el título, el texto y los cuatro pasos se desvanecen y entra la bienvenida: chapita, «¡Hola, equipo!», «¡Llegamos a la versión 1.0!» palabra por palabra (el «1.0!» con un brillo), la introducción, una lluvia de papelitos que cae una vez (no tapa los clics) y seis tarjetas con lo que se hizo. Los botones «Consultar mi pase» y «Soy organizador» no se mueven de lugar en ningún momento. «Ver la presentación otra vez» la repite y deja el foco en «Consultar mi pase». Con «reducir movimiento» se ve la bienvenida quieta, sin papelitos ni el enlace para repetir. Archivos nuevos: `componentes/seleccion/BienvenidaVersion.jsx`, `datos/novedadesVersion.js`, `ganchos/useMomentoPortada.js`; `TituloEscrito` suma `alTerminar` (sin él sigue en bucle como antes). Build OK, eslint sin errores (queda el aviso de `<img>` que ya estaba). Prueba `herramientas/prueba_bienvenida.js`: 12 de 12 bien, sin errores de página. Capturas antes y después (1280 claro y oscuro, 414 claro, a los 2, 9, 14, 17 y 22 segundos, más «sin movimiento») en `capturas/comparativas/bienvenida-1.0/` de la carpeta del proyecto.
