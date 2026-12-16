@@ -604,7 +604,7 @@ Para probar logueado en local sin base de datos: en `localStorage`, `sesion_admi
 - Consume la API de §8: **cualquier cambio de contrato rompe la app**.
 
 ### Landing `codigo/landing`
-HTML/CSS/JS estático (`index.html`, `landing.js` 822, `styles.css` 431, `pantalla-sigic.html` 1.575, `manual.html`, `api.html`) con capturas en `assets/`. Se despliega aparte en Vercel.
+HTML/CSS/JS estático (`index.html` = la portada pública de la versión 1.0, rehecha en BITACORA 63, con su `styles.css`; `landing.js` 822, `pantalla-sigic.html` 1.575, `manual.html`, `api.html`) con capturas en `assets/`. Se despliega aparte en Vercel.
 
 ### Escritorio `codigo/escritorio`
 `SiGIC_GUI.py` (CustomTkinter, 1.095) y `SiGICLauncher.cs` (941): el Centro de Control de Windows que levanta el servidor local y da acceso a la nube y la documentación. Se distribuye como `SiGIC.exe`. Aparte está la app Tauri en `codigo/plataforma/src-tauri`.

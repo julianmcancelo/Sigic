@@ -1273,3 +1273,19 @@ El dueño pidió (16/12/2026) dejar todo en 1.0 final y borrar lo que haya que b
 
 ### Estado
 Hecha. Acerca de y el Lector de acreditación muestran la versión de `package.json` (1.0.0); la landing dice v1.0.0; CHANGELOG con la entrada 1.0.0. Ramas y etiqueta: se hacen desde la compu del dueño con los comandos de `herramientas/borrar-ramas-viejas.txt` (carpeta del proyecto).
+
+## Entrada 63 — Landing pública rehecha para la versión 1.0
+
+### Problema
+La landing pública (`codigo/landing/index.html`, proyecto `sigic-landing` en Vercel) seguía siendo una portada de «Próximamente»: la chapita decía «Estamos terminando los últimos detalles» y el texto «Muy pronto disponible». Con la versión 1.0 ya publicada, la portada quedó vieja y es una sola pantalla: no cuenta qué hace SiGIC para quien se gradúa ni para quien organiza, no tiene modo oscuro y el pie es una línea suelta. El dueño pidió (16/12/2026) rearmarla entera, más linda, única y original, **sin perder la estética original**.
+
+### Plan
+1. **Se conserva lo original:** tipografía Nunito, fondo de puntos que se mueve, azul `#1662d6` y negro `#0b1220`, el título con máquina de escribir y la goma que lo borra (misma lógica), los botones «Consultar mi pase» y «Soy organizador» y las cuatro tarjetas de pasos.
+2. **Portada al día:** chapita «Versión 1.0 ya disponible» y texto «Ya disponible para tu institución» (en línea con la bienvenida 1.0 de la plataforma).
+3. **Secciones nuevas**, de arriba hacia abajo: «Tu pase» (para quien se gradúa, con un pase de ejemplo dibujado con su QR), «Para organizar» (franja oscura con un plano de sala hecho de puntos que se van ocupando), «En la puerta» (un celular que escanea el pase y dice «Puede pasar»), preguntas frecuentes, un cierre con los dos botones y un pie completo. Textos amistosos y sin tecnicismos, sacados de lo que hace la plataforma de verdad (código de 6 números por correo, acompañantes, pase imprimible, app de puerta, plan B sin instalar nada).
+4. **Claro por defecto**, con un botón de sol/luna para pasar a oscuro (se guarda en `localStorage` con la clave nueva `sigic_landing_tema`). Se ve bien en celular (414 px) y respeta `prefers-reduced-motion` (todo quieto y el título completo).
+5. Sólo se tocan `codigo/landing/index.html` y `codigo/landing/styles.css`. `api.html`, `manual.html`, `vercel.json`, `pantalla-sigic.html` y `landing.js` no cambian. Sin deploy forzado (límite diario de Vercel).
+6. Capturas antes/después en `capturas/comparativas/landing/` (carpeta del proyecto) con el script `herramientas/capturas_landing.js`.
+
+### Estado
+Hecha. `index.html` y `styles.css` rehechos (sin librerías; sólo Nunito de Google Fonts). La animación de máquina de escribir y goma es la misma lógica de antes. Secciones nuevas: «Tu pase», «Para organizar» (plano de puntos que se va ocupando sólo cuando está a la vista), «En la puerta», preguntas frecuentes, cierre y pie. Modo oscuro con botón (clave nueva `sigic_landing_tema`; claro por defecto). Prueba `herramientas/capturas_landing.js` en 1280 y 414 px, claro, oscuro y sin movimiento: sin errores de página ni desborde horizontal; el botón de tema cambia, se guarda y se recuerda al recargar. Los datos del pase y de la puerta (Martina Gómez, 212 de 340) son de ejemplo y lo dicen debajo. Capturas en `capturas/comparativas/landing/` de la carpeta del proyecto. Falta publicar: el proyecto `sigic-landing` de Vercel toma el cambio con el próximo deploy de `master` (no se forzó por el límite diario).

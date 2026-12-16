@@ -81,6 +81,8 @@ Tabla histórica (cada PR salía de la rama del anterior):
 
 **Todo está mergeado en master y es la versión 1.0.** El trabajo nuevo sale de `master`, en una rama nueva y con un PR contra `master`. Lo último: portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
 
+**Landing pública rehecha** (`codigo/landing`, BITACORA 63, rama `diseno/landing-1.0` → master): portada «Versión 1.0 ya disponible» con la misma máquina de escribir y goma, secciones «Tu pase», «Para organizar», «En la puerta», preguntas y pie; claro por defecto con botón de modo oscuro (`sigic_landing_tema`). Sólo cambian `index.html` y `styles.css`. Capturas con `herramientas/capturas_landing.js` (carpeta del proyecto). La entrada 62 es la bienvenida 1.0 de la plataforma (PR #42).
+
 Las variables de `SEGURIDAD.md` ya están cargadas en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
 ## 4. Qué sigue (en orden)

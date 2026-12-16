@@ -3,35 +3,57 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Próximamente · SiGIC</title>
-  <meta name="description" content="SiGIC — Sistema de Gestión Institucional de Colaciones. Invitaciones, confirmaciones, ubicaciones y acceso en puerta desde un mismo lugar." />
+  <title>SiGIC · El día de tu graduación, sin complicaciones</title>
+  <meta name="description" content="SiGIC — Sistema de Gestión Institucional de Colaciones. Invitaciones, confirmaciones, ubicaciones y acceso en puerta desde un mismo lugar. Versión 1.0 ya disponible." />
+  <meta name="theme-color" content="#f7f8fa" />
   <link rel="icon" type="image/png" href="logo-oficial.png" />
+
+  <!-- Claro por defecto; oscuro sólo si la persona lo eligió con el botón. -->
+  <script>
+    try {
+      if (localStorage.getItem('sigic_landing_tema') === 'oscuro') document.documentElement.dataset.tema = 'oscuro';
+    } catch (e) {}
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
-  <div class="page">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <div class="portada">
     <div class="grid-bg" aria-hidden="true"></div>
 
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo">
-          <img src="logo-oficial.png" alt="Logo SiGIC" width="24" height="24" />
-        </div>
+      <a class="brand" href="#" aria-label="SiGIC, inicio">
+        <span class="brand-logo">
+          <img src="logo-oficial.png" alt="" width="24" height="24" />
+        </span>
         <span class="brand-name">SiGIC</span>
+      </a>
+      <nav class="menu" aria-label="Secciones">
+        <a href="#pase">Tu pase</a>
+        <a href="#organizar">Para organizar</a>
+        <a href="#puerta">En la puerta</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <div class="topbar-acciones">
+        <button type="button" id="botonTema" class="boton-tema" aria-pressed="false" aria-label="Usar modo oscuro" title="Cambiar a modo oscuro">
+          <svg class="icono-luna" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+          <svg class="icono-sol" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </button>
+        <a href="https://app.sigic.com.ar" data-app-link class="btn btn-outline-sm">Ingresar</a>
       </div>
-      <a href="https://app.sigic.com.ar" data-app-link class="btn btn-outline-sm">Ingresar</a>
     </header>
 
-    <main class="hero">
+    <main class="hero" id="contenido">
       <div class="hero-inner">
         <span class="up d1 status-pill">
           <span class="pulse" aria-hidden="true"></span>
-          Estamos terminando los últimos detalles
+          Versión 1.0 ya disponible
         </span>
 
         <h1 aria-label="El día de tu graduación, sin complicaciones.">
@@ -50,7 +72,7 @@
         </h1>
 
         <p class="up d3 lead">
-          Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar. Muy pronto disponible para tu institución.
+          Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar. Ya disponible para tu institución.
         </p>
 
         <div class="up d4 actions">
@@ -93,13 +115,221 @@
             </li>
           </ol>
         </div>
+
+        <a class="up d5 bajar" href="#pase">
+          Mirá cómo funciona
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"></path></svg>
+        </a>
       </div>
     </main>
-
-    <footer class="footer">
-      SiGIC · Sistema de Gestión Institucional de Colaciones · Instituto Tecnológico Beltrán
-    </footer>
   </div>
+
+  <!-- Para quien se gradúa -->
+  <section class="banda" id="pase" aria-labelledby="titulo-pase">
+    <div class="dos-columnas">
+      <div class="texto">
+        <p class="rotulo">Para quien se gradúa</p>
+        <h2 id="titulo-pase">Tu lugar confirmado en un par de minutos.</h2>
+        <p class="bajada">Sin cuentas nuevas ni contraseñas para recordar. Entrás, confirmás y tu pase queda listo.</p>
+        <ol class="recorrido">
+          <li>
+            <span class="marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span>
+            <div><strong>Entrás con tu correo o tu DNI</strong><span>Te llega un código de 6 números y listo.</span></div>
+          </li>
+          <li>
+            <span class="marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg></span>
+            <div><strong>Confirmás y sumás a tu familia</strong><span>Cargás a tus acompañantes con su DNI.</span></div>
+          </li>
+          <li>
+            <span class="marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"></path><path d="M3 11h18v5H3zM6 16v3M18 16v3"></path></svg></span>
+            <div><strong>Ves dónde te sentás</strong><span>Tu fila y tu butaca aparecen en el pase.</span></div>
+          </li>
+          <li>
+            <span class="marca"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><path d="M14 14h3v3h-3zM20 20h1M17 20h1"></path></svg></span>
+            <div><strong>Lo mostrás en la puerta</strong><span>Desde el celular o impreso en papel, como prefieras.</span></div>
+          </li>
+        </ol>
+        <a href="https://app.sigic.com.ar" data-app-link class="btn btn-dark">Consultar mi pase <span aria-hidden="true">→</span></a>
+      </div>
+
+      <figure class="escena escena-pase">
+        <div class="pase" aria-label="Pase de ingreso de ejemplo">
+          <div class="pase-cabeza">
+            <span class="pase-logo"><img src="logo-oficial.png" alt="" width="18" height="18" /></span>
+            <span>Pase de ingreso</span>
+            <span class="pase-chip">Confirmado</span>
+          </div>
+          <div class="pase-cuerpo">
+            <p class="pase-nombre">Martina Gómez</p>
+            <p class="pase-carrera">Tecnicatura Superior en Analista de Sistemas</p>
+            <dl class="pase-datos">
+              <div><dt>Fila</dt><dd>C</dd></div>
+              <div><dt>Butaca</dt><dd>12</dd></div>
+              <div><dt>Acompañantes</dt><dd>3</dd></div>
+            </dl>
+          </div>
+          <div class="pase-corte" aria-hidden="true"></div>
+          <div class="pase-pie">
+            <svg class="qr" data-qr="martina" viewBox="0 0 25 25" aria-hidden="true"></svg>
+            <p>Mostralo en la puerta.<br /><span>Funciona también impreso.</span></p>
+          </div>
+          <span class="brillo" aria-hidden="true"></span>
+        </div>
+        <figcaption>Pase de ejemplo</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Para quien organiza -->
+  <section class="banda banda-oscura" id="organizar" aria-labelledby="titulo-organizar">
+    <div class="grid-bg grid-quieta" aria-hidden="true"></div>
+    <div class="dos-columnas invertida">
+      <figure class="escena escena-sala">
+        <div class="sala">
+          <div class="sala-cabeza">
+            <span>Salón principal</span>
+            <span class="sala-cuenta"><strong id="cuentaSala">0</strong> de <span id="totalSala">0</span> ubicados</span>
+          </div>
+          <div class="escenario">Escenario</div>
+          <svg id="planoSala" class="plano" viewBox="0 0 400 230" role="img" aria-label="Plano de una sala con butacas que se van asignando"></svg>
+          <div class="sala-leyenda" aria-hidden="true">
+            <span><i class="punto libre"></i>Libre</span>
+            <span><i class="punto ocupado"></i>Asignada</span>
+            <span><i class="punto docente"></i>Docentes</span>
+          </div>
+        </div>
+        <figcaption>Sala de ejemplo</figcaption>
+      </figure>
+
+      <div class="texto">
+        <p class="rotulo">Para quien organiza</p>
+        <h2 id="titulo-organizar">Toda la colación en un solo tablero.</h2>
+        <p class="bajada">Desde la lista de graduados hasta la última butaca. Cada paso queda guardado y a la vista de todo el equipo.</p>
+        <ul class="funciones">
+          <li>
+            <strong>Cargá el padrón</strong>
+            <span>Subís a los graduados desde una planilla de Excel.</span>
+          </li>
+          <li>
+            <strong>Mandá las invitaciones</strong>
+            <span>Cada graduado confirma desde su correo, sin contraseña.</span>
+          </li>
+          <li>
+            <strong>Armá la sala como es</strong>
+            <span>Filas, pasillos y sectores, tal cual tu salón.</span>
+          </li>
+          <li>
+            <strong>Seguí todo en vivo</strong>
+            <span>Quién confirmó, quién falta y quién ya llegó.</span>
+          </li>
+        </ul>
+        <a href="https://app.sigic.com.ar" data-app-link class="btn btn-blanco">Soy organizador <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- En la puerta -->
+  <section class="banda" id="puerta" aria-labelledby="titulo-puerta">
+    <div class="dos-columnas">
+      <div class="texto">
+        <p class="rotulo">El día de la ceremonia</p>
+        <h2 id="titulo-puerta">En la puerta, un vistazo y adelante.</h2>
+        <p class="bajada">Quien recibe a la gente escanea el pase con el celular y ve al instante si puede pasar y dónde se sienta.</p>
+        <ul class="ventajas">
+          <li><strong>Con la app o sin instalar nada.</strong> Si no querés bajar la app, el lector también funciona desde el navegador.</li>
+          <li><strong>Aunque se corte internet.</strong> Sigue escaneando y se pone al día solo cuando vuelve la señal.</li>
+          <li><strong>Sin pase a mano.</strong> También se puede buscar a la persona por su DNI.</li>
+        </ul>
+      </div>
+
+      <figure class="escena escena-puerta">
+        <div class="celular">
+          <div class="celular-pantalla">
+            <div class="celular-barra"><span>Ingreso</span><span class="en-linea">En línea</span></div>
+            <div class="visor">
+              <svg class="qr" data-qr="martina" viewBox="0 0 25 25" aria-hidden="true"></svg>
+              <span class="esquina e1"></span><span class="esquina e2"></span><span class="esquina e3"></span><span class="esquina e4"></span>
+              <span class="laser" aria-hidden="true"></span>
+            </div>
+            <div class="resultado">
+              <span class="resultado-icono"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+              <div>
+                <strong>Puede pasar</strong>
+                <span>Martina Gómez · Fila C, butaca 12</span>
+              </div>
+            </div>
+            <div class="contador">
+              <span>Ya entraron</span>
+              <strong>212 <small>de 340</small></strong>
+              <div class="contador-barra"><i style="width: 62%"></i></div>
+            </div>
+          </div>
+        </div>
+        <figcaption>Pantalla de ejemplo</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Preguntas -->
+  <section class="banda banda-suave" id="preguntas" aria-labelledby="titulo-preguntas">
+    <div class="preguntas">
+      <h2 id="titulo-preguntas">Preguntas frecuentes</h2>
+      <div class="lista-preguntas">
+        <details>
+          <summary>¿Tengo que instalar algo para ver mi pase?</summary>
+          <p>No. Lo abrís desde el navegador del celular o de la compu, con tu correo o tu DNI.</p>
+        </details>
+        <details>
+          <summary>No me llegó el código, ¿qué hago?</summary>
+          <p>Revisá la carpeta de correo no deseado. Si igual no está, pedí un código nuevo desde la misma pantalla.</p>
+        </details>
+        <details>
+          <summary>¿Puedo llevar a mi familia?</summary>
+          <p>Sí. Cargás a tus acompañantes con nombre y DNI, hasta el cupo que defina tu institución.</p>
+        </details>
+        <details>
+          <summary>¿Y si me quedo sin batería ese día?</summary>
+          <p>Podés llevar el pase impreso. Y en la puerta también te pueden buscar por tu DNI.</p>
+        </details>
+        <details>
+          <summary>Organizo una colación, ¿cómo empiezo?</summary>
+          <p>Entrá con «Soy organizador» usando la cuenta que te dio tu institución. Adentro, el inicio te guía paso a paso.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="banda cierre" aria-labelledby="titulo-cierre">
+    <div class="grid-bg grid-quieta" aria-hidden="true"></div>
+    <div class="cierre-inner">
+      <h2 id="titulo-cierre">Nos vemos en la ceremonia.</h2>
+      <p class="bajada">Tu pase, tu butaca y tu familia, todo listo antes de llegar.</p>
+      <div class="actions">
+        <a href="https://app.sigic.com.ar" data-app-link class="btn btn-dark">Consultar mi pase <span aria-hidden="true">→</span></a>
+        <a href="https://app.sigic.com.ar" data-app-link class="btn btn-light">Soy organizador</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="pie">
+    <div class="pie-inner">
+      <div class="pie-marca">
+        <span class="brand-logo"><img src="logo-oficial.png" alt="" width="24" height="24" /></span>
+        <div>
+          <strong>SiGIC</strong>
+          <span>Sistema de Gestión Institucional de Colaciones</span>
+          <span>Instituto Tecnológico Beltrán</span>
+        </div>
+      </div>
+      <nav class="pie-enlaces" aria-label="Enlaces del pie">
+        <a href="https://app.sigic.com.ar" data-app-link>Ingresar</a>
+        <a href="/manual">Manual de uso</a>
+        <a href="#preguntas">Preguntas</a>
+      </nav>
+      <p class="pie-version">Versión 1.0</p>
+    </div>
+  </footer>
 
   <script>
     if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
@@ -108,6 +338,30 @@
       });
     }
 
+    const reducirMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Botón de tema: claro por defecto, oscuro si se elige.
+    (function () {
+      const raiz = document.documentElement;
+      const boton = document.getElementById('botonTema');
+      const color = document.querySelector('meta[name="theme-color"]');
+      function pintar() {
+        const oscuro = raiz.dataset.tema === 'oscuro';
+        boton.setAttribute('aria-pressed', String(oscuro));
+        boton.setAttribute('aria-label', oscuro ? 'Usar modo claro' : 'Usar modo oscuro');
+        boton.title = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+        color.setAttribute('content', oscuro ? '#070b14' : '#f7f8fa');
+      }
+      boton.addEventListener('click', () => {
+        const oscuro = raiz.dataset.tema !== 'oscuro';
+        if (oscuro) raiz.dataset.tema = 'oscuro'; else delete raiz.dataset.tema;
+        try { localStorage.setItem('sigic_landing_tema', oscuro ? 'oscuro' : 'claro'); } catch (e) {}
+        pintar();
+      });
+      pintar();
+    })();
+
+    // Título con máquina de escribir y goma (la animación original).
     (function () {
       const A = 'El día de tu graduación, ';
       const typo = A + 'sin complicasiones';
@@ -176,14 +430,116 @@
         setTimeout(tick, step.wait || 0);
       }
 
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) {
+      if (reducirMovimiento) {
         s = good;
         render();
       } else {
         build();
         tick();
       }
+    })();
+
+    // Código QR decorativo (siempre el mismo dibujo para la misma semilla).
+    (function () {
+      function azar(semilla) {
+        let h = 2166136261;
+        for (const c of semilla) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+        return () => {
+          h = Math.imul(h ^ (h >>> 15), 2246822507);
+          h = Math.imul(h ^ (h >>> 13), 3266489909);
+          h ^= h >>> 16;
+          return (h >>> 0) / 4294967296;
+        };
+      }
+      function esOjo(f, c) {
+        const enOjo = (f0, c0) => f >= f0 && f < f0 + 7 && c >= c0 && c < c0 + 7;
+        return enOjo(0, 0) || enOjo(0, 18) || enOjo(18, 0);
+      }
+      function ojo(f0, c0) {
+        return '<rect x="' + (c0 + 0.5) + '" y="' + (f0 + 0.5) + '" width="6" height="6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1"/>' +
+          '<rect x="' + (c0 + 2) + '" y="' + (f0 + 2) + '" width="3" height="3" rx="0.6" fill="currentColor"/>';
+      }
+      document.querySelectorAll('svg[data-qr]').forEach((svg) => {
+        const r = azar(svg.dataset.qr);
+        let partes = ojo(0, 0) + ojo(0, 18) + ojo(18, 0);
+        for (let f = 0; f < 25; f++) {
+          for (let c = 0; c < 25; c++) {
+            if (esOjo(f, c) || (f < 8 && c < 8) || (f < 8 && c > 16) || (f > 16 && c < 8)) continue;
+            if (r() < 0.48) partes += '<rect x="' + c + '" y="' + f + '" width="1.02" height="1.02" fill="currentColor"/>';
+          }
+        }
+        svg.innerHTML = partes;
+      });
+    })();
+
+    // Plano de la sala: butacas de puntos que se van asignando.
+    (function () {
+      const svg = document.getElementById('planoSala');
+      const cuenta = document.getElementById('cuentaSala');
+      const total = document.getElementById('totalSala');
+      const filas = [12, 14, 16, 16, 18, 18, 20];
+      let marcado = '';
+      filas.forEach((cantidad, f) => {
+        const y = 22 + f * 30;
+        const paso = 17;
+        const pasillo = 14;
+        const ancho = (cantidad - 1) * paso + pasillo * 2;
+        const inicio = 200 - ancho / 2;
+        for (let b = 0; b < cantidad; b++) {
+          const tramo = b < cantidad / 4 ? 0 : b < cantidad * 3 / 4 ? 1 : 2;
+          const cx = inicio + b * paso + tramo * pasillo;
+          const desvio = (cx - 200) / 200;
+          const cy = y - 16 * (1 - desvio * desvio) + 16;
+          const docente = f === 0;
+          marcado += '<circle class="butaca' + (docente ? ' docente' : '') + '" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="6"/>';
+        }
+      });
+      svg.innerHTML = marcado;
+      const nodos = Array.from(svg.querySelectorAll('.butaca:not(.docente)'));
+      total.textContent = nodos.length;
+
+      // Orden "humano": de adelante hacia atrás, desde el centro.
+      const orden = nodos
+        .map((n, i) => ({ i, y: +n.getAttribute('cy'), x: Math.abs(+n.getAttribute('cx') - 200) }))
+        .sort((a, b) => Math.round(a.y / 20) - Math.round(b.y / 20) || a.x - b.x)
+        .map((o) => o.i);
+
+      const tope = Math.round(nodos.length * 0.86);
+      function mostrar(n) {
+        nodos.forEach((nodo) => nodo.classList.remove('ocupada', 'recien'));
+        for (let k = 0; k < n; k++) nodos[orden[k]].classList.add('ocupada');
+        cuenta.textContent = n;
+      }
+
+      if (reducirMovimiento) {
+        mostrar(tope);
+        return;
+      }
+
+      // Arranca con parte de la sala ya ubicada, así nunca se ve vacía.
+      const arranque = Math.round(tope * 0.35);
+      let n = arranque;
+      let reloj = null;
+      function paso() {
+        if (n >= tope) {
+          clearInterval(reloj);
+          reloj = setTimeout(() => { n = arranque; mostrar(arranque); reloj = setInterval(paso, 90); }, 2600);
+          return;
+        }
+        const nodo = nodos[orden[n]];
+        nodo.classList.add('ocupada', 'recien');
+        setTimeout(() => nodo.classList.remove('recien'), 500);
+        n++;
+        cuenta.textContent = n;
+      }
+      const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+          if (e.isIntersecting && !reloj) reloj = setInterval(paso, 90);
+          if (!e.isIntersecting && reloj) { clearInterval(reloj); clearTimeout(reloj); reloj = null; }
+        });
+      });
+      observador.observe(svg);
+      mostrar(arranque);
     })();
   </script>
 </body>
