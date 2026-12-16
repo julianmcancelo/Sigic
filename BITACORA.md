@@ -1143,3 +1143,11 @@ El dueño pidió reconstruir y mejorar todo el manual (ya estaba simplificado en
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin avisos nuevos. Prueba `herramientas/prueba_manual.js` en PC y celular: portada, tema, lista para tildar, búsqueda con fragmentos y tilde de leídos (se guarda en `sigic_manual_vistos`), sin errores de página. Nuevos: `datos/etapas.js`, `componentes/PortadaManual.jsx`, `componentes/ResultadosBusqueda.jsx`; reescritos `IndiceManual.jsx`, `useManual.js`.
+
+## Entrada 48 — Pantalla de inicio de la plataforma con el diseño de la landing
+
+### Plan
+El dueño vio la landing pública (`codigo/landing`: «El día de tu graduación, sin complicaciones», con «Consultar mi pase» y «Soy organizador») y la pantalla de inicio de la plataforma («Estamos preparando algo importante») y pidió que la plataforma use ese diseño. Se rehace `PortadaProximamente.jsx`: etiqueta «Estamos terminando los últimos detalles», título nuevo, texto, dos botones («Consultar mi pase» lleva al ingreso del graduado, «Soy organizador» al del personal) y los cuatro pasos (invitación, asistencia, ubicación, QR). Se conserva el logo con el truco de los toques para revelar el menú completo y el pie con la versión. La landing no se toca.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Captura en PC y celular sin errores de página; «Consultar mi pase» abre el ingreso del graduado. Capturas en `capturas/comparativas/manual/` (`despues-inicio-*`).

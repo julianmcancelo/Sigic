@@ -1,16 +1,23 @@
 import { useState } from 'react'
-import { LogIn } from 'lucide-react'
+import { ArrowRight, Armchair, Check, LogIn, Mail, QrCode } from 'lucide-react'
 import { VERSION_LABEL } from '@/compartido/version'
 import { fraseAlAzar } from '@/modulos/acceso/datos/frasesLogo'
+
+const PASOS = [
+  { icono: Mail, texto: 'Invitación enviada' },
+  { icono: Check, texto: 'Asistencia confirmada' },
+  { icono: Armchair, texto: 'Ubicación asignada' },
+  { icono: QrCode, texto: 'Acceso con QR' },
+]
 
 const TEMBLOR = ['', 'animate-temblor-1', 'animate-temblor-2', 'animate-temblor-3', 'animate-temblor-4']
 
 /** Portada pública «Próximamente», con el botón para que ingrese el personal. */
-export function PortadaProximamente({ r, posicion, onIngresar, onVerProyecto }) {
+export function PortadaProximamente({ r, posicion, onIngresar, onConsultarPase, onVerProyecto }) {
   const [frase] = useState(fraseAlAzar)
 
   return (
-    <div className={`relative z-10 flex w-full max-w-2xl flex-col items-center px-6 py-10 text-center animate-fade-in ${r.chasquido ? 'animate-desintegrar pointer-events-none' : ''}`}>
+    <div className={`relative z-10 flex w-full max-w-3xl flex-col items-center px-6 py-10 text-center animate-fade-in ${r.chasquido ? 'animate-desintegrar pointer-events-none' : ''}`}>
       <div
         onClick={r.tocarLogo}
         title={frase}
@@ -21,22 +28,33 @@ export function PortadaProximamente({ r, posicion, onIngresar, onVerProyecto }) 
         <img src="/logo.png" alt="SiGIC" className="relative z-10 h-full w-full object-contain" />
       </div>
 
-      <p className="mb-3.5 text-xs font-bold uppercase tracking-[0.2em] text-acento animate-entrar-1">Sistema de Gestión Integral de Ceremonias</p>
+      <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-borde bg-superficie px-4 py-1.5 text-xs font-bold text-acento animate-entrar-1">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-acento" aria-hidden="true" /> Estamos terminando los últimos detalles
+      </span>
       <h1 className="mx-auto max-w-2xl text-4xl font-black leading-[1.1] tracking-tight text-texto sm:text-6xl animate-entrar-2">
-        Estamos preparando <br className="hidden sm:inline" /> algo importante.
+        El día de tu graduación, <span className="text-acento">sin complicaciones.</span>
       </h1>
-      <p className="mx-auto mt-4 max-w-lg text-sm leading-relaxed text-apagado sm:text-base animate-entrar-3">
-        Muy pronto vas a poder conocer la plataforma completa de SiGIC.
+      <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-texto-secundario sm:text-lg animate-entrar-3">
+        Invitaciones, confirmaciones, ubicaciones y acceso en puerta, todo desde un mismo lugar. Muy pronto disponible para tu institución.
       </p>
 
-      <div className="mt-8 flex items-center justify-center gap-3 animate-entrar-4">
-        <button type="button" onClick={onIngresar} className="inline-flex items-center gap-2 rounded-full bg-primario px-6 py-2.5 text-sm font-bold text-sobre-primario shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer">
-          <LogIn size={15} /> Ingresar
+      <div className="mt-8 flex flex-wrap items-center justify-center gap-3 animate-entrar-4">
+        <button type="button" onClick={onConsultarPase} className="inline-flex items-center gap-2 rounded-full bg-primario px-6 py-3 text-sm font-bold text-sobre-primario shadow-md transition hover:brightness-110 active:scale-95 cursor-pointer">
+          Consultar mi pase <ArrowRight size={15} aria-hidden="true" />
         </button>
-        <span className="inline-flex items-center gap-2 rounded-full border border-borde bg-superficie px-5 py-2.5 text-sm font-bold text-texto-secundario">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-acento" /> Próximamente
-        </span>
+        <button type="button" onClick={onIngresar} className="inline-flex items-center gap-2 rounded-full border border-borde bg-superficie px-6 py-3 text-sm font-bold text-texto transition hover:bg-suave active:scale-95 cursor-pointer">
+          <LogIn size={15} aria-hidden="true" /> Soy organizador
+        </button>
       </div>
+
+      <ol className="m-0 mt-12 grid w-full max-w-3xl list-none grid-cols-2 gap-3 p-0 sm:grid-cols-4 animate-entrar-4">
+        {PASOS.map(({ icono: Icono, texto }, i) => (
+          <li key={texto} className={`flex items-center gap-2.5 rounded-xl border p-3 text-left text-sm font-bold ${i === PASOS.length - 1 ? 'border-transparent bg-primario text-sobre-primario' : 'border-borde bg-superficie text-texto'}`}>
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${i === PASOS.length - 1 ? 'bg-white/20' : 'bg-suave text-acento'}`}><Icono size={16} aria-hidden="true" /></span>
+            {texto}
+          </li>
+        ))}
+      </ol>
 
       <div className="mt-16 space-y-1 text-center">
         <button type="button" onClick={onVerProyecto} className="text-xs font-semibold text-tenue hover:text-acento cursor-pointer">Instituto Tecnológico Beltrán</button>

@@ -33,7 +33,7 @@ export function PantallaSeleccionAcceso({ onSeleccionarAdmin, onSeleccionarEgres
         <AvisoMantenimiento alTocarLogo={r.tocarLogo} onSeleccionarManual={onSeleccionarManual} onSeleccionarAdmin={onSeleccionarAdmin} />
       )}
       {!enMantenimiento && !r.revelado && (
-        <PortadaProximamente r={r} posicion={posicion} onIngresar={onSeleccionarAdmin} onVerProyecto={() => setVerProyecto(true)} />
+        <PortadaProximamente r={r} posicion={posicion} onIngresar={onSeleccionarAdmin} onConsultarPase={onSeleccionarEgresado} onVerProyecto={() => setVerProyecto(true)} />
       )}
       {r.revelado && (
         <MenuAcceso onSeleccionarAdmin={onSeleccionarAdmin} onSeleccionarEgresado={onSeleccionarEgresado} onSeleccionarManual={onSeleccionarManual} alVolver={r.ocultar} />
