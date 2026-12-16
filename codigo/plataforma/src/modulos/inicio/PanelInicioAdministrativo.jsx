@@ -60,19 +60,28 @@ export function PanelInicioAdministrativo({
   }, [])
 
   useEffect(() => {
-    if (statsProp !== undefined && graduadosProp !== undefined) return
+    if (!usuario || (statsProp !== undefined && graduadosProp !== undefined)) return
     let activo = true
     const cerQuery = ceremoniaActiva?.id ? `?ceremoniaId=${ceremoniaActiva.id}` : ''
+    const opts = { headers: cabeceras(), credentials: 'include' }
     Promise.all([
-      fetch(`${BASE_API}/stats${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      fetch(`${BASE_API}/egresados${cerQuery}`, { headers: cabeceras() }).then((r) => (r.ok ? r.json() : [])).catch(() => []),
-    ]).then(([st, gr]) => {
-      if (!activo) return
-      if (st) setStatsLocal(st)
-      if (Array.isArray(gr)) setGraduadosLocal(gr)
-    })
+      fetch(`${BASE_API}/stats${cerQuery}`, opts),
+      fetch(`${BASE_API}/egresados${cerQuery}`, opts),
+    ])
+      .then(async ([rSt, rGr]) => {
+        if (!activo) return
+        if (rSt.status === 401 || rGr.status === 401) {
+          onCerrarSesion?.()
+          return
+        }
+        const st = rSt.ok ? await rSt.json().catch(() => null) : null
+        const gr = rGr.ok ? await rGr.json().catch(() => []) : []
+        if (st) setStatsLocal(st)
+        if (Array.isArray(gr)) setGraduadosLocal(gr)
+      })
+      .catch(() => {})
     return () => { activo = false }
-  }, [ceremoniaActiva?.id, statsProp, graduadosProp])
+  }, [usuario, ceremoniaActiva?.id, statsProp, graduadosProp, onCerrarSesion])
 
   const primerNombre = useMemo(() => {
     const n = (usuario?.nombre || 'Organizador').trim()
