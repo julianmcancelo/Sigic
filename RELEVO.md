@@ -37,6 +37,8 @@
 
 **Versión 1.0 final (16/12/2026, BITACORA 60).** Todo lo de esta tabla ya está en `master`. Los PR #4–#19 y #21–#34 se cerraron con un comentario (su contenido entró con el #35). Etiqueta `v1.0.0` sobre `master`. Ramas que quedan: `master` y `rediseno-movil` (trabajo activo de la app). Todas las demás se borraron con aprobación del dueño (BITACORA 61); los PR #3 y #20 se cerraron (su arreglo ya estaba rehecho en `master`). Desde la nube GitHub no deja borrar ramas ni subir etiquetas: eso se hace desde la compu del dueño.
 
+**Después de la 1.0:** rama `novedad/bienvenida-version-1` → `master` (BITACORA 62): la pantalla de inicio, al terminar la goma, borra todo y muestra la bienvenida a la versión 1.0 con lo que se hizo. Textos en `modulos/acceso/datos/novedadesVersion.js`; para cambiar lo que se cuenta, tocar sólo ese archivo. Prueba: `herramientas/prueba_bienvenida.js`; capturas: `herramientas/capturas_bienvenida.js` (carpeta del proyecto).
+
 Tabla histórica (cada PR salía de la rama del anterior):
 
 | PR | Rama | Qué hace | BITACORA |

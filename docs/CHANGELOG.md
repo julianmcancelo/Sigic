@@ -6,6 +6,7 @@
 - Secretos fuera del código: todo por variables de entorno (ver `codigo/plataforma/SEGURIDAD.md`).
 - Ingreso simple para la puerta, con la app primero; la app 1.2.3 sólo acredita gente de la ceremonia activa.
 - Plano de sala con forma personalizada (filas de distinto largo, pasillos, curva).
+- La pantalla de inicio da la bienvenida a la versión 1.0 y cuenta lo que trae.
 - Detalle completo en `BITACORA.md` (entradas 1 a 61).
 
 ---
