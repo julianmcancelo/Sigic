@@ -169,7 +169,7 @@ src/
     ├── base-datos/             conexion.ts (consultar), esquema.ts, cache-memoria.ts
     ├── autenticacion/          tokens.ts, verificar-sesion.ts, otp.ts, limite-intentos.ts, acceso-usuarios.ts
     ├── seguridad/licencia.ts   Licencia, NFC, TOTP y alertas
-    ├── correo/correo.ts        Envío y plantillas de correo
+    ├── correo/correo.ts        Envío de correo y PDF de la credencial (las plantillas están en compartido/correo/)
     ├── auditoria/auditoria.ts  Auditoría con cadena SHA-256
     ├── origen/                 origen-solicitud.ts, origen-publico.ts, origen-graduados.ts
     ├── billetera/              billetera-google.ts
@@ -308,7 +308,7 @@ Fuente: `src/compartido/permisos.ts` (frontend) y `src/servidor/autenticacion/ve
 
 ### 8.1 Organización actual
 
-- **Rutas dedicadas:** `api/auth/{login,logout,sesion,recuperar-contrasena,restablecer-contrasena}`, `api/ceremonias/autorizadas`, `api/correo/{buzon,prueba}`, `api/estado`, `api/sistema/{acceso-os,primer-inicio}`.
+- **Rutas dedicadas:** `api/auth/{login,logout,sesion,recuperar-contrasena,restablecer-contrasena}`, `api/ceremonias/autorizadas`, `api/correo/{buzon,prueba}`, `api/comunicados/{permiso,destinatarios,prueba,enviar}` (vía enrutador, «Enviar un correo»), `api/estado`, `api/sistema/{acceso-os,primer-inicio}`.
 - **Todo lo demás** entra por `src/app/api/[...slug]/route.ts` (unas 60 líneas): prepara `slug`, `path`, cabeceras CORS y `body`, y llama a `despachar()` de `src/servidor/api/enrutador.ts`. Las 101 rutas están en `src/servidor/api/rutas/<recurso>.ts` como listas `{ metodo, coincide, manejar }`. Dentro de cada archivo **el orden importa** (gana la primera que coincide y responde). La creación de tablas al vuelo está en `servidor/api/inicializacion.ts` y el envío de credenciales en `servidor/api/credenciales.ts`.
 - **Para agregar un endpoint:** sumarlo al archivo de su primer tramo de URL (por ejemplo `egresados/...` va en `rutas/egresados.ts`). Si el tramo es nuevo, crear el archivo y sumarlo a `RUTAS` en `enrutador.ts`.
 - **Cliente:** `src/cliente/api/<recurso>.ts` (11 archivos, unas 110 funciones como `obtenerGraduados`, `crearCeremonia`, `acreditarGrupo`). `base.ts` tiene el token, `cabeceras()`, `pedidoSinDuplicar()` y `BASE_API`. Algunas pantallas además hacen `fetch(`${BASE_API}/...`)` directo.
@@ -428,7 +428,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
 | 7 | `modulos/ingreso/ControlIngreso.jsx` | 1.627 | Escáner, búsqueda manual, sonidos, modo offline, estadísticas y modales juntos (36 `useState`). |
 | 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | ~~1.547~~ 203 | **Hecha** (entrada 8): componentes, ganchos y datos; textos simples para el administrativo. |
-| 10 | `servidor/correo/correo.ts` | 1.477 | Plantillas HTML de cada correo dentro del mismo archivo que el envío. |
+| 10 | `servidor/correo/correo.ts` | 595 | Hecho (BITACORA 62): las plantillas pasaron a `compartido/correo/` (una por archivo, un solo diseño). Queda el envío y el PDF. |
 | 11 | `modulos/graduados/GestionGraduados.jsx` | 1.466 | Tabla/tarjetas, filtros, importación y `ModalEditarGraduado` en el mismo archivo. |
 | 13 | `modulos/infraestructura/CentroControl.jsx` | ~~1.221~~ 61 | **Hecha** (entrada 17): una pestaña por archivo y `ganchos/useCentroControl`. |
 | 14 | `cliente/api/*.ts` | 1.185 | Unas 110 funciones de cliente de todos los recursos en un archivo. |

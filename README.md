@@ -157,6 +157,7 @@ Se cargan en Vercel (*Settings → Environment Variables*) o en `codigo/platafor
 |---|---|
 | `RESEND_API_KEY` y `EMAIL_FROM` | Envío con Resend (recomendado en producción). |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Envío por SMTP, si no se usa Resend. |
+| `ENVIO_MASIVO_PERMITIDOS` | Quién puede usar «Enviar un correo» (`/enviar`): correos separados por coma. Vacío = cualquiera del equipo administrativo. |
 
 ### Opcionales
 
