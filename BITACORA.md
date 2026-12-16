@@ -1251,3 +1251,14 @@ En **Preparación → Plano de la sala**, el panel «Sectores de la sala» (colo
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin errores nuevos en los archivos tocados (el error de `usePreparacion.js` ya estaba). Prueba `herramientas/captura_plano_sala.js` en claro, oscuro y 414 px: se pinta una butaca, se aplica el modelo en abanico, se agrega un pasillo, se cambia la fila A y la curva, se guarda (el POST lleva `forma`) y el plano lo muestra; sin errores de página. El plano se achica solo para entrar entero hasta que se toca el tamaño (en el Editor del anfiteatro no, porque tiene su propio zoom y arrastre). **Cambio de comportamiento:** en salas de más de 16 filas, la asignación automática nombraba la fila 17 como `F17` (el plano la mostraba como `Q`); ahora usa las mismas letras que el plano. La librería `@jcancelo/mapa-asientos-sigic` queda sólo por su CSS (`sigic-seat`, cartel). Capturas en `capturas/comparativas/plano-personalizado/` de la carpeta del proyecto.
 
+
+## Entrada 60 — Versión 1.0: limpieza de ramas y README al día
+
+### Problema
+Con los PR #35, #37, #38 y #39 mergeados, `master` ya tiene toda la versión nueva, pero quedaron abiertos los PR viejos (#3 al #34) y unas 45 ramas que se fueron apilando. Además, el `README.md` principal está desactualizado: muestra cuentas y contraseñas de demostración que ya no existen, el «Panel del Expositor» borrado, Docker y una APK 1.0.7, y no dice que el sistema llegó a la versión 1.0.
+
+### Plan
+1. **Ramas.** Se comparó cada rama con `master`. Las que no tienen ningún commit fuera de `master` (37 ramas `refactor/*`) se borran, y sus PR abiertos se cierran con un comentario breve. Las que tienen commits que no están en `master` **no se tocan** y se le consultan al dueño: `claude/sigic-status-xnxv1o`, `docs/relevo-tras-merge`, `fix/quitar-bypass-egresado` (#3), `hotfix/secretos-fuera-del-codigo` (#20) y `refactor/cierre-etapas-5-6-7`. También se consultan `beta` y `demo` (están dentro de `master`, pero parecen ramas de despliegue). Se conserva `rediseno-movil` (trabajo activo).
+2. **README.** Se reescribe: qué es SiGIC, sus módulos, cómo correrlo, las variables de entorno (sólo nombres, sin valores; detalle en `codigo/plataforma/SEGURIDAD.md`) y el estado 1.0. Se sacan las credenciales de demostración.
+3. **Versión.** `codigo/plataforma/package.json` pasa de 0.3.6 a 1.0.0. `.env.example` usa los nombres `SMTP_*` que lee el código (decía `EMAIL_*`).
+4. Se actualiza `RELEVO.md` y, después del merge, se crea la etiqueta `v1.0.0` sobre `master`.
