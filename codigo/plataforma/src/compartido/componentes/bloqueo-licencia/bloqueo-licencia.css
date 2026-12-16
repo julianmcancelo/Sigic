@@ -1,0 +1,24 @@
+.bl-fondo { background: var(--sg-fondo, #f4f6fb); }
+.bl-tarjeta { animation: bl-entrar .45s cubic-bezier(.2,.8,.2,1) both; }
+.bl-escudo { animation: bl-flotar 3.2s ease-in-out infinite; }
+.bl-vista { animation: bl-aparecer .28s ease both; }
+.bl-sacudida { animation: bl-sacudir .35s ease; }
+
+/* Éxito: círculo que se dibuja, tilde que se traza y aro que se expande. */
+.bl-exito-aro { transform-origin: center; animation: bl-aro .9s ease-out .15s both; }
+.bl-exito-circulo { stroke-dasharray: 160; stroke-dashoffset: 160; animation: bl-trazo .55s ease-out forwards; }
+.bl-exito-tilde { stroke-dasharray: 40; stroke-dashoffset: 40; animation: bl-trazo .35s ease-out .45s forwards; }
+.bl-progreso { animation: bl-barra 1.4s linear forwards; transform-origin: left; }
+
+@keyframes bl-entrar { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes bl-aparecer { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes bl-flotar { 50% { transform: translateY(-4px); } }
+@keyframes bl-sacudir { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+@keyframes bl-trazo { to { stroke-dashoffset: 0; } }
+@keyframes bl-aro { from { opacity: .7; transform: scale(.6); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes bl-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-tarjeta, .bl-escudo, .bl-vista, .bl-sacudida, .bl-exito-aro, .bl-progreso { animation: none; }
+  .bl-exito-circulo, .bl-exito-tilde { animation: none; stroke-dashoffset: 0; }
+}

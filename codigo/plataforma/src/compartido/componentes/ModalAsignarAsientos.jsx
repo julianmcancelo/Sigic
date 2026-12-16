@@ -335,7 +335,7 @@ export function ModalAsignarAsientos({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-5 animate-in fade-in duration-300">
-      <div className="w-full max-w-6xl h-[min(84dvh,650px)] bg-[#f8fafc] rounded-[20px] sm:rounded-[24px] shadow-2xl overflow-hidden grid grid-rows-[auto_minmax(0,1fr)_auto]">
+      <div className="w-full max-w-6xl h-[min(84dvh,650px)] bg-fondo rounded-[20px] sm:rounded-[24px] shadow-2xl overflow-hidden grid grid-rows-[auto_minmax(0,1fr)_auto]">
         <header className="px-5 py-3 sm:px-6 bg-gradient-to-r from-slate-950 via-slate-900 to-[#13314d] text-white flex items-center justify-between gap-4">
           <div className="min-w-0 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0"><Armchair size={19} /></div>
@@ -364,23 +364,23 @@ export function ModalAsignarAsientos({
         </header>
 
         <div className="min-h-0 grid grid-cols-1 lg:grid-cols-[16.5rem_minmax(0,1fr)] overflow-hidden">
-          <aside className="min-h-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col">
-            <div className="px-3 py-2.5 border-b border-slate-100 flex items-center justify-between">
+          <aside className="min-h-0 bg-superficie border-b lg:border-b-0 lg:border-r border-borde flex flex-col">
+            <div className="px-3 py-2.5 border-b border-borde flex items-center justify-between">
               <div>
-                <h3 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Integrantes</h3>
-                <p className="text-[9px] text-slate-400 mt-0.5">{esSoloLectura ? 'Distribución confirmada por la institución.' : 'Elegí una persona para editar.'}</p>
+                <h3 className="text-xs font-black uppercase tracking-widest text-apagado">Integrantes</h3>
+                <p className="text-[11px] text-tenue mt-0.5">{esSoloLectura ? 'Distribución confirmada por la institución.' : 'Elegí una persona para editar.'}</p>
               </div>
-              <span className="flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-black text-slate-600"><Users size={13} /> {personasGrupo.length}</span>
+              <span className="flex items-center gap-1.5 rounded-full bg-pista px-2.5 py-1 text-xs font-black text-texto-secundario"><Users size={13} /> {personasGrupo.length}</span>
             </div>
 
             {/* Aviso informativo si el egresado seleccionó padrino docente */}
             {padrinosDocentes.length > 0 && (
-              <div className="mx-2 mt-2 p-2 rounded-xl bg-indigo-50/70 border border-indigo-100 text-[9px]">
-                <p className="font-black uppercase tracking-wider text-indigo-700 flex items-center gap-1">
+              <div className="mx-2 mt-2 p-2 rounded-xl bg-suave border border-borde text-[11px]">
+                <p className="font-black uppercase tracking-wider text-acento flex items-center gap-1">
                   <GraduationCap size={12} /> Padrino Docente
                 </p>
                 {padrinosDocentes.map(p => (
-                  <p key={p.id} className="text-slate-600 font-bold mt-0.5 truncate">
+                  <p key={p.id} className="text-texto-secundario font-bold mt-0.5 truncate">
                     {p.orden ? `${p.orden}° ` : ''}{p.nombre}
                   </p>
                 ))}
@@ -396,40 +396,40 @@ export function ModalAsignarAsientos({
                     onClick={() => { setPersonaActiva({ tipo: persona.tipo, id: persona.id }); setError('') }} 
                     className={`w-full flex items-center gap-2.5 p-2.5 rounded-xl border text-left transition-all ${
                       esActivo 
-                        ? 'border-sky-400 bg-sky-50 shadow-sm' 
+                        ? 'border-acento bg-suave shadow-sm' 
                         : persona.esPadrino
-                          ? 'border-amber-200/80 bg-amber-50/40 hover:border-amber-300 hover:bg-amber-50/70'
-                          : 'border-slate-100 bg-white hover:border-slate-200 hover:bg-slate-50'
+                          ? 'border-transparent bg-alerta-suave hover:brightness-95'
+                          : 'border-borde bg-superficie hover:border-[var(--sg-acento)] hover:bg-entrada'
                     }`}
                   >
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-[10px] shrink-0 ${
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-black text-xs shrink-0 ${
                       persona.asiento 
-                        ? 'bg-emerald-100 text-emerald-700' 
+                        ? 'bg-exito-suave text-exito' 
                         : esActivo 
-                          ? 'bg-sky-500 text-white' 
+                          ? 'bg-primario text-sobre-primario' 
                           : persona.requiereAccesibilidad
                             ? 'bg-purple-100 text-purple-800 border border-purple-300'
                             : persona.esPadrino
-                              ? 'bg-amber-100 text-amber-800 border border-amber-300'
-                              : 'bg-slate-100 text-slate-400'
+                              ? 'bg-alerta-suave text-alerta border border-transparent'
+                              : 'bg-pista text-tenue'
                     }`}>
                       {persona.asiento ? <CheckCircle2 size={18} /> : persona.requiereAccesibilidad ? <Accessibility size={16} /> : persona.esPadrino ? <Award size={16} /> : indice + 1}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1 flex-wrap">
-                        <p className="text-xs font-black text-slate-800 truncate">{persona.nombre}</p>
+                        <p className="text-xs font-black text-texto truncate">{persona.nombre}</p>
                         {persona.esPadrino && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 text-[8px] font-black uppercase tracking-wider shrink-0">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-alerta-suave border border-transparent text-alerta text-[11px] font-black uppercase tracking-wider shrink-0">
                             <Award size={9} /> Padrino
                           </span>
                         )}
                         {persona.requiereAccesibilidad && (
-                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-purple-100 border border-purple-300 text-purple-900 text-[8px] font-black uppercase tracking-wider shrink-0">
+                          <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-purple-100 border border-purple-300 text-purple-900 text-[11px] font-black uppercase tracking-wider shrink-0">
                             <Accessibility size={9} /> Movilidad Reducida
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 text-[8.5px] font-bold uppercase tracking-wider text-slate-400 truncate">
+                      <p className="mt-0.5 text-[11px] font-bold uppercase tracking-wider text-tenue truncate">
                         {persona.tipo === 'egresado'
                           ? `Graduado titular${
                               (graduado.formula_juramento || '').toUpperCase().includes('DIOS')
@@ -443,8 +443,8 @@ export function ModalAsignarAsientos({
                             : `Acompañante (${persona.relacion}) · No es padrino`}
                       </p>
                     </div>
-                    <div className={`shrink-0 rounded-md px-1.5 py-1 text-[9px] font-black ${
-                      persona.asiento ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-600'
+                    <div className={`shrink-0 rounded-md px-1.5 py-1 text-[11px] font-black ${
+                      persona.asiento ? 'bg-exito-suave text-exito' : 'bg-alerta-suave text-alerta'
                     }`}>
                       {persona.asiento || 'S/A'}
                     </div>
@@ -454,51 +454,51 @@ export function ModalAsignarAsientos({
             </div>
 
             {!esSoloLectura && (
-              <div className="p-2 border-t border-slate-100">
-                <button onClick={limpiarSeleccion} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-red-200 text-red-500 text-[9px] font-black uppercase tracking-widest hover:bg-red-50 transition-colors"><RotateCcw size={13} /> Reiniciar grupo</button>
+              <div className="p-2 border-t border-borde">
+                <button onClick={limpiarSeleccion} className="w-full flex items-center justify-center gap-2 py-2 rounded-lg border border-dashed border-peligro text-peligro text-[11px] font-black uppercase tracking-widest hover:bg-peligro-suave transition-colors"><RotateCcw size={13} /> Reiniciar grupo</button>
               </div>
             )}
           </aside>
 
-          <section className="min-h-0 p-2.5 sm:p-3 bg-[radial-gradient(circle_at_top,_#e0f2fe,_#f8fafc_42%)] flex flex-col gap-2 overflow-hidden">
-            <div className="shrink-0 bg-white/90 border border-sky-100 rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-sm">
+          <section className="min-h-0 p-2.5 sm:p-3 bg-fondo flex flex-col gap-2 overflow-hidden">
+            <div className="shrink-0 bg-superficie border border-borde rounded-xl px-3 py-2 flex items-center gap-2.5 shadow-sm">
               <div className={`w-8 h-8 rounded-lg text-white flex items-center justify-center shrink-0 ${
-                personaActivaDatos.requiereAccesibilidad ? 'bg-purple-600' : personaActivaDatos.esPadrino ? 'bg-amber-600' : 'bg-slate-900'
+                personaActivaDatos.requiereAccesibilidad ? 'bg-purple-600' : personaActivaDatos.esPadrino ? 'bg-amber-600' : 'bg-primario'
               }`}>
                 {personaActivaDatos.requiereAccesibilidad ? <Accessibility size={16} /> : personaActivaDatos.esPadrino ? <Award size={16} /> : <User size={16} />}
               </div>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <p className="text-[8px] uppercase tracking-[0.16em] font-black text-sky-600">
+                  <p className="text-[11px] uppercase tracking-[0.16em] font-black text-acento">
                     {esSoloLectura ? 'Ubicación confirmada' : grupoEnRevision ? 'Revisión del grupo' : `Paso ${pasoActivo + 1} de ${personasGrupo.length}`}
                   </p>
                   {personaActivaDatos.requiereAccesibilidad && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-100 border border-purple-300 text-purple-900 text-[8.5px] font-black uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-purple-100 border border-purple-300 text-purple-900 text-[11px] font-black uppercase tracking-wider">
                       <Accessibility size={10} /> Asiento Preferencial · Movilidad Reducida
                     </span>
                   )}
                   {personaActivaDatos.esPadrino && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 text-[8.5px] font-black uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-alerta-suave border border-transparent text-alerta text-[11px] font-black uppercase tracking-wider">
                       <Award size={10} /> Rol: Padrino de diploma ({personaActivaDatos.ordenPadrino ? `${personaActivaDatos.ordenPadrino}°` : 'Familiar'})
                     </span>
                   )}
                   {personaActivaDatos.tipo === 'invitado' && !personaActivaDatos.esPadrino && !personaActivaDatos.requiereAccesibilidad && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-600 text-[8.5px] font-bold uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-pista border border-borde text-texto-secundario text-[11px] font-bold uppercase tracking-wider">
                       Rol: Acompañante regular
                     </span>
                   )}
                 </div>
-                <p className="text-xs font-black text-slate-800 truncate mt-0.5">
+                <p className="text-xs font-black text-texto truncate mt-0.5">
                   {esSoloLectura ? `${personaActivaDatos.nombre} · Butaca ${personaActivaDatos.asiento || 'S/A'}` : grupoEnRevision ? `Revisando: ${personaActivaDatos.nombre}` : `Asignando a ${personaActivaDatos.nombre}`}
                 </p>
               </div>
               {!esSoloLectura && personaActivaDatos.asiento ? (
-                <button onClick={limpiarPersonaActiva} className="shrink-0 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-[9px] font-black uppercase tracking-wider text-amber-700 hover:bg-amber-100 transition-colors">Liberar {personaActivaDatos.asiento}</button>
-              ) : !esSoloLectura ? <ChevronRight className="text-sky-400 shrink-0" size={22} /> : null}
+                <button onClick={limpiarPersonaActiva} className="shrink-0 px-2.5 py-1.5 rounded-lg bg-alerta-suave border border-transparent text-[11px] font-black uppercase tracking-wider text-alerta hover:brightness-95 transition-colors">Liberar {personaActivaDatos.asiento}</button>
+              ) : !esSoloLectura ? <ChevronRight className="text-acento shrink-0" size={22} /> : null}
             </div>
 
-            <div className="shrink-0 flex items-center gap-2 px-1 text-[9px] text-slate-500">
-              <LockKeyhole size={13} className="text-slate-400" />
+            <div className="shrink-0 flex items-center gap-2 px-1 text-[11px] text-apagado">
+              <LockKeyhole size={13} className="text-tenue" />
               <span>
                 Asignación oficial: <strong>Azul</strong> (Egresado), <strong>Verde</strong> (Acompañantes), <strong>Violeta</strong> (Preferencial movilidad reducida).
               </span>
@@ -509,33 +509,33 @@ export function ModalAsignarAsientos({
                 <SeleccionAsientos ceremoniaId={ceremoniaId} estructura={estructura} mapaRoles={mapaRolesParaAsignacion()} seleccionados={asientosGrupoActual} setSeleccionados={() => {}} onAsientoClick={manejarAsientoClick} maxSeleccion={personasGrupo.length} zoom={0.68} setZoom={() => {}} compacto />
               </div>
             ) : (
-              <div className="flex-1 grid place-items-center text-center opacity-50"><div><RefreshCw className="animate-spin text-sky-500 mx-auto mb-3" size={28} /><p className="text-[10px] font-black uppercase tracking-widest">Cargando anfiteatro</p></div></div>
+              <div className="flex-1 grid place-items-center text-center opacity-50"><div><RefreshCw className="animate-spin text-acento mx-auto mb-3" size={28} /><p className="text-xs font-black uppercase tracking-widest">Cargando anfiteatro</p></div></div>
             )}
           </section>
         </div>
 
-        <footer className="px-4 py-2.5 sm:px-5 bg-white border-t border-slate-200 flex items-center justify-between gap-4">
+        <footer className="px-4 py-2.5 sm:px-5 bg-superficie border-t border-borde flex items-center justify-between gap-4">
           <div className="min-w-0">
             {error ? (
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-red-500"><AlertTriangle size={14} /> {error}</p>
+              <p className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-peligro"><AlertTriangle size={14} /> {error}</p>
             ) : esSoloLectura ? (
-              <p className="text-[11px] font-bold text-emerald-600 flex items-center gap-1.5"><CheckCircle2 size={15} /> Todas las butacas de tu grupo fueron confirmadas por la institución.</p>
+              <p className="text-[11px] font-bold text-exito flex items-center gap-1.5"><CheckCircle2 size={15} /> Todas las butacas de tu grupo fueron confirmadas por la institución.</p>
             ) : (
-              <p className={`text-[11px] font-bold ${asignacionCompleta ? 'text-emerald-600' : 'text-slate-500'}`}>{asignacionCompleta ? (modo === 'propuesta' ? 'Grupo completo. La propuesta quedará pendiente de revisión.' : 'Grupo completo. La asignación está lista para confirmar.') : `${faltantes} integrante${faltantes === 1 ? '' : 's'} sin butaca.`}</p>
+              <p className={`text-[11px] font-bold ${asignacionCompleta ? 'text-exito' : 'text-apagado'}`}>{asignacionCompleta ? (modo === 'propuesta' ? 'Grupo completo. La propuesta quedará pendiente de revisión.' : 'Grupo completo. La asignación está lista para confirmar.') : `${faltantes} integrante${faltantes === 1 ? '' : 's'} sin butaca.`}</p>
             )}
           </div>
           <div className="shrink-0 flex items-center gap-3">
             {esSoloLectura ? (
               <>
                 {onVerCredencial && (
-                  <button onClick={onVerCredencial} className="bg-sky-600 text-white font-black uppercase tracking-widest text-[9px] py-2.5 px-4 sm:px-5 rounded-lg shadow-lg shadow-sky-600/20 hover:bg-sky-500 active:scale-95 transition-all">Ver credencial digital</button>
+                  <button onClick={onVerCredencial} className="bg-primario text-sobre-primario font-black uppercase tracking-widest text-[11px] py-2.5 px-4 sm:px-5 rounded-lg shadow-lg shadow-sky-600/20 hover:brightness-110 active:scale-95 transition-all">Ver credencial digital</button>
                 )}
-                <button onClick={onCerrar} className="bg-slate-900 text-white font-black uppercase tracking-widest text-[9px] py-2.5 px-4 sm:px-5 rounded-lg hover:bg-slate-800 active:scale-95 transition-all">Cerrar</button>
+                <button onClick={onCerrar} className="bg-primario text-sobre-primario font-black uppercase tracking-widest text-[11px] py-2.5 px-4 sm:px-5 rounded-lg hover:brightness-110 active:scale-95 transition-all">Cerrar</button>
               </>
             ) : (
               <>
-                <button onClick={onCerrar} className="px-3 sm:px-5 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-red-500 transition-colors">Cancelar</button>
-                <button onClick={guardar} disabled={procesando || !asignacionCompleta} className="bg-slate-900 text-white font-black uppercase tracking-widest text-[9px] py-2.5 px-4 sm:px-5 rounded-lg shadow-lg shadow-slate-900/20 hover:bg-slate-800 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                <button onClick={onCerrar} className="px-3 sm:px-5 text-xs font-black uppercase tracking-widest text-tenue hover:text-peligro transition-colors">Cancelar</button>
+                <button onClick={guardar} disabled={procesando || !asignacionCompleta} className="bg-primario text-sobre-primario font-black uppercase tracking-widest text-[11px] py-2.5 px-4 sm:px-5 rounded-lg shadow-lg shadow-slate-900/20 hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
                   {procesando ? (modo === 'propuesta' ? 'Guardando propuesta...' : 'Guardando y despachando credencial...') : modo === 'propuesta' ? 'Guardar propuesta' : 'Confirmar y enviar credencial'}
                 </button>
               </>

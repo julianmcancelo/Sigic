@@ -1184,7 +1184,31 @@ En Invitaciones, con pocos graduados, el menú «…» de la fila («Mandar por 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_menu_fila.js` (Invitaciones con 1 graduado que confirmó): el menú se abre hacia arriba, completo y por encima de todo, y se cierra con Escape; sin errores de página.
 
-## Entrada 53 — Portería: sólo se acredita gente de la ceremonia activa
+## Entrada 53 — «En vivo» reconstruida, y Butacas (cuadro «Asignar butaca» en oscuro, plano cortado)
+
+### Plan
+Tras mergear el PR #35 quedaban pantallas fuera del patrón nuevo. La única visible en el menú es **En vivo** (`modulos/en-vivo`): una tarjeta blanca fija (en modo oscuro quedaba un bloque blanco), letras de 9–10 px y palabras técnicas («telemetría», «entorno en curso», «métricas de operación»). Se rehace con el criterio administrativo: `sinTarjeta`, tokens, texto en lenguaje de todos los días y números grandes. Estructura: `componentes/` (banner con barra de avance «96 de 330 ya entraron», cuatro números, gráfico de entradas por hora, entradas por parentesco, últimas entradas, siguiente ceremonia), `ganchos/useEstadoCeremonia.js` (misma carga y refresco cada 15 s) y `datos/fase.js`. Se conserva el Acta oficial (`ModalActaCierre`, id `btn-abrir-acta-oficial`). «Asistente operativo» y «Portal institucional» están fuera del menú (`enMenu: false`): se evalúa su uso aparte. En Butacas se corrige el cuadro «Asignar butaca» en modo oscuro y la primera columna cortada del plano.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin errores nuevos. **En vivo** rehecha (capturas antes/después en claro y oscuro en `capturas/comparativas/en-vivo/`, script `herramientas/captura_envivo.js`). **Butacas:** `compartido/componentes/ModalAsignarAsientos.jsx` pasa a tokens (era blanco fijo en oscuro) y sube los textos de 8–10 px a 11–12 px (`herramientas/captura_modal_asientos.js`); en `mapa-asientos.css` el plano ya no se corta por la izquierda: el marco crece hasta contener todas las columnas y, si no entran, se desplaza hacia el costado (antes se centraba y cortaba la primera columna). `SeleccionAsientos.jsx` alinea a la izquierda con `mx-auto` en los hijos. **Quedan sin rehacer** `asistente-operativo` y `portal-institucional`: están fuera del menú (`enMenu: false`) y nada los enlaza; se propone borrarlos (decisión del dueño).
+
+## Entrada 54 — Se borran «Asistente operativo» y «Portal institucional»
+
+### Plan
+El dueño decidió borrarlos (16/12/2026: «borralo nomas»). El **Asistente operativo** estaba oculto del menú (`enMenu: false`) y nada lo enlazaba. El **Portal institucional** era una página informativa vieja (portada, circuito, cronograma, autoridades, preguntas frecuentes) con datos escritos a mano; sólo se llegaba por las direcciones `/landing`, `/evento`, `/nerd` o `?vista=landing`, y su función la cubren la landing pública y la pantalla de inicio nueva. Se borran `modulos/asistente-operativo/` y `modulos/portal-institucional/`, sus entradas en `modulos/registro.js` y `compartido/permisos.ts`, el caso `portal-institucional` de `aplicacion/vistas/VistaAcceso.jsx`, la propiedad `onSeleccionarLanding` y la regla de `resolverVista.js` / `lecturaInicial.js`. Esas direcciones viejas pasan a mostrar la pantalla de inicio. No se toca `codigo/landing` (la landing pública).
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_rutas_borradas.js`: `?vista=landing` ahora muestra la pantalla de inicio; `/manual` y `/` siguen bien; sin errores de página. (`/landing` y `/evento` ya daban 404 de Next, no había página en `app/` para ellas.)
+
+## Entrada 55 — Pantalla «Autorización requerida» reescrita (y por qué no seguía tras desbloquear)
+
+### Plan
+El dueño reportó que la pantalla decía «Sistema desbloqueado exitosamente mediante TOTP_RFC6238» pero no entraba a la plataforma. Causa: el código del celular sólo levanta el **bloqueo manual** (`licencia_bloqueo_remoto`). Si la licencia en sí es inválida (firma que no coincide con la clave pública cargada en Vercel, `SIGIC_LICENCIA` faltante o vencida, o dominio no autorizado), el servidor sigue devolviendo `bloqueado: true`, `resolverVista` vuelve a mostrar la misma pantalla y el cartel de éxito engaña. Se reescribe `compartido/componentes/PantallaBloqueoLicencia.jsx` con tokens (claro por defecto, oscuro opcional), lenguaje simple (sin «Ed25519», «TOTP_RFC6238» ni nombres del equipo) y animación: al verificar, check animado y entrada a la plataforma; si el código es correcto pero la licencia sigue inválida, se dice **el motivo real en palabras simples** y se lleva a la pestaña «Licencia». Lógica en `bloqueo-licencia/usarDesbloqueo.js`, textos en `bloqueo-licencia/motivos.js`, estilos junto al componente. No se toca ningún secreto ni variable de entorno.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_bloqueo.js` con respuestas simuladas: (1) código correcto pero licencia inválida → ya no dice «éxito»; muestra «La licencia no coincide con las llaves actuales» y abre la pestaña Licencia; (2) todo bien → tilde animado, barra y entra. Capturas en `capturas/comparativas/bloqueo/`. **Para el dueño:** si en producción pasa el caso (1), hay que emitir una licencia firmada con las llaves actuales (`scripts/generar-secretos.mjs`) y cargarla como `SIGIC_LICENCIA` en Vercel, o pegarla en la pestaña «Licencia».
+
+## Entrada 56 — Portería: sólo se acredita gente de la ceremonia activa
 
 ### Problema
 La búsqueda de credenciales (`invitados/buscar`, GET y POST) no filtraba por ceremonia: con el evento A activo, el QR, el DNI o el legajo de una persona del evento B la encontraba igual y se la podía acreditar. Las rutas de acreditación (`egresados/:id/presente`, `egresados/:id/presente-grupo`, `invitados/:id/presente`, `invitados/presente-masivo` y `acreditacion/sincronizar-lote`) tampoco lo verificaban. Los rechazos no quedaban en la auditoría y el ingreso de un invitado suelto no se registraba.

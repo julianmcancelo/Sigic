@@ -9,7 +9,8 @@ export const moduloEnVivo = {
   icono: Activity,
   color: 'bg-teal-500',
   alias: ['envivo'],
+  sinTarjeta: true,
   renderizar: (contexto) => (
-    <EstadoCeremonia onVolver={contexto.volverAlInicio} onNavegar={contexto.navegar} />
+    <EstadoCeremonia onNavegar={contexto.navegar} />
   ),
 }
