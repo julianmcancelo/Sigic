@@ -1273,3 +1273,15 @@ El dueño pidió (16/12/2026) dejar todo en 1.0 final y borrar lo que haya que b
 
 ### Estado
 Hecha. Acerca de y el Lector de acreditación muestran la versión de `package.json` (1.0.0); la landing dice v1.0.0; CHANGELOG con la entrada 1.0.0. Ramas y etiqueta: se hacen desde la compu del dueño con los comandos de `herramientas/borrar-ramas-viejas.txt` (carpeta del proyecto).
+
+## Entrada 62 — Landing (sigic.com.ar): versión 1.0 oficial
+
+### Problema
+La landing publicada en sigic.com.ar (`codigo/landing/index.html`) seguía siendo la portada «Próximamente»: decía «Estamos terminando los últimos detalles» y «Muy pronto disponible», tenía un solo bloque y en el título quedaba un «|» suelto a la vista. Ya está la versión 1.0, así que la landing tiene que presentarla como versión oficial y final.
+
+### Plan
+(1) Reescribir la landing completa, con textos originales y simples: encabezado con menú, portada con «Versión 1.0», cómo funciona (de la invitación al ingreso), qué tiene cada uno (graduados, organización y portería), la app de portería con descarga de la última APK, seguridad, preguntas frecuentes y cierre. (2) Pantallas dibujadas en HTML y CSS (pase con QR, puerta que valida y rechaza, panel en vivo) en vez de las capturas viejas, para que coincidan con la versión 1.0. (3) Animaciones suaves que respetan «reducir movimiento» del sistema. (4) Archivos nuevos `inicio.css` e `inicio.js`; el logo liviano en `assets/logo-sigic.png`. `api.html`, `manual.html`, `pantalla-sigic.html`, `vercel.json` y las redirecciones (/app, /manual, /descargas) no cambian. (5) Un PR contra `master`; la publicación en producción la confirma el dueño.
+
+### Estado
+Hecha. Landing nueva en `index.html`, `inicio.css` e `inicio.js`, con logo liviano en `assets/logo-sigic.png` (13 KB en vez de 1,3 MB) y `assets/favicon.png`. Secciones: portada «De la invitación al aplauso, todo en orden.» con una escena animada (pase con QR que se dibuja, puerta que valida y rechaza, contador en vivo), cómo funciona (4 pasos que se van marcando), para quién (graduados, organización, portería), app de portería con descarga de la última APK desde GitHub, seguridad, preguntas frecuentes y cierre. Respeta «reducir movimiento». Probada con Playwright a 1440 y 390 px: sin errores de página, menú del celular abre, cierra y lleva a la sección. `styles.css` queda porque lo usa `api.html`.
+
