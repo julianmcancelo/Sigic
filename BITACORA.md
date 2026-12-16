@@ -1159,3 +1159,11 @@ Probando el PR #35 se vio un bucle: un pedido hecho con un token viejo devolvía
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_interceptor.js`: un 401 de un token viejo deja la sesión abierta; un 401 con el token actual la cierra. El cambio del servidor (403→401) no se pudo ejecutar acá por falta de base de datos.
+
+## Entrada 50 — Pantalla de inicio: vuelve la animación de escritura y la goma
+
+### Plan
+El dueño pidió que el título nuevo de la pantalla de inicio tenga la animación de la landing: se escribe letra por letra con una falta («complicasiones»), se corrige, y una goma lo borra. Se porta tal cual el script de `codigo/landing/index.html` a un componente `TituloEscrito.jsx` (con su `titulo-escrito.css` al lado) y se usa en `PortadaProximamente.jsx`. Respeta «reducir movimiento» (muestra el título entero, quieto). En celulares la goma se oculta por el ancho.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, sin errores de página. Capturas del tipeo, la corrección y la goma en `capturas/comparativas/manual/despues-titulo-*.png`.
