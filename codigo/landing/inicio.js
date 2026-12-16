@@ -16,23 +16,63 @@
     return document.getElementById(id);
   }
 
-  // ─── Selector de tema claro / oscuro ──────────────────────
+  // ─── Selector de tema claro / oscuro con transición animada ─
   var botonTema = $('botonTema');
   function actualizarBotonTema(esOscuro) {
     if (!botonTema) return;
     botonTema.setAttribute('aria-label', esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     botonTema.setAttribute('aria-pressed', esOscuro ? 'true' : 'false');
   }
+  function aplicarTema(tema) {
+    document.documentElement.setAttribute('data-tema', tema);
+    actualizarBotonTema(tema === 'oscuro');
+    try {
+      localStorage.setItem('sigic_landing_tema', tema);
+    } catch (e) {}
+  }
   if (botonTema) {
     actualizarBotonTema(document.documentElement.getAttribute('data-tema') === 'oscuro');
     botonTema.addEventListener('click', function () {
       var actual = document.documentElement.getAttribute('data-tema') === 'oscuro';
       var siguiente = actual ? 'claro' : 'oscuro';
-      document.documentElement.setAttribute('data-tema', siguiente);
-      actualizarBotonTema(siguiente === 'oscuro');
-      try {
-        localStorage.setItem('sigic_landing_tema', siguiente);
-      } catch (e) {}
+
+      botonTema.classList.remove('girando');
+      void botonTema.offsetWidth;
+      botonTema.classList.add('girando');
+
+      if (!sinMovimiento && typeof document.startViewTransition === 'function') {
+        var rect = botonTema.getBoundingClientRect();
+        var x = rect.left + rect.width / 2;
+        var y = rect.top + rect.height / 2;
+        var radio = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+        var transicion = document.startViewTransition(function () {
+          aplicarTema(siguiente);
+        });
+        transicion.ready.then(function () {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                'circle(0px at ' + x + 'px ' + y + 'px)',
+                'circle(' + radio + 'px at ' + x + 'px ' + y + 'px)'
+              ]
+            },
+            {
+              duration: 620,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)'
+            }
+          );
+        });
+      } else {
+        document.documentElement.classList.add('cambiando-tema');
+        aplicarTema(siguiente);
+        setTimeout(function () {
+          document.documentElement.classList.remove('cambiando-tema');
+        }, 550);
+      }
     });
   }
 
