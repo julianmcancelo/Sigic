@@ -1234,3 +1234,20 @@ El dueño pidió que el QR y el botón «Bajar la app» detecten solos la últim
 
 ### Estado
 Hecha. Build OK, eslint sin errores nuevos. Comprobado: el enlace viejo terminaba en 404; `releases/latest/download/SiGIC-Porteria.apk` redirige a `apk-v1.2.3`. En la prueba la pantalla mostró «Última versión: 1.2.3 · 35.7 MB» leída en vivo de GitHub. Capturas actualizadas en `capturas/comparativas/ingreso/`. Si algún día cambia el nombre del archivo del release, el gancho igual encuentra el `.apk`; sólo el enlace de respaldo depende de `NOMBRE_ARCHIVO_APK`.
+
+## Entrada 59 — Butacas: colores de sector fuera del plano y forma de sala personalizada
+
+### Problema
+En **Preparación → Plano de la sala**, el panel «Sectores de la sala» (colores para pintar butacas, botón «Editar sectores» y tamaño del plano) quedaba en una columna angosta al costado del plano: se veía apretado y le quitaba ancho al mapa. Además, la sala sólo podía ser una grilla rectangular (filas × butacas por fila iguales): no había forma de cargar una sala real con filas de distinto largo, pasillos o forma de anfiteatro.
+
+### Plan
+1. **Colores fuera del plano.** El panel pasa a ser una barra a lo ancho, arriba del plano (`componentes/BarraSectores.jsx`): los colores en fila, con el aviso de «plano protegido» y el tamaño del plano a la derecha. El plano usa todo el ancho. «Ver colores / Ocultar colores» sigue funcionando.
+2. **Forma de la sala.** Cada planta guarda, además de `filas` y `asientos`, un objeto opcional `forma` dentro de la misma `estructura` (no cambia la tabla, la columna ni la URL): `butacasPorFila` (lista, una por fila), `pasillos` (después de qué butaca va un pasillo), `curvatura` (0 recta – 100 muy curva) y `escenario` (ancho: `angosto`, `mediano`, `ancho`). `asientos` queda como el largo de la fila más larga, así lo que lee sólo `filas`/`asientos` sigue funcionando. Los ids de butaca no cambian (`baja-A-3`).
+3. **Funciones puras compartidas** en `src/compartido/plano/formaSala.js`: filas de una planta, butacas que existen, capacidad. Las usan la pantalla, el plano y la asignación automática del servidor (que ahora no ubica a nadie en butacas que no existen).
+4. **Plano propio** `src/compartido/componentes/PlanoSala.jsx`: dibuja filas de distinto largo centradas, pasillos y la curva, con las mismas clases CSS (`sigic-seat`, `data-rol`, `data-id`) que la librería, así los colores, el modo oscuro y las pruebas siguen igual. `SeleccionAsientos` lo usa en lugar de `MapaAsientos`, de modo que la forma se ve en Preparación, en «Asignar butaca» y en el Editor del anfiteatro.
+5. **Pestaña «Forma de la sala»** (antes «Tamaño de la sala»), con vista previa en vivo: filas, butacas por fila (igual para todas o una por una), pasillos, curvatura y ancho del escenario. Modelo nuevo «Anfiteatro en abanico» (filas que crecen, pasillos y curva).
+6. Capturas antes/después en claro y oscuro en `capturas/comparativas/plano-personalizado/`.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores, eslint sin errores nuevos en los archivos tocados (el error de `usePreparacion.js` ya estaba). Prueba `herramientas/captura_plano_sala.js` en claro, oscuro y 414 px: se pinta una butaca, se aplica el modelo en abanico, se agrega un pasillo, se cambia la fila A y la curva, se guarda (el POST lleva `forma`) y el plano lo muestra; sin errores de página. El plano se achica solo para entrar entero hasta que se toca el tamaño (en el Editor del anfiteatro no, porque tiene su propio zoom y arrastre). **Cambio de comportamiento:** en salas de más de 16 filas, la asignación automática nombraba la fila 17 como `F17` (el plano la mostraba como `Q`); ahora usa las mismas letras que el plano. La librería `@jcancelo/mapa-asientos-sigic` queda sólo por su CSS (`sigic-seat`, cartel). Capturas en `capturas/comparativas/plano-personalizado/` de la carpeta del proyecto.
+

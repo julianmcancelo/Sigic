@@ -152,9 +152,12 @@ export function usePreparacion(ceremoniaInicial, alCambiarCeremonia) {
     setMapaRoles((previo) => ({ ...previo, [asientoId]: rol }))
   }
 
-  /** nivel: 'baja' | 'alta'; campo: 'filas' | 'asientos'. */
-  function cambiarDimension(nivel, campo, valor) {
-    setEstructura((previo) => ({ ...previo, [nivel]: { ...previo[nivel], [campo]: parseInt(valor) || 1 } }))
+  /**
+   * nivel: 'baja' | 'alta'; cambio: función que recibe la planta y devuelve
+   * la nueva (las de compartido/plano/formaSala.js). Se guarda aparte.
+   */
+  function cambiarPlanta(nivel, cambio) {
+    setEstructura((previo) => ({ ...previo, [nivel]: cambio(previo[nivel]) }))
   }
 
   /** Reincorpora a quien quedó como «no asiste» por error. */
@@ -198,6 +201,6 @@ export function usePreparacion(ceremoniaInicial, alCambiarCeremonia) {
   return {
     ceremonia, graduados, invitados, estructura, mapaRoles, cargando, autoAsignando, guardando, mensaje,
     avisar, cerrarMensaje, recargar: cargarDatos, autoAsignar, guardarPlano, aplicarPlantilla, pintarAsiento,
-    cambiarDimension, subsanarRechazo, graduadoCreado, butacasAsignadas,
+    cambiarPlanta, subsanarRechazo, graduadoCreado, butacasAsignadas,
   }
 }

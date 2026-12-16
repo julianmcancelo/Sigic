@@ -1,0 +1,112 @@
+/*
+ * Plano de la sala (PlanoSala.jsx). Los colores de cada butaca están en
+ * mapa-asientos.css (por data-rol); acá va sólo la disposición y el marco.
+ */
+.plano-sala {
+  --sigic-seleccionado-bg: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+  --sigic-seleccionado-fg: #ffffff;
+  --sigic-seleccionado-ring: rgba(99, 102, 241, 0.3);
+  --sigic-seleccionado-shadow: rgba(99, 102, 241, 0.5);
+  --sigic-radius-seat: 10px;
+  --sigic-font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.plano-sala__plantas {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 3px 3px 10px;
+  border: 1px solid var(--sg-borde);
+  border-radius: 12px;
+  background: var(--sg-entrada);
+  color: var(--sg-apagado);
+}
+
+.plano-sala__planta {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sg-apagado);
+  cursor: pointer;
+}
+
+.plano-sala__planta--activa {
+  background: var(--sg-superficie);
+  color: var(--sg-texto);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+}
+
+/* Si el plano no entra, se desplaza hacia el costado sin cortar la primera columna. */
+.plano-sala__desplazable {
+  display: flex;
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.plano-sala__lienzo {
+  position: relative;
+  flex: none;
+  margin-inline: auto;
+  border: 1px solid var(--sg-borde);
+  border-radius: 20px;
+  background: var(--sg-superficie);
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+}
+
+.plano-sala__escenario {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 12px;
+  border-radius: 10px;
+  background: var(--sg-texto);
+  color: var(--sg-superficie);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  opacity: 0.92;
+}
+
+.plano-sala__lugar {
+  position: absolute;
+  display: block;
+}
+
+.plano-sala__letra {
+  position: absolute;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--sg-tenue);
+  pointer-events: none;
+}
+
+.plano-sala .sigic-seat {
+  animation: none;
+}
+
+.plano-sala .sigic-seat:disabled {
+  cursor: not-allowed;
+}
+
+.plano-sala .sigic-seat--limitado:not([data-rol='bloqueado']) {
+  opacity: 0.4;
+}
+
+.plano-sala__cartel {
+  position: fixed;
+  z-index: 99999;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}

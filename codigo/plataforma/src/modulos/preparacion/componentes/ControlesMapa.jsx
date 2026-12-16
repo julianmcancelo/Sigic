@@ -1,4 +1,4 @@
-import { Lock, PanelRightClose, PanelRightOpen, ScrollText, Unlock } from 'lucide-react'
+import { Lock, Palette, ScrollText, Unlock } from 'lucide-react'
 
 const BASE = 'inline-flex h-8 items-center gap-1.5 rounded-control border px-2.5 text-xs font-bold transition cursor-pointer'
 const NORMAL = 'border-borde bg-superficie text-texto-secundario hover:bg-entrada'
@@ -14,7 +14,7 @@ export function ControlesMapa({ editando, alAlternarEdicion, panelVisible, alAlt
         {editando ? 'Terminar edición' : 'Editar sectores'}
       </button>
       <button type="button" onClick={alAlternarPanel} aria-pressed={panelVisible} className={`${BASE} ${NORMAL}`}>
-        {panelVisible ? <PanelRightClose size={13} /> : <PanelRightOpen size={13} />}
+        <Palette size={13} />
         {panelVisible ? 'Ocultar colores' : 'Ver colores'}
       </button>
       <button type="button" onClick={alAlternarJuramento} aria-pressed={verJuramento} className={`${BASE} ${verJuramento ? ACTIVO : NORMAL}`}

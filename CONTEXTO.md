@@ -106,7 +106,7 @@ Sigic/
 | Base de datos | PostgreSQL (Neon en producción, `pg`). En local, PGlite con `npm run dev:local`. |
 | Correo | Nodemailer (SMTP) o Resend |
 | Escritorio | Tauri 2 (`src-tauri/`), sin actualizador automático |
-| Otros | `@jcancelo/mapa-asientos-sigic` (mapa de butacas), `@jcancelo/google-wallet`, `pdfkit`, `qrcode`, `html5-qrcode`, `xlsx`, `lucide-react` |
+| Otros | `@jcancelo/mapa-asientos-sigic` (sólo su CSS de butacas; el plano lo dibuja `compartido/componentes/PlanoSala.jsx`), `@jcancelo/google-wallet`, `pdfkit`, `qrcode`, `html5-qrcode`, `xlsx`, `lucide-react` |
 
 ### 4.2 Cómo arranca
 
@@ -319,7 +319,7 @@ Fuente: `src/compartido/permisos.ts` (frontend) y `src/servidor/autenticacion/ve
 | Recurso | Endpoints (método · ruta) |
 |---|---|
 | Sistema / setup | GET `sistema/actualizacion`, `sistema/red-local`, `setup/status`, `setup/export`, `stats` · POST `sistema/actualizar`, `setup/initialize`, `setup/reset` |
-| Configuración | GET/PUT `configuracion`, `configuracion/:clave` · GET/POST `configuracion/anfiteatro/estructura/:id` · GET/POST `anfiteatro/config` · POST `anfiteatro/auto-asignar` |
+| Configuración | GET/PUT `configuracion`, `configuracion/:clave` · GET/POST `configuracion/anfiteatro/estructura/:id` (estructura: `{ baja, alta }`, cada planta `{ filas, asientos, forma? }`; `forma` = `butacasPorFila`, `pasillos`, `curvatura`, `escenario`; reglas en `compartido/plano/formaSala.js`) · GET/POST `anfiteatro/config` · POST `anfiteatro/auto-asignar` |
 | Ceremonias | GET `ceremonias`, `ceremonias/activa`, `ceremonias/autorizadas`, `ceremonias/en-estrado`, `ceremonias/:id/autorizados` · POST `ceremonias`, `ceremonias/en-estrado`, `ceremonias/:id/autorizar-todos`, `…/desautorizar-todos` · PUT `ceremonias/:id`, `…/activar`, `…/estado`, `…/autorizados/:usuarioId` · DELETE `ceremonias/:id` |
 | Graduados (egresados) | GET `egresados`, `egresados/:id`, `egresados/historial`, `egresados/coincidencias-dni/:dni`, `egresados/token/:token` · POST `egresados`, `egresados/bulk` (`importar`), `egresados/solicitar-otp`, `egresados/verificar-otp`, `egresados/:id/{enviar-invitacion,corroborar,enviar-credencial,wallet}` · PUT `egresados/:id`, `…/{presente,presente-grupo,finalizar-inscripcion,asientos,entregador,responder-invitacion}` · DELETE `egresados`, `egresados/:id` |
 | Invitados | GET `invitados`, `invitados/buscar/:q`, `invitados/egresado/:id` · POST `invitados`, `invitados/buscar` · PUT `invitados/:id`, `invitados/:id/presente`, `invitados/presente-masivo` · DELETE `invitados/:id` |
@@ -547,7 +547,8 @@ src/aplicacion/
 | Archivo | Lo usa |
 |---|---|
 | `app/not-found.css` | página 404 |
-| `compartido/componentes/mapa-asientos.css` | `SeleccionAsientos`, `ModalAsignarAsientos`, `PestanaMapa` |
+| `compartido/componentes/mapa-asientos.css` | `SeleccionAsientos`, `ModalAsignarAsientos`, `PestanaForma` (colores de butaca por `data-rol`) |
+| `compartido/componentes/plano-sala.css` | `PlanoSala` (disposición, escenario, letras de fila) |
 | `compartido/componentes/pantalla-carga.css` | `PantallaCargaInicial` |
 | `compartido/marco/marco.css` | `MarcoAdministrativo` (marca de agua) |
 | `modulos/ingreso/control-ingreso.css` | `ControlIngreso` (tema claro de acreditación) |

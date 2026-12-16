@@ -1,4 +1,5 @@
 /** Reglas del padrón de la pantalla de butacas: estados, jura, filtros y plano. */
+import { capacidadSala } from '@/compartido/plano/formaSala'
 
 export const esRechazado = (g) => g.estado === 'RECHAZADO' || g.estado_flujo === 'RECHAZADO'
 export const esConfirmado = (g) => g.estado === 'ACEPTADO' || g.estado_flujo === 'COMPLETO'
@@ -9,7 +10,7 @@ export const idTitular = (invitado) => invitado.egresado_id ?? invitado.egresado
 export const esPadrino = (invitado) => Boolean(invitado.es_padrino || invitado.esPadrino)
 export const acompanantesDe = (invitados, idGraduado) => invitados.filter((i) => i.egresado_id === idGraduado || i.egresadoId === idGraduado)
 
-export const capacidad = (estructura) => estructura.baja.filas * estructura.baja.asientos + estructura.alta.filas * estructura.alta.asientos
+export const capacidad = (estructura) => capacidadSala(estructura)
 
 /** Totales que muestran los indicadores, los filtros y los avisos. */
 export function resumen(graduados, invitados, estructura) {
