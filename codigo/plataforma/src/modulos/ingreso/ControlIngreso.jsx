@@ -1,71 +1,52 @@
 'use client'
 
 import { useState } from 'react'
-import { CheckCircle2, AlertTriangle, X } from 'lucide-react'
 import { useEntornoIngreso } from './ganchos/useEntornoIngreso'
 import { useConexionIngreso } from './ganchos/useConexionIngreso'
 import { useDispositivosMoviles } from './ganchos/useDispositivosMoviles'
 import { useUrlServidor } from './ganchos/useUrlServidor'
 import { useCopiar } from '@/compartido/ganchos/useCopiar'
-import { EncabezadoAcreditacion } from './componentes/EncabezadoAcreditacion'
-import { EstadoConexion } from './componentes/EstadoConexion'
-import { PestanasModalidad } from './componentes/PestanasModalidad'
-import { VistaLectorWeb } from './componentes/VistaLectorWeb'
-import { VistaTerminales } from './componentes/VistaTerminales'
-import { VistaMonitor } from './componentes/VistaMonitor'
-import './control-ingreso.css'
+import { useUltimaVersionApp } from '@/compartido/ganchos/useUltimaVersionApp'
+import { Aviso } from '@/compartido/diseno/componentes/Aviso'
+import { EncabezadoIngreso } from './componentes/EncabezadoIngreso'
+import { ResumenIngreso } from './componentes/ResumenIngreso'
+import { ConectarConApp } from './componentes/ConectarConApp'
+import { CelularesConectados } from './componentes/CelularesConectados'
+import { SinInstalar } from './componentes/SinInstalar'
+import { OpcionesAvanzadas } from './componentes/OpcionesAvanzadas'
 
 /**
- * Pantalla «Control de Ingreso y Acreditación» para la PC del puesto: ofrece el
- * QR del lector web, la instalación y vinculación de la app de portería, y un
- * monitor de aforo. La acreditación en sí ocurre en /acreditacion (el celular).
+ * Pantalla «Ingreso» (paso 5) para la compu de la puerta. Una sola vista:
+ * cuánta gente entró, cómo conectar los celulares (la app primero; sin instalar
+ * como plan B) y, cerrado, lo técnico. La acreditación ocurre en el celular.
  */
 export function ControlIngreso({ onVolver, onCerrarSesion }) {
-  const [modalidad, setModalidad] = useState('respaldo_web') // respaldo_web | flutter | monitor
   const [sonidoHabilitado, setSonidoHabilitado] = useState(true)
   const [aviso, setAviso] = useState(null)
   const [copiado, copiar] = useCopiar()
 
   const avisar = (tipo, texto) => setAviso({ tipo, texto })
-  const entorno = useEntornoIngreso()
+  const entorno = useEntornoIngreso(avisar)
   const conexion = useConexionIngreso({ avisar, alSincronizar: entorno.cargarEntorno, sonidoHabilitado })
   const terminales = useDispositivosMoviles(avisar)
   const servidor = useUrlServidor()
+  const app = useUltimaVersionApp()
 
   return (
-    <div className="sigic-control-acreditacion-view space-y-3 rounded-2xl border border-borde bg-fondo p-3 font-sans text-texto shadow-xs sm:p-6">
-      <EncabezadoAcreditacion
+    <div className="mx-auto max-w-5xl space-y-5 font-sans text-texto">
+      <EncabezadoIngreso
         entorno={entorno}
         sonidoHabilitado={sonidoHabilitado}
         alAlternarSonido={() => setSonidoHabilitado(!sonidoHabilitado)}
         onVolver={onVolver}
         onCerrarSesion={onCerrarSesion}
       />
-      <EstadoConexion conexion={conexion} />
-      {aviso && <Aviso aviso={aviso} alCerrar={() => setAviso(null)} />}
-      <PestanasModalidad activa={modalidad} alCambiar={setModalidad} hayTerminales={terminales.dispositivos.length > 0} stats={entorno.stats} />
-
-      {modalidad === 'respaldo_web' && (
-        <VistaLectorWeb servidor={servidor} stats={entorno.stats} copiado={copiado} alCopiar={copiar} alVerMonitor={() => setModalidad('monitor')} />
-      )}
-      {modalidad === 'flutter' && (
-        <VistaTerminales servidor={servidor} terminales={terminales} stats={entorno.stats} copiado={copiado} alCopiar={copiar} alAbrirLectorWeb={() => setModalidad('respaldo_web')} />
-      )}
-      {modalidad === 'monitor' && (
-        <VistaMonitor stats={entorno.stats} totalTerminales={terminales.dispositivos.length} enLinea={conexion.enLinea} pendientes={conexion.pendientes} />
-      )}
-    </div>
-  )
-}
-
-function Aviso({ aviso, alCerrar }) {
-  const exito = aviso.tipo === 'exito'
-  const Icono = exito ? CheckCircle2 : AlertTriangle
-  return (
-    <div role="status" aria-live="polite" className={`flex items-center gap-2.5 rounded-2xl px-4 py-3 text-xs font-bold ${exito ? 'bg-exito-suave text-exito' : 'bg-alerta-suave text-alerta'}`}>
-      <Icono size={16} className="shrink-0" />
-      <span className="flex-1">{aviso.texto}</span>
-      <button type="button" onClick={alCerrar} aria-label="Cerrar aviso" className="rounded p-1 hover:bg-black/5 cursor-pointer"><X size={14} /></button>
+      <Aviso mensaje={aviso} alCerrar={() => setAviso(null)} />
+      <ResumenIngreso stats={entorno.stats} conexion={conexion} />
+      <ConectarConApp app={app} urlServidor={servidor.urlServidor} copiado={copiado} alCopiar={copiar} />
+      <CelularesConectados terminales={terminales} />
+      <SinInstalar urlServidor={servidor.urlServidor} copiado={copiado} alCopiar={copiar} />
+      <OpcionesAvanzadas app={app} servidor={servidor} dispositivos={terminales.dispositivos} copiado={copiado} alCopiar={copiar} />
     </div>
   )
 }
