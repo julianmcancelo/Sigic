@@ -8,6 +8,7 @@ import { obtenerUsuarioAutenticado, ROLES_GESTION } from '@/servidor/autenticaci
 import { obtenerCache, guardarCache, invalidarCache } from '@/servidor/base-datos/cache-memoria';
 import { registrarAuditoria } from '@/servidor/auditoria/auditoria';
 import { esPersonalValido } from '@/servidor/api/ayudantes';
+import { butacasDePlanta } from '@/compartido/plano/formaSala';
 import type { Ruta } from '@/servidor/api/enrutador';
 
 export const rutasConfiguracion: Ruta[] = [
@@ -299,24 +300,19 @@ export const rutasConfiguracion: Ruta[] = [
           { key: 'baja', cfg: estructura.baja },
           { key: 'alta', cfg: estructura.alta }
         ];
-        const letrasAbc = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'];
+        // Sólo las butacas que existen según la forma de la sala (filas de
+        // distinto largo incluidas); ver compartido/plano/formaSala.js.
         for (const nivel of niveles) {
           if (!nivel.cfg) continue;
-          const numFilas = nivel.cfg.filas || 0;
-          const numCols = nivel.cfg.asientos || 0;
-          for (let f = 0; f < numFilas; f++) {
-            const letra = letrasAbc[f] || `F${f + 1}`;
-            for (let c = 1; c <= numCols; c++) {
-              const asientoId = `${nivel.key}-${letra}-${c}`;
-              const rol = mapaRoles?.[asientoId];
-              if (['bloqueado', 'pasillo'].includes(rol)) continue;
-              if (rol === 'egresado' || rol === 'graduado') {
-                asientosGraduados.push(asientoId);
-              } else if (rol === 'discapacitado' || rol === 'accesible' || rol === 'discapacidad') {
-                asientosAccesibles.push(asientoId);
-              } else if (!['autoridad', 'padrino'].includes(rol)) {
-                asientosGenerales.push(asientoId);
-              }
+          for (const asientoId of butacasDePlanta(nivel.key, nivel.cfg)) {
+            const rol = mapaRoles?.[asientoId];
+            if (['bloqueado', 'pasillo'].includes(rol)) continue;
+            if (rol === 'egresado' || rol === 'graduado') {
+              asientosGraduados.push(asientoId);
+            } else if (rol === 'discapacitado' || rol === 'accesible' || rol === 'discapacidad') {
+              asientosAccesibles.push(asientoId);
+            } else if (!['autoridad', 'padrino'].includes(rol)) {
+              asientosGenerales.push(asientoId);
             }
           }
         }

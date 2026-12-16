@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Armchair, LayoutGrid, Users } from 'lucide-react'
+import { Armchair, Spline, Users } from 'lucide-react'
 import { Pestanas } from '@/compartido/diseno/componentes/Pestanas'
 import { ModalAsignarAsientos } from '@/compartido/componentes/ModalAsignarAsientos'
 import { ModalImportar } from '@/compartido/componentes/ModalImportar'
@@ -12,13 +12,13 @@ import { IndicadoresButacas } from './componentes/IndicadoresButacas'
 import { ControlesMapa } from './componentes/ControlesMapa'
 import { PestanaMapa } from './componentes/PestanaMapa'
 import { PestanaPadron } from './componentes/PestanaPadron'
-import { PestanaEstructura } from './componentes/PestanaEstructura'
+import { PestanaForma } from './componentes/forma/PestanaForma'
 import { ModalAsignacionAutomatica } from './componentes/ModalAsignacionAutomatica'
 import { ModalNuevoGraduado } from './componentes/ModalNuevoGraduado'
 
 const FILTROS_INICIALES = { asistencia: 'TODOS', asignacion: 'TODOS', juramento: 'TODOS', busqueda: '' }
 
-/** Pantalla «Preparación»: plano del anfiteatro, padrón con butacas y tamaño de la sala. */
+/** Pantalla «Preparación»: plano del anfiteatro, padrón con butacas y forma de la sala. */
 export function PreparacionCeremonia({ onNavegar, ceremoniaActiva }) {
   const [pestana, setPestana] = useState('mapa')
   const [filtros, setFiltros] = useState(FILTROS_INICIALES)
@@ -32,6 +32,8 @@ export function PreparacionCeremonia({ onNavegar, ceremoniaActiva }) {
   // Plano: planta, tamaño, edición de sectores y capas.
   const [nivel, setNivel] = useState('baja')
   const [zoom, setZoom] = useState(0.9)
+  // Hasta que se toque el tamaño, el plano se achica solo para entrar entero.
+  const [zoomManual, setZoomManual] = useState(false)
   const [pincel, setPincel] = useState('egresado')
   const [editando, setEditando] = useState(false)
   const [panelVisible, setPanelVisible] = useState(true)
@@ -59,7 +61,8 @@ export function PreparacionCeremonia({ onNavegar, ceremoniaActiva }) {
     setEditando(!editando)
   }
 
-  const mapa = { nivel, setNivel, zoom, setZoom, pincel, setPincel, editando, setEditando, panelVisible, verJuramento }
+  const cambiarZoom = (cambio) => { setZoomManual(true); setZoom(cambio) }
+  const mapa = { nivel, setNivel, zoom, setZoom: cambiarZoom, zoomManual, pincel, setPincel, editando, setEditando, panelVisible, verJuramento }
 
   return (
     <div className="space-y-4 rounded-2xl border border-borde bg-superficie p-3.5 sm:p-6">
@@ -82,7 +85,7 @@ export function PreparacionCeremonia({ onNavegar, ceremoniaActiva }) {
         <Pestanas activa={pestana} alCambiar={setPestana} pestanas={[
           { id: 'mapa', texto: 'Plano de la sala', icono: Armchair },
           { id: 'graduados', texto: 'Padrón y butacas', icono: Users, contador: graduados.length },
-          { id: 'estructura', texto: 'Tamaño de la sala', icono: LayoutGrid },
+          { id: 'estructura', texto: 'Forma de la sala', icono: Spline },
         ]} />
         {pestana === 'mapa' && (
           <ControlesMapa
@@ -131,12 +134,13 @@ export function PreparacionCeremonia({ onNavegar, ceremoniaActiva }) {
       )}
 
       {pestana === 'estructura' && (
-        <PestanaEstructura
+        <PestanaForma
           estructura={estructura}
+          mapaRoles={mapaRoles}
           capacidad={totales.capacidad}
           guardando={datos.guardando}
           alAplicarPlantilla={datos.aplicarPlantilla}
-          alCambiarDimension={datos.cambiarDimension}
+          alCambiarPlanta={datos.cambiarPlanta}
           alGuardar={datos.guardarPlano}
         />
       )}
