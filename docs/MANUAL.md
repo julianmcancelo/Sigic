@@ -3,8 +3,8 @@
 
 **Institución:** Instituto Tecnológico Beltrán  
 **Carrera:** Tecnicatura Superior en Analista de Sistemas  
-**Versión del Sistema:** 5.2.0  
-**Fecha de Actualización:** Octubre / 2026  
+**Versión del Sistema:** 1.0.0  
+**Fecha de Actualización:** Diciembre / 2026  
 
 ---
 

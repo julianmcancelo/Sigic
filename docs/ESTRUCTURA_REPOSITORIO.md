@@ -7,8 +7,9 @@ Este documento define los proyectos vigentes y evita que archivos generados vuel
 | Ruta | Propósito | Tecnología |
 |---|---|---|
 | `codigo/plataforma` | Panel administrativo, portal de graduados y API | Next.js, React, PostgreSQL |
-| `codigo/movil_flutter` | App de portería y acreditación | Flutter, Shorebird |
-| `codigo/landing` | Sitio institucional estático | HTML, CSS |
+| `codigo/movil_flutter` | App de portería y acreditación (v1.2.3) | Flutter |
+| `codigo/landing` | Sitio institucional v1.0 (modo claro/oscuro, intro y demos) | HTML, CSS, JavaScript |
+| `codigo/escritorio` | Empaquetado de escritorio | Tauri / scripts |
 
 ## Organización de `codigo/plataforma/src`
 

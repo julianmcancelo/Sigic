@@ -2,6 +2,7 @@
 
 ## 1.0.0 — 2026-12-16 (versión final)
 - Todas las pantallas del personal rehechas para el uso diario: simples, en lenguaje claro y sin datos técnicos a la vista. Modo claro por defecto.
+- Landing oficial `1.0` (`codigo/landing/`) renovada: intro bloqueada hasta finalizar la animación, estética editorial con menú de píldoras flotantes, bento grid de novedades, vitrinas interactivas, credencial de Google Wallet y modo claro/oscuro con transición circular animada.
 - Código todo en español y dividido en módulos (`codigo/plataforma/src/modulos/`), con sistema de diseño compartido.
 - Secretos fuera del código: todo por variables de entorno (ver `codigo/plataforma/SEGURIDAD.md`).
 - Ingreso simple para la puerta, con la app primero; la app 1.2.3 sólo acredita gente de la ceremonia activa.
