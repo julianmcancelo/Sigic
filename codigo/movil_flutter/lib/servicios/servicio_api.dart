@@ -61,12 +61,6 @@ class ServicioApi {
   bool esEntornoProduccion(String url) =>
       _normalizarApiUrl(url) == urlBasePorDefecto;
 
-  Future<UsuarioSesion> iniciarSesionDemo() async {
-    const usuarioDemo = UsuarioSesion(nombre: 'Operador de Porteria (Demo)', email: 'demo@sigic.com.ar', rol: 'PORTERIA');
-    await _almacenamiento.guardarToken('bypass-demo-porteria');
-    await _almacenamiento.guardarUsuario(usuarioDemo);
-    return usuarioDemo;
-  }
 
   Future<bool> probarConexion(String url) async {
     try {
