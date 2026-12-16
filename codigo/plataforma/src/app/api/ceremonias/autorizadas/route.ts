@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_OPERACION } from '@/lib/auth-middleware';
-import { query } from '@/lib/db';
+import { obtenerUsuarioAutenticado, ROLES_GESTION, ROLES_OPERACION } from '@/servidor/autenticacion/verificar-sesion';
+import { consultar } from '@/servidor/base-datos/conexion';
 
 export async function GET(req: NextRequest) {
   const auth = await obtenerUsuarioAutenticado(req, ROLES_OPERACION);
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
   const esGestion = Boolean(usuario.rol && ROLES_GESTION.includes(usuario.rol));
   
   if (esGestion) {
-    const result = await query(`
+    const result = await consultar(`
       SELECT c.*, TRUE AS habilitado, TRUE AS autorizado
       FROM ceremonias c
       ORDER BY c.activa DESC, c.fecha DESC
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(result.rows);
   }
 
-  const result = await query(`
+  const result = await consultar(`
         SELECT c.*, TRUE AS habilitado, TRUE AS autorizado
         FROM ceremonias c
         INNER JOIN ceremonias_usuarios_autorizados cua ON cua.ceremonia_id = c.id

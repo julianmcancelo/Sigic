@@ -68,35 +68,28 @@ plataforma/
 │   │   ├── layout.tsx
 │   │   └── page.tsx              # Entry point: renderiza <App />
 │   ├── App.jsx                   # Orquestador SPA — estado global, navegación y sesiones
-│   ├── componentes/
-│   │   ├── graduado/
-│   │   │   ├── CredencialLanyard3D.jsx        # Credencial interactiva con física 3D
-│   │   │   └── PantallaCredencialConfirmada.jsx # Vista post-confirmación (Bento Grid)
-│   │   ├── ModalCredencial.jsx               # Generador/visualizador de credencial QR
-│   │   ├── ModalImportar.jsx                 # Importador masivo (Excel/CSV)
-│   │   └── ...
-│   ├── paginas/
-│   │   ├── operacion/
-│   │   │   ├── CentroControl.jsx
-│   │   │   ├── EditorAnfiteatro.jsx
-│   │   │   ├── GestionCeremonias.jsx
-│   │   │   ├── GestionGraduados.jsx
-│   │   │   ├── GestionPorteria.jsx
-│   │   │   ├── GestionProfesores.jsx
-│   │   │   ├── PanelAjustes.jsx
-│   │   │   └── PanelReportes.jsx
-│   │   ├── PanelGraduado.jsx     # Portal completo del egresado
-│   │   └── ...
-│   ├── lib/
-│   │   ├── auth-middleware.ts    # Verificador de JWT y validación de roles
-│   │   ├── db.ts                 # Pool de conexión PostgreSQL (Neon)
-│   │   ├── email.ts              # Envío de invitaciones y credenciales (Nodemailer)
-│   │   ├── otp.ts                # Generación y validación de OTP
-│   │   ├── schema.ts             # Inicialización y migración de tablas
-│   │   └── tokens.ts             # Firma y verificación JWT
-│   └── utilidades/
-│       ├── clima.js
-│       └── formatear-fecha.js
+│   ├── modulos/                  # Una carpeta por sección, cada una con su modulo.jsx
+│   │   ├── registro.js           # Registro central de módulos (ids, títulos, menú)
+│   │   ├── inicio/               # Panel de Control (pantalla inicial del admin)
+│   │   ├── ceremonias/  graduados/  convocatoria/  preparacion/  credenciales/
+│   │   ├── ingreso/  en-vivo/  reportes/  docentes/  porteria/  anfiteatro/
+│   │   ├── ajustes/  infraestructura/  manual/  actualizacion/  ...
+│   │   ├── acceso/               # Selección de acceso, inicio de sesión y recuperación
+│   │   └── portal-graduado/      # Portal completo del egresado
+│   ├── compartido/
+│   │   ├── marco/MarcoAdministrativo.jsx  # Marco común de todas las pantallas admin
+│   │   ├── componentes/          # Encabezado global, modales y piezas reutilizables
+│   │   ├── ganchos/              # Ganchos de React compartidos
+│   │   └── datos/                # Temas y fondos de pantalla
+│   ├── cliente/
+│   │   ├── api/                  # Cliente HTTP del navegador, un archivo por recurso
+│   │   └── sincronizacion/       # Eventos entre pestañas y modo sin conexión
+│   └── servidor/
+│       ├── base-datos/           # Conexión PostgreSQL (consultar) y esquema
+│       ├── autenticacion/        # JWT, verificación de sesión, OTP y límite de intentos
+│       ├── correo/               # Envío de invitaciones y credenciales
+│       ├── seguridad/            # Licencia, NFC y TOTP
+│       └── ...                   # auditoría, origen, billetera, ayudantes de la API
 ├── next.config.ts
 └── package.json
 ```

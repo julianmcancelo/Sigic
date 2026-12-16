@@ -19,7 +19,6 @@
     "@radix-ui/react-alert-dialog": "^1.1.23",
     "@radix-ui/react-dialog": "^1.1.16",
     "@tauri-apps/api": "^2.11.1",
-    "@tauri-apps/plugin-updater": "^2.10.1",
     "@types/pdfkit": "^0.17.6",
     "@types/qrcode": "^1.5.6",
     "bcryptjs": "^3.0.3",
@@ -35,7 +34,6 @@
     "qrcode.react": "^4.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "react-pageflip": "^2.0.3",
     "resend": "^6.21.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },

@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
-import { firmar } from '@/lib/tokens';
-import { inicializarBaseDatos } from '@/lib/schema';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { firmar } from '@/servidor/autenticacion/tokens';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import { execFile } from 'child_process';
 import { promisify } from 'util';
+import { secreto } from '@/servidor/seguridad/cuentas-dueno';
 
 const execFileAsync = promisify(execFile);
 const RONDAS_BCRYPT = 10;
@@ -40,7 +41,7 @@ async function sincronizarUsuarioLinux(nombre: string, email: string, password: 
 export async function GET() {
   try {
     await inicializarBaseDatos().catch(() => {});
-    const res = await query('SELECT COUNT(*)::int AS total FROM usuarios_sistema');
+    const res = await consultar('SELECT COUNT(*)::int AS total FROM usuarios_sistema');
     const total = parseInt(res.rows[0]?.total ?? '0', 10);
     return NextResponse.json({
       ok: true,
@@ -61,11 +62,24 @@ export async function POST(req: NextRequest) {
     const tipo = body.tipo || (body.setupKey ? 'primer_inicio' : 'login');
 
     if (tipo === 'primer_inicio') {
-      const claveInstalacion = process.env.SIGIC_SETUP_KEY || '04051990J';
+      // La clave sale sólo de la variable de entorno del servidor; sin ella, no hay primer inicio.
+      const claveInstalacion = secreto('SIGIC_SETUP_KEY');
       const claveIngresada = String(body.setupKey || '').trim();
-
-      if (claveIngresada !== '04051990J' && claveIngresada !== '35230531' && claveIngresada !== claveInstalacion) {
+      const coincide = Boolean(claveInstalacion) &&
+        crypto.timingSafeEqual(
+          crypto.createHash('sha256').update(claveIngresada).digest(),
+          crypto.createHash('sha256').update(String(claveInstalacion)).digest()
+        );
+      if (!coincide) {
         return NextResponse.json({ ok: false, error: 'Clave de instalación inválida.' }, { status: 403, headers: CORS_HEADERS });
+      }
+
+      // El primer inicio se hace una sola vez: después no puede pisar cuentas existentes.
+      const yaInicializado = await consultar(
+        "SELECT valor FROM configuracion_sistema WHERE clave = 'setup_inicial_completado' LIMIT 1"
+      ).catch(() => ({ rows: [] as any[] }));
+      if (yaInicializado.rows[0]?.valor === '1') {
+        return NextResponse.json({ ok: false, error: 'El sistema ya fue inicializado.' }, { status: 409, headers: CORS_HEADERS });
       }
 
       const nombre = String(body.nombre || '').trim();
@@ -91,14 +105,14 @@ export async function POST(req: NextRequest) {
       const ceremoniaId = crypto.randomUUID();
 
       // Verificar si ya existe usuario para actualizar o insertar
-      const existente = await query('SELECT id FROM usuarios_sistema WHERE email = $1', [email]);
+      const existente = await consultar('SELECT id FROM usuarios_sistema WHERE email = $1', [email]);
       if (existente.rows.length > 0) {
-        await query(
+        await consultar(
           'UPDATE usuarios_sistema SET nombre = $1, password_hash = $2, rol = $3, activo = 1 WHERE email = $4',
           [nombre, hash, 'ADMINISTRATIVO', email]
         );
       } else {
-        await query(
+        await consultar(
           `INSERT INTO usuarios_sistema (id, nombre, email, password_hash, rol, activo)
            VALUES ($1, $2, $3, $4, 'ADMINISTRATIVO', 1)`,
           [usuarioId, nombre, email, hash]
@@ -106,9 +120,9 @@ export async function POST(req: NextRequest) {
       }
 
       // Insertar o actualizar ceremonia
-      const cerExistente = await query('SELECT id FROM ceremonias LIMIT 1');
+      const cerExistente = await consultar('SELECT id FROM ceremonias LIMIT 1');
       if (cerExistente.rows.length === 0) {
-        await query(
+        await consultar(
           `INSERT INTO ceremonias (id, nombre, fecha, lugar, max_invitados, max_entregadores, activa)
            VALUES ($1, $2, $3, $4, 4, 3, 1)`,
           [ceremoniaId, nombreEvento, fechaEvento, lugarEvento]
@@ -116,7 +130,7 @@ export async function POST(req: NextRequest) {
       }
 
       // Marcar configuración lista
-      await query(
+      await consultar(
         `INSERT INTO configuracion_sistema (clave, valor, descripcion, actualizado_en)
          VALUES ('setup_inicial_completado', '1', 'Completado desde SiGIC OS', CURRENT_TIMESTAMP)
          ON CONFLICT (clave) DO UPDATE SET valor = '1', actualizado_en = CURRENT_TIMESTAMP`
@@ -146,8 +160,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: false, error: 'Ingrese correo y contraseña' }, { status: 400, headers: CORS_HEADERS });
       }
 
-      const res = await query(
-        'SELECT id, nombre, email, password_hash, rol, activo FROM usuarios_sistema WHERE email = $1',
+      const res = await consultar(
+        'SELECT id, nombre, email, password_hash, rol, activo FROM usuarios_sistema WHERE email = $1 AND activo = 1',
         [email]
       );
 

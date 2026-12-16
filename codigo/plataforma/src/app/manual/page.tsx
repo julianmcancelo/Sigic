@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 
 const ManualUsuarioWeb = dynamic(
-  () => import('../../paginas/ManualUsuarioWeb').then((mod) => mod.ManualUsuarioWeb),
+  () => import('@/modulos/manual/ManualUsuarioWeb').then((mod) => mod.ManualUsuarioWeb),
   { ssr: false }
 );
 

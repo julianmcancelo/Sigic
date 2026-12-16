@@ -1,5 +1,7 @@
 # CONTEXTO PERMANENTE — SiGIC BELTRÁN
 
+> Contexto completo y actualizado del proyecto: ver [`CONTEXTO.md`](../CONTEXTO.md) en la raíz del repositorio.
+
 Este archivo condensa los lineamientos y reglas de negocio obligatorias del proyecto **SiGIC** para mantener siempre presentes en cada respuesta, desarrollo y ajuste.
 
 ---

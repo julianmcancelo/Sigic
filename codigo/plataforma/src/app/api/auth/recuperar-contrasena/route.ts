@@ -1,17 +1,18 @@
 import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { query } from '@/lib/db';
-import { inicializarBaseDatos } from '@/lib/schema';
-import { enviarCorreo, generarPlantillaRecuperacionContrasena } from '@/lib/email';
-import { obtenerOrigenPublico } from '@/lib/public-origin';
+import { consultar } from '@/servidor/base-datos/conexion';
+import { inicializarBaseDatos } from '@/servidor/base-datos/esquema';
+import { enviarCorreo, generarPlantillaRecuperacionContrasena } from '@/servidor/correo/correo';
+import { obtenerOrigenPublico } from '@/servidor/origen/origen-publico';
 
-import { verificarRateLimit } from '@/lib/rate-limit';
+import { verificarLimiteIntentos } from '@/servidor/autenticacion/limite-intentos';
+import { aliasDeCuentaDueno } from '@/servidor/seguridad/cuentas-dueno';
 
 export async function POST(req: NextRequest) {
   try {
     await inicializarBaseDatos();
     const ip = (req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip') || 'desconocida').split(',')[0].trim();
-    if (!(await verificarRateLimit(`recuperacion-ip:${ip}`, 5, 60 * 60 * 1000)).permitido) {
+    if (!(await verificarLimiteIntentos(`recuperacion-ip:${ip}`, 5, 60 * 60 * 1000)).permitido) {
       return NextResponse.json({ error: 'Esperá unos minutos antes de solicitar otro enlace.' }, { status: 429 });
     }
     const { email } = await req.json();
@@ -20,21 +21,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Ingresá un correo electrónico válido.' }, { status: 400 });
     }
 
-    const resultado = await query<{ id: string; nombre: string; email: string }>(
+    const resultado = await consultar<{ id: string; nombre: string; email: string }>(
       'SELECT id, nombre, email FROM usuarios_sistema WHERE email = $1 AND activo = 1',
       [correo]
     );
     let usuario = resultado.rows[0];
 
     if (!usuario) {
-      const ALIASES_DEV: Record<string, string[]> = {
-        'jcancelo.dev@gmail.com': ['juliancancelo@gmail.com', 'julianmcancelo@gmail.com'],
-        'julianmcancelo@gmail.com': ['juliancancelo@gmail.com', 'jcancelo.dev@gmail.com'],
-        'juliancancelo@gmail.com': ['julianmcancelo@gmail.com', 'jcancelo.dev@gmail.com'],
-      };
-      const posibles = ALIASES_DEV[correo];
-      if (posibles) {
-        const fallbackRes = await query<{ id: string; nombre: string; email: string }>(
+      const posibles = aliasDeCuentaDueno(correo);
+      if (posibles.length > 0) {
+        const fallbackRes = await consultar<{ id: string; nombre: string; email: string }>(
           'SELECT id, nombre, email FROM usuarios_sistema WHERE email = ANY($1::text[]) AND activo = 1 ORDER BY ultimo_login DESC NULLS LAST LIMIT 1',
           [posibles]
         );
@@ -49,8 +45,8 @@ export async function POST(req: NextRequest) {
 
     const token = crypto.randomBytes(32).toString('hex');
     const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-    await query('DELETE FROM tokens_recuperacion_contrasena WHERE usuario_id = $1 OR expira_en < CURRENT_TIMESTAMP', [usuario.id]);
-    await query(
+    await consultar('DELETE FROM tokens_recuperacion_contrasena WHERE usuario_id = $1 OR expira_en < CURRENT_TIMESTAMP', [usuario.id]);
+    await consultar(
       `INSERT INTO tokens_recuperacion_contrasena (usuario_id, token_hash, expira_en, solicitado_ip)
        VALUES ($1, $2, CURRENT_TIMESTAMP + INTERVAL '30 minutes', $3)`,
       [usuario.id, tokenHash, ip]
