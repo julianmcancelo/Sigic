@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -13,8 +11,8 @@ import '../../modelos/usuario_sesion.dart';
 import '../../nucleo/tema/tema_sigic.dart';
 import '../../servicios/servicio_api.dart';
 import '../../servicios/servicio_feedback.dart';
-import '../../widgets/panel_tarjeta.dart';
 import '../../widgets/modales_autenticacion.dart';
+import '../../widgets/sigic_ui.dart';
 import '../../widgets/visor_camara_widget.dart';
 
 class PestanaEscaner extends StatefulWidget {
@@ -49,8 +47,6 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   bool _mostrandoCamara = false;
   bool _escaneoBloqueado = false;
   ResultadoEscaneo? _resultado;
-  DateTime? _ultimaActualizacion;
-  Timer? _relojActualizacion;
   final TextEditingController _controladorCodigoManual =
       TextEditingController();
 
@@ -64,9 +60,6 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   void initState() {
     super.initState();
     _cargarPantalla();
-    _relojActualizacion = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() {});
-    });
   }
 
   @override
@@ -79,20 +72,9 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
 
   @override
   void dispose() {
-    _relojActualizacion?.cancel();
     _controladorCodigoManual.dispose();
     _controladorCamara.dispose();
     super.dispose();
-  }
-
-  String get _textoUltimaActualizacion {
-    final ultima = _ultimaActualizacion;
-    if (ultima == null) return '';
-    final segundos = DateTime.now().difference(ultima).inSeconds;
-    if (segundos < 2) return 'actualizado ahora mismo';
-    if (segundos < 60) return 'actualizado hace $segundos s';
-    final minutos = segundos ~/ 60;
-    return 'actualizado hace $minutos min';
   }
 
   Future<void> _cargarPantalla() async {
@@ -152,8 +134,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         _estadoSesion = estadoSesion;
         _mensajeSesion = mensajeSesion;
         _cargando = false;
-        _mostrandoCamara = !kIsWeb && token == null;
-        _ultimaActualizacion = DateTime.now();
+        _mostrandoCamara = false;
       });
     } catch (error) {
       if (!mounted) {
@@ -171,27 +152,11 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   Future<void> _cambiarCeremonia(CeremoniaAutorizada seleccionada) async {
     if (seleccionada.activa) return;
 
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Cambiar Ceremonia Activa'),
-        content: Text(
-          '¿Deseas activar y controlar los accesos de "${seleccionada.nombre}" en este dispositivo?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: FilledButton.styleFrom(
-              backgroundColor: TemaSigic.azulPrincipal,
-            ),
-            child: const Text('Activar'),
-          ),
-        ],
-      ),
+    final confirmar = await confirmarSigic(
+      context,
+      titulo: '¿Cambiar de ceremonia?',
+      mensaje: 'Este celular va a controlar el ingreso de "${seleccionada.nombre}".',
+      accion: 'Cambiar',
     );
 
     if (confirmar != true) return;
@@ -204,11 +169,10 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
     try {
       await widget.servicioApi.activarCeremonia(seleccionada.id);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Ceremonia activa: ${seleccionada.nombre}'),
-          backgroundColor: TemaSigic.exito,
-        ),
+      avisoRapido(
+        context,
+        'Ahora controlás: ${seleccionada.nombre}',
+        tipo: TipoAviso.exito,
       );
       await _cargarPantalla();
     } catch (error) {
@@ -217,144 +181,18 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         _cargando = false;
       });
       await _mostrarMensaje(
-        'Error al cambiar ceremonia',
+        'No se pudo cambiar',
         error.toString().replaceFirst('Exception: ', ''),
       );
     }
   }
 
-  void _mostrarSelectorCeremonias() {
+  Future<void> _mostrarSelectorCeremonias() async {
     if (_ceremoniasAutorizadas.isEmpty) return;
-
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) {
-        final formatterFecha = DateFormat('dd/MM/yyyy', 'es_AR');
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Seleccionar Ceremonia',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Elegí la ceremonia que querés controlar en este dispositivo:',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              Flexible(
-                child: ListView.separated(
-                  shrinkWrap: true,
-                  itemCount: _ceremoniasAutorizadas.length,
-                  separatorBuilder: (_, index) => const SizedBox(height: 8),
-                  itemBuilder: (context, index) {
-                    final item = _ceremoniasAutorizadas[index];
-                    return InkWell(
-                      onTap: () {
-                        Navigator.pop(context);
-                        if (!item.activa) {
-                          _cambiarCeremonia(item);
-                        }
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: item.activa
-                              ? TemaSigic.azulPrincipal.withValues(alpha: 0.08)
-                              : const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: item.activa
-                                ? TemaSigic.azulPrincipal
-                                : const Color(0xFFE2E8F0),
-                            width: item.activa ? 1.5 : 1,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              item.activa ? Icons.check_circle : Icons.school_outlined,
-                              color: item.activa ? TemaSigic.azulPrincipal : const Color(0xFF64748B),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.nombre,
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14.5,
-                                      color: item.activa
-                                          ? TemaSigic.azulPrincipal
-                                          : const Color(0xFF0F172A),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    '${item.fecha == null ? 'Fecha a confirmar' : formatterFecha.format(item.fecha!)} · ${item.lugar}',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (item.activa)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF10B981).withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  'ACTIVA',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w800,
-                                    color: Color(0xFF0A7F5F),
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+    final elegida = await elegirCeremonia(context, _ceremoniasAutorizadas);
+    if (elegida != null && !elegida.activa) {
+      await _cambiarCeremonia(elegida);
+    }
   }
 
   Future<void> _procesarCodigo(String codigo) async {
@@ -373,13 +211,13 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         final url = codigo.substring('sigic-config:'.length).trim();
         if (widget.servicioApi.esDireccionLocal(url)) {
           throw Exception(
-            'El QR contiene localhost. Genera otro QR usando la IP de la computadora.',
+            'Ese código no sirve para el celular. Pedí uno nuevo en la compu.',
           );
         }
         await widget.servicioApi.guardarApiUrl(url);
         await _mostrarMensaje(
-          'Configuracion',
-          'Servidor configurado correctamente.',
+          '¡Listo!',
+          'La app quedó conectada correctamente.',
         );
         await _cargarPantalla();
         _cerrarCamara();
@@ -407,7 +245,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
 
       if (_estadoSesion == EstadoSesion.invitado) {
         throw Exception(
-          'Terminal sin sesion de Porteria. Escanea tu Pase QR de operador o ingresa tus credenciales antes de validar invitados.',
+          'Primero iniciá sesión con tu Pase QR o con tu correo.',
         );
       }
 
@@ -448,9 +286,6 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         _resultado = actualizado;
       });
       final yaAcreditado = respuesta['yaAcreditado'] == true;
-      final mensaje =
-          (respuesta['mensaje'] ?? 'La acreditacion se realizo con exito.')
-              .toString();
 
       if (yaAcreditado) {
         ServicioFeedback.accesoDenegado();
@@ -462,18 +297,11 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         // Escaneo continuo: mostramos confirmacion breve y volvemos a la
         // camara automaticamente, sin salir de la pantalla de escaneo.
         if (mounted) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  yaAcreditado ? 'Invitado ya acreditado' : mensaje,
-                ),
-                backgroundColor: yaAcreditado
-                    ? const Color(0xFFB4530A)
-                    : TemaSigic.exito,
-              ),
-            );
+          avisoRapido(
+            context,
+            yaAcreditado ? 'Esta persona ya había entrado' : '¡Listo, puede pasar!',
+            tipo: yaAcreditado ? TipoAviso.aviso : TipoAviso.exito,
+          );
         }
         await Future.delayed(const Duration(milliseconds: 700));
         if (mounted && _resultado?.tipo == TipoResultadoEscaneo.individual) {
@@ -482,10 +310,13 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
           });
         }
       } else {
-        await _mostrarMensaje(
-          yaAcreditado ? 'Invitado ya acreditado' : 'Ingreso registrado',
-          mensaje,
-        );
+        if (mounted) {
+          avisoRapido(
+            context,
+            yaAcreditado ? 'Esta persona ya había entrado' : '¡Listo, puede pasar!',
+            tipo: yaAcreditado ? TipoAviso.aviso : TipoAviso.exito,
+          );
+        }
       }
     } catch (error) {
       await _mostrarMensaje(
@@ -514,10 +345,13 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
       } else {
         ServicioFeedback.accesoPermitido();
       }
-      await _mostrarMensaje(
-        yaAcreditado ? 'Graduado ya acreditado' : 'Ingreso del graduado',
-        (respuesta['mensaje'] ?? 'Ingreso confirmado.').toString(),
-      );
+      if (mounted) {
+        avisoRapido(
+          context,
+          yaAcreditado ? 'El graduado ya había entrado' : '¡Listo, el graduado puede pasar!',
+          tipo: yaAcreditado ? TipoAviso.aviso : TipoAviso.exito,
+        );
+      }
     } catch (error) {
       await _mostrarMensaje(
         'Error',
@@ -538,7 +372,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
         .map((item) => item.id)
         .toList();
     if (ids.isEmpty) {
-      await _mostrarMensaje('Informacion', 'No hay invitados pendientes.');
+      if (mounted) avisoRapido(context, 'Ya entraron todos los invitados.');
       return;
     }
     setState(() {
@@ -561,18 +395,17 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
           int.tryParse('${respuesta['cantidad_ingresos']}') ?? ids.length;
       final omitidos = int.tryParse('${respuesta['cantidad_omitidos']}') ?? 0;
       final detalleOmitidos = omitidos > 0
-          ? ' $omitidos ya estaban acreditados.'
+          ? ' ($omitidos ya estaban adentro)'
           : '';
       ServicioFeedback.accesoPermitido();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              content: Text('$acreditados acreditados.$detalleOmitidos'),
-              backgroundColor: TemaSigic.exito,
-            ),
-          );
+        avisoRapido(
+          context,
+          acreditados == 1
+              ? '¡Listo! Pasó 1 persona$detalleOmitidos'
+              : '¡Listo! Pasaron $acreditados personas$detalleOmitidos',
+          tipo: TipoAviso.exito,
+        );
       }
     } catch (error) {
       await _mostrarMensaje(
@@ -595,6 +428,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
       backgroundColor: Colors.transparent,
       builder: (context) => ModalLoginManual(
         servicioApi: widget.servicioApi,
+        alEscanearQR: _abrirCamara,
         alIniciarExito: (usuario) {
           widget.alCambiarSesion?.call();
           _mostrarModalBienvenida(usuario);
@@ -636,62 +470,32 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   }
 
   void _abrirIngresoManual() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (contexto) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(contexto).viewInsets.bottom + 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 38,
-                height: 4,
-                margin: const EdgeInsets.only(bottom: 16),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFCBD5E1),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
+    mostrarHojaSigic<void>(
+      context,
+      titulo: 'Buscar a mano',
+      subtitulo: 'Escribí el DNI o el legajo de la persona.',
+      icono: Icons.keyboard_alt_outlined,
+      contenido: (contexto) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: _controladorCodigoManual,
+            autofocus: true,
+            textCapitalization: TextCapitalization.characters,
+            textInputAction: TextInputAction.search,
+            decoration: const InputDecoration(
+              hintText: 'DNI o legajo',
+              prefixIcon: Icon(Icons.search_rounded),
             ),
-            const Text(
-              'Ingresar código manual',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Ingresá DNI, Token alfanumérico o Legajo para buscar el acceso.',
-              style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _controladorCodigoManual,
-              autofocus: true,
-              textCapitalization: TextCapitalization.characters,
-              decoration: const InputDecoration(
-                labelText: 'Código, DNI o Legajo',
-                hintText: 'Ej.: 40123456, ABC123...',
-              ),
-              onSubmitted: (_) => _procesarManual(contexto),
-            ),
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton.icon(
-                onPressed: _cargandoEscaneo ? null : () => _procesarManual(contexto),
-                icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Validar y Acreditar'),
-              ),
-            ),
-          ],
-        ),
+            onSubmitted: (_) => _procesarManual(contexto),
+          ),
+          const SizedBox(height: 14),
+          BotonPrincipal(
+            texto: 'Buscar',
+            icono: Icons.search_rounded,
+            onPressed: () => _procesarManual(contexto),
+          ),
+        ],
       ),
     );
   }
@@ -713,20 +517,11 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
     if (!mounted) {
       return;
     }
-    await showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: Text(titulo),
-          content: Text(mensaje),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Aceptar'),
-            ),
-          ],
-        );
-      },
+    await mostrarAvisoSigic(
+      context,
+      titulo: titulo == 'Error' ? 'Algo no salió bien' : titulo,
+      mensaje: mensaje,
+      esError: titulo == 'Error' || titulo.startsWith('No se pudo'),
     );
   }
 
@@ -766,418 +561,112 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   // ─── INICIO ────────────────────────────────────────────────────
 
   Widget _construirVistaInicio(BuildContext context) {
-    final tema = Theme.of(context);
-    final formatterFecha = DateFormat('dd MMM yyyy - HH:mm', 'es_AR');
-    final colorSesion = switch (_estadoSesion) {
-      EstadoSesion.autenticado => TemaSigic.exito,
-      EstadoSesion.comprobando => TemaSigic.azulBrillante,
-      EstadoSesion.sinConexion => const Color(0xFFF59E0B),
-      EstadoSesion.expirada => TemaSigic.error,
-      EstadoSesion.invitado => TemaSigic.error,
-    };
+    final p = PaletaSigic.de(context);
+    final sinSesion = _token == null;
 
     return RefreshIndicator(
       key: const ValueKey('inicio'),
       onRefresh: _cargarPantalla,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
         children: [
-          if (widget.mensajeShorebird != null)
-            PanelTarjeta(
-              colorBorde: TemaSigic.azulBrillante.withValues(alpha: 0.25),
-              contenido: ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.system_update_alt,
-                  color: TemaSigic.azulPrincipal,
-                ),
-                title: const Text('Shorebird'),
-                subtitle: Text(widget.mensajeShorebird!),
-              ),
-            ),
-
-          // Cabecera: logo + saludo + estado de sesion + rol
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0A1422),
-                  borderRadius: BorderRadius.circular(15),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x26075985),
-                      blurRadius: 12,
-                      offset: Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Semantics(
-                  label: 'SiGIC Accesos',
-                  image: true,
-                  child: Image.asset(
-                    'assets/imagenes/logo-oficial.png',
-                    fit: BoxFit.cover,
-                    filterQuality: FilterQuality.high,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 11),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _usuario == null
-                          ? 'Acceso de porteria'
-                          : 'Hola, ${_usuario!.nombre.split(' ').first}',
-                      style: tema.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.4,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Row(
-                      children: [
-                        Container(
-                          width: 7,
-                          height: 7,
-                          margin: const EdgeInsets.only(right: 6),
-                          decoration: BoxDecoration(
-                            color: colorSesion,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            _mensajeSesion,
-                            style: tema.textTheme.bodySmall?.copyWith(
-                              color: const Color(0xFF4A6275),
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              if (_usuario != null)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: TemaSigic.azulPrincipal.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _usuario!.rol,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 10.5,
-                      letterSpacing: 0.6,
-                      color: TemaSigic.azulPrincipal,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Tarjeta principal: ceremonia activa con contador en vivo
-          if (_ceremonia != null && _estadisticas != null)
-            _TarjetaCeremoniaActiva(
-              ceremonia: _ceremonia!,
-              estadisticas: _estadisticas!,
-              formatterFecha: formatterFecha,
-              textoActualizacion: _textoUltimaActualizacion,
-              puedeCambiar: _ceremoniasAutorizadas.length > 1,
-              onCambiarCeremonia: _mostrarSelectorCeremonias,
-            )
-          else if (_ceremonia != null)
-            PanelTarjeta(
-              contenido: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Ceremonia activa',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      if (_ceremoniasAutorizadas.length > 1)
-                        TextButton.icon(
-                          onPressed: _mostrarSelectorCeremonias,
-                          icon: const Icon(Icons.swap_horiz, size: 16),
-                          label: const Text('Cambiar'),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    _ceremonia!.nombre,
-                    style: tema.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(formatterFecha.format(_ceremonia!.fecha)),
-                  const SizedBox(height: 4),
-                  Text(_ceremonia!.lugar),
-                ],
-              ),
-            )
-          else if (_ceremoniasAutorizadas.isNotEmpty)
-            PanelTarjeta(
-              contenido: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Ninguna ceremonia activa',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          color: Color(0xFFB4530A),
-                        ),
-                      ),
-                      FilledButton.tonalIcon(
-                        onPressed: _mostrarSelectorCeremonias,
-                        icon: const Icon(Icons.touch_app, size: 16),
-                        label: const Text('Elegir'),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Tocá una de las ceremonias habilitadas abajo para activarla y comenzar a acreditar.',
-                    style: TextStyle(fontSize: 13),
-                  ),
-                ],
-              ),
-            )
-          else if (_token == null)
-            _TarjetaAccesoRequerido(
+          _construirEncabezado(p),
+          const SizedBox(height: 16),
+          if (sinSesion) ...[
+            _TarjetaIniciarSesion(
               alEscanearQR: _abrirCamara,
-              alIngresoManual: _abrirModalLoginManual,
-              alAbrirGuia: () {
-                showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const ModalGuiaInicioSesion(),
-                );
-              },
+              alIngresarConCorreo: _abrirModalLoginManual,
             ),
-
-          if (_estadisticas != null) ...[
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: _TarjetaEstadistica(
-                    valor: '${_estadisticas!.ausentes}',
-                    etiqueta: 'PENDIENTES',
-                    color: const Color(0xFFB4530A),
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: _TarjetaEstadistica(
-                    valor: '${_estadisticas!.totalEgresados}',
-                    etiqueta: 'EGRESADOS',
-                    color: TemaSigic.azulPrincipal,
-                  ),
-                ),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: _TarjetaEstadistica(
-                    valor: '${_estadisticas!.porcentajeAsistencia}%',
-                    etiqueta: 'ASISTENCIA',
-                    color: const Color(0xFF0A7F5F),
-                  ),
-                ),
-              ],
-            ),
-          ],
-
-          const SizedBox(height: 12),
-
-          // Accion Principal: Boton Escanear QR
-          Material(
-            color: const Color(0xFF0A1422),
-            borderRadius: BorderRadius.circular(20),
-            child: InkWell(
-              onTap: _abrirCamara,
-              borderRadius: BorderRadius.circular(20),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 14,
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: TemaSigic.azulBrillante.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.qr_code_scanner,
-                        color: Color(0xFF7DD3FC),
-                        size: 26,
-                      ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _token == null
-                                ? 'Escanear QR de acceso'
-                                : 'Escanear QR con cámara',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 16.5,
-                              letterSpacing: -0.3,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            _token == null
-                                ? 'Configuracion o inicio de sesion'
-                                : 'Acreditación instantánea grupal o individual',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      color: Colors.white.withValues(alpha: 0.55),
-                      size: 24,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          // Buscador / Ingreso dinamico manual sin abrir camara
-          Row(
-            children: [
-              Expanded(child: _construirBuscadorDinamico(context, tema)),
-              const SizedBox(width: 8),
-              IconButton.filledTonal(
-                onPressed: _abrirIngresoManual,
-                icon: const Icon(Icons.keyboard_alt_outlined),
-                tooltip: 'Ingreso manual por código',
-              ),
-            ],
-          ),
-
-          if (_ceremoniasAutorizadas.length > 1) ...[
             const SizedBox(height: 14),
-            InkWell(
-              onTap: _mostrarSelectorCeremonias,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE2EAF0)),
-                ),
+            TarjetaSigic(
+              padding: EdgeInsets.zero,
+              child: FilaOpcion(
+                icono: Icons.help_outline_rounded,
+                titulo: '¿Cómo entro?',
+                subtitulo: 'Con tu Pase QR o tu correo',
+                divisor: false,
+                onTap: () {
+                  showModalBottomSheet<void>(
+                    context: context,
+                    isScrollControlled: true,
+                    useSafeArea: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const ModalGuiaInicioSesion(),
+                  );
+                },
+              ),
+            ),
+          ] else ...[
+            if (_ceremonia != null)
+              _TarjetaCeremoniaActiva(
+                ceremonia: _ceremonia!,
+                estadisticas: _estadisticas,
+                puedeCambiar: _ceremoniasAutorizadas.length > 1,
+                onCambiarCeremonia: _mostrarSelectorCeremonias,
+              )
+            else if (_ceremoniasAutorizadas.isNotEmpty)
+              TarjetaSigic(
+                colorBorde: const Color(0xFFFDE68A),
+                color: p.avisoSuave,
+                onTap: _mostrarSelectorCeremonias,
                 child: Row(
                   children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: TemaSigic.azulPrincipal.withValues(alpha: 0.08),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Icon(
-                        Icons.school_outlined,
-                        color: TemaSigic.azulPrincipal,
-                        size: 20,
-                      ),
+                    IconoCaja(
+                      icono: Icons.event_available_rounded,
+                      fondo: p.superficie,
+                      color: p.avisoTexto,
+                      tamano: 44,
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            'Ceremonias habilitadas',
+                          Text(
+                            'Elegí una ceremonia',
                             style: TextStyle(
+                              fontSize: 15.5,
                               fontWeight: FontWeight.w800,
-                              fontSize: 13.5,
-                              color: Color(0xFF0F172A),
+                              color: p.avisoTexto,
                             ),
                           ),
-                          const SizedBox(height: 1),
+                          const SizedBox(height: 2),
                           Text(
-                            '${_ceremoniasAutorizadas.length} disponibles · Tocá para cambiar',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: Color(0xFF64748B),
+                            'Tocá acá para elegir cuál controla este celular.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: p.avisoTexto,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.chevron_right,
-                      color: Color(0xFF94A3B8),
-                      size: 22,
-                    ),
+                    Icon(Icons.chevron_right_rounded, color: p.avisoTexto),
                   ],
                 ),
               ),
-            ),
-          ],
-
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            PanelTarjeta(
-              colorBorde: TemaSigic.error.withValues(alpha: 0.28),
-              contenido: Text(
-                _error!,
-                style: const TextStyle(color: TemaSigic.error),
-              ),
-            ),
+            const SizedBox(height: 12),
+            _BotonEscanear(alTocar: _abrirCamara),
+            const SizedBox(height: 12),
+            _construirBuscadorDinamico(context, p),
           ],
           if (_estadoSesion == EstadoSesion.sinConexion ||
               _estadoSesion == EstadoSesion.expirada) ...[
-            const SizedBox(height: 10),
-            PanelTarjeta(
-              colorBorde:
-                  (_estadoSesion == EstadoSesion.sinConexion
-                          ? const Color(0xFFF59E0B)
-                          : TemaSigic.error)
-                      .withValues(alpha: 0.28),
-              contenido: Text(
-                _estadoSesion == EstadoSesion.sinConexion
-                    ? 'La app conserva la sesion local, pero no pudo revalidarla con el servidor.'
-                    : 'La sesion actual ya no es valida. Volve a iniciar sesion desde Ajustes o con un QR de acceso.',
-              ),
+            const SizedBox(height: 12),
+            _AvisoEstado(
+              sinConexion: _estadoSesion == EstadoSesion.sinConexion,
+              alReintentar: _cargarPantalla,
+              alIngresar: _abrirModalLoginManual,
+            ),
+          ],
+          if (_error != null &&
+              _estadoSesion != EstadoSesion.sinConexion &&
+              _estadoSesion != EstadoSesion.expirada) ...[
+            const SizedBox(height: 12),
+            _AvisoEstado(
+              sinConexion: true,
+              alReintentar: _cargarPantalla,
+              alIngresar: _abrirModalLoginManual,
             ),
           ],
         ],
@@ -1185,191 +674,193 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
     );
   }
 
-  Widget _construirBuscadorDinamico(BuildContext context, ThemeData tema) {
-    final tieneTexto = _controladorCodigoManual.text.isNotEmpty;
+  Widget _construirEncabezado(PaletaSigic p) {
+    final usuario = _usuario;
+    final sinSesion = _token == null;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD6E2EC)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F0F172A),
-            blurRadius: 12,
-            offset: Offset(0, 4),
+    final etiqueta = switch (_estadoSesion) {
+      EstadoSesion.autenticado => EtiquetaSigic(
+          texto: 'En línea',
+          fondo: p.exitoSuave,
+          color: p.exitoTexto,
+          punto: true,
+        ),
+      EstadoSesion.sinConexion => EtiquetaSigic(
+          texto: 'Sin conexión',
+          fondo: p.avisoSuave,
+          color: p.avisoTexto,
+          punto: true,
+        ),
+      EstadoSesion.expirada => EtiquetaSigic(
+          texto: 'Sesión vencida',
+          fondo: p.errorSuave,
+          color: p.errorTexto,
+          punto: true,
+        ),
+      _ => EtiquetaSigic(
+          texto: 'Sin sesión',
+          fondo: p.avisoSuave,
+          color: p.avisoTexto,
+          punto: true,
+        ),
+    };
+
+    return Row(
+      children: [
+        if (sinSesion || usuario == null)
+          Container(
+            width: 44,
+            height: 44,
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: p.borde),
+            ),
+            child: Image.asset(
+              'assets/imagenes/logo-oficial.png',
+              fit: BoxFit.contain,
+              semanticLabel: 'SiGIC',
+            ),
+          )
+        else
+          AvatarIniciales(
+            nombre: usuario.nombre,
+            fondo: p.primario,
+            color: Colors.white,
           ),
-        ],
-      ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                sinSesion || usuario == null
+                    ? 'Instituto Beltrán'
+                    : rolAmable(usuario.rol),
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: p.textoSuave,
+                ),
+              ),
+              const SizedBox(height: 1),
+              Text(
+                sinSesion || usuario == null
+                    ? 'SiGIC Accesos'
+                    : 'Hola, ${primerNombre(usuario.nombre)}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 21,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                  color: p.texto,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        Tooltip(message: _mensajeSesion, child: etiqueta),
+      ],
+    );
+  }
+
+  Widget _construirBuscadorDinamico(BuildContext context, PaletaSigic p) {
+    void buscar() {
+      final codigo = _controladorCodigoManual.text.trim();
+      if (codigo.isEmpty) return;
+      FocusScope.of(context).unfocus();
+      if (_resultado != null) {
+        setState(() => _resultado = null);
+      }
+      _procesarCodigo(codigo);
+    }
+
+    return TarjetaSigic(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: TemaSigic.azulPrincipal.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.keyboard_alt_outlined,
-                  size: 20,
-                  color: TemaSigic.azulPrincipal,
-                ),
+              Icon(
+                Icons.keyboard_alt_outlined,
+                size: 19,
+                color: p.primarioTexto,
               ),
-              const SizedBox(width: 10),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Ingreso manual dinámico',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                        color: Color(0xFF0F172A),
-                        letterSpacing: -0.2,
-                      ),
-                    ),
-                    SizedBox(height: 1),
-                    Text(
-                      'DNI, Token o Legajo sin usar cámara',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF5C7386),
-                      ),
-                    ),
-                  ],
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '¿No anda el QR? Buscalo a mano',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                    color: p.texto,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: tieneTexto ? TemaSigic.azulPrincipal : const Color(0xFFCBD5E1),
-                width: tieneTexto ? 1.5 : 1,
-              ),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.search,
-                  color: Color(0xFF64748B),
-                  size: 20,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextField(
-                    controller: _controladorCodigoManual,
-                    textCapitalization: TextCapitalization.characters,
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F172A),
-                      letterSpacing: 0.3,
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _controladorCodigoManual,
+                  textCapitalization: TextCapitalization.characters,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => buscar(),
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    hintText: 'DNI o legajo',
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
                     ),
-                    onSubmitted: (valor) {
-                      final c = valor.trim();
-                      if (c.isNotEmpty) {
-                        if (_resultado != null) {
-                          setState(() => _resultado = null);
-                        }
-                        _procesarCodigo(c);
-                      }
-                    },
-                    onChanged: (_) => setState(() {}),
-                    decoration: InputDecoration(
-                      hintText: 'Ej.: 40123456, ABC123...',
-                      hintStyle: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w500,
-                        color: Color(0xFF94A3B8),
-                      ),
-                      fillColor: Colors.transparent,
-                      filled: false,
-                      isDense: true,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(
-                        vertical: 12,
-                      ),
-                      suffixIcon: tieneTexto
-                          ? IconButton(
-                              icon: const Icon(Icons.close, size: 18, color: Color(0xFF64748B)),
-                              onPressed: () {
-                                _controladorCodigoManual.clear();
-                                setState(() {});
-                              },
-                            )
-                          : null,
-                    ),
+                    suffixIcon: _controladorCodigoManual.text.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: 'Borrar',
+                            icon: const Icon(Icons.close_rounded, size: 19),
+                            onPressed: () {
+                              _controladorCodigoManual.clear();
+                              setState(() {});
+                            },
+                          ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: TemaSigic.azulPrincipal,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                elevation: 0,
-                padding: EdgeInsets.zero,
-                minimumSize: Size.zero,
               ),
-              onPressed: _cargandoEscaneo
-                  ? null
-                  : () {
-                      final c = _controladorCodigoManual.text.trim();
-                      if (c.isNotEmpty) {
-                        if (_resultado != null) {
-                          setState(() => _resultado = null);
-                        }
-                        _procesarCodigo(c);
-                      }
-                    },
-              child: _cargandoEscaneo
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
-                      ),
-                    )
-                  : const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.check_circle_outline, size: 18),
-                        SizedBox(width: 6),
-                        Text(
-                          'Validar y Buscar Acceso',
-                          style: TextStyle(
-                            fontWeight: FontWeight.w800,
-                            fontSize: 13,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ],
+              const SizedBox(width: 8),
+              SizedBox(
+                width: 52,
+                height: 52,
+                child: FilledButton(
+                  onPressed: _cargandoEscaneo ? null : buscar,
+                  style: FilledButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(52, 52),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
                     ),
-            ),
+                  ),
+                  child: _cargandoEscaneo
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.4,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Icon(
+                          Icons.search_rounded,
+                          semanticLabel: 'Buscar',
+                        ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1387,7 +878,7 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
               behavior: HitTestBehavior.opaque,
               onTap: _cerrarTarjetaFlotante,
               child: Container(
-                color: Colors.black.withValues(alpha: 0.4),
+                color: const Color(0x8C08131E),
                 alignment: Alignment.bottomCenter,
                 child: GestureDetector(
                   onTap: () {},
@@ -1413,8 +904,10 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
                   controlador: _controladorCamara,
                   alDetectarCodigo: _procesarCodigo,
                   alCerrar: _cerrarCamara,
+                  alBuscarAMano: _abrirIngresoManual,
                   estadisticas: _estadisticas,
                   token: _token,
+                  nombreCeremonia: _ceremonia?.nombre,
                   enVivo: _resultado?.tipo == TipoResultadoEscaneo.individual,
                 ),
         ),
@@ -1437,43 +930,41 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
     BuildContext context,
     ResultadoEscaneo resultado,
   ) {
+    final p = PaletaSigic.de(context);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.68,
+        maxHeight: MediaQuery.of(context).size.height * 0.82,
       ),
       child: Container(
         width: double.infinity,
         margin: const EdgeInsets.only(top: 40),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(28),
-            topRight: Radius.circular(28),
-          ),
-          boxShadow: [
+        decoration: BoxDecoration(
+          color: p.superficie,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+          boxShadow: const [
             BoxShadow(
-              color: Color(0x59000000),
+              color: Color(0x40000000),
               blurRadius: 30,
-              offset: Offset(0, -12),
+              offset: Offset(0, -10),
             ),
           ],
         ),
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 18),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
                   child: Container(
-                    width: 38,
+                    width: 40,
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFD5E0E9),
-                      borderRadius: BorderRadius.circular(2),
+                      color: p.borde,
+                      borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
@@ -1512,101 +1003,76 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
   }
 
   Widget _construirVistaEscaneoWeb(BuildContext context) {
-    final tema = Theme.of(context);
-    return Container(
-      color: TemaSigic.fondoClaro,
+    final p = PaletaSigic.de(context);
+    return ColoredBox(
+      color: p.fondo,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          PanelTarjeta(
-            colorBorde: TemaSigic.azulBrillante.withValues(alpha: 0.24),
-            contenido: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            children: [
+              IconButton.filledTonal(
+                onPressed: _cerrarCamara,
+                tooltip: 'Volver',
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                'Escanear',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: p.texto,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TarjetaSigic(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    IconButton.filledTonal(
-                      onPressed: _cerrarCamara,
-                      icon: const Icon(Icons.close),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        'Escaneo desde navegador',
-                        style: tema.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
+                Icon(
+                  Icons.qr_code_2_rounded,
+                  size: 64,
+                  color: p.primarioTexto,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Desde el navegador la cámara puede no funcionar. Pegá o escribí el código acá.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    height: 1.45,
+                    color: p.textoSuave,
+                  ),
                 ),
                 const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(22),
-                  ),
-                  child: Column(
-                    children: [
-                      const Icon(
-                        Icons.qr_code_2,
-                        size: 72,
-                        color: TemaSigic.azulPrincipal,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        'En web la camara puede no iniciar segun el navegador o los permisos. Para no dejar la pantalla gris, esta vista permite procesar el codigo manualmente.',
-                        style: tema.textTheme.bodyMedium,
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
                 TextField(
                   controller: _controladorCodigoManual,
-                  minLines: 2,
-                  maxLines: 4,
-                  textInputAction: TextInputAction.done,
+                  minLines: 1,
+                  maxLines: 3,
                   decoration: const InputDecoration(
-                    labelText: 'Codigo QR o texto del escaneo',
-                    hintText:
-                        'Pega aqui sigic-config:, sigic-login: o el codigo del invitado',
-                    alignLabelWithHint: true,
+                    hintText: 'Código, DNI o legajo',
                   ),
                 ),
                 const SizedBox(height: 14),
-                FilledButton.icon(
-                  onPressed: _cargandoEscaneo
-                      ? null
-                      : () {
-                          final codigo = _controladorCodigoManual.text.trim();
-                          if (codigo.isEmpty) {
-                            _mostrarMensaje(
-                              'Falta un codigo',
-                              'Ingresa o pega un codigo antes de continuar.',
-                            );
-                            return;
-                          }
-                          _procesarCodigo(codigo);
-                        },
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text(
-                    _cargandoEscaneo ? 'Procesando...' : 'Procesar codigo',
-                  ),
-                  style: FilledButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    backgroundColor: TemaSigic.azulPrincipal,
-                    foregroundColor: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                OutlinedButton.icon(
-                  onPressed: _cargandoEscaneo ? null : _cargarPantalla,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Actualizar estado'),
+                BotonPrincipal(
+                  texto: 'Buscar',
+                  icono: Icons.search_rounded,
+                  cargando: _cargandoEscaneo,
+                  onPressed: () {
+                    final codigo = _controladorCodigoManual.text.trim();
+                    if (codigo.isEmpty) {
+                      _mostrarMensaje(
+                        'Falta el código',
+                        'Escribí o pegá un código para buscar.',
+                      );
+                      return;
+                    }
+                    _procesarCodigo(codigo);
+                  },
                 ),
               ],
             ),
@@ -1619,169 +1085,350 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
 
 enum EstadoSesion { comprobando, autenticado, invitado, sinConexion, expirada }
 
-/// Tarjeta hero de la ceremonia activa (pantalla de inicio, direccion 2d).
+/// Tarjeta para iniciar sesión cuando el celular no tiene sesión.
+class _TarjetaIniciarSesion extends StatelessWidget {
+  const _TarjetaIniciarSesion({
+    required this.alEscanearQR,
+    required this.alIngresarConCorreo,
+  });
+
+  final VoidCallback alEscanearQR;
+  final VoidCallback alIngresarConCorreo;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
+    return TarjetaSigic(
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+      radio: 24,
+      child: Column(
+        children: [
+          Container(
+            width: 160,
+            height: 160,
+            decoration: BoxDecoration(
+              color: p.primarioSuave.withValues(alpha: 0.6),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: p.borde),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned.fill(child: _EsquinasVisor(margen: 14, largo: 26, grosor: 3)),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: p.primario,
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x4D075985),
+                        blurRadius: 24,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.lock_outline_rounded,
+                    color: Colors.white,
+                    size: 34,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'Iniciá sesión',
+            style: TextStyle(
+              fontSize: 21,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.4,
+              color: p.texto,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Entrá con tu cuenta para empezar a recibir a graduados e invitados.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14, height: 1.5, color: p.textoSuave),
+          ),
+          const SizedBox(height: 20),
+          BotonPrincipal(
+            texto: 'Escanear Pase QR',
+            icono: Icons.qr_code_scanner_rounded,
+            onPressed: alEscanearQR,
+          ),
+          const SizedBox(height: 10),
+          BotonSecundario(
+            texto: 'Ingresar con correo',
+            icono: Icons.mail_outline_rounded,
+            onPressed: alIngresarConCorreo,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Las cuatro esquinas del visor, como en el diseño.
+class _EsquinasVisor extends StatelessWidget {
+  const _EsquinasVisor({
+    required this.margen,
+    required this.largo,
+    required this.grosor,
+    this.color,
+  });
+
+  final double margen;
+  final double largo;
+  final double grosor;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = color ?? PaletaSigic.de(context).primario;
+    final lado = BorderSide(color: c, width: grosor);
+    final radio = Radius.circular(largo * 0.4);
+    Widget esquina(Alignment alineacion) {
+      final arriba = alineacion.y < 0;
+      final izquierda = alineacion.x < 0;
+      return Align(
+        alignment: alineacion,
+        child: Container(
+          width: largo,
+          height: largo,
+          decoration: BoxDecoration(
+            border: Border(
+              top: arriba ? lado : BorderSide.none,
+              bottom: arriba ? BorderSide.none : lado,
+              left: izquierda ? lado : BorderSide.none,
+              right: izquierda ? BorderSide.none : lado,
+            ),
+            borderRadius: BorderRadius.only(
+              topLeft: arriba && izquierda ? radio : Radius.zero,
+              topRight: arriba && !izquierda ? radio : Radius.zero,
+              bottomLeft: !arriba && izquierda ? radio : Radius.zero,
+              bottomRight: !arriba && !izquierda ? radio : Radius.zero,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.all(margen),
+      child: Stack(
+        children: [
+          esquina(Alignment.topLeft),
+          esquina(Alignment.topRight),
+          esquina(Alignment.bottomLeft),
+          esquina(Alignment.bottomRight),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tarjeta azul con la ceremonia activa y cuántos entraron.
 class _TarjetaCeremoniaActiva extends StatelessWidget {
   const _TarjetaCeremoniaActiva({
     required this.ceremonia,
     required this.estadisticas,
-    required this.formatterFecha,
-    required this.textoActualizacion,
     this.onCambiarCeremonia,
     this.puedeCambiar = false,
   });
 
   final Ceremonia ceremonia;
-  final EstadisticasAcceso estadisticas;
-  final DateFormat formatterFecha;
-  final String textoActualizacion;
+  final EstadisticasAcceso? estadisticas;
   final VoidCallback? onCambiarCeremonia;
   final bool puedeCambiar;
 
   @override
   Widget build(BuildContext context) {
-    final total = estadisticas.totalInvitados;
-    final porcentaje = total > 0
-        ? (estadisticas.presentes / total).clamp(0.0, 1.0)
-        : 0.0;
+    final stats = estadisticas;
+    final total = stats?.totalInvitados ?? 0;
+    final presentes = stats?.presentes ?? 0;
+    final avance = total > 0 ? (presentes / total).clamp(0.0, 1.0) : 0.0;
+    final porcentaje = stats == null
+        ? 0
+        : (stats.porcentajeAsistencia > 0
+              ? stats.porcentajeAsistencia
+              : (avance * 100).round());
+    final fecha = DateFormat("EEE d 'de' MMM · HH:mm", 'es_AR')
+        .format(ceremonia.fecha);
 
     return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: TemaSigic.azulPrincipal,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                margin: const EdgeInsets.only(right: 7),
-                decoration: const BoxDecoration(
-                  color: Color(0xFF7DD3FC),
-                  shape: BoxShape.circle,
+          Positioned(
+            right: -40,
+            top: -50,
+            child: Container(
+              width: 170,
+              height: 170,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  width: 26,
                 ),
               ),
-              const Text(
-                'CEREMONIA ACTIVA',
-                style: TextStyle(
-                  color: Colors.white70,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 10.5,
-                  letterSpacing: 1.1,
-                ),
-              ),
-              const Spacer(),
-              if (puedeCambiar && onCambiarCeremonia != null)
-                InkWell(
-                  onTap: onCambiarCeremonia,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.white24),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Container(
+                                width: 7,
+                                height: 7,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF22D3EE),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                              const SizedBox(width: 7),
+                              const Text(
+                                'CEREMONIA DE HOY',
+                                style: TextStyle(
+                                  color: Color(0xFFA5F3FC),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.9,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            ceremonia.nombre,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              height: 1.25,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '${fecha[0].toUpperCase()}${fecha.substring(1)} · ${ceremonia.lugar}',
+                            style: const TextStyle(
+                              color: Color(0xFFBAE6FD),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.swap_horiz, size: 14, color: Colors.white),
-                        SizedBox(width: 4),
-                        Text(
-                          'CAMBIAR',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
+                    if (puedeCambiar && onCambiarCeremonia != null) ...[
+                      const SizedBox(width: 10),
+                      Material(
+                        color: Colors.white.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: onCambiarCeremonia,
+                          borderRadius: BorderRadius.circular(12),
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.swap_horiz_rounded,
+                                  size: 16,
+                                  color: Colors.white,
+                                ),
+                                SizedBox(width: 6),
+                                Text(
+                                  'Cambiar',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            ceremonia.nombre,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: 21,
-              letterSpacing: -0.4,
-              height: 1.2,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            '${formatterFecha.format(ceremonia.fecha)} · ${ceremonia.lugar}',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.82),
-              fontSize: 12.5,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${estadisticas.presentes}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 32,
-                        letterSpacing: -1,
                       ),
-                    ),
-                    TextSpan(
-                      text: ' / $total',
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
-                      ),
-                    ),
+                    ],
                   ],
                 ),
-              ),
-              const Spacer(),
-              Text(
-                '${estadisticas.porcentajeAsistencia}%',
-                style: const TextStyle(
-                  color: Color(0xFF7DD3FC),
-                  fontWeight: FontWeight.w800,
-                  fontFamily: 'monospace',
-                  fontSize: 14,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: porcentaje,
-              minHeight: 8,
-              backgroundColor: Colors.white.withValues(alpha: 0.22),
-              valueColor: const AlwaysStoppedAnimation(Color(0xFF7DD3FC)),
-            ),
-          ),
-          const SizedBox(height: 7),
-          Text(
-            'Acreditados en sala'
-            '${textoActualizacion.isEmpty ? '' : ' · $textoActualizacion'}',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.72),
-              fontWeight: FontWeight.w600,
-              fontSize: 11.5,
+                if (stats != null) ...[
+                  const SizedBox(height: 16),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: '$presentes',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 32,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -1,
+                              ),
+                            ),
+                            TextSpan(
+                              text: ' / $total adentro',
+                              style: const TextStyle(
+                                color: Color(0xFFBAE6FD),
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '$porcentaje%',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: avance,
+                      minHeight: 7,
+                      backgroundColor: Colors.white.withValues(alpha: 0.16),
+                      valueColor: const AlwaysStoppedAnimation(
+                        Color(0xFF22D3EE),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ],
@@ -1790,48 +1437,112 @@ class _TarjetaCeremoniaActiva extends StatelessWidget {
   }
 }
 
-/// Mini tarjeta de metrica (fila de 3, pantalla de inicio).
-class _TarjetaEstadistica extends StatelessWidget {
-  const _TarjetaEstadistica({
-    required this.valor,
-    required this.etiqueta,
-    required this.color,
-  });
+/// Botón grande "Escanear credencial".
+class _BotonEscanear extends StatelessWidget {
+  const _BotonEscanear({required this.alTocar});
 
-  final String valor;
-  final String etiqueta;
-  final Color color;
+  final VoidCallback alTocar;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EAF0)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final p = PaletaSigic.de(context);
+    return TarjetaSigic(
+      onTap: alTocar,
+      child: Row(
         children: [
-          Text(
-            valor,
-            style: TextStyle(
-              fontWeight: FontWeight.w900,
-              fontSize: 22,
-              letterSpacing: -0.7,
-              color: color,
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: TemaSigic.azulBrillante,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x5906B6D4),
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.qr_code_scanner_rounded,
+              color: Colors.white,
+              size: 32,
             ),
           ),
-          const SizedBox(height: 2),
-          Text(
-            etiqueta,
-            style: const TextStyle(
-              fontWeight: FontWeight.w700,
-              fontSize: 10,
-              letterSpacing: 0.3,
-              color: Color(0xFF5C7386),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Escanear credencial',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                    color: p.texto,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Apuntá al QR del graduado o invitado',
+                  style: TextStyle(fontSize: 13, color: p.textoSuave),
+                ),
+              ],
             ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: p.primarioTexto, size: 26),
+        ],
+      ),
+    );
+  }
+}
+
+/// Aviso cuando no hay conexión o la sesión venció.
+class _AvisoEstado extends StatelessWidget {
+  const _AvisoEstado({
+    required this.sinConexion,
+    required this.alReintentar,
+    required this.alIngresar,
+  });
+
+  final bool sinConexion;
+  final VoidCallback alReintentar;
+  final VoidCallback alIngresar;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
+    final fondo = sinConexion ? p.avisoSuave : p.errorSuave;
+    final color = sinConexion ? p.avisoTexto : p.errorTexto;
+    return TarjetaSigic(
+      color: fondo,
+      colorBorde: fondo,
+      child: Row(
+        children: [
+          Icon(
+            sinConexion ? Icons.wifi_off_rounded : Icons.lock_clock_outlined,
+            color: color,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              sinConexion
+                  ? 'Sin conexión. Podés seguir y se guarda todo cuando vuelva.'
+                  : 'Tu sesión venció. Volvé a ingresar.',
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+                color: color,
+              ),
+            ),
+          ),
+          TextButton(
+            onPressed: sinConexion ? alReintentar : alIngresar,
+            style: TextButton.styleFrom(foregroundColor: color),
+            child: Text(sinConexion ? 'Reintentar' : 'Ingresar'),
           ),
         ],
       ),
@@ -1839,8 +1550,7 @@ class _TarjetaEstadistica extends StatelessWidget {
   }
 }
 
-/// Tarjeta flotante de invitado individual, se muestra sobre la camara
-/// activa (direccion 2a: escaneo continuo).
+/// Resultado de escanear el QR de un invitado.
 class _TarjetaFlotanteInvitado extends StatelessWidget {
   const _TarjetaFlotanteInvitado({
     required this.invitado,
@@ -1858,155 +1568,82 @@ class _TarjetaFlotanteInvitado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final puedeAcreditar = !invitado.presente && !cargando;
+    final p = PaletaSigic.de(context);
+    final yaEntro = invitado.presente;
+    final hora = _horaDe(invitado.fechaPresente);
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            AvatarIniciales(
+              nombre: invitado.nombre,
+              tamano: 56,
+              fondo: yaEntro ? p.avisoSuave : p.primarioSuave,
+              color: yaEntro ? p.avisoTexto : p.primarioTexto,
+            ),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'INVITADO',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 10.5,
-                      letterSpacing: 1,
-                      color: Color(0xFF64798C),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
                   Text(
                     invitado.nombre,
-                    style: const TextStyle(
+                    style: TextStyle(
+                      fontSize: 21,
                       fontWeight: FontWeight.w800,
-                      fontSize: 22,
                       letterSpacing: -0.4,
-                      color: Color(0xFF102A43),
+                      color: p.texto,
                     ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    [
+                      if (invitado.relacion.isNotEmpty) invitado.relacion,
+                      if (egresadoNombre.isNotEmpty) 'Invitado de $egresadoNombre',
+                    ].join(' · '),
+                    style: TextStyle(fontSize: 13, color: p.textoSuave),
                   ),
                 ],
               ),
             ),
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: TemaSigic.azulBrillante.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                invitado.presente ? Icons.check_circle : Icons.how_to_reg,
-                color: invitado.presente
-                    ? TemaSigic.exito
-                    : TemaSigic.azulPrincipal,
-              ),
-            ),
           ],
         ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 7,
-          runSpacing: 7,
-          children: [
-            _chip('DNI ${invitado.dni}'),
-            _chip(invitado.relacion),
-            if (invitado.discapacidad)
-              _chip('Accesibilidad', color: const Color(0xFFB4530A)),
-          ],
-        ),
-        if (egresadoNombre.isNotEmpty) ...[
+        if (invitado.discapacidad) ...[
           const SizedBox(height: 12),
-          Text.rich(
-            TextSpan(
-              text: 'Egresado: ',
-              style: const TextStyle(color: Color(0xFF4A6275), fontSize: 13),
-              children: [
-                TextSpan(
-                  text: egresadoNombre,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    color: Color(0xFF102A43),
-                  ),
-                ),
-              ],
+          Align(
+            alignment: Alignment.centerLeft,
+            child: EtiquetaSigic(
+              texto: 'Necesita accesibilidad',
+              fondo: p.cianSuave,
+              color: p.cianTexto,
             ),
           ),
         ],
         const SizedBox(height: 16),
-        SizedBox(
-          height: 54,
-          child: FilledButton.icon(
-            onPressed: puedeAcreditar ? alAcreditar : null,
-            icon: cargando
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.check_circle),
-            label: Text(
-              invitado.presente ? 'Ya acreditado' : 'Registrar ingreso',
-            ),
-            style: FilledButton.styleFrom(
-              backgroundColor: TemaSigic.exito,
-              disabledBackgroundColor: invitado.presente
-                  ? TemaSigic.exito.withValues(alpha: 0.55)
-                  : null,
-            ),
+        if (yaEntro) ...[
+          _BannerYaEntro(hora: hora),
+          const SizedBox(height: 14),
+          BotonPrincipal(texto: 'Seguir escaneando', onPressed: alCerrar),
+        ] else ...[
+          BotonPrincipal(
+            texto: 'Dejar pasar',
+            icono: Icons.check_rounded,
+            color: TemaSigic.exitoFuerte,
+            cargando: cargando,
+            alto: 56,
+            onPressed: alAcreditar,
           ),
-        ),
-        const SizedBox(height: 10),
-        Center(
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.autorenew, size: 15, color: Color(0xFF64798C)),
-              const SizedBox(width: 6),
-              const Text(
-                'La camara sigue activa · proximo escaneo automatico',
-                style: TextStyle(fontSize: 11.5, color: Color(0xFF64798C)),
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
-        ),
-        Align(
-          alignment: Alignment.center,
-          child: TextButton(onPressed: alCerrar, child: const Text('Cerrar')),
-        ),
+          const SizedBox(height: 6),
+          TextButton(onPressed: alCerrar, child: const Text('Cancelar')),
+        ],
       ],
-    );
-  }
-
-  Widget _chip(String texto, {Color? color}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: color != null
-            ? color.withValues(alpha: 0.13)
-            : const Color(0xFFEEF3F7),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(
-        texto,
-        style: TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 12,
-          color: color ?? const Color(0xFF102A43),
-        ),
-      ),
     );
   }
 }
 
-/// Tarjeta flotante de grupo, se muestra sobre la camara activa.
+/// Resultado de escanear el QR de un graduado con sus invitados.
 class _TarjetaFlotanteGrupo extends StatelessWidget {
   const _TarjetaFlotanteGrupo({
     required this.resultado,
@@ -2026,427 +1663,356 @@ class _TarjetaFlotanteGrupo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
     final grupo = resultado.grupoEgresado!;
-    final invitadosPendientes = resultado.invitadosGrupo
-        .where((item) => !item.presente)
-        .length;
+    final invitados = resultado.invitadosGrupo;
+    final pendientes = invitados.where((item) => !item.presente).length;
+    final jura = grupo.formulaJuramento;
+    final todosAdentro = grupo.presente && pendientes == 0;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: TemaSigic.azulPrincipal,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  grupo.nombre.isEmpty ? '?' : grupo.nombre[0].toUpperCase(),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 17,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      grupo.nombre,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 17,
-                        letterSpacing: -0.3,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Legajo ${grupo.legajo} · ${grupo.carrera.isEmpty ? 'N/C' : grupo.carrera}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.78),
-                        fontSize: 12,
-                      ),
-                    ),
-                    if (grupo.formulaJuramento != null && grupo.formulaJuramento!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: (grupo.formulaJuramento!.toUpperCase().contains('DIOS'))
-                              ? const Color(0xFFF59E0B).withValues(alpha: 0.22)
-                              : const Color(0xFF38BDF8).withValues(alpha: 0.22),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(
-                            color: (grupo.formulaJuramento!.toUpperCase().contains('DIOS'))
-                                ? const Color(0xFFFBBF24)
-                                : const Color(0xFF7DD3FC),
-                            width: 0.8,
-                          ),
-                        ),
-                        child: Text(
-                          (grupo.formulaJuramento!.toUpperCase().contains('DIOS'))
-                              ? 'JURA: DIOS Y PATRIA'
-                              : 'JURA: POR LA PATRIA',
-                          style: TextStyle(
-                            color: (grupo.formulaJuramento!.toUpperCase().contains('DIOS'))
-                                ? const Color(0xFFFDE68A)
-                                : const Color(0xFFE0F2FE),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (grupo.asientoId.isNotEmpty)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    children: [
-                      const Text(
-                        'BUTACA',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 8.5,
-                        ),
-                      ),
-                      Text(
-                        grupo.asientoId,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontFamily: 'monospace',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        if (!grupo.presente) ...[
-          FilledButton.icon(
-            onPressed: cargando ? null : () => alAcreditarGraduado(grupo.id),
-            icon: const Icon(Icons.how_to_reg),
-            label: const Text('Acreditar graduado'),
-          ),
-          const SizedBox(height: 12),
-        ] else
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(
-              color: TemaSigic.exito.withValues(alpha: .10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Text(
-              'Graduado acreditado',
-              style: TextStyle(
-                color: TemaSigic.exito,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Text(
-              'Invitados en grupo',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14.5),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '$invitadosPendientes pendientes',
-                  style: const TextStyle(
-                    color: Color(0xFF5C7386),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
+            AvatarIniciales(nombre: grupo.nombre, tamano: 56),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    grupo.nombre,
+                    style: TextStyle(
+                      fontSize: 21,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.4,
+                      color: p.texto,
+                    ),
                   ),
-                ),
-                TextButton(onPressed: alCerrar, child: const Text('Cerrar')),
-              ],
+                  const SizedBox(height: 3),
+                  Text(
+                    grupo.carrera.isEmpty
+                        ? 'Graduado/a'
+                        : 'Graduado/a · ${grupo.carrera}',
+                    style: TextStyle(fontSize: 13, color: p.textoSuave),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-        const SizedBox(height: 6),
-        ...resultado.invitadosGrupo.map(
-          (invitado) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: invitado.presente
-                    ? const Color(0xFFEDF2F6)
-                    : Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: invitado.presente
-                      ? const Color(0xFFE2EAF0)
-                      : TemaSigic.azulPrincipal,
-                  width: invitado.presente ? 1 : 1.4,
-                ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            if (grupo.asientoId.isNotEmpty)
+              EtiquetaSigic(
+                texto: 'Butaca ${grupo.asientoId}',
+                fondo: p.primarioSuave,
+                color: p.primarioTexto,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 10,
+            EtiquetaSigic(
+              texto: '${invitados.length + 1} personas',
+              fondo: p.neutroSuave,
+              color: p.textoSuave,
+            ),
+            if (jura != null && jura.isNotEmpty)
+              EtiquetaSigic(
+                texto: jura.toUpperCase().contains('DIOS')
+                    ? 'Jura por Dios y la Patria'
+                    : 'Jura por la Patria',
+                fondo: p.avisoSuave,
+                color: p.avisoTexto,
+              ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (todosAdentro) ...[
+          const _BannerListo(texto: 'Ya entraron todos los del grupo'),
+          const SizedBox(height: 14),
+        ],
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: p.borde),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: p.bordeSuave)),
                 ),
                 child: Row(
                   children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: invitado.presente
-                            ? TemaSigic.exito.withValues(alpha: .14)
-                            : TemaSigic.azulPrincipal.withValues(alpha: .10),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
-                        invitado.presente
-                            ? Icons.check_circle
-                            : Icons.how_to_reg,
-                        size: 18,
-                        color: invitado.presente
-                            ? TemaSigic.exito
-                            : TemaSigic.azulPrincipal,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            invitado.nombre,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            'DNI ${invitado.dni} · ${invitado.relacion}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF5C7386),
-                            ),
-                          ),
-                        ],
+                      child: Text(
+                        '¿Quiénes entran?',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: p.texto,
+                        ),
                       ),
                     ),
-                    const SizedBox(width: 10),
-                    invitado.presente
-                        ? const Text(
-                            'INGRESÓ',
-                            style: TextStyle(
-                              color: TemaSigic.exito,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 10,
-                              letterSpacing: .4,
-                            ),
-                          )
-                        : SizedBox(
-                            width: 88,
-                            height: 40,
-                            child: FilledButton(
-                              onPressed: cargando
-                                  ? null
-                                  : () => alAcreditarInvitado(invitado.id),
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                ),
-                              ),
-                              child: const Text('Ingresar'),
-                            ),
-                          ),
+                    Text(
+                      pendientes == 0 && grupo.presente
+                          ? 'Todos adentro'
+                          : 'Faltan ${pendientes + (grupo.presente ? 0 : 1)}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: p.textoSuave,
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ),
+              _FilaPersona(
+                nombre: grupo.nombre,
+                detalle: 'Graduado/a',
+                adentro: grupo.presente,
+                cargando: cargando,
+                alPasar: () => alAcreditarGraduado(grupo.id),
+              ),
+              ...invitados.map(
+                (invitado) => _FilaPersona(
+                  nombre: invitado.nombre,
+                  detalle: invitado.relacion.isEmpty
+                      ? 'Invitado/a'
+                      : 'Invitado/a · ${invitado.relacion}',
+                  adentro: invitado.presente,
+                  accesibilidad: invitado.discapacidad,
+                  cargando: cargando,
+                  alPasar: () => alAcreditarInvitado(invitado.id),
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 6),
-        SizedBox(
-          height: 52,
-          child: FilledButton.icon(
-            onPressed: cargando || invitadosPendientes == 0
-                ? null
-                : alAcreditarPendientes,
-            icon: const Icon(Icons.groups_2),
-            label: Text('Acreditar $invitadosPendientes pendientes'),
-          ),
-        ),
+        const SizedBox(height: 16),
+        if (pendientes > 0)
+          BotonPrincipal(
+            texto: pendientes == 1
+                ? 'Dejar pasar al invitado'
+                : 'Dejar pasar a los $pendientes invitados',
+            icono: Icons.check_rounded,
+            color: TemaSigic.exitoFuerte,
+            cargando: cargando,
+            alto: 56,
+            onPressed: alAcreditarPendientes,
+          )
+        else
+          BotonPrincipal(texto: 'Seguir escaneando', onPressed: alCerrar),
+        if (pendientes > 0) ...[
+          const SizedBox(height: 6),
+          TextButton(onPressed: alCerrar, child: const Text('Cerrar')),
+        ],
       ],
     );
   }
 }
 
-class _TarjetaAccesoRequerido extends StatelessWidget {
-  const _TarjetaAccesoRequerido({
-    required this.alEscanearQR,
-    required this.alAbrirGuia,
-    required this.alIngresoManual,
+/// Una persona dentro del grupo, con su estado.
+class _FilaPersona extends StatelessWidget {
+  const _FilaPersona({
+    required this.nombre,
+    required this.detalle,
+    required this.adentro,
+    required this.cargando,
+    required this.alPasar,
+    this.accesibilidad = false,
   });
 
-  final VoidCallback alEscanearQR;
-  final VoidCallback alAbrirGuia;
-  final VoidCallback alIngresoManual;
+  final String nombre;
+  final String detalle;
+  final bool adentro;
+  final bool cargando;
+  final bool accesibilidad;
+  final VoidCallback alPasar;
 
   @override
   Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      constraints: const BoxConstraints(minHeight: 62),
+      padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
       decoration: BoxDecoration(
-        color: const Color(0xFF0A1422),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(
-          color: const Color(0xFF0284C7).withValues(alpha: 0.35),
-          width: 1.2,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x1F075985),
-            blurRadius: 16,
-            offset: Offset(0, 6),
+        border: Border(bottom: BorderSide(color: p.bordeSuave)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            decoration: BoxDecoration(
+              color: adentro ? p.exitoSuave : p.neutroSuave,
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Icon(
+              adentro ? Icons.check_rounded : Icons.person_outline_rounded,
+              size: 17,
+              color: adentro ? p.exitoTexto : p.textoTenue,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  nombre,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: p.texto,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  accesibilidad ? '$detalle · Accesibilidad' : detalle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: p.textoSuave),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (adentro)
+            EtiquetaSigic(
+              texto: 'Adentro',
+              fondo: p.exitoSuave,
+              color: p.exitoTexto,
+            )
+          else
+            SizedBox(
+              height: 40,
+              child: FilledButton(
+                onPressed: cargando ? null : alPasar,
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(78, 40),
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  backgroundColor: p.primario,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                child: const Text('Pasa'),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Aviso amarillo: esta persona ya había entrado.
+class _BannerYaEntro extends StatelessWidget {
+  const _BannerYaEntro({this.hora});
+
+  final String? hora;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: p.avisoSuave,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(
+              color: TemaSigic.aviso,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.priority_high_rounded,
+              color: Colors.white,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Ya había entrado',
+                  style: TextStyle(
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w800,
+                    color: p.avisoTexto,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  hora == null
+                      ? 'Este QR ya se usó. Si está afuera, avisá a un coordinador.'
+                      : 'Entró a las $hora. Si está afuera, avisá a un coordinador.',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.4,
+                    color: p.avisoTexto,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    );
+  }
+}
+
+/// Aviso verde de "listo".
+class _BannerListo extends StatelessWidget {
+  const _BannerListo({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = PaletaSigic.de(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: p.exitoSuave,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF0284C7).withValues(alpha: 0.18),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.vpn_key_rounded,
-                  color: Color(0xFF38BDF8),
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Terminal Sin Sesión Activa',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 15,
-                        color: Colors.white,
-                      ),
-                    ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Iniciá sesión para comenzar a validar ingresos.',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        color: Color(0xFF94A3B8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          SizedBox(
-            width: double.infinity,
-            height: 46,
-            child: FilledButton.icon(
-              onPressed: alEscanearQR,
-              style: FilledButton.styleFrom(
-                backgroundColor: const Color(0xFF0284C7),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
-              label: const Text(
-                'Escanear Pase QR de Acceso',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5),
-              ),
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: TemaSigic.exito,
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: const Icon(Icons.check_rounded, color: Colors.white),
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            height: 44,
-            child: OutlinedButton.icon(
-              onPressed: alIngresoManual,
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFF334155)),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              icon: const Icon(Icons.password_rounded, size: 18, color: Color(0xFF38BDF8)),
-              label: const Text(
-                'Ingreso Manual con Contraseña',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-              ),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Center(
-            child: TextButton.icon(
-              onPressed: alAbrirGuia,
-              icon: const Icon(
-                Icons.help_outline_rounded,
-                size: 15,
-                color: Color(0xFF7DD3FC),
-              ),
-              label: const Text(
-                '¿Cómo iniciar sesión?',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: Color(0xFF7DD3FC),
-                ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              texto,
+              style: TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w800,
+                color: p.exitoTexto,
               ),
             ),
           ),
@@ -2454,4 +2020,11 @@ class _TarjetaAccesoRequerido extends StatelessWidget {
       ),
     );
   }
+}
+
+String? _horaDe(String? fechaIso) {
+  if (fechaIso == null || fechaIso.isEmpty) return null;
+  final fecha = DateTime.tryParse(fechaIso);
+  if (fecha == null) return null;
+  return DateFormat('HH:mm', 'es_AR').format(fecha.toLocal());
 }
