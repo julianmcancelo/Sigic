@@ -116,11 +116,11 @@ DATABASE_URL="postgresql://usuario:contraseña@host:puerto/sigic?sslmode=require
 JWT_SECRET="secreto_de_al_menos_32_caracteres"
 
 # SMTP (Nodemailer)
-EMAIL_HOST="smtp.ejemplo.com"
-EMAIL_PORT=465
-EMAIL_SECURE="true"
-EMAIL_USER="notificaciones@sigic.com"
-EMAIL_PASS="contraseña_smtp"
+SMTP_HOST="smtp.ejemplo.com"
+SMTP_PORT=465
+SMTP_SECURE="true"
+SMTP_USER="notificaciones@sigic.com"
+SMTP_PASS="contraseña_smtp"
 
 # URL pública (para generar links en emails)
 NEXT_PUBLIC_APP_URL="https://sigic-one.vercel.app"

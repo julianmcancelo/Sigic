@@ -35,7 +35,9 @@
 
 ## 3. Estado de los PR
 
-Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama del anterior.
+**Versión 1.0 final (16/12/2026, BITACORA 60).** Todo lo de esta tabla ya está en `master`. Los PR #4–#19 y #21–#34 se cerraron con un comentario (su contenido entró con el #35). Etiqueta `v1.0.0` sobre `master`. Ramas que quedan y por qué: `master`; `rediseno-movil` (trabajo activo de la app); y, a la espera de que el dueño decida, `beta`, `demo`, `claude/sigic-status-xnxv1o`, `docs/relevo-tras-merge`, `fix/quitar-bypass-egresado` (#3), `hotfix/secretos-fuera-del-codigo` (#20) y `refactor/cierre-etapas-5-6-7`, que tienen commits fuera de `master` o parecen ramas de despliegue. Las ramas `refactor/*` ya incluidas en `master` se borran (desde la nube no se puede: lo hace el dueño o una sesión en su compu).
+
+Tabla histórica (cada PR salía de la rama del anterior):
 
 | PR | Rama | Qué hace | BITACORA |
 |---|---|---|---|
@@ -77,9 +79,9 @@ Todos están abiertos y ninguno se mergeó todavía. Cada uno sale de la rama de
 | #38 | `refactor/ingreso-simple` → **master** | Ingreso (paso 5) simple para la persona de la puerta: una sola vista sin pestañas, contador grande, la app primero, celulares conectados, plan B sin instalar y lo técnico en «Opciones avanzadas». El QR de la app busca solo la última versión en GitHub (58). | 57–58 |
 | #39 | `refactor/plano-sala-personalizado` → **master** | Butacas: colores de sector en una barra arriba del plano (plano a todo el ancho); forma de sala personalizada (filas de distinto largo, pasillos, curva, escenario) en la pestaña «Forma de la sala»; plano propio `compartido/componentes/PlanoSala.jsx` y reglas en `compartido/plano/formaSala.js` (las usa también la asignación automática). | 59 |
 
-**El PR #35 ya está mergeado en master.** Desde el 16/12/2026 el repositorio tiene una sola rama, `master`, y el trabajo nuevo sale de ahí. Lo último: portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
+**Todo está mergeado en master y es la versión 1.0.** El trabajo nuevo sale de `master`, en una rama nueva y con un PR contra `master`. Lo último: portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
 
-Antes de mergear #20 y #21, el dueño tiene que cargar las variables de `SEGURIDAD.md` en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
+Las variables de `SEGURIDAD.md` ya están cargadas en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 
 ## 4. Qué sigue (en orden)
 
