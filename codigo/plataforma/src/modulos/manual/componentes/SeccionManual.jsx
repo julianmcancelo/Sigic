@@ -1,6 +1,8 @@
-import { Fragment } from 'react'
-import { AlertTriangle, Info } from 'lucide-react'
+import { Fragment, useState } from 'react'
+import { AlertTriangle, Check, Clock, Info } from 'lucide-react'
 import { ImagenManual } from './ImagenManual'
+import { textoDeSeccion } from '../datos/secciones'
+import { minutosDeLectura } from '../datos/etapas'
 
 /** Convierte **texto** en negrita. */
 function TextoConNegrita({ texto }) {
@@ -13,6 +15,35 @@ function TextoConNegrita({ texto }) {
 
 function Subtitulo({ children }) {
   return children ? <h3 className="mb-2 text-base font-black text-texto">{children}</h3> : null
+}
+
+/** Lista para tildar mientras se prepara algo. No se guarda: vale para esta visita. */
+function ChecklistManual({ titulo, items }) {
+  const [hechos, setHechos] = useState([])
+  const alternar = (i) => setHechos((h) => (h.includes(i) ? h.filter((x) => x !== i) : [...h, i]))
+  return (
+    <div className="rounded-xl border border-borde p-4">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="m-0 text-base font-black text-texto">{titulo}</h3>
+        <span className="text-sm font-bold text-apagado">{hechos.length} de {items.length}</span>
+      </div>
+      <ul className="m-0 list-none space-y-1 p-0">
+        {items.map((texto, i) => {
+          const hecho = hechos.includes(i)
+          return (
+            <li key={i}>
+              <button type="button" role="checkbox" aria-checked={hecho} onClick={() => alternar(i)} className="flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-suave">
+                <span className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 ${hecho ? 'border-transparent bg-exito text-white' : 'border-borde bg-superficie'}`}>
+                  {hecho && <Check size={13} aria-hidden="true" />}
+                </span>
+                <span className={hecho ? 'text-apagado line-through' : 'text-texto-secundario'}><TextoConNegrita texto={texto} /></span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
 }
 
 const BLOQUES = {
@@ -33,6 +64,8 @@ const BLOQUES = {
       </ol>
     </div>
   ),
+
+  checklist: ({ titulo, items }) => <ChecklistManual titulo={titulo} items={items} />,
 
   lista: ({ titulo, items }) => (
     <div>
@@ -111,6 +144,7 @@ const BLOQUES = {
 /** Un tema del manual: título, resumen y sus bloques. */
 export function SeccionManual({ seccion, numero }) {
   const Icono = seccion.icono
+  const minutos = minutosDeLectura(textoDeSeccion(seccion))
   return (
     <article aria-labelledby={`tema-${seccion.id}`} className="space-y-5">
       <header className="flex items-start gap-3 border-b border-borde pb-4">
@@ -118,7 +152,7 @@ export function SeccionManual({ seccion, numero }) {
           <Icono size={22} aria-hidden="true" />
         </div>
         <div>
-          <p className="m-0 text-sm font-bold text-apagado">Tema {numero}</p>
+          <p className="m-0 flex items-center gap-2 text-sm font-bold text-apagado">Tema {numero}<span aria-hidden="true">·</span><Clock size={13} aria-hidden="true" />{minutos} min de lectura</p>
           <h2 id={`tema-${seccion.id}`} className="m-0 text-xl font-black text-texto">{seccion.titulo}</h2>
           <p className="m-0 mt-1 text-texto-secundario">{seccion.resumen}</p>
         </div>

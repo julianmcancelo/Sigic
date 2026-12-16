@@ -10,6 +10,7 @@ import {
  *  - parrafo:   { texto }                     (admite **negrita**)
  *  - pasos:     { titulo?, items: [texto] }   lista numerada
  *  - lista:     { titulo?, items: [{ titulo, texto }] }
+ *  - checklist: { titulo, items: [texto] }    lista para tildar
  *  - aviso:     { tono: 'info' | 'alerta', titulo, texto }
  *  - imagenes:  { items: [{ src, titulo, descripcion, movil? }] }
  *  - colores:   { items: [{ nombre, clase, texto }] }
@@ -31,6 +32,11 @@ export const SECCIONES = [
         'Abrí la página de SiGIC y tocá **Gestión**.',
         'Escribí tu correo institucional y tu contraseña.',
         'Vas a ver el panel con todas las secciones.',
+      ] },
+      { tipo: 'checklist', titulo: 'Antes de mandar nada, comprobá', items: [
+        'La **ceremonia correcta** está marcada como activa.',
+        'Los graduados están cargados en esa ceremonia.',
+        'El salón y la cantidad de butacas están definidos.',
       ] },
       { tipo: 'parrafo', texto: 'Podés tener varias ceremonias cargadas, pero **solo una está activa** a la vez. Todo lo que pasa en el sistema (las butacas que eligen los graduados, las invitaciones y el control en la puerta) se hace sobre la ceremonia activa.' },
       { tipo: 'aviso', tono: 'info', titulo: 'Acordate', texto: 'Antes de cargar graduados o mandar invitaciones, fijate en **Ceremonias** que la ceremonia correcta esté marcada como activa.' },
@@ -146,6 +152,12 @@ export const SECCIONES = [
     icono: ScanLine,
     resumen: 'Cómo se usa la app en la puerta.',
     bloques: [
+      { tipo: 'checklist', titulo: 'Lista de la puerta, 30 minutos antes', items: [
+        'Los celulares están cargados y conectados al Wi-Fi.',
+        'Cada celular está vinculado a la ceremonia activa.',
+        'Probaste escanear una credencial de prueba.',
+        'Hay al menos dos listados impresos en la entrada.',
+      ] },
       { tipo: 'lista', titulo: 'La app tiene tres pestañas', items: [
         { titulo: 'Escáner', texto: 'Apuntás la cámara a la credencial. Suena y vibra cuando la lee.' },
         { titulo: 'Asistencia', texto: 'Quién llegó y quién falta. Podés buscar por DNI o apellido.' },

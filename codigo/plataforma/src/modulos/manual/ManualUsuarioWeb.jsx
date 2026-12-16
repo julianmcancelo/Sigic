@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Printer, QrCode, SearchX } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BookOpen, Printer, QrCode } from 'lucide-react'
 import { Boton } from '@/compartido/diseno/componentes/Boton'
 import { Buscador } from '@/compartido/diseno/componentes/Buscador'
-import { EstadoVacio } from '@/compartido/diseno/componentes/EstadoVacio'
 import { useManual } from './ganchos/useManual'
 import { IndiceManual } from './componentes/IndiceManual'
 import { SeccionManual } from './componentes/SeccionManual'
 import { CredencialManual } from './componentes/CredencialManual'
+import { PortadaManual } from './componentes/PortadaManual'
+import { ResultadosBusqueda } from './componentes/ResultadosBusqueda'
 
 /**
  * Manual de uso para el personal. Se abre dentro del panel (enPanel) o
@@ -40,29 +41,28 @@ export function ManualUsuarioWeb({ onVolver, enPanel = false }) {
       <div className="grid gap-5 lg:grid-cols-[16rem_1fr]">
         <aside className="space-y-3 print:hidden lg:sticky lg:top-4 lg:self-start">
           <Buscador valor={m.busqueda} alCambiar={m.setBusqueda} etiqueta="Buscar en el manual" placeholder="Ej.: invitación, QR, butacas" />
-          {m.visibles.length > 0 && <IndiceManual secciones={m.visibles} activa={m.seccion?.id} alElegir={m.elegir} />}
+          <IndiceManual activa={m.seccion?.id} vistos={m.vistos} alElegir={m.elegir} />
         </aside>
 
         <main id="manual-contenido" className="min-w-0 scroll-mt-4">
-          {m.seccion ? (
+          {m.buscando ? (
+            <ResultadosBusqueda busqueda={m.busqueda} resultados={m.resultados} alElegir={m.elegir} alLimpiar={() => m.setBusqueda('')} />
+          ) : m.seccion ? (
             <>
               <SeccionManual seccion={m.seccion} numero={m.numero} />
               <nav className="mt-8 flex flex-wrap justify-between gap-2 border-t border-borde pt-4 print:hidden" aria-label="Cambiar de tema">
                 {m.anterior ? <Boton variante="secundario" icono={ArrowLeft} onClick={() => m.elegir(m.anterior.id)}>{m.anterior.titulo}</Boton> : <span />}
-                {m.siguiente && (
+                {m.siguiente ? (
                   <Boton onClick={() => m.elegir(m.siguiente.id)}>
                     {m.siguiente.titulo} <ArrowRight size={16} aria-hidden="true" />
                   </Boton>
+                ) : (
+                  <Boton onClick={() => m.elegir(null)}>Volver al inicio del manual</Boton>
                 )}
               </nav>
             </>
           ) : (
-            <EstadoVacio
-              icono={SearchX}
-              titulo="No encontramos ese tema"
-              descripcion="Probá con otra palabra, por ejemplo «invitación» o «butaca»."
-              accion={<Boton variante="secundario" onClick={() => m.setBusqueda('')}>Ver todos los temas</Boton>}
-            />
+            <PortadaManual vistos={m.vistos} alElegir={m.elegir} alReiniciar={m.reiniciarAvance} />
           )}
         </main>
       </div>
