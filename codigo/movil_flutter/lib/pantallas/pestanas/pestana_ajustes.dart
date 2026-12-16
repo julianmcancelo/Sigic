@@ -138,7 +138,7 @@ class _PestanaAjustesState extends State<PestanaAjustes> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => ModalConfiguracionServidor(
+      builder: (_) => ModalConfiguracionServidor(
         servicioApi: widget.servicioApi,
         alGuardar: (nuevaUrl) async {
           await widget.servicioApi.guardarApiUrl(nuevaUrl);

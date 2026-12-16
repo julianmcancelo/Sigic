@@ -72,6 +72,22 @@ jobs:
             echo "::warning::No hay secretos de firma: la APK se firma con una clave de prueba."
           fi
 
+      # A veces la descarga del NDK sale corrupta en los servidores de GitHub:
+      # lo instalamos antes, con reintentos.
+      - name: Instalar NDK de Android
+        run: |
+          NDK=$(grep -oP 'ndkVersion\s*=\s*"\K[^"]+' android/app/build.gradle.kts)
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for intento in 1 2 3; do
+            rm -rf "$ANDROID_HOME/ndk/$NDK"
+            if yes | "$SDKM" --install "ndk;$NDK" > /dev/null; then
+              echo "NDK $NDK instalado."; exit 0
+            fi
+            echo "Falló la descarga del NDK (intento $intento), reintento..."
+            sleep 10
+          done
+          exit 1
+
       - name: Compilar APK Release
         run: flutter build apk --release
 

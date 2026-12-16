@@ -1178,17 +1178,15 @@ class _EsquinasVisor extends StatelessWidget {
     required this.margen,
     required this.largo,
     required this.grosor,
-    this.color,
   });
 
   final double margen;
   final double largo;
   final double grosor;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
-    final c = color ?? PaletaSigic.de(context).primario;
+    final c = PaletaSigic.de(context).primario;
     final lado = BorderSide(color: c, width: grosor);
     final radio = Radius.circular(largo * 0.4);
     Widget esquina(Alignment alineacion) {
