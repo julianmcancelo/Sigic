@@ -1151,3 +1151,11 @@ El dueño vio la landing pública (`codigo/landing`: «El día de tu graduación
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Captura en PC y celular sin errores de página; «Consultar mi pase» abre el ingreso del graduado. Capturas en `capturas/comparativas/manual/` (`despues-inicio-*`).
+
+## Entrada 49 — Bucle de sesión: el 401 de un token viejo ya no cierra la sesión nueva
+
+### Plan
+Probando el PR #35 se vio un bucle: un pedido hecho con un token viejo devolvía 401, el interceptor de `fetch` cerraba la sesión, y el cierre invalida todas las sesiones del usuario (también la recién abierta). Arreglos: (1) `aplicacion/ganchos/useInterceptor401.js` ahora anota con qué token salió cada pedido y sólo cierra si ese token es el vigente; reacciona sólo a 401 (un 403 es «sin permiso», no «sesión vencida») y no repite el cierre durante 3 segundos; (2) `servidor/api/enrutador.ts`: si una ruta responde 403 «No autorizado» pero en realidad la sesión no sirve (falta, venció o fue revocada), ahora responde 401; con sesión válida sin permiso sigue siendo 403. Eso corrige `/api/egresados` y todas las demás rutas de una vez.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_interceptor.js`: un 401 de un token viejo deja la sesión abierta; un 401 con el token actual la cierra. El cambio del servidor (403→401) no se pudo ejecutar acá por falta de base de datos.
