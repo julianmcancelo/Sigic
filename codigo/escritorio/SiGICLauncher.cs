@@ -590,10 +590,15 @@ namespace SiGICLauncher
                 return;
             }
 
-            if (!ExisteNode())
+            string ejecutableNode = ResolverEjecutableNode();
+            if (ejecutableNode == null)
             {
-                MessageBox.Show("Node.js no está instalado o no se encuentra en el PATH.\nInstalá Node.js LTS para ejecutar SiGIC.", "SiGIC", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Node.js no está instalado ni se encontró el runtime portable en 'runtime\\node'.\nInstalá Node.js LTS o incluí la carpeta 'runtime\\node' junto a SiGIC.exe.", "SiGIC", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
+            }
+            if (ejecutableNode != "node")
+            {
+                AgregarLog("Node.js del sistema no detectado: usando Node.js portable (" + ejecutableNode + ").");
             }
 
             if (!Directory.Exists(_rutaNodeModules))
@@ -629,16 +634,22 @@ namespace SiGICLauncher
         {
             try
             {
+                string dirPortable = ResolverDirectorioNodePortable();
+                string comandoNpm = (!ExisteNodeEnSistema() && dirPortable != null)
+                    ? "\"" + Path.Combine(dirPortable, "npm.cmd") + "\" install"
+                    : "npm.cmd install";
+
                 var psi = new ProcessStartInfo
                 {
                     FileName = "cmd.exe",
-                    Arguments = "/c npm.cmd install",
+                    Arguments = "/c " + comandoNpm,
                     WorkingDirectory = _dirPlataforma,
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true
                 };
+                AplicarEntornoNode(psi);
                 using (var p = new Process { StartInfo = psi })
                 {
                     p.OutputDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) AgregarLog(e.Data); };
@@ -661,9 +672,10 @@ namespace SiGICLauncher
         {
             AgregarLog("Iniciando PGlite + Next.js (node scripts/dev-local.mjs)...");
 
+            string ejecutableNode = ResolverEjecutableNode() ?? "node";
             var psi = new ProcessStartInfo
             {
-                FileName = "node",
+                FileName = ejecutableNode,
                 Arguments = "\"" + _scriptLocal + "\"",
                 WorkingDirectory = _dirPlataforma,
                 UseShellExecute = false,
@@ -671,6 +683,7 @@ namespace SiGICLauncher
                 RedirectStandardOutput = true,
                 RedirectStandardError = true
             };
+            AplicarEntornoNode(psi);
 
             _procesoServidor = new Process { StartInfo = psi, EnableRaisingEvents = true };
             _procesoServidor.OutputDataReceived += (s, e) => { if (!string.IsNullOrEmpty(e.Data)) AgregarLog(e.Data); };
@@ -892,7 +905,7 @@ namespace SiGICLauncher
             _txtLog.ScrollToCaret();
         }
 
-        private static bool ExisteNode()
+        private static bool ExisteNodeEnSistema()
         {
             try
             {
@@ -911,6 +924,39 @@ namespace SiGICLauncher
                 return p.ExitCode == 0;
             }
             catch { return false; }
+        }
+
+        private string ResolverDirectorioNodePortable()
+        {
+            string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            string[] candidatos =
+            {
+                Path.Combine(baseDir, "runtime", "node"),
+                Path.Combine(_dirPlataforma, "runtime", "node")
+            };
+            foreach (string dir in candidatos)
+            {
+                if (File.Exists(Path.Combine(dir, "node.exe"))) return dir;
+            }
+            return null;
+        }
+
+        private string ResolverEjecutableNode()
+        {
+            if (ExisteNodeEnSistema()) return "node";
+            string dirPortable = ResolverDirectorioNodePortable();
+            return dirPortable != null ? Path.Combine(dirPortable, "node.exe") : null;
+        }
+
+        private void AplicarEntornoNode(ProcessStartInfo psi)
+        {
+            if (ExisteNodeEnSistema()) return;
+            string dirPortable = ResolverDirectorioNodePortable();
+            if (dirPortable == null) return;
+            string pathActual = psi.EnvironmentVariables.ContainsKey("PATH")
+                ? psi.EnvironmentVariables["PATH"]
+                : Environment.GetEnvironmentVariable("PATH") ?? "";
+            psi.EnvironmentVariables["PATH"] = dirPortable + ";" + pathActual;
         }
 
         private static bool PuertoAbierto(int puerto)
