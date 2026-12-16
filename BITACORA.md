@@ -1199,3 +1199,11 @@ El dueño decidió borrarlos (16/12/2026: «borralo nomas»). El **Asistente ope
 
 ### Estado
 Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_rutas_borradas.js`: `?vista=landing` ahora muestra la pantalla de inicio; `/manual` y `/` siguen bien; sin errores de página. (`/landing` y `/evento` ya daban 404 de Next, no había página en `app/` para ellas.)
+
+## Entrada 55 — Pantalla «Autorización requerida» reescrita (y por qué no seguía tras desbloquear)
+
+### Plan
+El dueño reportó que la pantalla decía «Sistema desbloqueado exitosamente mediante TOTP_RFC6238» pero no entraba a la plataforma. Causa: el código del celular sólo levanta el **bloqueo manual** (`licencia_bloqueo_remoto`). Si la licencia en sí es inválida (firma que no coincide con la clave pública cargada en Vercel, `SIGIC_LICENCIA` faltante o vencida, o dominio no autorizado), el servidor sigue devolviendo `bloqueado: true`, `resolverVista` vuelve a mostrar la misma pantalla y el cartel de éxito engaña. Se reescribe `compartido/componentes/PantallaBloqueoLicencia.jsx` con tokens (claro por defecto, oscuro opcional), lenguaje simple (sin «Ed25519», «TOTP_RFC6238» ni nombres del equipo) y animación: al verificar, check animado y entrada a la plataforma; si el código es correcto pero la licencia sigue inválida, se dice **el motivo real en palabras simples** y se lleva a la pestaña «Licencia». Lógica en `bloqueo-licencia/usarDesbloqueo.js`, textos en `bloqueo-licencia/motivos.js`, estilos junto al componente. No se toca ningún secreto ni variable de entorno.
+
+### Estado
+Hecha. Build OK, `tsc` con los mismos 9 errores. Prueba `herramientas/prueba_bloqueo.js` con respuestas simuladas: (1) código correcto pero licencia inválida → ya no dice «éxito»; muestra «La licencia no coincide con las llaves actuales» y abre la pestaña Licencia; (2) todo bien → tilde animado, barra y entra. Capturas en `capturas/comparativas/bloqueo/`. **Para el dueño:** si en producción pasa el caso (1), hay que emitir una licencia firmada con las llaves actuales (`scripts/generar-secretos.mjs`) y cargarla como `SIGIC_LICENCIA` en Vercel, o pegarla en la pestaña «Licencia».

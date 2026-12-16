@@ -1,517 +1,145 @@
-import React, { useState, useEffect } from 'react';
-import {
-  Shield,
-  KeyRound,
-  SmartphoneNfc,
-  Smartphone,
-  CheckCircle2,
-  AlertTriangle,
-  Lock,
-  QrCode,
-  Unlock,
-} from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
-import { activarSerialLicenciaCriptografica, desbloquearConTarjetaNFC, conmutarBloqueoSeguridad, crearDesafioLoginQrNfc, consultarEstadoDesafioQrNfc } from '@/cliente/api/seguridad'
-import { guardarTokenSesion } from '@/cliente/api/base'
-import { obtenerTemaActual, FONDO_POR_DEFECTO } from '@/compartido/datos/fondos-pantalla';
+'use client'
 
-export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado, onLoginExitoso }) {
-  const [metodoActivo, setMetodoActivo] = useState('totp'); // 'totp' | 'nfc' | 'serial'
-  const [serialInput, setSerialInput] = useState('');
-  const [codigoTotp, setCodigoTotp] = useState('');
-  const [tokenNfcManual, setTokenNfcManual] = useState('');
-  const [escaneandoNfc, setEscaneandoNfc] = useState(false);
-  const [mostrarQrAyuda, setMostrarQrAyuda] = useState(false);
-  const [desafioQrNfc, setDesafioQrNfc] = useState(null);
-  const [cargando, setCargando] = useState(false);
-  const [mensajeExito, setMensajeExito] = useState('');
-  const [mensajeError, setMensajeError] = useState('');
+import React, { useState } from 'react'
+import { KeyRound, Smartphone, SmartphoneNfc, ShieldCheck, Lock, Unlock, TriangleAlert, QrCode } from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
+import { Boton } from '@/compartido/diseno/componentes/Boton'
+import { Pestanas } from '@/compartido/diseno/componentes/Pestanas'
+import { Aviso } from '@/compartido/diseno/componentes/Aviso'
+import { usarDesbloqueo } from './bloqueo-licencia/usarDesbloqueo'
+import './bloqueo-licencia/bloqueo-licencia.css'
 
-  useEffect(() => {
-    if (metodoActivo !== 'nfc') return undefined;
-    let cancelado = false;
-    const origen = typeof window !== 'undefined' ? window.location.origin : undefined;
-    crearDesafioLoginQrNfc(origen)
-      .then((res) => {
-        if (!cancelado) setDesafioQrNfc(res);
-      })
-      .catch(() => {});
-    return () => {
-      cancelado = true;
-    };
-  }, [metodoActivo]);
+const PESTANAS = [
+  { id: 'codigo', texto: 'Mi código', icono: Smartphone },
+  { id: 'tarjeta', texto: 'Mi tarjeta', icono: SmartphoneNfc },
+  { id: 'licencia', texto: 'Licencia', icono: KeyRound },
+]
 
-  useEffect(() => {
-    if (metodoActivo !== 'nfc' || !desafioQrNfc?.challengeId) return undefined;
-    let cancelado = false;
-    const intervalo = window.setInterval(async () => {
-      try {
-        const res = await consultarEstadoDesafioQrNfc(desafioQrNfc.challengeId);
-        if (cancelado) return;
-        if (res.estado === 'AUTORIZADO' && res.sesion?.token && res.sesion?.usuario) {
-          window.clearInterval(intervalo);
-          guardarTokenSesion(res.sesion.token);
-          localStorage.setItem('sesion_admin', 'true');
-          localStorage.setItem('admin_user', JSON.stringify(res.sesion.usuario));
-          setMensajeExito(`Autorizado por NFC (${res.sesion.usuario.nombre}). Desbloqueando...`);
-          setTimeout(() => {
-            if (onLoginExitoso) onLoginExitoso(res.sesion.usuario);
-            if (onDesbloqueado) onDesbloqueado({ bloqueado: false, valida: true });
-          }, 350);
-        }
-      } catch (_) {}
-    }, 1700);
-    return () => {
-      cancelado = true;
-      window.clearInterval(intervalo);
-    };
-  }, [metodoActivo, desafioQrNfc?.challengeId]);
+const CLASE_CAMPO = 'w-full rounded-control border border-borde bg-entrada px-3 text-texto outline-none focus:border-acento focus:ring-2 focus:ring-acento/30'
 
-  const [temaId, setTemaId] = useState(() =>
-    typeof window !== 'undefined' ? localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO : FONDO_POR_DEFECTO
-  );
-
-  useEffect(() => {
-    const manejarCambioTema = (e) => {
-      if (e?.detail) setTemaId(e.detail);
-      else if (typeof window !== 'undefined') setTemaId(localStorage.getItem('sigic_fondo') || FONDO_POR_DEFECTO);
-    };
-    window.addEventListener('sigic-fondo-cambiado', manejarCambioTema);
-    return () => window.removeEventListener('sigic-fondo-cambiado', manejarCambioTema);
-  }, []);
-
-  const tema = obtenerTemaActual(temaId);
-  const esClaro = tema.tipo === 'claro';
-  const acento = tema.colorPrincipal || '#0ea5e9';
-
-  const uriQrTotp = estadoLicencia?.totpProvisioning?.uri || '';
-
-  const limpiarMensajes = () => {
-    setMensajeError('');
-    setMensajeExito('');
-  };
-
-  const manejarDesbloqueoTOTP = async (e) => {
-    e.preventDefault();
-    limpiarMensajes();
-    if (codigoTotp.trim().length < 6) {
-      setMensajeError('Ingresa tu Codigo Maestro personal (8 digitos) o los 6 digitos de tu celular.');
-      return;
-    }
-    setCargando(true);
-    try {
-      const res = await conmutarBloqueoSeguridad({
-        bloquear: false,
-        codigoTotp: codigoTotp.trim(),
-      });
-      setMensajeExito(res.mensaje || 'Autorizacion verificada correctamente.');
-      setTimeout(() => {
-        if (onDesbloqueado) onDesbloqueado(res.estado);
-      }, 450);
-    } catch (err) {
-      setMensajeError(err.message || 'Codigo Maestro o TOTP incorrecto.');
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  const manejarActivacionSerial = async (e) => {
-    e.preventDefault();
-    limpiarMensajes();
-    if (!serialInput.trim().startsWith('SIGIC-LIC-v1.')) {
-      setMensajeError('El certificado debe comenzar con SIGIC-LIC-v1.');
-      return;
-    }
-    setCargando(true);
-    try {
-      const res = await activarSerialLicenciaCriptografica(serialInput.trim());
-      setMensajeExito(res.mensaje || 'Certificado Ed25519 verificado.');
-      setTimeout(() => {
-        if (onDesbloqueado) onDesbloqueado(res.estado);
-      }, 450);
-    } catch (err) {
-      setMensajeError(err.message || 'Certificado Ed25519 rechazado.');
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  const procesarDesbloqueoConTokenNFC = async (tokenExtraido) => {
-    limpiarMensajes();
-    let tokenLimpio = (tokenExtraido || '').trim();
-    if (tokenLimpio.includes('nfc=')) {
-      try {
-        const urlObj = new URL(tokenLimpio);
-        tokenLimpio = urlObj.searchParams.get('nfc') || tokenLimpio;
-      } catch (_) {
-        const partes = tokenLimpio.split('nfc=');
-        if (partes[1]) tokenLimpio = decodeURIComponent(partes[1].split('&')[0]);
-      }
-    }
-    if (tokenLimpio.includes('SIGIC-NFC-v1.')) {
-      const idx = tokenLimpio.indexOf('SIGIC-NFC-v1.');
-      tokenLimpio = tokenLimpio.substring(idx);
-    } else {
-      setMensajeError('El enlace o certificado no contiene un token oficial SIGIC-NFC-v1 válido.');
-      return;
-    }
-
-    setCargando(true);
-    try {
-      const res = await desbloquearConTarjetaNFC(tokenLimpio, false);
-      const usuarioLogueado = res?.sesion?.usuario || {
-        nombre: res?.datosLlave?.propietario || 'Autoridad SiGIC',
-        email: res?.datosLlave?.correo || '',
-        correo: res?.datosLlave?.correo || '',
-        rol: res?.datosLlave?.rol || 'SUPER_ADMIN',
-      };
-
-      if (res?.sesion?.token) {
-        guardarTokenSesion(res.sesion.token);
-        localStorage.setItem('sesion_admin', 'true');
-        localStorage.setItem('admin_user', JSON.stringify(usuarioLogueado));
-      }
-
-      setMensajeExito(
-        `Plataforma desbloqueada con éxito a nombre de ${usuarioLogueado.nombre}. Ingresando...`
-      );
-      setEscaneandoNfc(false);
-      setTimeout(() => {
-        if (onLoginExitoso) onLoginExitoso(usuarioLogueado);
-        if (onDesbloqueado) onDesbloqueado(res.estado || { bloqueado: false, valida: true });
-      }, 450);
-    } catch (err) {
-      setMensajeError(err.message || 'Error al verificar la tarjeta NFC.');
-    } finally {
-      setCargando(false);
-      setEscaneandoNfc(false);
-    }
-  };
-
-  const iniciarLecturaNFCFisico = async () => {
-    limpiarMensajes();
-    if (typeof window === 'undefined' || !('NDEFReader' in window)) {
-      setMensajeError(
-        'El navegador actual no habilita lectura web NFC directa. Si tu tarjeta tiene el enlace grabado, acercála a tu celular o pegá su enlace/certificado abajo.'
-      );
-      return;
-    }
-
-    try {
-      setEscaneandoNfc(true);
-      const ndef = new window.NDEFReader();
-      await ndef.scan();
-      ndef.onreading = async (event) => {
-        try {
-          const decoder = new TextDecoder();
-          for (const record of event.message.records) {
-            const texto = decoder.decode(record.data);
-            if (texto && (texto.includes('SIGIC-NFC-v1.') || texto.includes('nfc='))) {
-              await procesarDesbloqueoConTokenNFC(texto);
-              return;
-            }
-          }
-          setMensajeError('La tarjeta NFC leída no contiene un certificado SIGIC-NFC-v1 válido.');
-        } catch (err) {
-          setMensajeError(err.message || 'Error al verificar la tarjeta NFC.');
-        } finally {
-          setCargando(false);
-          setEscaneandoNfc(false);
-        }
-      };
-    } catch (err) {
-      setEscaneandoNfc(false);
-      setMensajeError(err.message || 'No se pudo iniciar el lector NFC.');
-    }
-  };
-
-  const manejarDesbloqueoNFCManual = async (e) => {
-    e.preventDefault();
-    await procesarDesbloqueoConTokenNFC(tokenNfcManual);
-  };
-
+function Exito({ quien }) {
   return (
-    <div
-      className="min-h-screen w-full flex items-center justify-center p-4 sm:p-6 transition-colors duration-500"
-      style={{
-        background: `linear-gradient(135deg, ${tema.colores[0]} 0%, ${tema.colores[1]} 65%, ${tema.colores[2]}33 100%)`,
-      }}
-    >
-      <div
-        className={`w-full max-w-md rounded-3xl border shadow-2xl overflow-hidden backdrop-blur-xl transition-all ${
-          esClaro
-            ? 'bg-white/95 border-slate-200 text-slate-800'
-            : 'bg-slate-900/90 border-white/10 text-slate-100'
-        }`}
-      >
-        {/* Cabecera Minimalista */}
-        <div className="px-6 pt-7 pb-5 text-center space-y-2">
-          <div
-            className="mx-auto h-12 w-12 rounded-2xl flex items-center justify-center shadow-md text-white"
-            style={{ backgroundColor: acento }}
-          >
-            <Shield size={22} />
-          </div>
-
-          <div className="pt-1">
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
-              style={{
-                backgroundColor: esClaro ? tema.colorAcentoLight : `${acento}22`,
-                color: acento,
-                border: `1px solid ${esClaro ? tema.colorAcentoBorder : `${acento}44`}`,
-              }}
-            >
-              <Lock size={10} /> Acceso Protegido
-            </span>
-          </div>
-
-          <h1 className="text-lg font-black tracking-tight">SiGIC — Autorizacion Requerida</h1>
-          <p className={`text-xs ${esClaro ? 'text-slate-500' : 'text-slate-400'}`}>
-            Tecnicatura Superior en Analista de Sistemas · Cancelo Julian
-          </p>
-        </div>
-
-        {/* Selector Minimalista de 3 pestañas */}
-        <div className="px-6">
-          <div
-            className={`grid grid-cols-3 gap-1 p-1 rounded-2xl border ${
-              esClaro ? 'bg-slate-100 border-slate-200' : 'bg-slate-950/70 border-white/10'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                limpiarMensajes();
-                setMetodoActivo('totp');
-              }}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer ${
-                metodoActivo === 'totp'
-                  ? 'text-white shadow-xs'
-                  : esClaro
-                    ? 'text-slate-600 hover:text-slate-900'
-                    : 'text-slate-400 hover:text-white'
-              }`}
-              style={metodoActivo === 'totp' ? { backgroundColor: acento } : undefined}
-            >
-              <Smartphone size={13} />
-              <span>PIN / QR</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                limpiarMensajes();
-                setMetodoActivo('nfc');
-              }}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer ${
-                metodoActivo === 'nfc'
-                  ? 'text-white shadow-xs'
-                  : esClaro
-                    ? 'text-slate-600 hover:text-slate-900'
-                    : 'text-slate-400 hover:text-white'
-              }`}
-              style={metodoActivo === 'nfc' ? { backgroundColor: acento } : undefined}
-            >
-              <SmartphoneNfc size={13} />
-              <span>Tag NFC</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                limpiarMensajes();
-                setMetodoActivo('serial');
-              }}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-[11px] font-bold transition cursor-pointer ${
-                metodoActivo === 'serial'
-                  ? 'text-white shadow-xs'
-                  : esClaro
-                    ? 'text-slate-600 hover:text-slate-900'
-                    : 'text-slate-400 hover:text-white'
-              }`}
-              style={metodoActivo === 'serial' ? { backgroundColor: acento } : undefined}
-            >
-              <KeyRound size={13} />
-              <span>Serial</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Contenido segun pestaña */}
-        <div className="p-6 space-y-4">
-          {metodoActivo === 'totp' && (
-            <form onSubmit={manejarDesbloqueoTOTP} className="space-y-3.5">
-              <div className="text-center">
-                <label className={`block text-xs font-bold mb-1 ${esClaro ? 'text-slate-700' : 'text-slate-200'}`}>
-                  Ingresa tu Codigo Maestro o TOTP del Celular
-                </label>
-                <p className={`text-[11px] ${esClaro ? 'text-slate-500' : 'text-slate-400'}`}>
-                  Escribe tu clave personal o los 6 digitos de Android / iOS.
-                </p>
-              </div>
-
-              <input
-                type="password"
-                inputMode="numeric"
-                autoFocus
-                maxLength={12}
-                value={codigoTotp}
-                onChange={(e) => setCodigoTotp(e.target.value.replace(/\D/g, ''))}
-                placeholder="••••••••"
-                className={`w-full rounded-2xl border px-4 py-3 text-center font-mono text-xl font-bold tracking-[0.35em] outline-none transition ${
-                  esClaro
-                    ? 'bg-slate-50 border-slate-200 text-slate-900 focus:bg-white'
-                    : 'bg-slate-950/80 border-white/15 text-white focus:border-white/30'
-                }`}
-              />
-
-              <button
-                type="submit"
-                disabled={cargando}
-                className="w-full py-3 rounded-2xl text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: acento }}
-              >
-                <Unlock size={14} />
-                <span>{cargando ? 'Verificando...' : 'Desbloquear Plataforma'}</span>
-              </button>
-
-              <div className="pt-1 text-center">
-                <button
-                  type="button"
-                  onClick={() => setMostrarQrAyuda((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 text-[11px] font-semibold hover:underline cursor-pointer ${
-                    esClaro ? 'text-slate-500' : 'text-slate-400'
-                  }`}
-                >
-                  <QrCode size={12} />
-                  <span>{mostrarQrAyuda ? 'Ocultar QR Movil' : 'Vincular con camara Android / iOS (QR)'}</span>
-                </button>
-
-                {mostrarQrAyuda && uriQrTotp && (
-                  <div className="mt-3 p-3 rounded-2xl bg-white border border-slate-200 inline-flex flex-col items-center gap-2 shadow-sm">
-                    <QRCodeSVG value={uriQrTotp} size={128} level="M" />
-                    <span className="text-[10px] font-semibold text-slate-600 max-w-[200px] leading-tight">
-                      Escanea con iPhone (Passwords) o Android (Authenticator)
-                    </span>
-                  </div>
-                )}
-              </div>
-            </form>
-          )}
-
-          {metodoActivo === 'nfc' && (
-            <div className="space-y-3.5">
-              {desafioQrNfc?.urlMovil && (
-                <div
-                  className={`p-3.5 rounded-2xl border flex flex-col items-center text-center gap-2 ${
-                    esClaro ? 'bg-slate-50 border-slate-200' : 'bg-slate-950/60 border-white/10'
-                  }`}
-                >
-                  <div className="p-2.5 bg-white rounded-xl border border-slate-200 shadow-xs">
-                    <QRCodeSVG value={desafioQrNfc.urlMovil} size={136} level="M" />
-                  </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-900 text-white">
-                    {desafioQrNfc.challengeId}
-                  </span>
-                  <p className={`text-[11px] leading-snug ${esClaro ? 'text-slate-600' : 'text-slate-300'}`}>
-                    Escanea este QR con tu celular y apoya tu <strong>Tag NFC</strong> para desbloquear esta PC automaticamente.
-                  </p>
-                </div>
-              )}
-
-              <button
-                type="button"
-                onClick={iniciarLecturaNFCFisico}
-                disabled={escaneandoNfc || cargando}
-                className="w-full py-3 rounded-2xl text-white text-xs font-bold transition flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
-                style={{ backgroundColor: acento }}
-              >
-                <SmartphoneNfc size={15} />
-                <span>{escaneandoNfc ? 'Acerca tu tarjeta NFC...' : 'Leer Tarjeta NFC en este Dispositivo'}</span>
-              </button>
-
-              <form onSubmit={manejarDesbloqueoNFCManual} className="space-y-2 pt-2 border-t border-slate-500/15">
-                <label className={`block text-[11px] font-semibold ${esClaro ? 'text-slate-600' : 'text-slate-400'}`}>
-                  O pega el link o certificado firmado de cualquier miembro (Julián, Sol, Alan, Gaby, Mati):
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={tokenNfcManual}
-                    onChange={(e) => setTokenNfcManual(e.target.value)}
-                    placeholder="https://app.sigic.com.ar/?nfc=SIGIC-NFC-v1..."
-                    className={`flex-1 rounded-xl border px-3 py-2 font-mono text-xs outline-none ${
-                      esClaro
-                        ? 'bg-slate-50 border-slate-200 text-slate-800'
-                        : 'bg-slate-950/80 border-white/15 text-slate-200'
-                    }`}
-                  />
-                  <button
-                    type="submit"
-                    disabled={cargando || !tokenNfcManual.trim()}
-                    className="px-4 py-2 rounded-xl text-white text-xs font-bold cursor-pointer disabled:opacity-50"
-                    style={{ backgroundColor: acento }}
-                  >
-                    Desbloquear
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {metodoActivo === 'serial' && (
-            <form onSubmit={manejarActivacionSerial} className="space-y-3">
-              <label className={`block text-xs font-bold ${esClaro ? 'text-slate-700' : 'text-slate-300'}`}>
-                Certificado Serial Ed25519 (SIGIC-LIC-v1)
-              </label>
-              <textarea
-                rows={3}
-                value={serialInput}
-                onChange={(e) => setSerialInput(e.target.value)}
-                placeholder="SIGIC-LIC-v1.eyJzZXJpYWxfaWQiOi..."
-                className={`w-full rounded-2xl border p-3 font-mono text-xs outline-none ${
-                  esClaro
-                    ? 'bg-slate-50 border-slate-200 text-slate-800'
-                    : 'bg-slate-950/80 border-white/15 text-slate-200'
-                }`}
-              />
-              <button
-                type="submit"
-                disabled={cargando}
-                className="w-full py-2.5 rounded-2xl text-white text-xs font-bold cursor-pointer"
-                style={{ backgroundColor: acento }}
-              >
-                {cargando ? 'Verificando firma...' : 'Activar Licencia'}
-              </button>
-            </form>
-          )}
-
-          {mensajeError && (
-            <div className="rounded-xl bg-rose-500/15 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-400 flex items-center gap-2">
-              <AlertTriangle size={14} className="shrink-0" />
-              <span>{mensajeError}</span>
-            </div>
-          )}
-
-          {mensajeExito && (
-            <div className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-3.5 py-2.5 text-xs text-emerald-400 flex items-center gap-2">
-              <CheckCircle2 size={14} className="shrink-0" />
-              <span>{mensajeExito}</span>
-            </div>
-          )}
-        </div>
-
-        {/* Pie minimalista */}
-        <div
-          className={`px-6 py-3 border-t text-[10px] flex items-center justify-between ${
-            esClaro ? 'bg-slate-50 border-slate-200/80 text-slate-400' : 'bg-slate-950/60 border-white/10 text-slate-500'
-          }`}
-        >
-          <span>Host: {estadoLicencia?.dominioDetectado || 'localhost'}</span>
-          <span>Ed25519 · Tema {tema.nombre.split(' ')[0]}</span>
-        </div>
+    <div className="bl-vista flex flex-col items-center gap-3 px-6 py-12 text-center" role="status">
+      <div className="relative h-24 w-24">
+        <span className="bl-exito-aro absolute inset-0 rounded-full border-4 border-exito" />
+        <svg viewBox="0 0 96 96" className="relative h-24 w-24" fill="none" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+          <circle className="bl-exito-circulo stroke-exito" cx="48" cy="48" r="25" />
+          <path className="bl-exito-tilde stroke-exito" d="M37 49l8 8 15-17" />
+        </svg>
+      </div>
+      <h2 className="text-lg font-black text-texto">{quien ? `¡Hola, ${quien}!` : '¡Listo, todo en orden!'}</h2>
+      <p className="text-sm text-apagado">Estamos abriendo la plataforma…</p>
+      <div className="mt-1 h-1.5 w-40 overflow-hidden rounded-full bg-pista">
+        <div className="bl-progreso h-full w-full rounded-full bg-exito" />
       </div>
     </div>
-  );
+  )
+}
+
+function PasoCodigo({ r, verificando }) {
+  const [codigo, setCodigo] = useState('')
+  return (
+    <form className="bl-vista space-y-4" onSubmit={(e) => { e.preventDefault(); r.desbloquearConCodigo(codigo) }}>
+      <div className="text-center">
+        <label htmlFor="bl-codigo" className="block text-sm font-bold text-texto">Escribí tu código</label>
+        <p className="mt-0.5 text-xs text-apagado">Tu código personal, o los 6 números de la app de tu celular.</p>
+      </div>
+      <input
+        id="bl-codigo" type="password" inputMode="numeric" autoComplete="one-time-code" autoFocus maxLength={12}
+        value={codigo} onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ''))} placeholder="••••••"
+        className={`${CLASE_CAMPO} h-14 text-center font-mono text-2xl font-bold tracking-[0.4em] ${r.error ? 'bl-sacudida border-peligro' : ''}`}
+      />
+      <Boton type="submit" variante="primario" tamano="grande" anchoCompleto icono={Unlock} cargando={verificando}>
+        {verificando ? 'Verificando…' : 'Entrar'}
+      </Boton>
+    </form>
+  )
+}
+
+function PasoTarjeta({ r, verificando }) {
+  const [enlace, setEnlace] = useState('')
+  return (
+    <div className="bl-vista space-y-4">
+      {r.desafioQr?.urlMovil && (
+        <div className="flex flex-col items-center gap-2 rounded-xl border border-borde bg-entrada p-4 text-center">
+          <div className="rounded-xl bg-white p-2.5"><QRCodeSVG value={r.desafioQr.urlMovil} size={136} level="M" /></div>
+          <p className="max-w-[260px] text-xs text-apagado">
+            Escaneá este QR con tu celular y apoyá tu tarjeta. Esta pantalla se abre sola.
+          </p>
+        </div>
+      )}
+      <Boton variante="secundario" tamano="grande" anchoCompleto icono={SmartphoneNfc} onClick={r.leerTarjetaEnEsteEquipo} disabled={r.leyendoNfc || verificando}>
+        {r.leyendoNfc ? 'Acercá tu tarjeta…' : 'Leer mi tarjeta en este equipo'}
+      </Boton>
+      <form className="space-y-2 border-t border-borde pt-3" onSubmit={(e) => { e.preventDefault(); r.desbloquearConTarjeta(enlace) }}>
+        <label htmlFor="bl-enlace" className="block text-xs font-bold text-apagado">¿Tenés el enlace de tu tarjeta? Pegalo acá</label>
+        <div className="flex gap-2">
+          <input id="bl-enlace" value={enlace} onChange={(e) => setEnlace(e.target.value)} placeholder="https://…/?nfc=…" className={`${CLASE_CAMPO} h-10 flex-1 text-xs`} />
+          <Boton type="submit" variante="primario" cargando={verificando} disabled={!enlace.trim()}>Entrar</Boton>
+        </div>
+      </form>
+    </div>
+  )
+}
+
+function PasoLicencia({ r, verificando }) {
+  const [serial, setSerial] = useState('')
+  return (
+    <form className="bl-vista space-y-3" onSubmit={(e) => { e.preventDefault(); r.activarLicencia(serial) }}>
+      {r.problemaLicencia && (
+        <div role="alert" className="flex gap-2.5 rounded-xl bg-alerta-suave p-3 text-alerta">
+          <TriangleAlert size={18} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="text-sm font-black">{r.problemaLicencia.titulo}</p>
+            <p className="mt-0.5 text-xs font-semibold leading-snug">{r.problemaLicencia.texto}</p>
+          </div>
+        </div>
+      )}
+      <label htmlFor="bl-serial" className="block text-sm font-bold text-texto">Pegá la licencia</label>
+      <textarea id="bl-serial" rows={3} value={serial} onChange={(e) => setSerial(e.target.value)} placeholder="SIGIC-LIC-v1.…" className={`${CLASE_CAMPO} p-3 font-mono text-xs`} />
+      <Boton type="submit" variante="primario" tamano="grande" anchoCompleto icono={ShieldCheck} cargando={verificando} disabled={!serial.trim()}>
+        {verificando ? 'Revisando…' : 'Activar licencia'}
+      </Boton>
+    </form>
+  )
+}
+
+/** Pantalla que se muestra cuando la plataforma está bloqueada o sin licencia válida. */
+export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado, onLoginExitoso }) {
+  const r = usarDesbloqueo({ onDesbloqueado, onLoginExitoso })
+  const verificando = r.fase === 'verificando'
+
+  return (
+    <main className="bl-fondo flex min-h-screen w-full items-center justify-center bg-fondo p-4 sm:p-6">
+      <div className="bl-tarjeta w-full max-w-md overflow-hidden rounded-3xl border border-borde bg-superficie shadow-2xl">
+        {r.fase === 'listo' ? <Exito quien={r.quien} /> : (
+          <>
+            <header className="space-y-2 px-6 pb-4 pt-7 text-center">
+              <div className="bl-escudo mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primario text-sobre-primario shadow-md">
+                <Lock size={24} aria-hidden="true" />
+              </div>
+              <h1 className="text-xl font-black tracking-tight text-texto">Antes de entrar</h1>
+              <p className="text-sm text-apagado">Confirmá que sos vos para abrir SiGIC.</p>
+            </header>
+
+            <div className="flex justify-center px-6">
+              <Pestanas pestanas={PESTANAS} activa={r.metodo} alCambiar={r.elegirMetodo} className="w-full justify-center" />
+            </div>
+
+            <div className="space-y-4 p-6">
+              {r.metodo === 'codigo' && <PasoCodigo r={r} verificando={verificando} />}
+              {r.metodo === 'tarjeta' && <PasoTarjeta r={r} verificando={verificando} />}
+              {r.metodo === 'licencia' && <PasoLicencia r={r} verificando={verificando} />}
+              {r.error && <Aviso mensaje={{ tipo: 'error', texto: r.error }} alCerrar={() => r.elegirMetodo(r.metodo)} />}
+            </div>
+
+            <footer className="flex items-center justify-between border-t border-borde bg-entrada px-6 py-3 text-[11px] text-tenue">
+              <span className="inline-flex items-center gap-1"><QrCode size={11} aria-hidden="true" /> {estadoLicencia?.dominioDetectado || 'localhost'}</span>
+              <span>Acceso protegido</span>
+            </footer>
+          </>
+        )}
+      </div>
+    </main>
+  )
 }
