@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { sincronizarLoteAcreditacion } from '@/cliente/api/acreditacion'
 import {
-  obtenerManifiestoSinConexion,
   obtenerColaAcreditacionSinConexion,
   limpiarColaAcreditacionSinConexion,
 } from '@/cliente/sincronizacion/sincronizacion-sin-conexion'
@@ -16,7 +15,6 @@ export function useConexionIngreso({ avisar, alSincronizar, sonidoHabilitado }) 
   const [enLinea, setEnLinea] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true))
   const [pendientes, setPendientes] = useState(() => obtenerColaAcreditacionSinConexion().length)
   const [sincronizando, setSincronizando] = useState(false)
-  const [padronLocalListo] = useState(() => Boolean(obtenerManifiestoSinConexion()))
 
   async function sincronizarPendientes() {
     const cola = obtenerColaAcreditacionSinConexion()
@@ -29,12 +27,12 @@ export function useConexionIngreso({ avisar, alSincronizar, sonidoHabilitado }) 
       await sincronizarLoteAcreditacion(cola)
       limpiarColaAcreditacionSinConexion()
       setPendientes(0)
-      avisar('exito', `Se sincronizaron ${cola.length} ingreso(s) registrados sin conexión.`)
+      avisar('exito', `Listo, se subieron ${cola.length} ${cola.length === 1 ? 'ingreso que estaba guardado' : 'ingresos que estaban guardados'}.`)
       if (sonidoHabilitado) reproducirSonido('exito')
       await alSincronizar()
     } catch (err) {
       console.error('Error al sincronizar cola offline:', err)
-      avisar('advertencia', 'No se pudo sincronizar el lote offline. Reintentará automáticamente al recuperar conexión.')
+      avisar('advertencia', 'No se pudieron subir los ingresos guardados. Se vuelve a intentar solo cuando haya internet.')
     } finally {
       setSincronizando(false)
     }
@@ -54,5 +52,5 @@ export function useConexionIngreso({ avisar, alSincronizar, sonidoHabilitado }) 
     }
   }, [])
 
-  return { enLinea, pendientes, sincronizando, padronLocalListo, sincronizarPendientes }
+  return { enLinea, pendientes, sincronizando, sincronizarPendientes }
 }

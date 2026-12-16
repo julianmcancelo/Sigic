@@ -31,16 +31,16 @@ export function useDispositivosMoviles(avisar) {
 
   async function desvincular(dispositivoId) {
     if (!dispositivoId) return
-    if (!window.confirm('¿Seguro que deseas desvincular este dispositivo móvil?')) return
+    if (!window.confirm('¿Quitar este celular? No va a poder registrar ingresos hasta que lo vuelvas a conectar.')) return
     setDesvinculandoId(dispositivoId)
     try {
       await desvincularDispositivoAdmin(dispositivoId)
       await cargar()
-      avisar('exito', 'Terminal móvil desvinculada exitosamente.')
+      avisar('exito', 'Listo, se quitó el celular.')
       reproducirSonido('exito')
     } catch (err) {
       console.error('Error al desvincular:', err)
-      avisar('advertencia', err.message || 'No se pudo desvincular el dispositivo.')
+      avisar('advertencia', 'No se pudo quitar el celular. Probá de nuevo en un ratito.')
       reproducirSonido('advertencia')
     } finally {
       setDesvinculandoId(null)

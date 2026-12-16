@@ -17,9 +17,10 @@ async function precargarManifiesto(ceremoniaId) {
 
 /**
  * Ceremonia activa, lista de ceremonias y asistencia en sala. Se recarga con
- * los eventos de sincronización. cambiarCeremonia activa otra ceremonia.
+ * los eventos de sincronización. cambiarCeremonia activa otra ceremonia;
+ * avisar(tipo, texto) muestra si no se pudo.
  */
-export function useEntornoIngreso() {
+export function useEntornoIngreso(avisar = () => {}) {
   const [ceremonia, setCeremonia] = useState(null)
   const [ceremonias, setCeremonias] = useState([])
   const [cambiandoCeremonia, setCambiandoCeremonia] = useState(false)
@@ -54,7 +55,7 @@ export function useEntornoIngreso() {
       reproducirSonido('exito')
     } catch (err) {
       console.error('Error al cambiar ceremonia:', err)
-      alert(err.message || 'No se pudo cambiar la ceremonia.')
+      avisar('advertencia', 'No se pudo cambiar de ceremonia. Probá de nuevo en un ratito.')
     } finally {
       setCambiandoCeremonia(false)
     }
