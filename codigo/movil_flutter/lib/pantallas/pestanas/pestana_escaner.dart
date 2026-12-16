@@ -291,12 +291,6 @@ class _PestanaEscanerState extends State<PestanaEscaner> {
       } else {
         await _mostrarMensaje('Error', error.mensaje);
       }
-    } on ExcepcionApi catch (error) {
-      if (error.esRechazoDeAcceso) {
-        _mostrarRechazo(error);
-      } else {
-        await _mostrarMensaje('Error', error.mensaje);
-      }
     } catch (error) {
       await _mostrarMensaje(
         'Error',
