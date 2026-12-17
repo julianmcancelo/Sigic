@@ -658,11 +658,15 @@ export async function sembrarGafetesEquipoOficial(
   return resultados;
 }
 
+import { consultarEstadoRemoto } from '@/servidor/seguridad/estado-remoto';
+
 /**
  * Obtiene el estado completo de la licencia desde la base de datos y lo valida contra el Host actual.
  */
 export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): Promise<ResultadoVerificacionLicencia & {
   bloqueoManualActivo: boolean;
+  bloqueoRemotoExterno: boolean;
+  tituloRemoto?: string;
   llavesFidoRegistradas: number;
   alertasRecientesCount: number;
   correoAlertas: string;
@@ -690,7 +694,21 @@ export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): P
 
   const serialEntorno = secreto('SIGIC_LICENCIA');
   if (serialEntorno) serialGuardado = serialEntorno;
-  const verif = verificarSerialLicencia(serialGuardado, hostHeader || 'localhost', bloqueoManual);
+  const estadoRemoto = await consultarEstadoRemoto('web');
+  const verifBase = verificarSerialLicencia(
+    serialGuardado,
+    hostHeader || 'localhost',
+    bloqueoManual || estadoRemoto.bloqueado
+  );
+  const verif = estadoRemoto.bloqueado
+    ? {
+        ...verifBase,
+        valida: false,
+        bloqueado: true,
+        motivo: 'BLOQUEO_REMOTO_SEGURIDAD' as const,
+        mensaje: estadoRemoto.mensaje || verifBase.mensaje,
+      }
+    : verifBase;
 
   let llavesFidoRegistradas = 0;
   let alertasRecientesCount = 0;
@@ -704,6 +722,8 @@ export async function obtenerEstadoLicenciaActual(hostHeader?: string | null): P
   return {
     ...verif,
     bloqueoManualActivo: bloqueoManual,
+    bloqueoRemotoExterno: estadoRemoto.bloqueado,
+    tituloRemoto: estadoRemoto.bloqueado ? estadoRemoto.titulo : undefined,
     llavesFidoRegistradas,
     alertasRecientesCount,
     correoAlertas,

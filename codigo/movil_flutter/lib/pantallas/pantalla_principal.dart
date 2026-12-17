@@ -9,7 +9,9 @@ import '../servicios/servicio_almacenamiento.dart';
 import '../servicios/servicio_api.dart';
 import '../servicios/servicio_shorebird.dart';
 import '../servicios/servicio_release.dart';
+import '../servicios/servicio_estado_remoto.dart';
 import 'pantalla_inicio_sistema.dart';
+import 'pantalla_bloqueo_remoto.dart';
 import '../widgets/modales_autenticacion.dart';
 import 'pestanas/pestana_asistencia.dart';
 import 'pestanas/pestana_ajustes.dart';
@@ -26,10 +28,13 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   late final ServicioApi _servicioApi;
   late final ServicioShorebird _servicioShorebird;
   final ServicioRelease _servicioRelease = ServicioRelease();
+  final ServicioEstadoRemoto _servicioEstadoRemoto = ServicioEstadoRemoto();
 
   int _indiceActual = 0;
   String? _mensajeShorebird;
   ReleaseDisponible? _releasePendiente;
+  EstadoRemoto? _estadoRemoto;
+  bool _reintentandoEstadoRemoto = false;
   int _revisionSesion = 0;
   bool _inicializandoSistema = true;
   bool _tieneSesion = false;
@@ -55,8 +60,23 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
   }
 
   void _iniciarHeartbeat() {
-    _timerHeartbeat = Timer.periodic(const Duration(seconds: 45), (_) {
+    _timerHeartbeat = Timer.periodic(const Duration(seconds: 45), (_) async {
       _servicioApi.pingDispositivo();
+      final remoto = await _servicioEstadoRemoto.consultar();
+      if (!mounted || remoto == null) return;
+      if (remoto.bloqueado != (_estadoRemoto?.bloqueado ?? false)) {
+        setState(() => _estadoRemoto = remoto);
+      }
+    });
+  }
+
+  Future<void> _reintentarEstadoRemoto() async {
+    setState(() => _reintentandoEstadoRemoto = true);
+    final remoto = await _servicioEstadoRemoto.consultar();
+    if (!mounted) return;
+    setState(() {
+      _reintentandoEstadoRemoto = false;
+      if (remoto != null) _estadoRemoto = remoto;
     });
   }
 
@@ -153,7 +173,12 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
 
   Future<void> _inicializarShorebird() async {
     final inicio = DateTime.now();
-    final mensaje = await _servicioShorebird.buscarYDescargarActualizacion();
+    final resultados = await Future.wait<dynamic>([
+      _servicioShorebird.buscarYDescargarActualizacion(),
+      _servicioEstadoRemoto.consultar(),
+    ]);
+    final mensaje = resultados[0] as String?;
+    final remoto = resultados[1] as EstadoRemoto?;
     final transcurrido = DateTime.now().difference(inicio);
     final espera = const Duration(milliseconds: 1200) - transcurrido;
     if (espera > Duration.zero) {
@@ -164,9 +189,11 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
     }
     setState(() {
       _mensajeShorebird = mensaje;
+      if (remoto != null) _estadoRemoto = remoto;
       _estadoInicio = mensaje ?? '¡Listo!';
       _inicializandoSistema = false;
     });
+    if (remoto?.bloqueado == true) return;
     _servicioApi.registrarDispositivo();
     _avisarNuevaRelease();
   }
@@ -251,6 +278,15 @@ class _PantallaPrincipalState extends State<PantallaPrincipal> {
         alBuscarActualizaciones: _buscarActualizacionesEnSplash,
         alContinuar: () => setState(() => _inicializandoSistema = false),
         buscando: _buscandoActualizaciones,
+      );
+    }
+
+    if (_estadoRemoto?.bloqueado == true) {
+      return PantallaBloqueoRemoto(
+        titulo: _estadoRemoto!.titulo,
+        mensaje: _estadoRemoto!.mensaje,
+        reintentando: _reintentandoEstadoRemoto,
+        alReintentar: _reintentarEstadoRemoto,
       );
     }
 

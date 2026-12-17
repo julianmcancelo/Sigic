@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "actualizado_en": "2026-12-17T09:10:00-03:00",
+  "global": {
+    "bloqueado": false,
+    "titulo": "Sistema en pausa",
+    "mensaje": "Esta instalación fue deshabilitada temporalmente por el administrador."
+  },
+  "web": {
+    "bloqueado": false,
+    "mensaje": ""
+  },
+  "movil": {
+    "bloqueado": false,
+    "version_minima": "1.2.3",
+    "mensaje": ""
+  }
+}

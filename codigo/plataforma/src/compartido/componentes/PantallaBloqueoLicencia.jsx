@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
-import { KeyRound, Smartphone, SmartphoneNfc, ShieldCheck, Lock, Unlock, TriangleAlert, QrCode } from 'lucide-react'
+import { KeyRound, Smartphone, SmartphoneNfc, ShieldCheck, Lock, Unlock, TriangleAlert, QrCode, RefreshCw } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { Boton } from '@/compartido/diseno/componentes/Boton'
 import { Pestanas } from '@/compartido/diseno/componentes/Pestanas'
@@ -108,6 +108,44 @@ function PasoLicencia({ r, verificando }) {
 export default function PantallaBloqueoLicencia({ estadoLicencia, onDesbloqueado, onLoginExitoso }) {
   const r = usarDesbloqueo({ onDesbloqueado, onLoginExitoso })
   const verificando = r.fase === 'verificando'
+  const esBloqueoRemoto = Boolean(estadoLicencia?.bloqueoRemotoExterno)
+
+  if (esBloqueoRemoto) {
+    return (
+      <main className="bl-fondo flex min-h-screen w-full items-center justify-center bg-fondo p-4 sm:p-6">
+        <div className="bl-tarjeta w-full max-w-md overflow-hidden rounded-3xl border border-borde bg-superficie shadow-2xl">
+          <header className="space-y-2.5 px-6 pb-5 pt-8 text-center">
+            <div className="bl-escudo mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-alerta-suave text-alerta shadow-sm">
+              <TriangleAlert size={26} aria-hidden="true" />
+            </div>
+            <h1 className="text-xl font-black tracking-tight text-texto">
+              {estadoLicencia?.tituloRemoto || 'Sistema en pausa'}
+            </h1>
+            <p className="text-sm leading-relaxed text-apagado">
+              {estadoLicencia?.mensaje || 'Esta instalación fue deshabilitada temporalmente por el administrador.'}
+            </p>
+          </header>
+
+          <div className="px-6 pb-6">
+            <Boton
+              variante="primario"
+              tamano="grande"
+              anchoCompleto
+              icono={RefreshCw}
+              onClick={() => window.location.reload()}
+            >
+              Volver a comprobar
+            </Boton>
+          </div>
+
+          <footer className="flex items-center justify-between border-t border-borde bg-entrada px-6 py-3 text-[11px] text-tenue">
+            <span className="inline-flex items-center gap-1"><QrCode size={11} aria-hidden="true" /> {estadoLicencia?.dominioDetectado || 'localhost'}</span>
+            <span>Estado remoto · sigic.com.ar</span>
+          </footer>
+        </div>
+      </main>
+    )
+  }
 
   return (
     <main className="bl-fondo flex min-h-screen w-full items-center justify-center bg-fondo p-4 sm:p-6">
