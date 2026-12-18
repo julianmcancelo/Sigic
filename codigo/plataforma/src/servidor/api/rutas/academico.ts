@@ -45,6 +45,39 @@ export const rutasAcademico: Ruta[] = [
       return NextResponse.json(result.rows, { headers });
     },
   },
+  {
+    metodo: 'GET',
+    coincide: ({ slug }) => slug[0] === 'profesores' && Boolean(slug[1]) && !slug[2],
+    manejar: async ({ slug, headers }) => {
+      const id = slug[1];
+      const result = await consultar(`
+        SELECT p.*,
+               COALESCE(
+                 JSON_AGG(
+                   JSON_BUILD_OBJECT(
+                     'id', m.id,
+                     'nombre', m.nombre,
+                     'anio_cursada', m.anio_cursada,
+                     'carrera', c.nombre,
+                     'carrera_sigla', c.sigla
+                   ) ORDER BY m.anio_cursada, m.nombre
+                 ) FILTER (WHERE m.id IS NOT NULL),
+                 '[]'::json
+               ) AS materias_asignadas,
+               COUNT(m.id)::int AS total_materias_asignadas
+        FROM profesores p
+        LEFT JOIN materias m ON m.profesor_titular_id = p.id AND m.activa = 1
+        LEFT JOIN carreras c ON c.id = m.carrera_id
+        WHERE p.id = $1 AND p.activo = 1
+        GROUP BY p.id
+      `, [id]);
+
+      if (result.rowCount === 0) {
+        return NextResponse.json({ error: 'Profesor no encontrado' }, { status: 404, headers });
+      }
+      return NextResponse.json(result.rows[0], { headers });
+    },
+  },
   // CARRERAS Y MATERIAS (GESTIÓN ACADÉMICA)
   {
     metodo: 'GET',
