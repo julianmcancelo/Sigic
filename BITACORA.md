@@ -1362,3 +1362,14 @@ Para ver cómo llega cada correo nuevo hay que esperar a que pase de verdad (una
 
 ### Estado
 Hecho y publicado por pedido del dueño. `tsc` igual (9 errores previos); `npm run build` sin errores.
+
+## Entrada 70 — Pantalla de carga que no parece trabada
+
+### Problema
+Cuando el servidor tarda (en producción, a veces 8 a 10 segundos), la pantalla de carga queda clavada en 96 % con «Sincronizando auditorio y butacas…» y da la sensación de que se colgó. Además se ve vacía: un anillo solo en el medio y un encabezado de texto suelto.
+
+### Plan
+El avance pasa a depender del tiempo y se acerca al 92 % cada vez más despacio, así sigue moviéndose aunque tarde. Un arco de luz gira sobre el anillo mientras espera. Las etapas hechas llevan tilde. Después de unos segundos aparece «Ya casi está…» y una tarjeta con consejos de SiGIC que van rotando. Encabezado con logo como en el ingreso y pie con el nombre del Instituto. Sigue usando sólo tokens y respetando «reducir movimiento». La salida (tilde, se agranda y se desvanece) queda igual.
+
+### Estado
+Hecho en la rama `carga/mejorada`. Probado con Playwright con el servidor respondiendo lento (unos 7 s): 24 % al segundo, 66 % a los 3,5 s, 86 % a los 7,5 s, consejos visibles y salida normal al terminar; también a 390 px y con «reducir movimiento» (sin arco que gira), sin errores de consola. `npm run build` sin errores.

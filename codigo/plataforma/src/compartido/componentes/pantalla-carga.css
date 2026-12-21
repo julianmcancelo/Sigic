@@ -51,18 +51,45 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 24px 36px;
-  font-size: 13px;
+  padding: 22px 32px;
+}
+
+.carga-inicial-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.2;
+}
+
+.carga-inicial-marca b {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--sg-texto);
+}
+
+.carga-inicial-marca small {
+  display: block;
+  font-size: 11px;
   color: var(--sg-apagado);
 }
 
-.carga-inicial-encabezado b {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -.03em;
-  color: var(--sg-texto);
+.carga-inicial-marca-logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sg-superficie);
+  border: 1px solid var(--sg-borde);
+  box-shadow: var(--sg-sombra);
+}
+
+.carga-inicial-marca-logo img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .carga-inicial-centro {
@@ -74,8 +101,72 @@
   align-items: center;
   justify-content: center;
   gap: 22px;
-  padding: 20px 24px 64px;
+  padding: 20px 24px 40px;
   text-align: center;
+}
+
+/* Arco de luz que gira mientras espera: aunque el número avance lento, se nota que sigue trabajando. */
+.carga-inicial-cometa {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, color-mix(in srgb, var(--sg-acento) 55%, transparent) 350deg, transparent 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 89px, #000 90px, #000 97px, transparent 98px);
+  mask: radial-gradient(circle, transparent 89px, #000 90px, #000 97px, transparent 98px);
+  animation: carga-inicial-gira 1.4s linear infinite;
+}
+
+@keyframes carga-inicial-gira { to { transform: rotate(360deg); } }
+
+/* Consejos que aparecen si tarda. */
+.carga-inicial-consejo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(440px, 100%);
+  min-height: 58px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--sg-borde);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--sg-superficie) 86%, transparent);
+  box-shadow: var(--sg-sombra);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
+}
+
+.carga-inicial-consejo-visible { opacity: 1; transform: none; }
+
+.carga-inicial-consejo-icono {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--sg-suave);
+  color: var(--sg-acento);
+}
+
+.carga-inicial-consejo-texto {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--sg-texto-secundario);
+  animation: carga-inicial-mensaje .45s ease-out;
+}
+
+.carga-inicial-pie {
+  position: relative;
+  z-index: 1;
+  padding: 0 24px 22px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--sg-tenue);
 }
 
 .carga-inicial-anillo {
@@ -188,16 +279,19 @@
 }
 
 .carga-inicial-punto {
-  width: 7px;
-  height: 7px;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
   border-radius: 50%;
   background: var(--sg-pista);
+  color: var(--sg-sobre-primario);
   transition: background-color .3s;
 }
 
 .carga-inicial-etapa-activa { color: var(--sg-texto); border-color: var(--sg-acento); }
-.carga-inicial-etapa-activa .carga-inicial-punto { background: var(--sg-acento); animation: carga-inicial-late 1s ease-in-out infinite; }
-.carga-inicial-etapa-hecha { color: var(--sg-texto-secundario); }
+.carga-inicial-etapa-activa .carga-inicial-punto { width: 9px; height: 9px; margin: 2px; background: var(--sg-acento); animation: carga-inicial-late 1s ease-in-out infinite; }
+.carga-inicial-etapa-hecha { color: var(--sg-texto-secundario); border-color: color-mix(in srgb, var(--sg-exito) 30%, var(--sg-borde)); }
 .carga-inicial-etapa-hecha .carga-inicial-punto { background: var(--sg-exito); }
 
 @keyframes carga-inicial-late { 50% { transform: scale(1.5); } }
@@ -207,5 +301,7 @@
   .carga-inicial-saliendo { transform: none; filter: none; }
   .carga-inicial-tilde,
   .carga-inicial-mensaje,
+  .carga-inicial-consejo-texto,
   .carga-inicial-etapa-activa .carga-inicial-punto { animation: none; }
+  .carga-inicial-consejo { transition: opacity .3s ease; transform: none; }
 }
