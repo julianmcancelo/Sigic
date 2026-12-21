@@ -49,3 +49,27 @@
 @media (prefers-reduced-motion: reduce) {
   .acceso-tarjeta { animation: none; }
 }
+
+/* Selector «Personal | Soy egresado» con píldora que se desliza. */
+.acceso-selector-pildora {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+}
+
+/* Al cambiar de modo, el formulario entra con un fundido. */
+.acceso-cambio { animation: acceso-cambio-entra .4s cubic-bezier(.2, .8, .2, 1); }
+
+@keyframes acceso-cambio-entra {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acceso-selector-pildora { transition: none; }
+  .acceso-cambio { animation: none; }
+}

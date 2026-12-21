@@ -1,7 +1,6 @@
 'use client'
 import React from 'react'
-import { PaginaInicioSesion } from '@/modulos/acceso/PaginaInicioSesion'
-import { InicioSesionGraduado } from '@/modulos/acceso/InicioSesionGraduado'
+import { PantallaIngreso } from '@/modulos/acceso/PantallaIngreso'
 import { PantallaSeleccionAcceso } from '@/modulos/acceso/PantallaSeleccionAcceso'
 import { ManualUsuarioWeb } from '@/modulos/manual/ManualUsuarioWeb'
 
@@ -19,20 +18,16 @@ export function VistaAcceso({
   const esHostGraduados = host === 'graduados.sigic.com.ar'
 
   switch (vista) {
+    // Personal y graduados comparten la misma pantalla; sólo cambia con qué modo arranca.
     case 'acceso-personal':
-      return (
-        <PaginaInicioSesion
-          onInicioSesionExitoso={onLoginAdminExitoso}
-          onVolver={() => onCambiarVista(null)}
-          onIrAEgresado={() => esHostApp ? window.location.assign('https://graduados.sigic.com.ar') : onCambiarVista('graduado')}
-          onIrAManual={() => onCambiarVista('manual')}
-        />
-      )
     case 'acceso-graduado':
       return (
-        <InicioSesionGraduado
-          onLoginExitoso={onLoginGraduadoExitoso}
-          onVolver={() => esHostGraduados ? window.location.assign('https://sigic.com.ar') : onCambiarVista(null)}
+        <PantallaIngreso
+          modoInicial={vista === 'acceso-graduado' ? 'graduado' : 'personal'}
+          onVolver={() => (esHostApp || esHostGraduados) ? window.location.assign('https://sigic.com.ar') : onCambiarVista(null)}
+          onLoginAdminExitoso={onLoginAdminExitoso}
+          onLoginGraduadoExitoso={onLoginGraduadoExitoso}
+          onIrAManual={() => onCambiarVista('manual')}
         />
       )
     case 'manual':

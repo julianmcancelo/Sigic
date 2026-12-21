@@ -67,7 +67,7 @@ export function DisenoAutenticacion({ children, centrado = false, onVolver, vari
             <p className="max-w-[520px] text-sm leading-relaxed text-apagado sm:text-base lg:text-lg">{presentacion.bajada}</p>
           </div>
           <div className="hidden lg:block">
-            <GuiaAnimada variante={variante} />
+            <GuiaAnimada key={variante} variante={variante} />
           </div>
         </section>
 

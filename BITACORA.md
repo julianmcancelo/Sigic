@@ -1307,3 +1307,14 @@ Las pantallas de acceso (ingreso del personal, ingreso del graduado y crear cont
 
 ### Estado
 Hecho en la rama `acceso/estetica-apple`. Archivos nuevos: `datos/guiasAcceso.js`, `ganchos/useGuiaAnimada.js`, `componentes/guia/` (GuiaAnimada, EscenasGuia, PiezasGuia, guia-animada.css), `componentes/SelectorAcceso.jsx`, `diseno-autenticacion.css` y `aplicacion/ganchos/useCapaCargaInicial.js`. Se borró `datos/pasosCircuito.js` (ya no se usa) y el recuadro «¿Sos egresado?» de `AccesosAyuda` (lo reemplaza el selector). La pantalla de carga ya no la dibuja `VistaSistema`: la pone `Aplicacion` encima de todo para que la salida se vea sobre la pantalla siguiente; mientras carga, el anillo se acerca al 96 % cada vez más despacio. Sin cambios en ganchos de ingreso, API ni claves de `localStorage`. Probado con Playwright a 1440 y 390 y con «reducir movimiento»: sin errores de consola; `tsc` igual que antes (9 errores previos); `npm run build` sin errores. Falta: el visto bueno del dueño para mergear a `master`.
+
+## Entrada 65 — Acceso: personal y graduados en la misma pantalla
+
+### Problema
+Tocar «Soy egresado» cambia de pantalla (y en app.sigic.com.ar hasta de dirección, a graduados.sigic.com.ar). El dueño quiere que personal y graduados estén en la misma pantalla: el selector cambia el formulario, el titular y la guía animada sin salir de ahí.
+
+### Plan
+(1) `PantallaIngreso` nueva reemplaza a `PaginaInicioSesion` y al marco propio de `InicioSesionGraduado`: guarda si está en «Personal» o «Soy egresado» y le pasa esa variante a `DisenoAutenticacion`. (2) `InicioSesionGraduado` pasa a `FormularioGraduado` (sólo el contenido de la tarjeta; el «Volver» queda en el encabezado). (3) `SelectorAcceso` cambia el modo con una píldora que se desliza; el contenido entra con un fundido. (4) `VistaAcceso` usa `PantallaIngreso` para las dos vistas: empieza en «Personal» en `/admin` y app.sigic.com.ar, y en «Soy egresado» en `/egresado` y graduados.sigic.com.ar. Se saca la redirección a graduados.sigic.com.ar. La lógica de ingreso, la API y las claves de `localStorage` no cambian.
+
+### Estado
+Hecho. `PaginaInicioSesion.jsx` se borró e `InicioSesionGraduado.jsx` pasó a `FormularioGraduado.jsx`. Los dos formularios quedan montados (sólo se oculta el que no se usa), así que al ir y volver no se pierde lo escrito; la guía arranca de nuevo en el paso 1 al cambiar. Probado con Playwright: el selector cambia titular, guía y formulario sin cambiar de dirección y el correo escrito se conserva; sin errores de consola; `tsc` igual (9 errores previos); `npm run build` sin errores. Publicado en producción por pedido del dueño.
