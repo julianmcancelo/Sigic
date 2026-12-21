@@ -1,7 +1,7 @@
 # RELEVO.md — Cómo seguir el trabajo con otra IA
 
 > Este archivo es para que otra IA, u otra persona, tome el trabajo sin preguntar nada.
-> Se actualiza al cerrar cada pantalla o PR. Última actualización: 16/12/2026.
+> Se actualiza al cerrar cada pantalla o PR. Última actualización: 21/12/2026.
 
 ## 1. Leer en este orden
 
@@ -79,7 +79,7 @@ Tabla histórica (cada PR salía de la rama del anterior):
 | #38 | `refactor/ingreso-simple` → **master** | Ingreso (paso 5) simple para la persona de la puerta: una sola vista sin pestañas, contador grande, la app primero, celulares conectados, plan B sin instalar y lo técnico en «Opciones avanzadas». El QR de la app busca solo la última versión en GitHub (58). | 57–58 |
 | #39 | `refactor/plano-sala-personalizado` → **master** | Butacas: colores de sector en una barra arriba del plano (plano a todo el ancho); forma de sala personalizada (filas de distinto largo, pasillos, curva, escenario) en la pestaña «Forma de la sala»; plano propio `compartido/componentes/PlanoSala.jsx` y reglas en `compartido/plano/formaSala.js` (las usa también la asignación automática). | 59 |
 
-**Todo está mergeado en master y es la versión 1.0.** El trabajo nuevo sale de `master`, en una rama nueva y con un PR contra `master`. Lo último: landing nueva de sigic.com.ar para la versión 1.0, en `codigo/landing` (BITACORA 62); antes, portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
+**Todo está mergeado en master y es la versión 1.0.** El trabajo nuevo sale de `master`, en una rama nueva y con un PR contra `master`. Lo último: landing de sigic.com.ar rediseñada con estética Apple, capturas reales, bento animado con demostraciones y pasos animados, en `codigo/landing` (BITACORA 63); antes, landing nueva para la versión 1.0 (BITACORA 62); antes, portería sólo acredita gente de la ceremonia activa y la app móvil 1.2.3 (BITACORA 53).
 
 Las variables de `SEGURIDAD.md` ya están cargadas en Vercel. Los avisos de Vercel «Resource is limited… api-deployments-free-per-day» son del límite diario del plan gratis, no del código.
 

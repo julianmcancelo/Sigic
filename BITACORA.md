@@ -1284,3 +1284,15 @@ La landing publicada en sigic.com.ar (`codigo/landing/index.html`) seguía siend
 
 ### Estado
 Hecha. `index.html`, `inicio.css` e `inicio.js` reescritos; logo liviano en `assets/logo-sigic.png` (13 KB) y `assets/favicon.png`. `styles.css` queda (lo usan la portada y `api.html`). Probada con Playwright a 1440 y 390 px: sin errores de página; la presentación dura unos 11 s y pasa a la bienvenida; las demostraciones arrancan al aparecer en pantalla.
+
+## Entrada 63 — Landing (sigic.com.ar): rediseño con estética Apple, capturas reales y demostraciones
+
+### Problema
+La landing de la versión 1.0 (entrada 62) bloquea todo el sitio hasta que termina la presentación animada, el titular anuncia la versión en lugar de decir qué hace SiGIC, el hero no muestra el producto, el menú tiene siete píldoras del mismo peso, el bento tiene íconos chicos y mucho aire vacío, y las cuatro vitrinas una abajo de la otra hacen la página muy larga (unos 5.500 px). Las capturas eran de una versión vieja de la plataforma.
+
+### Plan
+(1) Mantener la estética original (píldoras, Plus Jakarta + Inter, azul #0071e3, gris #f5f5f7, tarjeta de Wallet) sin intro que bloquee. (2) Hero con titular de valor y composición notebook + tablet + celular con capturas tomadas hoy de app.sigic.com.ar y de la app de portería (diseño «SiGIC Móvil · Rediseño»), metidas en los marcos de `assets/`. (3) Bento animado: cada cuadrado rota características y los cuadrados se reacomodan; al mantener el mouse se abre una demostración con zoom paso a paso sobre la pantalla real. (4) Cierre «Gracias a todos los que…» con la palabra que rota. (5) Los cuatro pasos animados: correo que llega, invitados que se confirman, sala que se reparte con la butaca B-14 y puerta que deja pasar o rechaza. (6) Respeta «reducir movimiento» y se acomoda al celular. (7) `api.html`, `manual.html`, `styles.css`, `vercel.json` y las redirecciones no cambian. El dueño pidió publicarlo en producción.
+
+### Estado
+Hecha. `index.html`, `inicio.css` e `inicio.js` reescritos; maquetas nuevas en `assets/maquetas/` (15 imágenes webp, 740 KB en total). `landing.js` y las capturas viejas quedan sin usar. Probada con Playwright a 1440 y 390 px y con «reducir movimiento»: sin errores de página; la demostración se abre al mantener el mouse y se cierra al salir del bento; en el celular el bento se apila y no hay demostración.
+

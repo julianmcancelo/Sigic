@@ -1,488 +1,460 @@
-// SiGIC 1.0 · landing estilo editorial Apple iOS: intro bloqueada, bento grid y vitrinas animadas.
+/* SiGIC 1.0 · landing: bento animado, demostraciones y pasos animados */
 (function () {
   'use strict';
 
-  var sinMovimiento =
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var consultaMovimiento = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var quieto = consultaMovimiento ? consultaMovimiento.matches : false;
+  var M = 'assets/maquetas/';
 
-  // En local, los botones llevan a la plataforma local.
-  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-    document.querySelectorAll('[data-app-link]').forEach(function (enlace) {
-      enlace.href = 'http://localhost:3000';
-    });
-  }
+  /* ───────── Datos del bento ───────── */
+  // Cada cuadrado rota sus características. tipo: nb (compu), tb (tablet), ph (celular).
+  var CUADRADOS = [
+    { tema: '', items: [
+      { t: 'Inicio guiado', d: 'Los 5 pasos de la colación, con lo que falta en cada uno.', img: 'nb-panel', tipo: 'nb' },
+      { t: 'Modo oscuro', d: 'Más simple, más prolijo y en modo claro. Si preferís el oscuro, también está.', img: 'nb-oscuro', tipo: 'nb' },
+      { t: 'Buscador rápido', d: 'Con Ctrl K saltás a cualquier sección sin pasar por menús.', img: 'nb-buscador', tipo: 'nb' },
+      { t: 'Reportes y acta', d: 'Confirmados, butacas y llegadas, con el acta del acto lista para bajar.', img: 'nb-reportes', tipo: 'nb' }
+    ] },
+    { tema: 't-azul', items: [
+      { t: 'El anfiteatro, tal cual es.', d: 'Filas de distinto largo, pasillos y sectores por color.', img: 'tb-plano', tipo: 'tb' },
+      { t: 'Ceremonias', d: 'Cada acto con su fecha, lugar y cupo de invitados.', img: 'tb-ceremonias', tipo: 'tb' },
+      { t: 'Invitaciones', d: 'Quién falta invitar, quién confirmó y a quién le falta la credencial.', img: 'tb-invitaciones', tipo: 'tb' }
+    ] },
+    { tema: '', items: [
+      { t: 'Un manual que se entiende.', d: 'Guía paso a paso, con buscador, para sacarse las dudas sin preguntarle a nadie.', enlace: 'Abrir el manual', href: '/manual' },
+      { t: 'El panel en el celular', d: 'La web se acomoda al teléfono para organizar desde cualquier lado.', img: 'ph-web', tipo: 'ph' }
+    ] },
+    { tema: 't-oscura', items: [
+      { t: 'Todo más cuidado.', d: 'Las claves y los datos de los graduados quedaron mejor protegidos. Tranquilos, de eso nos ocupamos nosotros.', lista: ['Acceso con código, sin contraseñas', 'Sesión verificada y protegida', 'Sólo entra la ceremonia del día'] },
+      { t: 'Escaneo en la puerta', d: 'La cámara lee la credencial y queda lista para el siguiente.', img: 'ph-camara', tipo: 'ph' }
+    ] },
+    { tema: '', items: [
+      { t: 'Entrar a la ceremonia, más fácil.', d: 'Se acredita con el celular. La compu queda de respaldo, por si las moscas.', img: 'ph-resultado', tipo: 'ph' },
+      { t: 'QR ya usado', d: 'Si una credencial ya entró, la app avisa al instante.', img: 'ph-ya-ingreso', tipo: 'ph' },
+      { t: 'Asistencia en vivo', d: 'Quién llegó y quién falta, grupo por grupo.', img: 'ph-asistencia', tipo: 'ph' }
+    ] },
+    { tema: '', items: [
+      { t: 'La app, siempre al día.', d: 'El QR para bajarla trae siempre la última versión, y sólo deja pasar a la gente de la ceremonia del día.', img: 'ph-escaner', tipo: 'ph', enlace: 'Bajar la app para Android', href: 'https://github.com/julianmcancelo/Sigic/releases/latest/download/SiGIC-Porteria.apk' },
+      { t: 'Iniciá sesión en segundos', d: 'Entrás con tu pase QR o con tu correo, y listo para recibir invitados.', img: 'ph-sesion', tipo: 'ph' }
+    ] }
+  ];
 
-  function $(id) {
-    return document.getElementById(id);
-  }
+  // Puntos de cada demostración: [x %, y %, leyenda] sobre la imagen con su marco.
+  var DEMOS = {
+    'nb-panel': [[24.6, 16.1, 'Te saluda y te dice el día y la hora.'], [50.0, 36.2, 'Los 5 pasos de la colación, con su estado.'], [77.2, 49.4, 'Un botón te lleva al paso que sigue.']],
+    'nb-oscuro': [[70.9, 7.5, 'Un toque en la barra cambia el tema.'], [50.0, 35.7, 'Los pasos se leen igual de claros.'], [76.4, 48.9, 'Y los botones siguen resaltando.']],
+    'nb-buscador': [[49.3, 16.0, 'Ctrl K abre el buscador desde cualquier lado.'], [40.7, 20.8, 'Filtrás por antes, durante o sistema.'], [39.7, 35.4, 'Un clic y estás en la sección.']],
+    'nb-reportes': [[49.5, 43.0, 'Confirmados, butacas y llegadas de un vistazo.'], [31.8, 69.1, 'El detalle de graduados e invitados.'], [80.2, 30.6, 'El acta del acto, lista para bajar.']],
+    'tb-plano': [[47.5, 28.1, 'Cada sector tiene su color.'], [49.3, 43.3, 'El escenario siempre como referencia.'], [49.3, 63.7, 'Tocás una butaca y ves quién se sienta.']],
+    'tb-ceremonias': [[85.1, 33.3, 'Creás una ceremonia nueva desde acá.'], [24.2, 42.1, 'En curso, próximas y terminadas.'], [21.7, 58.1, 'Fecha, lugar y cupo de cada acto.']],
+    'tb-invitaciones': [[45.1, 50.4, 'Filtros: falta invitar, confirmaron, sin correo…'], [43.5, 59.5, 'Buscás por nombre, DNI o carrera.'], [83.0, 33.3, 'Ves cómo le llega el correo al graduado.']],
+    'ph-web': [[41.7, 14.0, 'El mismo panel, en el teléfono.'], [49.8, 56.5, 'Los pasos se acomodan en dos columnas.'], [49.8, 83.6, 'Y el próximo paso, siempre a mano.']],
+    'ph-camara': [[49.8, 18.3, 'La cámara se abre lista para leer.'], [49.8, 41.9, 'Centrás la credencial en el cuadro.'], [49.8, 90.8, 'Linterna o búsqueda a mano si hace falta.']],
+    'ph-resultado': [[49.8, 25.2, 'Aparece el graduado con su butaca.'], [49.8, 56.3, 'Marcás quién del grupo entra.'], [49.8, 94.3, 'Y pasan todos juntos.']],
+    'ph-ya-ingreso': [[49.8, 35.6, 'Aviso claro si el QR ya se usó.'], [49.8, 62.1, 'Con el nombre y la hora en que entró.'], [49.8, 88.5, 'Y seguís con el siguiente.']],
+    'ph-asistencia': [[49.8, 18.3, 'Cuántos entraron y cuántos faltan.'], [49.8, 33.3, 'Filtrás todos, faltan o adentro.'], [49.8, 59.8, 'El avance de cada grupo.']],
+    'ph-escaner': [[49.8, 23.5, 'La ceremonia activa y cuántos entraron.'], [49.8, 40.2, 'Escanear credencial, a un toque.'], [49.8, 73.6, 'Los últimos ingresos al instante.']],
+    'ph-sesion': [[49.8, 25.2, 'Entrás sin escribir la contraseña.'], [49.8, 51.1, 'Con tu pase QR…'], [49.8, 58.6, '…o con tu correo del Instituto.']]
+  };
 
-  // ─── Selector de tema claro / oscuro con transición animada ─
-  var botonTema = $('botonTema');
-  function actualizarBotonTema(esOscuro) {
-    if (!botonTema) return;
-    botonTema.setAttribute('aria-label', esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
-    botonTema.setAttribute('aria-pressed', esOscuro ? 'true' : 'false');
-  }
-  function aplicarTema(tema) {
-    document.documentElement.setAttribute('data-tema', tema);
-    actualizarBotonTema(tema === 'oscuro');
-    try {
-      localStorage.setItem('sigic_landing_tema', tema);
-    } catch (e) {}
-  }
-  if (botonTema) {
-    actualizarBotonTema(document.documentElement.getAttribute('data-tema') === 'oscuro');
-    botonTema.addEventListener('click', function () {
-      var actual = document.documentElement.getAttribute('data-tema') === 'oscuro';
-      var siguiente = actual ? 'claro' : 'oscuro';
+  // Formas del bento: [fila, columna, ancho en columnas] para cada lugar.
+  var FORMA_A = [[0, 0, 2], [0, 2, 1], [1, 0, 1], [1, 1, 2], [2, 0, 1], [2, 1, 2]];
+  var FORMA_B = [[0, 0, 1], [0, 1, 2], [1, 0, 2], [1, 2, 1], [2, 0, 2], [2, 2, 1]];
+  var ACOMODOS = [[FORMA_A, [0, 1, 2, 3, 4, 5]], [FORMA_B, [1, 0, 3, 2, 5, 4]], [FORMA_A, [3, 4, 1, 0, 5, 2]], [FORMA_B, [4, 2, 0, 5, 1, 3]]];
 
-      botonTema.classList.remove('girando');
-      void botonTema.offsetWidth;
-      botonTema.classList.add('girando');
-
-      if (!sinMovimiento && typeof document.startViewTransition === 'function') {
-        var rect = botonTema.getBoundingClientRect();
-        var x = rect.left + rect.width / 2;
-        var y = rect.top + rect.height / 2;
-        var radio = Math.hypot(
-          Math.max(x, window.innerWidth - x),
-          Math.max(y, window.innerHeight - y)
-        );
-        var transicion = document.startViewTransition(function () {
-          aplicarTema(siguiente);
-        });
-        transicion.ready.then(function () {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                'circle(0px at ' + x + 'px ' + y + 'px)',
-                'circle(' + radio + 'px at ' + x + 'px ' + y + 'px)'
-              ]
-            },
-            {
-              duration: 620,
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              pseudoElement: '::view-transition-new(root)'
-            }
-          );
-        });
-      } else {
-        document.documentElement.classList.add('cambiando-tema');
-        aplicarTema(siguiente);
-        setTimeout(function () {
-          document.documentElement.classList.remove('cambiando-tema');
-        }, 550);
-      }
-    });
-  }
-
-  // ─── Topbar estilo Apple + píldora activa al desplazar ────
-  var topbar = $('topbar');
-  var pildoras = Array.prototype.slice.call(document.querySelectorAll('.pill-item[data-seccion]'));
-  if (topbar) {
-    window.addEventListener(
-      'scroll',
-      function () {
-        topbar.classList.toggle('con-sombra', window.scrollY > 12);
-        var actual = 'inicio';
-        var y = window.scrollY + 180;
-        pildoras.forEach(function (pill) {
-          var id = pill.getAttribute('data-seccion');
-          var sec = $(id);
-          if (sec && sec.offsetTop <= y) actual = id;
-        });
-        pildoras.forEach(function (pill) {
-          pill.classList.toggle('activo', pill.getAttribute('data-seccion') === actual);
-        });
-      },
-      { passive: true }
-    );
-  }
-
-  // ─── Logo que sigue al mouse ──────────────────────────────
-  var logo = $('logoFlotante');
-  if (logo && !sinMovimiento) {
-    window.addEventListener('pointermove', function (evento) {
-      var x = evento.clientX / window.innerWidth - 0.5;
-      var y = evento.clientY / window.innerHeight - 0.5;
-      logo.style.transform =
-        'perspective(700px) rotateY(' + (x * 16).toFixed(1) + 'deg) rotateX(' + (y * -16).toFixed(1) + 'deg)';
-    });
-  }
-
-  // ─── Momentos de la portada ───────────────────────────────
-  // «presentacion» (bloquea el resto del landing) → «saliendo» → «bienvenida» (desbloquea el landing).
-  var presentacion = $('presentacion');
-  var pasosPresentacion = $('pasosPresentacion');
-  var bienvenida = $('bienvenida');
-  var confeti = $('confeti');
-  var logoPulso = $('logoPulso');
-  var temporizadorTitulo = null;
-  var temporizadorDesbloqueo = null;
-
-  var INICIO = 'El día de tu graduación, ';
-  var CON_ERROR = INICIO + 'sin complicasiones';
-  var A_CORREGIR = INICIO + 'sin complica';
-  var CORRECTO = INICIO + 'sin complicaciones.';
-
-  var capa = $('typedLayer');
-  var parteA = $('typedA');
-  var parteB = $('typedB');
-  var cursor = $('caretWrap');
-  var goma = $('eraserBox');
-
-  function bloquearLanding() {
-    clearTimeout(temporizadorDesbloqueo);
-    document.body.classList.add('en-intro');
-    document.body.classList.remove('intro-lista');
-  }
-
-  function desbloquearLanding(inmediato) {
-    clearTimeout(temporizadorDesbloqueo);
-    if (inmediato) {
-      document.body.classList.remove('en-intro');
-      document.body.classList.add('intro-lista');
-      return;
+  function encuadre(tipo, ancho) {
+    if (tipo === 'ph') {
+      return ancho
+        ? { txt: '48%', left: 'auto', right: '9%', width: '200px', height: '406px', bottom: '-150px', pos: 'center top' }
+        : { txt: 'calc(100% - 60px)', left: 'calc(50% - 82px)', right: 'auto', width: '164px', height: '332px', bottom: '-150px', pos: 'center top' };
     }
-    temporizadorDesbloqueo = setTimeout(function () {
-      document.body.classList.remove('en-intro');
-      document.body.classList.add('intro-lista');
-    }, 850);
-  }
-
-  function armarPasos() {
-    var pasos = [{ espera: 550 }];
-    function escribir(texto, desde) {
-      for (var i = desde + 1; i <= texto.length; i++) {
-        pasos.push({ texto: texto.slice(0, i), espera: 42 + Math.random() * 58 });
-      }
+    if (tipo === 'tb') {
+      return ancho
+        ? { txt: '40%', left: 'auto', right: '-40px', width: '60%', height: '300px', bottom: '-30px', pos: 'right bottom' }
+        : { txt: 'calc(100% - 60px)', left: '30px', right: 'auto', width: '330px', height: '231px', bottom: '-60px', pos: 'left bottom' };
     }
-    escribir(CON_ERROR, 0);
-    pasos.push({ espera: 480 });
-    for (var i = CON_ERROR.length - 1; i >= A_CORREGIR.length; i--) {
-      pasos.push({ texto: CON_ERROR.slice(0, i), espera: 48 });
+    if (tipo === 'nb') {
+      return ancho
+        ? { txt: '40%', left: 'auto', right: '-50px', width: '64%', height: '290px', bottom: '-28px', pos: 'right bottom' }
+        : { txt: 'calc(100% - 60px)', left: '24px', right: 'auto', width: '360px', height: '230px', bottom: '-48px', pos: 'left bottom' };
     }
-    pasos.push({ espera: 220 });
-    escribir(CORRECTO, A_CORREGIR.length);
-    pasos.push({ espera: 2200 });
-    pasos.push({ goma: true, x: 100, espera: 260 });
-    for (var k = 1; k <= 44; k++) pasos.push({ x: 100 - k * (104 / 44), espera: 28 });
-    pasos.push({ goma: false, espera: 200 });
-    pasos.push({ texto: '', x: 100, espera: 160 });
-    return pasos;
+    return { txt: 'calc(100% - 60px)' };
   }
 
-  function animarTitulo(alTerminar) {
-    var texto = '';
-    var x = 100;
-    var conGoma = false;
-    var pasos = armarPasos();
-    var indice = 0;
-
-    function dibujar() {
-      var borrando = conGoma || x < 100;
-      var xLimitada = Math.max(x, -4).toFixed(1);
-      var x0 = (borrando ? x - 4 : x).toFixed(1);
-      var mascara = 'linear-gradient(90deg, #000 ' + x0 + '%, transparent ' + xLimitada + '%)';
-      parteA.textContent = texto.slice(0, INICIO.length);
-      parteB.textContent = texto.length > INICIO.length ? texto.slice(INICIO.length) : '';
-      capa.style.webkitMaskImage = mascara;
-      capa.style.maskImage = mascara;
-      cursor.style.opacity = borrando ? '0' : '1';
-      goma.style.left = xLimitada + '%';
-      goma.style.opacity = conGoma ? '1' : '0';
-    }
-
-    function siguiente() {
-      if (indice >= pasos.length) {
-        alTerminar();
-        return;
-      }
-      var paso = pasos[indice++];
-      if ('texto' in paso) texto = paso.texto;
-      if ('x' in paso) x = paso.x;
-      if ('goma' in paso) conGoma = paso.goma;
-      dibujar();
-      temporizadorTitulo = setTimeout(siguiente, paso.espera || 0);
-    }
-
-    dibujar();
-    siguiente();
+  function crear(etiqueta, clase, texto) {
+    var el = document.createElement(etiqueta);
+    if (clase) el.className = clase;
+    if (texto) el.textContent = texto;
+    return el;
   }
 
-  function reiniciarAnimacion(elemento) {
-    if (!elemento) return;
-    var piezas = [elemento].concat(
-      Array.prototype.slice.call(elemento.querySelectorAll('.up, .entrar, .palabra'))
-    );
-    piezas.forEach(function (el) {
-      el.style.animation = 'none';
-      void el.offsetWidth;
-      el.style.animation = '';
-    });
-  }
+  /* ───────── Bento ───────── */
+  var bento = document.getElementById('bento');
+  var demo = document.getElementById('demo');
+  var estado = { idx: [0, 0, 0, 0, 0, 0], acomodo: 0, turno: 0, encima: -1, demo: -1, paso: -1, cerrado: false };
+  var tarjetas = [];
+  var esperaDemo = null;
 
-  function tirarConfeti() {
-    if (!confeti || sinMovimiento) return;
-    var colores = ['#0071e3', '#002038', '#10b981', '#38bdf8', '#f59e0b', '#22d3ee'];
-    confeti.innerHTML = '';
-    for (var i = 0; i < 54; i++) {
-      var p = document.createElement('span');
-      var forma = i % 3 === 0 ? ' redondo' : i % 5 === 0 ? ' cinta' : '';
-      p.className = 'papelito' + forma;
-      p.style.left = ((i * 29 + 7) % 100) + '%';
-      p.style.background = colores[i % colores.length];
-      p.style.animationDelay = (i % 10) * 0.1 + 's';
-      p.style.animationDuration = 2.4 + (i % 5) * 0.38 + 's';
-      p.style.setProperty('--deriva', ((i % 9) - 4) * 24 + 'px');
-      p.style.setProperty('--giro', 360 + (i % 4) * 180 + 'deg');
-      confeti.appendChild(p);
-    }
-    setTimeout(function () {
-      confeti.innerHTML = '';
-    }, 5400);
-  }
+  function escritorio() { return window.innerWidth > 900; }
+  function punteroFino() { return window.matchMedia ? window.matchMedia('(pointer: fine)').matches : true; }
 
-  function dispararPulsoLogo() {
-    if (!logoPulso || sinMovimiento) return;
-    logoPulso.classList.remove('activo');
-    void logoPulso.offsetWidth;
-    logoPulso.classList.add('activo');
-  }
-
-  function mostrarBienvenida(conConfeti) {
-    presentacion.hidden = true;
-    pasosPresentacion.hidden = true;
-    presentacion.classList.remove('borrar');
-    pasosPresentacion.classList.remove('borrar');
-    bienvenida.hidden = false;
-    reiniciarAnimacion(bienvenida);
-    if (conConfeti) {
-      dispararPulsoLogo();
-      tirarConfeti();
-      desbloquearLanding(false);
-    } else {
-      desbloquearLanding(true);
-    }
-  }
-
-  function terminarPresentacion() {
-    presentacion.classList.add('borrar');
-    pasosPresentacion.classList.add('borrar');
-    temporizadorTitulo = setTimeout(function () {
-      mostrarBienvenida(true);
-    }, 620);
-  }
-
-  function empezarPresentacion() {
-    clearTimeout(temporizadorTitulo);
-    bloquearLanding();
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    bienvenida.hidden = true;
-    presentacion.hidden = false;
-    pasosPresentacion.hidden = false;
-    presentacion.classList.remove('borrar');
-    pasosPresentacion.classList.remove('borrar');
-    reiniciarAnimacion(presentacion);
-    reiniciarAnimacion(pasosPresentacion);
-    animarTitulo(terminarPresentacion);
-  }
-
-  if (sinMovimiento) {
-    mostrarBienvenida(false);
-    $('repetir').hidden = true;
-  } else {
-    empezarPresentacion();
-  }
-
-  $('repetir').addEventListener('click', function () {
-    empezarPresentacion();
-    var botonPase = $('botonPase');
-    if (botonPase) botonPase.focus({ preventScroll: true });
-  });
-
-  // ─── Aparición al desplazar (estilo Apple scale + fade) ───
-  var revelables = document.querySelectorAll('.revelar');
-  var alMostrar = [];
-
-  function alVerse(elemento, accion) {
-    alMostrar.push({ elemento: elemento, accion: accion, hecho: false });
-  }
-
-  function lanzarAcciones(contenedor) {
-    alMostrar.forEach(function (item) {
-      if (!item.hecho && contenedor.contains(item.elemento)) {
-        item.hecho = true;
-        item.accion();
-      }
-    });
-  }
-
-  // ─── Demo 2: los invitados se confirman de a uno ──────────
-  var lista = $('lista');
-  if (lista) {
-    alVerse(lista, function () {
-      var filas = lista.querySelectorAll('.lista-fila, .lista-juramento');
-      var cuenta = $('cuentaLista');
-      var barra = $('barraLista');
-      function tildar() {
-        var confirmados = 0;
-        filas.forEach(function (fila) {
-          fila.classList.remove('hecho');
-        });
-        if (cuenta) cuenta.textContent = '0';
-        if (barra) barra.style.width = '0%';
-        filas.forEach(function (fila, i) {
-          setTimeout(function () {
-            fila.classList.add('hecho');
-            if (fila.classList.contains('lista-fila')) {
-              confirmados++;
-              if (cuenta) cuenta.textContent = String(confirmados);
-              if (barra) barra.style.width = Math.round((confirmados / 3) * 100) + '%';
-            }
-          }, sinMovimiento ? 0 : 450 + i * 620);
-        });
-      }
-      tildar();
-      if (!sinMovimiento) setInterval(tildar, 7000);
-    });
-  }
-
-  // ─── Demo 3: la sala se va completando ────────────────────
-  var plano = $('plano');
-  if (plano) {
-    var largos = [10, 12, 14, 14, 16];
-    var butacas = [];
-    var tuya = null;
-    largos.forEach(function (cantidad, f) {
-      var fila = document.createElement('div');
-      fila.className = 'fila-sala';
-      var mitad = Math.floor(cantidad / 2);
-      for (var b = 0; b < cantidad; b++) {
-        if (b === mitad) {
-          var pasillo = document.createElement('span');
-          pasillo.className = 'butaca pasillo';
-          fila.appendChild(pasillo);
+  if (bento) {
+    CUADRADOS.forEach(function (cuadro, k) {
+      var art = crear('article', 'tarjeta ' + cuadro.tema);
+      var caras = [];
+      cuadro.items.forEach(function (it, m) {
+        var texto = crear('div', 'cara-texto');
+        texto.appendChild(crear('h3', '', it.t));
+        texto.appendChild(crear('p', '', it.d));
+        if (it.enlace) { var a = crear('a', '', it.enlace + ' →'); a.href = it.href; texto.appendChild(a); }
+        if (it.lista) {
+          var lista = crear('div', 'cara-lista');
+          it.lista.forEach(function (l) { lista.appendChild(crear('span', '', l)); });
+          texto.appendChild(lista);
         }
-        var butaca = document.createElement('span');
-        butaca.className = 'butaca';
-        fila.appendChild(butaca);
-        if (f === 1 && b === 9) tuya = butaca;
-        else butacas.push(butaca);
+        if (m !== 0) texto.setAttribute('aria-hidden', 'true');
+        art.appendChild(texto);
+        var img = null;
+        if (it.img) {
+          img = crear('img', 'cara-img');
+          img.src = M + it.img + '.webp';
+          img.alt = it.t + ' en SiGIC';
+          art.appendChild(img);
+        }
+        caras.push({ texto: texto, img: img });
+      });
+      var pista = crear('div', 'pista');
+      pista.setAttribute('aria-hidden', 'true');
+      pista.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/></svg>Mantené para ver la demo';
+      art.appendChild(pista);
+      var puntos = crear('div', 'puntos');
+      if (cuadro.items.length > 1) {
+        cuadro.items.forEach(function (it, m) {
+          var b = crear('button');
+          b.type = 'button';
+          b.setAttribute('aria-label', 'Ver ' + it.t);
+          b.addEventListener('click', function () { estado.idx[k] = m; pintar(); });
+          puntos.appendChild(b);
+        });
+      }
+      art.appendChild(puntos);
+      art.addEventListener('mouseenter', function () { entrar(k); });
+      bento.insertBefore(art, demo);
+      tarjetas.push({ el: art, caras: caras, puntos: puntos });
+    });
+
+    bento.addEventListener('mouseleave', function () {
+      clearTimeout(esperaDemo);
+      estado.encima = -1; estado.demo = -1; estado.cerrado = false; estado.paso = -1;
+      pintar();
+    });
+
+    window.addEventListener('resize', pintar);
+  }
+
+  function entrar(k) {
+    clearTimeout(esperaDemo);
+    estado.encima = k;
+    pintar();
+    var it = CUADRADOS[k].items[estado.idx[k]];
+    if (estado.demo !== -1 || estado.cerrado || !it.img || !escritorio() || !punteroFino()) return;
+    tarjetas[k].el.classList.add('cargando');
+    esperaDemo = setTimeout(function () {
+      if (estado.encima === k && estado.demo === -1 && !estado.cerrado) {
+        estado.demo = k; estado.paso = -1;
+        pintar();
+      }
+    }, 900);
+  }
+
+  function pintar() {
+    if (!bento) return;
+    var grande = escritorio();
+    var acomodo = ACOMODOS[estado.acomodo];
+    var forma = acomodo[0], perm = acomodo[1];
+    tarjetas.forEach(function (t, k) {
+      var lugar = forma[perm[k]];
+      var fila = lugar[0], col = lugar[1], n = lugar[2];
+      var ancho = grande ? n === 2 : bento.clientWidth > 560;
+      if (grande) {
+        t.el.style.left = 'calc((100% - 36px) / 3 * ' + col + ' + ' + (18 * col) + 'px)';
+        t.el.style.top = (fila * 358) + 'px';
+        t.el.style.width = 'calc((100% - 36px) / 3 * ' + n + ' + ' + (18 * (n - 1)) + 'px)';
+      }
+      t.el.classList.toggle('elevada', estado.encima === k && estado.demo === -1);
+      if (!(estado.encima === k && estado.demo === -1 && !estado.cerrado)) t.el.classList.remove('cargando');
+      var act = estado.idx[k];
+      var item = CUADRADOS[k].items[act];
+      t.el.classList.toggle('con-demo', !!item.img && grande);
+      t.caras.forEach(function (c, m) {
+        var it = CUADRADOS[k].items[m];
+        var e = encuadre(it.tipo, ancho);
+        var on = m === act;
+        c.texto.classList.toggle('activa', on);
+        c.texto.style.width = e.txt;
+        if (on) c.texto.removeAttribute('aria-hidden'); else c.texto.setAttribute('aria-hidden', 'true');
+        if (c.img) {
+          c.img.classList.toggle('activa', on);
+          c.img.style.left = e.left; c.img.style.right = e.right; c.img.style.width = e.width;
+          c.img.style.height = e.height; c.img.style.bottom = e.bottom; c.img.style.objectPosition = e.pos;
+        }
+      });
+      Array.prototype.forEach.call(t.puntos.children, function (b, m) { b.classList.toggle('activo', m === act); });
+      // La pista sólo aparece en tarjetas con demostración
+      t.el.querySelector('.pista').style.display = item.img && grande && punteroFino() ? '' : 'none';
+    });
+    pintarDemo();
+  }
+
+  /* ───────── Demostración ───────── */
+  var dTitulo = document.getElementById('demoTitulo');
+  var dDesc = document.getElementById('demoDesc');
+  var dEquipo = document.getElementById('demoEquipo');
+  var dPasos = document.getElementById('demoPasos');
+  var dOtras = document.getElementById('demoOtras');
+  var dLienzo = document.getElementById('demoLienzo');
+  var dImg = document.getElementById('demoImg');
+  var dFoco = document.getElementById('demoFoco');
+  var dCursor = document.getElementById('demoCursor');
+  var dLeyenda = document.getElementById('demoLeyenda');
+  var MEDIDAS = { nb: [640, 409, 2.0, 260, 90], tb: [600, 420, 1.9, 250, 90], ph: [306, 620, 1.45, 270, 84] };
+  var ultimaDemo = 0;
+
+  if (demo) {
+    document.getElementById('demoCerrar').addEventListener('click', function () {
+      clearTimeout(esperaDemo);
+      estado.demo = -1; estado.cerrado = true; estado.paso = -1;
+      pintar();
+    });
+  }
+
+  function pintarDemo() {
+    if (!demo) return;
+    var abierta = estado.demo !== -1;
+    if (abierta) ultimaDemo = estado.demo;
+    var k = ultimaDemo;
+    var items = CUADRADOS[k].items;
+    var m = estado.idx[k];
+    if (!items[m].img) m = items.findIndex(function (x) { return x.img; });
+    var it = items[m];
+    var med = MEDIDAS[it.tipo];
+    var W = med[0], H = med[1], Z = med[2], RW = med[3], RH = med[4];
+    var pts = DEMOS[it.img] || [];
+    var paso = estado.paso;
+    var pt = paso >= 0 && pts[paso] ? pts[paso] : [50, 50, ''];
+    var z = paso >= 0 ? Z : 1;
+    var px = pt[0] / 100 * W, py = pt[1] / 100 * H;
+    var tx = paso >= 0 ? (W / 2 - z * px) : 0, ty = paso >= 0 ? (H / 2 - z * py) : 0;
+
+    // Se abre desde el cuadrado
+    var t = tarjetas[k].el;
+    demo.style.transformOrigin = (t.offsetLeft + t.offsetWidth / 2) + 'px ' + (t.offsetTop + t.offsetHeight / 2) + 'px';
+    if (abierta) { demo.hidden = false; requestAnimationFrame(function () { demo.classList.add('abierta'); }); }
+    else { demo.classList.remove('abierta'); }
+
+    dTitulo.textContent = it.t;
+    dDesc.textContent = it.d;
+    dEquipo.textContent = 'DEMOSTRACIÓN · ' + { nb: 'COMPU', tb: 'TABLET', ph: 'CELULAR' }[it.tipo];
+    if (dImg.getAttribute('src') !== M + it.img + '.webp') dImg.src = M + it.img + '.webp';
+    dImg.alt = it.t + ' en SiGIC';
+    dLienzo.style.width = W + 'px'; dLienzo.style.height = H + 'px';
+    dLienzo.style.marginLeft = (-W / 2) + 'px'; dLienzo.style.marginTop = (-H / 2) + 'px';
+    dLienzo.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) scale(' + z + ')';
+    dFoco.style.left = pt[0] + '%'; dFoco.style.top = pt[1] + '%';
+    dFoco.style.width = (RW / Z) + 'px'; dFoco.style.height = (RH / Z) + 'px';
+    dFoco.style.borderWidth = (2.5 / Z) + 'px'; dFoco.style.borderRadius = (14 / Z) + 'px';
+    dFoco.style.opacity = paso >= 0 ? 1 : 0;
+    dCursor.style.left = 'calc(' + pt[0] + '% + ' + (RW / Z / 2 - 6 / Z) + 'px)';
+    dCursor.style.top = 'calc(' + pt[1] + '% + ' + (RH / Z / 2 - 8 / Z) + 'px)';
+    dCursor.style.transform = 'scale(' + (1 / Z) + ')';
+    dCursor.style.opacity = paso >= 0 ? 1 : 0;
+    dLeyenda.textContent = paso >= 0 && pts[paso] ? pts[paso][2] : 'Mirá cómo funciona, paso a paso.';
+
+    dPasos.innerHTML = '';
+    pts.forEach(function (q, i) {
+      var li = crear('li');
+      var b = crear('button');
+      b.type = 'button';
+      b.className = i === paso ? 'activo' : '';
+      var num = crear('i', '', String(i + 1));
+      b.appendChild(num);
+      b.appendChild(document.createTextNode(q[2]));
+      b.addEventListener('click', function () { estado.paso = i; pintarDemo(); });
+      li.appendChild(b);
+      dPasos.appendChild(li);
+    });
+    dOtras.innerHTML = '';
+    items.forEach(function (x, j) {
+      if (!x.img) return;
+      var b = crear('button', j === m ? 'activo' : '', x.t);
+      b.type = 'button';
+      b.addEventListener('click', function () { estado.idx[k] = j; estado.paso = -1; pintar(); });
+      dOtras.appendChild(b);
+    });
+  }
+
+  /* ───────── Relojes ───────── */
+  function avanzarBento() {
+    if (estado.encima !== -1 || estado.demo !== -1) return;
+    estado.turno++;
+    var k = estado.turno % 6;
+    estado.idx[k] = (estado.idx[k] + 1) % CUADRADOS[k].items.length;
+    if (estado.turno % 4 === 0) estado.acomodo = (estado.acomodo + 1) % 4;
+    pintar();
+  }
+
+  function avanzarDemo() {
+    if (estado.demo === -1) return;
+    var k = estado.demo;
+    if (estado.paso < 2) { estado.paso++; pintarDemo(); return; }
+    var items = CUADRADOS[k].items;
+    var m = estado.idx[k];
+    for (var i = 1; i <= items.length; i++) { var c = (m + i) % items.length; if (items[c].img) { m = c; break; } }
+    estado.idx[k] = m; estado.paso = -1;
+    pintar();
+  }
+
+  /* ───────── Agradecimiento ───────── */
+  var rota = document.getElementById('rota');
+  var chips = document.getElementById('graciasChips');
+  var palabra = 0;
+  function avanzarGracias() {
+    if (!rota) return;
+    var anterior = palabra;
+    palabra = (palabra + 1) % 3;
+    Array.prototype.forEach.call(rota.children, function (s, i) {
+      s.classList.toggle('activa', i === palabra);
+      s.classList.toggle('salio', i === anterior);
+    });
+    Array.prototype.forEach.call(chips.children, function (c, i) { c.classList.toggle('activa', i === palabra); });
+  }
+
+  /* ───────── Pasos 1 a 4 ───────── */
+  var correo = document.querySelector('.correo');
+  var invitados = document.querySelector('.invitados');
+  var filasInv = invitados ? invitados.querySelectorAll('.invitado') : [];
+  var invCuenta = document.getElementById('invCuenta');
+  var invBarra = document.getElementById('invBarra');
+  var sala = document.getElementById('paso3');
+  var plano = document.getElementById('plano');
+  var salaCuenta = document.getElementById('salaCuenta');
+  var salaBarra = document.getElementById('salaBarra');
+  var wallet = document.getElementById('paso4');
+  var puerta = document.getElementById('puerta');
+  var pTitulo = document.getElementById('puertaTitulo');
+  var pDetalle = document.getElementById('puertaDetalle');
+  var butacas = [];
+
+  // Plano de la sala: 7 filas de 14 butacas con pasillo al medio
+  if (plano) {
+    'ABCDEFG'.split('').forEach(function (letra, r) {
+      var fila = crear('div', 'fila');
+      fila.appendChild(crear('i', '', letra));
+      for (var c = 0; c < 14; c++) {
+        var b = crear('span', 'butaca' + (c === 7 ? ' pasillo' : ''));
+        b.style.transitionDelay = (c * 25) + 'ms';
+        fila.appendChild(b);
+        butacas.push({ el: b, r: r, c: c });
       }
       plano.appendChild(fila);
     });
-
-    alVerse(plano, function () {
-      var orden = butacas
-        .map(function (butaca, i) {
-          return { butaca: butaca, clave: (i * 7919) % 97 };
-        })
-        .sort(function (a, b) {
-          return a.clave - b.clave;
-        })
-        .map(function (item) {
-          return item.butaca;
-        });
-      var ocupar = Math.round(orden.length * 0.62);
-      function llenar() {
-        orden.forEach(function (butaca) {
-          butaca.classList.remove('ocupada');
-        });
-        if (tuya) tuya.classList.remove('tuya');
-        orden.slice(0, ocupar).forEach(function (butaca, i) {
-          setTimeout(function () {
-            butaca.classList.add('ocupada');
-          }, sinMovimiento ? 0 : i * 26);
-        });
-        setTimeout(function () {
-          if (tuya) tuya.classList.add('tuya');
-        }, sinMovimiento ? 0 : ocupar * 26 + 200);
-      }
-      llenar();
-      if (!sinMovimiento) setInterval(llenar, 9000);
-    });
   }
 
-  // ─── Demo 4: la puerta valida y a veces rechaza ───────────
-  document.querySelectorAll('.qr').forEach(function (qr) {
-    var lado = 21;
-    var semilla = 0;
-    var texto = qr.getAttribute('data-qr') || 'SIGIC';
-    for (var c = 0; c < texto.length; c++) semilla = (semilla * 31 + texto.charCodeAt(c)) >>> 0;
-    function azar() {
-      semilla = (semilla * 1103515245 + 12345) >>> 0;
-      return (semilla >>> 16) / 65536;
-    }
-    function ojo(f, k) {
-      var esquinas = [[0, 0], [0, lado - 7], [lado - 7, 0]];
-      for (var e = 0; e < esquinas.length; e++) {
-        var df = f - esquinas[e][0];
-        var dk = k - esquinas[e][1];
-        if (df >= 0 && df < 7 && dk >= 0 && dk < 7) {
-          return df === 0 || df === 6 || dk === 0 || dk === 6 || (df >= 2 && df <= 4 && dk >= 2 && dk <= 4) ? 1 : 0;
-        }
+  // QR de la credencial (dibujo, no se lee)
+  var qr = document.getElementById('qr');
+  if (qr) {
+    var marco = function (x, y) {
+      var cs = [[0, 0], [14, 0], [0, 14]];
+      for (var i = 0; i < 3; i++) {
+        var dx = x - cs[i][0], dy = y - cs[i][1];
+        if (dx >= 0 && dx < 7 && dy >= 0 && dy < 7) return (dx === 0 || dx === 6 || dy === 0 || dy === 6 || (dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4)) ? 1 : 0;
       }
       return -1;
+    };
+    var html = '';
+    for (var y = 0; y < 21; y++) for (var x = 0; x < 21; x++) {
+      var f = marco(x, y);
+      var on = f === -1 ? (((x * 31 + y * 17 + x * y * 7) % 11) < 5) : f === 1;
+      html += on ? '<i class="n"></i>' : '<i></i>';
     }
-    var fragmento = document.createDocumentFragment();
-    for (var f = 0; f < lado; f++) {
-      for (var k = 0; k < lado; k++) {
-        var celda = document.createElement('i');
-        var o = ojo(f, k);
-        if (!(o === -1 ? azar() > 0.52 : o === 1)) celda.className = 'h';
-        fragmento.appendChild(celda);
-      }
-    }
-    qr.appendChild(fragmento);
-  });
-
-  var puerta = $('puerta');
-  if (puerta) {
-    var casos = [
-      { ok: true, titulo: 'Puede pasar', detalle: 'Martina Rossi + 3 · Butaca B-14' },
-      { ok: true, titulo: 'Puede pasar', detalle: 'Tomás Díaz + 2 · Butaca C-03' },
-      { ok: false, titulo: 'No puede pasar', detalle: 'El pase es de otra ceremonia' },
-      { ok: true, titulo: 'Puede pasar', detalle: 'Lucas Fernández · Butaca D-11' }
-    ];
-    var caso = 0;
-    var titulo = $('puertaTitulo');
-    var detalle = $('puertaDetalle');
-    var resultado = puerta.querySelector('.puerta-resultado');
-    alVerse(puerta, function () {
-      if (sinMovimiento) return;
-      setInterval(function () {
-        caso = (caso + 1) % casos.length;
-        var actual = casos[caso];
-        puerta.setAttribute('data-estado', actual.ok ? 'ok' : 'no');
-        titulo.textContent = actual.titulo;
-        detalle.textContent = actual.detalle;
-        resultado.classList.remove('cambio');
-        void resultado.offsetWidth;
-        resultado.classList.add('cambio');
-      }, 2600);
-    });
+    qr.innerHTML = html;
   }
 
-  if ('IntersectionObserver' in window && !sinMovimiento) {
-    var observador = new IntersectionObserver(
-      function (entradas) {
-        entradas.forEach(function (entrada) {
-          if (!entrada.isIntersecting) return;
-          entrada.target.classList.add('visible');
-          observador.unobserve(entrada.target);
-          lanzarAcciones(entrada.target);
-        });
-      },
-      { threshold: 0.14, rootMargin: '0px 0px -60px 0px' }
-    );
-    revelables.forEach(function (elemento) {
-      observador.observe(elemento);
+  function pintarPasos(tick, final) {
+    // Paso 1: el correo llega, se ilumina el código y se toca el botón
+    var p1 = final ? 2 : tick % 6;
+    if (correo) {
+      correo.setAttribute('data-f', String(p1));
+      var boton = correo.querySelector('.correo-boton');
+      if (boton) {
+        var rc = correo.getBoundingClientRect(), rb = boton.getBoundingClientRect();
+        correo.style.setProperty('--cursor-x', (rb.left - rc.left + rb.width * 0.55) + 'px');
+        correo.style.setProperty('--cursor-y', (rb.top - rc.top + rb.height * 0.45) + 'px');
+      }
+    }
+    // Paso 2: los invitados se confirman uno por uno
+    var p2 = final ? 6 : tick % 7;
+    var n = Math.min(p2, 3);
+    Array.prototype.forEach.call(filasInv, function (f, i) {
+      var ok = i < n;
+      f.classList.toggle('ok', ok);
+      f.classList.toggle('nuevo', ok && i === n - 1 && p2 <= 3);
+      f.querySelector('.inv-estado').textContent = ok ? 'Pase enviado' : 'Pendiente';
     });
-  } else {
-    revelables.forEach(function (elemento) {
-      elemento.classList.add('visible');
+    if (invCuenta) invCuenta.textContent = n;
+    if (invBarra) invBarra.style.width = Math.round(n / 3 * 100) + '%';
+    if (invitados) invitados.classList.toggle('sin-juramento', p2 < 4);
+    // Paso 3: se reparten las butacas y aparece la B-14
+    var p3 = final ? 6 : tick % 8;
+    var asignados = 0;
+    butacas.forEach(function (b) {
+      var tipo = '';
+      if (b.r <= 2 && p3 >= (b.r <= 1 ? 2 : 3)) tipo = 'grad';
+      if (b.r === 3 && p3 >= 3 && b.c < 12) tipo = 'acomp';
+      if ((b.r === 4 || b.r === 5) && p3 >= 4 && b.c < (b.r === 4 ? 12 : 8)) tipo = 'acomp';
+      if (b.r === 6 && (b.c === 6 || b.c === 7)) tipo = 'res';
+      if (tipo === 'grad' || tipo === 'acomp') asignados++;
+      var mia = b.r === 1 && b.c === 13 && p3 >= 5;
+      b.el.className = 'butaca' + (b.c === 7 ? ' pasillo' : '') + (tipo ? ' ' + tipo : '') + (mia ? ' mia' : '');
     });
-    lanzarAcciones(document.body);
+    if (salaCuenta) salaCuenta.textContent = asignados;
+    if (salaBarra) salaBarra.style.width = Math.round(asignados / 74 * 100) + '%';
+    if (sala) { sala.classList.toggle('apretando', p3 === 1); sala.classList.toggle('con-cartel', p3 >= 5); }
+    // Paso 4: escanea, deja pasar, vuelve a escanear y rechaza otra ceremonia
+    var q = final ? 2 : tick % 8;
+    var est = (q <= 1 || q === 5) ? 'scan' : (q <= 4 ? 'ok' : 'no');
+    if (puerta) {
+      puerta.setAttribute('data-estado', est);
+      wallet.setAttribute('data-estado', est);
+      pTitulo.textContent = est === 'ok' ? 'Puede pasar' : (est === 'no' ? 'No puede pasar' : 'Escaneando…');
+      pDetalle.textContent = est === 'ok' ? 'Martina Rossi + 3 · Butaca B-14' : (est === 'no' ? 'La credencial es de otra ceremonia' : 'Apuntá al QR de la credencial');
+    }
+  }
+
+  /* ───────── Arranque ───────── */
+  var relojes = [];
+  var tick = 0;
+  function arrancar() {
+    relojes.forEach(clearInterval);
+    relojes = [];
+    if (quieto) {
+      pintarPasos(0, true);
+      if (rota) rota.parentNode.classList.add('quieto');
+      return;
+    }
+    relojes.push(setInterval(avanzarBento, 2600));
+    relojes.push(setInterval(avanzarDemo, 2400));
+    relojes.push(setInterval(avanzarGracias, 2200));
+    relojes.push(setInterval(function () { tick++; pintarPasos(tick, false); }, 1100));
+  }
+
+  pintar();
+  pintarPasos(0, quieto);
+  arrancar();
+
+  if (consultaMovimiento) {
+    var cambio = function () { quieto = consultaMovimiento.matches; arrancar(); pintarPasos(tick, quieto); };
+    if (consultaMovimiento.addEventListener) consultaMovimiento.addEventListener('change', cambio);
+    else if (consultaMovimiento.addListener) consultaMovimiento.addListener(cambio);
   }
 })();
