@@ -215,7 +215,7 @@ Alias de URL que fijan la vista inicial: `/landing`, `/evento`, `/nerd`, `?vista
 
 Estética: la misma del ingreso (`portal-graduado.css`: fondo claro con luces, tarjetas de vidrio, encabezado translúcido). Panel: `EncabezadoPortal`, `BienvenidaGraduado` (titular, avance en barras y «Próximo paso»), `ResumenCeremonia` y `PestanasGraduado` en píldoras.
 
-`PantallaAceptacion` (acepta o rechaza la invitación) → `PanelGraduado` (134; lógica en `ganchos/usePanelGraduado`, reglas en `datos/portalGraduado`) con secciones en `componentes/`: `EncabezadoPortal`, `BienvenidaGraduado`, `ResumenCeremonia`, `PestanasGraduado`, `SeccionJuramento` (compartida), `ListaAcompanantes`, `FormularioAcompanante`, `SeccionPadrinos`, `ModalConfirmacionFinalGraduado` → `PantallaCredencialConfirmada` (645), con la credencial 3D `CredencialColgante3D` y Google Wallet. `HistorialGraduado` muestra ceremonias anteriores.
+`PantallaAceptacion` (acepta o rechaza la invitación) → `PanelGraduado` (134; lógica en `ganchos/usePanelGraduado`, reglas en `datos/portalGraduado`) con secciones en `componentes/`: `EncabezadoPortal`, `BienvenidaGraduado`, `ResumenCeremonia`, `PestanasGraduado`, `SeccionJuramento` (compartida), `ListaAcompanantes`, `FormularioAcompanante`, `SeccionPadrinos`, `ModalConfirmacionFinalGraduado` → `PantallaCredencialConfirmada`: `FestejoPase` (tilde y papelitos una vez al entrar), la credencial 3D `CredencialColgante3D` (QR, Google Wallet, descargar, imprimir) y tarjetas de vidrio `ConfirmacionPase` (el día del acto y agendar), `GrupoYButacas` y `CompartirPase`; la hoja A4 es `HojaImprimiblePase`. `HistorialGraduado` muestra ceremonias anteriores.
 
 ### 5.3 Área administrativa
 

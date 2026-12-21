@@ -1329,3 +1329,14 @@ Después de entrar, el portal del graduado cambia de golpe de estilo: saludo en 
 
 ### Estado
 Hecho en la rama `portal-graduado/estetica-apple`. Quedan con colores propios sólo los botones de WhatsApp y Telegram (colores de cada marca), la hoja para imprimir del pase y la franja de vista previa del personal. Probado con Playwright (panel a 1440 y 390, pestaña de acompañantes, aceptación e historial) sin errores de consola; `tsc` igual (9 errores previos); `npm run build` sin errores. Publicado en producción por pedido del dueño.
+
+## Entrada 67 — Pase del graduado reescrito con la estética nueva
+
+### Problema
+La pantalla que ve el graduado al confirmar (`PantallaCredencialConfirmada`) quedó a medio camino: el grupo, las butacas y el compartir están escondidos en desplegables, un panel oscuro con colores fijos carga fotos de otro sitio (ibeltran.com.ar) y la tarjeta de datos está bajada 150 px a la fuerza. No hay un momento de festejo al confirmar.
+
+### Plan
+Mantener lo que funciona: la credencial 3D (`CredencialColgante3D`, con QR, Google Wallet, descargar e imprimir), `usePaseGraduado` y la hoja para imprimir. Reescribir el resto: titular con tilde que aparece y papelitos que caen una vez al entrar (sin animación con «reducir movimiento»), la credencial a la izquierda y a la derecha tarjetas de vidrio siempre a la vista: «El día del acto» (fecha, lugar, qué hacer en 3 pasos, aviso si falta la butaca), agendar, «Tu grupo» con butacas, padrino y juramento, y compartir. Borrar `PanelCelebracion` y reescribir `pantalla-credencial.css` sólo con tokens.
+
+### Estado
+Hecho y publicado en producción por pedido del dueño. Archivos: `componentes/FestejoPase.jsx` nuevo; `ConfirmacionPase`, `GrupoYButacas`, `CompartirPase`, `PantallaCredencialConfirmada` y `pantalla-credencial.css` reescritos; `PanelCelebracion.jsx` borrado (ya no se cargan fotos de ibeltran.com.ar). La credencial 3D, `usePaseGraduado` y la hoja para imprimir no cambiaron. Probado con Playwright a 1440, 390 y con «reducir movimiento» sin errores de consola; `tsc` igual (9 errores previos); `npm run build` sin errores.
