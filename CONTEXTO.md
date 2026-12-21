@@ -213,6 +213,8 @@ Alias de URL que fijan la vista inicial: `/landing`, `/evento`, `/nerd`, `?vista
 
 ### 5.2 Portal del graduado (`modulos/portal-graduado/`)
 
+Estética: la misma del ingreso (`portal-graduado.css`: fondo claro con luces, tarjetas de vidrio, encabezado translúcido). Panel: `EncabezadoPortal`, `BienvenidaGraduado` (titular, avance en barras y «Próximo paso»), `ResumenCeremonia` y `PestanasGraduado` en píldoras.
+
 `PantallaAceptacion` (acepta o rechaza la invitación) → `PanelGraduado` (134; lógica en `ganchos/usePanelGraduado`, reglas en `datos/portalGraduado`) con secciones en `componentes/`: `EncabezadoPortal`, `BienvenidaGraduado`, `ResumenCeremonia`, `PestanasGraduado`, `SeccionJuramento` (compartida), `ListaAcompanantes`, `FormularioAcompanante`, `SeccionPadrinos`, `ModalConfirmacionFinalGraduado` → `PantallaCredencialConfirmada` (645), con la credencial 3D `CredencialColgante3D` y Google Wallet. `HistorialGraduado` muestra ceremonias anteriores.
 
 ### 5.3 Área administrativa

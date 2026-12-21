@@ -62,7 +62,7 @@ export function ListaAcompanantes({
         <div className="rounded-3xl border border-dashed border-borde bg-superficie p-6 sm:p-10 text-center flex flex-col items-center justify-center">
           <div className="relative grid h-16 w-16 place-items-center rounded-2xl bg-suave text-acento mb-4 border border-acento/30 shadow-2xs">
             <Users size={26} strokeWidth={1.8} />
-            <span className="absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-sky-600 text-white shadow-2xs">
+            <span className="absolute -top-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-primario text-sobre-primario shadow-2xs">
               <Plus size={10} strokeWidth={3} />
             </span>
           </div>
@@ -100,7 +100,7 @@ export function ListaAcompanantes({
           {invitados.map(inv => (
             <article
               key={inv.id}
-              className="group flex items-center justify-between gap-3 rounded-2xl border border-borde bg-superficie p-4 shadow-2xs transition-all hover:border-sky-200 hover:shadow-xs"
+              className="group flex items-center justify-between gap-3 rounded-2xl border border-borde bg-superficie p-4 shadow-2xs transition-all hover:border-acento/40 hover:shadow-xs"
             >
               <div className="flex min-w-0 items-center gap-3">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-suave to-entrada border border-acento/30 text-xs font-black text-acento">

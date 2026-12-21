@@ -1318,3 +1318,14 @@ Tocar «Soy egresado» cambia de pantalla (y en app.sigic.com.ar hasta de direcc
 
 ### Estado
 Hecho. `PaginaInicioSesion.jsx` se borró e `InicioSesionGraduado.jsx` pasó a `FormularioGraduado.jsx`. Los dos formularios quedan montados (sólo se oculta el que no se usa), así que al ir y volver no se pierde lo escrito; la guía arranca de nuevo en el paso 1 al cambiar. Probado con Playwright: el selector cambia titular, guía y formulario sin cambiar de dirección y el correo escrito se conserva; sin errores de consola; `tsc` igual (9 errores previos); `npm run build` sin errores. Publicado en producción por pedido del dueño.
+
+## Entrada 66 — Portal del graduado con la estética del ingreso
+
+### Problema
+Después de entrar, el portal del graduado cambia de golpe de estilo: saludo en un bloque oscuro con colores fijos (`#0c1e33`, `sky-*`), pestañas cuadradas, encabezados oscuros en los modales de padrinos y de confirmación, y el historial con una franja oscura. El dueño pidió la misma estética que las pantallas de ingreso.
+
+### Plan
+`portal-graduado.css` con el fondo claro con luces, la tarjeta de vidrio, el encabezado translúcido y entradas suaves. Rehacer `EncabezadoPortal`, `BienvenidaGraduado` (titular grande, avance con barras y tarjeta «Próximo paso»), `ResumenCeremonia` y `PestanasGraduado` (píldoras). Llevar `PantallaAceptacion`, `HistorialGraduado` y el pase (`EncabezadoPase`, tarjeta de datos) al mismo marco. Cambiar los colores fijos de acompañantes, padrinos y la confirmación final por tokens. Sin tocar ganchos, API ni los id `tab-graduado-*`.
+
+### Estado
+Hecho en la rama `portal-graduado/estetica-apple`. Quedan con colores propios sólo los botones de WhatsApp y Telegram (colores de cada marca), la hoja para imprimir del pase y la franja de vista previa del personal. Probado con Playwright (panel a 1440 y 390, pestaña de acompañantes, aceptación e historial) sin errores de consola; `tsc` igual (9 errores previos); `npm run build` sin errores. Falta el visto bueno del dueño para publicarlo.

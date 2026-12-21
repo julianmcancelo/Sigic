@@ -86,10 +86,10 @@ export function SeccionPadrinos({
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <div
-                      className={`h-11 w-11 shrink-0 rounded-xl flex items-center justify-center text-white font-black text-sm shadow-2xs ${
+                      className={`h-11 w-11 shrink-0 rounded-xl flex items-center justify-center text-sobre-primario font-black text-sm shadow-2xs ${
                         entregadorActual.tipo === 'PROFESOR'
-                          ? 'bg-gradient-to-br from-indigo-500 to-indigo-700'
-                          : 'bg-gradient-to-br from-sky-500 to-sky-700'
+                          ? 'bg-exito'
+                          : 'bg-primario'
                       }`}
                     >
                       {entregadorActual.nombre?.charAt(0)?.toUpperCase()}
@@ -130,23 +130,23 @@ export function SeccionPadrinos({
 
       {/* SELECTOR MODAL FLOTANTE (ESTILO MODAL CENTRADO EN DESKTOP / BOTTOM SHEET EN MÓVIL) */}
       {mostrarSelector && (
-        <div className="fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-slate-950/50 p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-texto/40 p-0 sm:p-4 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="w-full sm:max-w-xl max-h-[90vh] sm:max-h-[82vh] rounded-t-3xl sm:rounded-3xl bg-superficie shadow-2xl border border-borde flex flex-col overflow-hidden animate-in slide-in-from-bottom-6 sm:slide-in-from-bottom-2 duration-300">
             
             {/* Header del modal */}
-            <div className="px-5 py-4 border-b border-borde flex items-center justify-between bg-slate-900 text-white">
+            <div className="px-5 py-4 border-b border-borde flex items-center justify-between bg-superficie text-texto">
               <div>
-                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-sky-400">
+                <span className="text-[10px] font-black uppercase tracking-[0.18em] text-acento">
                   Selección de Padrino
                 </span>
-                <h3 className="text-base sm:text-lg font-black text-white mt-0.5">
+                <h3 className="text-base sm:text-lg font-black text-texto mt-0.5">
                   ¿Quién te entregará el título?
                 </h3>
               </div>
               <button
                 id="btn-cerrar-selector-padrinos"
                 onClick={() => { setMostrarSelector(false); setBusqueda(''); }}
-                className="rounded-xl p-1.5 text-apagado hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="rounded-xl p-1.5 text-apagado hover:text-texto hover:bg-entrada transition-colors cursor-pointer"
               >
                 <X size={18} />
               </button>

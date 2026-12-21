@@ -11,6 +11,7 @@ import { DetallesInvitacion } from '@/modulos/portal-graduado/componentes/Detall
 import { ModalRechazo } from '@/modulos/portal-graduado/componentes/ModalRechazo'
 import { ListaHistorialGraduado } from '@/modulos/portal-graduado/componentes/TarjetaParticipacion'
 import { plazoConfirmacion } from '@/modulos/portal-graduado/datos/participacion'
+import '@/modulos/portal-graduado/portal-graduado.css'
 
 export function PantallaAceptacion({ graduado, onAceptar, onRechazar }) {
   const [cargando, setCargando] = useState(false)
@@ -34,11 +35,13 @@ export function PantallaAceptacion({ graduado, onAceptar, onRechazar }) {
   }
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-fondo px-4 py-8 text-texto">
-      <div className="w-full max-w-lg">
-        <div className="rounded-[32px] border border-borde bg-superficie p-8 text-center shadow-xl sm:p-10">
-          <img src="/logo-oficial.png" alt="Instituto Beltrán" className="mx-auto mb-6 h-16 w-auto object-contain" />
-          <h1 className="mb-2 text-3xl font-black tracking-tight">¡Felicitaciones, {graduado.nombre?.split(' ')[0] || 'graduado/a'}!</h1>
+    <div className="portal-fondo flex min-h-dvh items-center justify-center px-4 py-8 text-texto">
+      <div className="portal-entra w-full max-w-lg">
+        <div className="portal-tarjeta p-8 text-center sm:p-10">
+          <span className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-superficie shadow-sm ring-1 ring-borde">
+            <img src="/logo.png" alt="SiGIC" className="h-10 w-10 object-contain" />
+          </span>
+          <h1 className="mb-2 text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">¡Felicitaciones, {graduado.nombre?.split(' ')[0] || 'graduado/a'}!</h1>
           <p className="mb-6 text-sm text-apagado">Te invitamos a participar de la ceremonia de colación.</p>
 
           <DetallesInvitacion graduado={graduado} plazo={plazo} />

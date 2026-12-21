@@ -40,7 +40,7 @@ export function ModalConfirmacionFinalGraduado({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-end sm:place-items-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 grid place-items-end sm:place-items-center p-0 sm:p-4 bg-texto/40 backdrop-blur-xs animate-in fade-in duration-200"
       onClick={onCerrar}
     >
       <div
@@ -48,16 +48,16 @@ export function ModalConfirmacionFinalGraduado({
         onClick={(e) => e.stopPropagation()}
       >
         {/* ENCABEZADO MINIMALISTA */}
-        <div className="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-slate-800 shrink-0">
+        <div className="bg-superficie text-texto px-5 py-4 flex items-center justify-between border-b border-borde shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <div className="w-9 h-9 rounded-xl bg-exito-suave border border-exito/20 flex items-center justify-center text-exito">
               <CheckCircle2 size={18} />
             </div>
             <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-400 block">
+              <span className="text-[10px] font-black uppercase tracking-[0.18em] text-exito block">
                 Verificación Previa
               </span>
-              <h3 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight mt-0.5">
+              <h3 className="text-base sm:text-lg font-black tracking-tight text-texto leading-tight mt-0.5">
                 Revisión y Confirmación Final
               </h3>
             </div>
@@ -66,7 +66,7 @@ export function ModalConfirmacionFinalGraduado({
             type="button"
             onClick={onCerrar}
             disabled={cargando}
-            className="w-8 h-8 rounded-xl flex items-center justify-center text-apagado hover:text-white hover:bg-white/10 transition-colors cursor-pointer disabled:opacity-30"
+            className="w-8 h-8 rounded-xl flex items-center justify-center text-apagado hover:text-texto hover:bg-entrada transition-colors cursor-pointer disabled:opacity-30"
           >
             <X size={18} />
           </button>
@@ -76,14 +76,14 @@ export function ModalConfirmacionFinalGraduado({
         <div className="p-4 sm:p-6 overflow-y-auto space-y-3.5 divide-y divide-borde">
           
           {/* BANNER INFORMATIVO SUTIL DE PLAZOS */}
-          <div className="rounded-2xl bg-suave border border-acento/30 p-3.5 sm:p-4 text-sky-950 space-y-2">
+          <div className="rounded-2xl bg-suave border border-acento/30 p-3.5 sm:p-4 text-texto space-y-2">
             <div className="flex items-center gap-2">
               <Clock size={15} className="text-acento shrink-0" />
-              <span className="text-[11px] font-black uppercase tracking-wider text-sky-900">
+              <span className="text-[11px] font-black uppercase tracking-wider text-texto">
                 {fechaLimiteTexto ? `Modificaciones hasta el ${fechaLimiteTexto} hs.` : 'Plazo de Modificación Abierto'}
               </span>
             </div>
-            <p className="text-xs text-sky-900/90 leading-relaxed font-medium">
+            <p className="text-xs text-texto-secundario leading-relaxed font-medium">
               Al confirmar, tu inscripción quedará consolidada. <strong>Podrás ingresar nuevamente y editar tus acompañantes o tus padrinos</strong> las veces que quieras antes de la fecha de cierre institucional.
             </p>
           </div>
@@ -103,7 +103,7 @@ export function ModalConfirmacionFinalGraduado({
                 <button
                   type="button"
                   onClick={() => { onCerrar(); onIrASeccion('juramento'); }}
-                  className="text-[11px] font-bold text-acento hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-acento hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={11} /> Modificar
                 </button>
@@ -140,7 +140,7 @@ export function ModalConfirmacionFinalGraduado({
                 <button
                   type="button"
                   onClick={() => { onCerrar(); onIrASeccion('invitados'); }}
-                  className="text-[11px] font-bold text-acento hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-acento hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={11} /> Modificar
                 </button>
@@ -189,7 +189,7 @@ export function ModalConfirmacionFinalGraduado({
                 <button
                   type="button"
                   onClick={() => { onCerrar(); onIrASeccion('entregadores'); }}
-                  className="text-[11px] font-bold text-acento hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+                  className="text-[11px] font-bold text-acento hover:underline inline-flex items-center gap-1 cursor-pointer"
                 >
                   <Edit3 size={11} /> Modificar
                 </button>
@@ -225,7 +225,7 @@ export function ModalConfirmacionFinalGraduado({
           <div className="pt-3.5">
             <div className="p-3 bg-fondo rounded-2xl border border-borde flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-texto-secundario">
               <div className="flex items-center gap-1.5">
-                <CalendarDays size={13} className="text-sky-500 shrink-0" />
+                <CalendarDays size={13} className="text-acento shrink-0" />
                 <span><strong>Fecha:</strong> {fechaCeremonia}</span>
               </div>
               <div className="flex items-center gap-1.5">

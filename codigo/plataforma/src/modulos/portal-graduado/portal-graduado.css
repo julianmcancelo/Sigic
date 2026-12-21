@@ -1,0 +1,77 @@
+/* Estética del portal del graduado: la misma de las pantallas de ingreso. Sólo tokens. */
+
+.portal-fondo {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--sg-fondo);
+}
+
+.portal-fondo::before,
+.portal-fondo::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(60px);
+}
+
+.portal-fondo::before {
+  top: -220px;
+  left: -160px;
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sg-acento) 16%, transparent), transparent 70%);
+}
+
+.portal-fondo::after {
+  right: -200px;
+  bottom: -260px;
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--sg-exito) 10%, transparent), transparent 70%);
+}
+
+/* Tarjeta de vidrio. */
+.portal-tarjeta {
+  border: 1px solid var(--sg-borde);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--sg-superficie) 86%, transparent);
+  box-shadow: var(--sg-sombra);
+  backdrop-filter: blur(24px) saturate(1.6);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+}
+
+/* Variante con bordes menos redondeados para datos chicos. */
+.portal-tarjeta-chica { border-radius: 18px; }
+
+/* Encabezado translúcido que queda arriba al bajar. */
+.portal-encabezado {
+  background: color-mix(in srgb, var(--sg-fondo) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+
+/* Entrada suave de los bloques, uno detrás de otro. */
+.portal-entra { animation: portal-entra .6s cubic-bezier(.2, .8, .2, 1) both; }
+.portal-entra-2 { animation-delay: .08s; }
+.portal-entra-3 { animation-delay: .16s; }
+.portal-entra-4 { animation-delay: .24s; }
+
+@keyframes portal-entra {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Barras del avance que se llenan al entrar. */
+.portal-barra-llena { animation: portal-barra .9s cubic-bezier(.4, 0, .2, 1) both; transform-origin: left; }
+@keyframes portal-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Píldora de la pestaña activa. */
+.portal-pestana { transition: background-color .25s, color .25s, box-shadow .25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .portal-entra,
+  .portal-barra-llena { animation: none; }
+}

@@ -9,7 +9,7 @@ export function PestanasGraduado({ activa, alCambiar, cantidadInvitados, cantida
     { id: 'credencial', dom: 'tab-graduado-credencial', texto: 'Credencial', icono: QrCode },
   ]
   return (
-    <nav className="flex items-center gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="Secciones de tu inscripción">
+    <nav className="portal-entra portal-entra-4 flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-pista p-1" role="tablist" aria-label="Secciones de tu inscripción">
       {pestanas.map(({ id, dom, texto, icono: Icono, contador }) => {
         const esActiva = activa === id
         return (
@@ -20,14 +20,14 @@ export function PestanasGraduado({ activa, alCambiar, cantidadInvitados, cantida
             role="tab"
             aria-selected={esActiva}
             onClick={() => alCambiar(id)}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2.5 text-sm font-bold transition ${
-              esActiva ? 'bg-primario text-sobre-primario shadow-sm' : 'border border-borde bg-superficie text-texto-secundario hover:bg-entrada hover:text-texto'
+            className={`portal-pestana inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13px] cursor-pointer ${
+              esActiva ? 'bg-superficie font-bold text-texto shadow-sm' : 'font-semibold text-apagado hover:text-texto'
             }`}
           >
-            <Icono size={16} aria-hidden="true" />
+            <Icono size={15} aria-hidden="true" />
             <span>{texto}</span>
             {contador !== undefined && (
-              <span className={`rounded-md px-1.5 text-xs ${esActiva ? 'bg-white/20' : 'bg-entrada'}`}>{contador}</span>
+              <span className={`rounded-full px-1.5 text-[11px] font-bold ${esActiva ? 'bg-suave text-acento' : 'bg-superficie text-apagado'}`}>{contador}</span>
             )}
           </button>
         )

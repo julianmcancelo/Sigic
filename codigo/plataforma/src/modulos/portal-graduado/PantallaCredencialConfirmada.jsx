@@ -6,6 +6,7 @@ import { GrupoYButacas } from '@/modulos/portal-graduado/componentes/GrupoYButac
 import { CompartirPase } from '@/modulos/portal-graduado/componentes/CompartirPase'
 import { PanelCelebracion } from '@/modulos/portal-graduado/componentes/PanelCelebracion'
 import { HojaImprimiblePase } from '@/modulos/portal-graduado/componentes/HojaImprimiblePase'
+import '@/modulos/portal-graduado/portal-graduado.css'
 import '@/modulos/portal-graduado/pantalla-credencial.css'
 
 /** Pase del graduado con la inscripción terminada: credencial, datos del acto, grupo y compartir. */
@@ -19,7 +20,7 @@ export function PantallaCredencialConfirmada({
   const pase = usePaseGraduado({ graduadoBase, invitadosBase })
 
   return (
-    <div className="sigic-pase-page min-h-screen font-sans text-texto antialiased">
+    <div className="sigic-pase-page portal-fondo min-h-screen font-sans text-texto antialiased">
       <EncabezadoPase graduado={pase.graduado} onEditarDatos={onEditarDatos} onCerrarSesion={onCerrarSesion} />
 
       <main className="sigic-pase-main">

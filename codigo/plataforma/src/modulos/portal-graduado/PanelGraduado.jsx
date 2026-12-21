@@ -18,13 +18,14 @@ import { FormularioAcompanante } from './componentes/FormularioAcompanante'
 import { ListaAcompanantes } from './componentes/ListaAcompanantes'
 import { SeccionPadrinos } from './componentes/SeccionPadrinos'
 import { ModalConfirmacionFinalGraduado } from './componentes/ModalConfirmacionFinalGraduado'
+import './portal-graduado.css'
 
 export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }) {
   const { confirmar, dialogoConfirmacion } = useConfirmacion()
   const p = usePanelGraduado({ graduadoSesion, pestanaForzada, confirmar })
 
   if (p.cargando) {
-    return <div className="flex min-h-screen items-center justify-center bg-fondo"><Cargando texto="Cargando tu panel…" /></div>
+    return <div className="portal-fondo flex min-h-screen items-center justify-center"><Cargando texto="Cargando tu panel…" /></div>
   }
 
   if (p.pestana === 'credencial') {
@@ -41,10 +42,10 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
   }
 
   return (
-    <div className="min-h-screen bg-fondo pb-16 text-texto">
+    <div className="portal-fondo min-h-screen pb-16 text-texto">
       <EncabezadoPortal nombreCeremonia={p.nombreCeremonia} alCerrarSesion={onCerrarSesion} />
 
-      <main className="mx-auto max-w-5xl space-y-5 px-4 pt-6 sm:px-6">
+      <main className="mx-auto max-w-5xl space-y-6 px-4 pt-6 sm:px-6">
         <BienvenidaGraduado
           graduado={p.graduado}
           nombreCeremonia={p.nombreCeremonia}
@@ -65,7 +66,7 @@ export function PanelGraduado({ graduadoSesion, onCerrarSesion, pestanaForzada }
 
         <PestanasGraduado activa={p.pestana} alCambiar={p.ir} cantidadInvitados={p.invitados.length} cantidadPadrinos={p.entregadores.length} />
 
-        <section>
+        <section key={p.pestana} className="portal-entra">
           {p.pestana === 'juramento' && (
             <SeccionJuramento graduado={p.graduado} onActualizar={(nuevos) => p.setGraduado((prev) => ({ ...prev, ...nuevos }))} />
           )}

@@ -35,7 +35,7 @@ export function FormularioAcompanante({
               type="text"
               required
               placeholder="Ej. María Pérez"
-              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-acento focus:bg-superficie focus:ring-4 focus:ring-acento/15"
               value={datosForm.nombre}
               onChange={e => setDatosForm({ ...datosForm, nombre: e.target.value })}
             />
@@ -47,7 +47,7 @@ export function FormularioAcompanante({
               type="text"
               required
               placeholder="Sin puntos"
-              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-acento focus:bg-superficie focus:ring-4 focus:ring-acento/15"
               value={datosForm.dni}
               onChange={e => setDatosForm({ ...datosForm, dni: e.target.value })}
             />
@@ -56,7 +56,7 @@ export function FormularioAcompanante({
           <label className="space-y-1.5">
             <span className="text-[9px] font-black uppercase tracking-wider text-apagado">Vínculo</span>
             <select
-              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-acento focus:bg-superficie focus:ring-4 focus:ring-acento/15"
               value={datosForm.relacion}
               onChange={e => setDatosForm({ ...datosForm, relacion: e.target.value })}
             >
@@ -76,7 +76,7 @@ export function FormularioAcompanante({
               type="tel"
               inputMode="tel"
               placeholder="Ej. 11 5555 5555"
-              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-acento focus:bg-superficie focus:ring-4 focus:ring-acento/15"
               value={datosForm.telefono}
               onChange={e => setDatosForm({ ...datosForm, telefono: e.target.value })}
             />
@@ -89,7 +89,7 @@ export function FormularioAcompanante({
             <input
               type="email"
               placeholder="nombre@correo.com"
-              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-sky-400 focus:bg-superficie focus:ring-4 focus:ring-sky-100"
+              className="w-full rounded-xl border border-borde bg-fondo px-4 py-3 text-sm font-semibold outline-none transition focus:border-acento focus:bg-superficie focus:ring-4 focus:ring-acento/15"
               value={datosForm.correo}
               onChange={e => setDatosForm({ ...datosForm, correo: e.target.value })}
             />
@@ -128,7 +128,7 @@ export function FormularioAcompanante({
             <button
               type="submit"
               disabled={procesando}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 text-xs font-black text-white shadow-lg shadow-sky-500/20 transition hover:bg-sky-600 disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primario px-6 text-xs font-black text-sobre-primario shadow-sm transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
             >
               {procesando ? 'Guardando...' : editandoId ? 'Guardar cambios' : 'Agregar acompañante'} <ChevronRight size={15} />
             </button>
