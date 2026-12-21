@@ -1351,3 +1351,14 @@ Pasar las plantillas a `servidor/correo/plantillas.ts` (sin dependencias de Node
 
 ### Estado
 Hecho en la rama `correo/estetica-apple`. `correo.ts` bajó de 1477 a 568 líneas (queda el envío y el PDF de la credencial) y reexporta las plantillas, así que las rutas no cambiaron. Plantilla nueva `generarPlantillaPrueba` para `/api/correo/prueba`. Revisadas las siete con datos de ejemplo a 700 y 390 px de ancho; `tsc` igual (9 errores previos); `npm run build` sin errores. La vista previa de Convocatoria (`ModalVistaPreviaCorreo`) ahora muestra el HTML real de cada correo en un `iframe` (datos de ejemplo en `datos/vistaPreviaCorreo.js`), con selector de correo y de escritorio/celular; se sacó el «Recordatorio urgente», que no existía como correo. Publicado en producción por pedido del dueño.
+
+## Entrada 69 — Muestras de cada correo desde el panel
+
+### Problema
+Para ver cómo llega cada correo nuevo hay que esperar a que pase de verdad (una invitación, un código, una confirmación). La prueba de correo sólo manda un mensaje genérico.
+
+### Plan
+`servidor/correo/muestras.ts` arma cada correo con datos de ejemplo (de nadie real, con token `MUESTRA`) y el asunto con «[Muestra]». `/api/correo/prueba` acepta `plantilla` (`invitacion`, `codigo`, `inscripcion`, `credencial`, `contrasena`, `equipo`); sin ella manda la prueba de siempre. Sigue pidiendo sesión del personal (`ROLES_GESTION`). En la vista previa de Convocatoria, «Enviarme este correo» manda el que se está mirando.
+
+### Estado
+Hecho y publicado por pedido del dueño. `tsc` igual (9 errores previos); `npm run build` sin errores.

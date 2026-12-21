@@ -29,8 +29,8 @@ export function ModalVistaPreviaCorreo({ graduadoEjemplo, ceremonia, onCerrar, u
     setEnviandoPrueba(true)
     setMensajePrueba(null)
     try {
-      await enviarCorreoPrueba(destino)
-      setMensajePrueba({ tipo: 'exito', texto: `Te mandamos un correo de prueba a ${destino}.` })
+      await enviarCorreoPrueba(destino, correo)
+      setMensajePrueba({ tipo: 'exito', texto: `Te mandamos una muestra de este correo a ${destino}.` })
     } catch (err) {
       setMensajePrueba({ tipo: 'error', texto: err.message || 'No se pudo enviar la prueba.' })
     } finally {
@@ -52,7 +52,7 @@ export function ModalVistaPreviaCorreo({ graduadoEjemplo, ceremonia, onCerrar, u
               {mensajePrueba.texto}
             </p>
           )}
-          <Boton icono={Send} cargando={enviandoPrueba} onClick={enviarPrueba}>Enviarme una prueba</Boton>
+          <Boton icono={Send} cargando={enviandoPrueba} onClick={enviarPrueba}>Enviarme este correo</Boton>
           <Boton variante="primario" onClick={onCerrar}>Cerrar</Boton>
         </>
       )}

@@ -2,11 +2,12 @@
 
 import { BASE_API, cabeceras, pedidoSinDuplicar } from './base';
 
-export async function enviarCorreoPrueba(destinatario: string) {
+/** Manda un correo de prueba. Con `plantilla` manda una muestra de ese correo con datos de ejemplo. */
+export async function enviarCorreoPrueba(destinatario: string, plantilla?: string) {
   const res = await fetch(`${BASE_API}/correo/prueba`, {
     method: 'POST',
     headers: cabeceras(),
-    body: JSON.stringify({ destinatario })
+    body: JSON.stringify({ destinatario, plantilla })
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || 'No se pudo enviar el correo de prueba');
