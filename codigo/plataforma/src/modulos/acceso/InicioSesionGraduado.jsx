@@ -27,7 +27,7 @@ export function InicioSesionGraduado({ onLoginExitoso, onVolver, emailInicial = 
   else if (s.paso === 1) contenido = <PasoIdentificacion s={s} />
 
   return (
-    <DisenoAutenticacion>
+    <DisenoAutenticacion variante="graduado">
       <div className="min-w-0 text-left">
         <div className="mb-5 flex items-center justify-between">
           <button type="button" onClick={onVolver} className="inline-flex items-center gap-1.5 text-xs font-bold text-apagado hover:text-acento cursor-pointer">
@@ -39,7 +39,7 @@ export function InicioSesionGraduado({ onLoginExitoso, onVolver, emailInicial = 
         </div>
 
         <header className="mb-6 space-y-1.5">
-          <h1 className="text-2xl font-black tracking-tight text-texto sm:text-3xl">{titulo}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-texto sm:text-[28px]">{titulo}</h1>
           <p className="text-sm leading-relaxed text-apagado">{bajada}</p>
         </header>
 

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { AlertTriangle, ArrowRight, Check, Loader2, LockKeyhole, Mail } from 'lucide-react'
 import { CampoFormulario } from '@/modulos/acceso/CampoFormulario'
 import { formatearEspera } from '@/modulos/acceso/ganchos/useInicioSesion'
@@ -9,10 +10,28 @@ function ContenidoBoton({ s }) {
   return <>Ingresar <ArrowRight size={16} /></>
 }
 
+/** Sacude el formulario cuando aparece un error nuevo (no lo hace con «reducir movimiento»). */
+function useTiembleConError(s) {
+  const formularioRef = useRef(null)
+  const hayError = Boolean(s.errores.correo || s.errores.clave || (s.mensajeEstado && !s.verificado))
+  const clave = `${s.errores.correo || ''}|${s.errores.clave || ''}|${s.verificado ? '' : s.mensajeEstado || ''}`
+  useEffect(() => {
+    const formulario = formularioRef.current
+    if (!hayError || !formulario?.animate) return
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    formulario.animate(
+      [{ transform: 'none' }, { transform: 'translateX(-7px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(2px)' }, { transform: 'none' }],
+      { duration: 420, easing: 'ease-out' },
+    )
+  }, [clave, hayError])
+  return formularioRef
+}
+
 /** Correo, contraseña, recordar usuario, aviso de mayúsculas y botón de ingreso. */
 export function FormularioIngreso({ s }) {
+  const formularioRef = useTiembleConError(s)
   return (
-    <form className="space-y-4" onSubmit={s.ingresar} noValidate>
+    <form ref={formularioRef} className="space-y-4" onSubmit={s.ingresar} noValidate>
       <CampoFormulario
         etiqueta="Correo electrónico"
         tipo="email"
@@ -62,7 +81,7 @@ export function FormularioIngreso({ s }) {
       <button
         type="submit"
         disabled={s.cargando || s.bloqueoSegundos > 0}
-        className="mt-2 flex w-full items-center justify-center gap-2 rounded-control bg-primario px-5 py-3.5 text-sm font-bold text-sobre-primario shadow-md transition hover:brightness-110 active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+        className={`mt-2 flex w-full items-center justify-center gap-2 rounded-control px-5 py-3.5 text-sm font-bold text-sobre-primario shadow-md transition-colors duration-300 hover:brightness-110 ${s.verificado ? 'bg-exito' : 'bg-primario'} active:scale-[.99] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
       >
         <ContenidoBoton s={s} />
       </button>

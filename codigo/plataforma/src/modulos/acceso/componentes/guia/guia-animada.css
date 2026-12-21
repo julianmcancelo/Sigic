@@ -1,0 +1,139 @@
+/* Guía animada de las pantallas de acceso. Sólo tokens del sistema de diseño. */
+
+.acceso-guia {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.acceso-guia-pestana {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--sg-borde);
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color .3s, color .3s, padding .3s;
+}
+
+.acceso-guia-pestana-texto {
+  overflow: hidden;
+  white-space: nowrap;
+  font-weight: 600;
+  transition: max-width .35s ease, opacity .25s ease;
+}
+
+.acceso-guia-escenario {
+  position: relative;
+  height: 258px;
+  overflow: hidden;
+  border-radius: var(--sg-radio-tarjeta);
+  border: 1px solid var(--sg-borde);
+  background:
+    radial-gradient(120% 90% at 50% 0%, var(--sg-suave), transparent 70%),
+    var(--sg-entrada);
+}
+
+.acceso-guia-escena {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: acceso-escena-entra .45s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes acceso-escena-entra {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Cursor del mouse dibujado */
+.acceso-cursor {
+  position: absolute;
+  z-index: 2;
+  filter: drop-shadow(0 2px 3px color-mix(in srgb, var(--sg-texto) 25%, transparent));
+  transition: left .7s cubic-bezier(.4, 0, .2, 1), top .7s cubic-bezier(.4, 0, .2, 1), opacity .3s;
+}
+
+/* Cursor de texto que titila */
+.acceso-cursor-texto { animation: acceso-titila 1s steps(1) infinite; }
+@keyframes acceso-titila { 50% { opacity: 0; } }
+
+.acceso-aparece {
+  transition: opacity .35s ease, transform .45s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.acceso-pulso { animation: acceso-late 1.6s ease-in-out infinite; }
+@keyframes acceso-late {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--sg-exito) 35%, transparent); }
+  50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--sg-exito) 0%, transparent); }
+}
+
+/* Celular con notificación */
+.acceso-telefono {
+  width: 170px;
+  height: 300px;
+  margin-top: 70px;
+  padding: 7px;
+  border-radius: 34px;
+  background: var(--sg-marca);
+  box-shadow: var(--sg-sombra);
+}
+
+.acceso-telefono-pantalla {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 28px;
+  background: linear-gradient(160deg, var(--sg-suave), var(--sg-entrada));
+}
+
+.acceso-telefono-isla {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 52px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--sg-marca);
+  transform: translateX(-50%);
+}
+
+.acceso-telefono-hora {
+  position: absolute;
+  top: 34px;
+  width: 100%;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--sg-texto);
+}
+
+.acceso-notificacion {
+  position: absolute;
+  left: 7px;
+  right: 7px;
+  display: flex;
+  gap: 7px;
+  padding: 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--sg-superficie) 92%, transparent);
+  box-shadow: var(--sg-sombra);
+  transition: top .6s cubic-bezier(.34, 1.4, .64, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .acceso-guia-escena,
+  .acceso-cursor-texto,
+  .acceso-pulso { animation: none; }
+  .acceso-cursor,
+  .acceso-aparece,
+  .acceso-notificacion { transition: none; }
+}

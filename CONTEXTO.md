@@ -183,7 +183,7 @@ src/
 1. `/manual` explícito → manual.
 2. **Puente QR + NFC:** la PC muestra un QR y el celular la autoriza con una tarjeta NFC.
 3. **Licencia bloqueada** → `PantallaBloqueoLicencia`.
-4. **Cargando** → `PantallaCargaInicial` (splash, una vez por sesión del navegador).
+4. **Cargando** → no dibuja nada: la animación de entrada (`PantallaCargaInicial`, anillo con porcentaje y etapas) la pone `Aplicacion` encima de todo con `ganchos/useCapaCargaInicial.js`, sólo la primera vez en la sesión del navegador; al terminar de cargar completa el anillo, muestra el tilde y se agranda y desvanece sobre la pantalla que sigue.
 5. **Sistema sin configurar** → `AsistenteConfiguracionInicial`.
 6. **CASO A** — enlace directo con `?token=` → aceptación de la invitación del graduado.
 7. **CASO B** — sesión de graduado → `PanelGraduado` (con barra de "vista previa" si lo abre un admin).
@@ -204,9 +204,11 @@ Estado persistido en `localStorage` (**no renombrar**): `admin_user`, `sesion_ad
 | Pantalla | Componente | Cuándo aparece |
 |---|---|---|
 | Selección de acceso | `PantallaSeleccionAcceso` (compone; partes en `componentes/seleccion/`, animación en `efectos/polvoChasquido.js`, CSS en `seleccion-acceso.css`) | Portada por defecto: mantenimiento, «Próximamente» o menú Personal / Graduado / Manual (5 clics en el logo lo revelan). |
-| Login administrativo | `PaginaInicioSesion` + `FormularioInicioSesion` + `DisenoAutenticacion` | `/admin`, `app.sigic.com.ar`. Diseño partido: panel siempre oscuro con los 4 pasos (`datos/pasosCircuito.js`) + formulario con tokens. Lógica en `ganchos/useInicioSesion.js`; partes en `componentes/` (FormularioIngreso, RecuperarClave, AccesosAyuda). |
+| Login administrativo | `PaginaInicioSesion` + `FormularioInicioSesion` + `DisenoAutenticacion` | `/admin`, `app.sigic.com.ar`. Selector «Personal \| Soy egresado» (`componentes/SelectorAcceso.jsx`) arriba del formulario; el formulario tiembla con un error y el botón queda verde en «Listo». Lógica en `ganchos/useInicioSesion.js`; partes en `componentes/` (FormularioIngreso, RecuperarClave, AccesosAyuda). |
 | Login de graduado (OTP) | `InicioSesionGraduado` (compone; lógica en `ganchos/useIngresoGraduado.js`, partes en `componentes/graduado/`) | `/egresado`, `/graduado`, `/carga`, `graduados.sigic.com.ar` |
 | Recuperar contraseña | `RestablecerContrasena` (compone; reglas en `datos/reglasContrasena.js`, partes en `componentes/restablecer/`) | `/restablecer-contrasena` |
+
+Las tres pantallas de ingreso usan `DisenoAutenticacion` con `variante` (`personal`, `graduado`, `restablecer`): fondo claro con luces suaves, titular y una guía animada de 4 pasos a la izquierda (`componentes/guia/`: `GuiaAnimada`, `EscenasGuia`, `PiezasGuia`; reloj en `ganchos/useGuiaAnimada.js`; textos en `datos/guiasAcceso.js`) y el formulario en una tarjeta de vidrio a la derecha. La guía se pausa con el mouse, se recorre tocando los números, respeta «reducir movimiento» y no se muestra en el celular. CSS en `diseno-autenticacion.css` y `componentes/guia/guia-animada.css`.
 
 Alias de URL que fijan la vista inicial: `/landing`, `/evento`, `/nerd`, `?vista=landing` → portal institucional; `/manual`; `/admin`; `/egresado`, `/graduado`, `/carga`.
 

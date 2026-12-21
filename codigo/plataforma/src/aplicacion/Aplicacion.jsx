@@ -27,6 +27,8 @@ import { CapasGlobales } from '@/aplicacion/vistas/CapasGlobales'
 import { VistaSistema, VISTAS_DE_SISTEMA } from '@/aplicacion/vistas/VistaSistema'
 import { VistaAcceso } from '@/aplicacion/vistas/VistaAcceso'
 import { useModoMantenimiento } from '@/aplicacion/ganchos/useModoMantenimiento'
+import { useCapaCargaInicial } from '@/aplicacion/ganchos/useCapaCargaInicial'
+import { PantallaCargaInicial } from '@/compartido/componentes/PantallaCargaInicial'
 
 // Importación de Páginas
 
@@ -176,16 +178,24 @@ function Aplicacion() {
     graduadoActivo, graduadoUsuario, adminActivo, vistaLogin,
   })
 
+  const capaCarga = useCapaCargaInicial(vista === 'cargando', yaMostroSplashSesion)
+
+  // La animación de entrada va encima de todo y se desvanece sobre la pantalla que sigue.
+  const animacionEntrada = capaCarga.visible
+    ? <PantallaCargaInicial terminado={capaCarga.terminado} alSalir={capaCarga.alSalir} />
+    : null
+
   // Pantallas que ocupan todo y no llevan menú ni asistente encima.
   if (VISTAS_DE_SISTEMA.includes(vista)) {
     return (
+      <>
+      {animacionEntrada}
       <VistaSistema
         vista={vista}
         desafioQrNfc={qrNfcChallengeURL}
         adminActivo={adminActivo}
         adminUser={adminUser}
         estadoLicencia={estadoLicenciaSeguridad}
-        yaMostroSplash={yaMostroSplashSesion}
         onCerrarPuente={() => {
           setQrNfcChallengeURL(null)
           if (typeof window !== 'undefined') {
@@ -208,6 +218,7 @@ function Aplicacion() {
           }
         }}
       />
+      </>
     )
   }
 
@@ -262,6 +273,7 @@ function Aplicacion() {
 
   return (
     <>
+      {animacionEntrada}
       {contenido}
       <CapasGlobales
         adminActivo={adminActivo}

@@ -5,7 +5,7 @@ import { DisenoAutenticacion } from '@/modulos/acceso/DisenoAutenticacion'
 
 export function PaginaInicioSesion({ onInicioSesionExitoso, onVolver, onIrAEgresado, onIrAManual }) {
   return (
-    <DisenoAutenticacion onVolver={onVolver}>
+    <DisenoAutenticacion onVolver={onVolver} variante="personal">
       <FormularioInicioSesion
         onInicioSesionExitoso={onInicioSesionExitoso}
         onIrAEgresado={onIrAEgresado}

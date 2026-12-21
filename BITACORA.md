@@ -1296,3 +1296,14 @@ La landing de la versión 1.0 (entrada 62) bloquea todo el sitio hasta que termi
 ### Estado
 Hecha. `index.html`, `inicio.css` e `inicio.js` reescritos; maquetas nuevas en `assets/maquetas/` (15 imágenes webp, 740 KB en total). `landing.js` y las capturas viejas quedan sin usar. Probada con Playwright a 1440 y 390 px y con «reducir movimiento»: sin errores de página; la demostración se abre al mantener el mouse y se cierra al salir del bento; en el celular el bento se apila y no hay demostración.
 
+
+## Entrada 64 — Acceso: nueva cara con guía animada (personal, graduado, contraseña nueva y carga)
+
+### Problema
+Las pantallas de acceso (ingreso del personal, ingreso del graduado y crear contraseña nueva) tienen un panel oscuro con texto fijo que no explica nada del proceso, y la entrada del graduado es un recuadro aparte debajo del formulario. La pantalla de carga usa colores fijos, otra tipografía y no tiene una salida que dé la sensación de entrar a la plataforma. El dueño aprobó un rediseño hecho en Design («Acceso (login)»).
+
+### Plan
+(1) `DisenoAutenticacion` pasa a fondo claro con luces suaves (tokens), encabezado con logo y «Volver», titular grande por pantalla y una tarjeta de vidrio para el formulario. (2) A la izquierda, una guía animada de 4 pasos por pantalla (`componentes/guia/`, `ganchos/useGuiaAnimada.js`, `datos/guiasAcceso.js`): pestañas numeradas, escena animada, título y barra de progreso; se pausa con el mouse, se recorre tocando los números y respeta «reducir movimiento». En el celular no se muestra. (3) Selector «Personal | Soy egresado» arriba de la tarjeta en lugar del recuadro «¿Sos egresado?». (4) El formulario del personal tiembla cuando hay un error y el botón queda verde en «Listo». (5) `PantallaCargaInicial` con anillo, porcentaje, etapas y salida que se agranda y se desvanece, sólo con tokens. (6) La lógica (ganchos, API, claves de `localStorage`) no cambia. No se publica en producción sin el visto bueno del dueño.
+
+### Estado
+Hecho en la rama `acceso/estetica-apple`. Archivos nuevos: `datos/guiasAcceso.js`, `ganchos/useGuiaAnimada.js`, `componentes/guia/` (GuiaAnimada, EscenasGuia, PiezasGuia, guia-animada.css), `componentes/SelectorAcceso.jsx`, `diseno-autenticacion.css` y `aplicacion/ganchos/useCapaCargaInicial.js`. Se borró `datos/pasosCircuito.js` (ya no se usa) y el recuadro «¿Sos egresado?» de `AccesosAyuda` (lo reemplaza el selector). La pantalla de carga ya no la dibuja `VistaSistema`: la pone `Aplicacion` encima de todo para que la salida se vea sobre la pantalla siguiente; mientras carga, el anillo se acerca al 96 % cada vez más despacio. Sin cambios en ganchos de ingreso, API ni claves de `localStorage`. Probado con Playwright a 1440 y 390 y con «reducir movimiento»: sin errores de consola; `tsc` igual que antes (9 errores previos); `npm run build` sin errores. Falta: el visto bueno del dueño para mergear a `master`.

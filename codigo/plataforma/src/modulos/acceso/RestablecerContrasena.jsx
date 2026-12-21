@@ -40,12 +40,12 @@ export function RestablecerContrasena() {
   else if (!s.tieneToken) contenido = <EnlaceInvalido />
 
   return (
-    <DisenoAutenticacion>
+    <DisenoAutenticacion variante="restablecer">
       <div className="w-full text-left">
         <header className="mb-6 flex items-start gap-3.5">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primario text-sobre-primario"><KeyRound size={22} /></span>
           <div>
-            <h1 className="text-2xl font-black tracking-tight text-texto sm:text-3xl">Crear contraseña nueva</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-texto sm:text-[28px]">Crear contraseña nueva</h1>
             <p className="mt-1 text-sm leading-relaxed text-apagado">Elegí una contraseña que sólo sepas vos.</p>
           </div>
         </header>

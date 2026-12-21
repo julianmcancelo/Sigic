@@ -2,7 +2,6 @@
 import React from 'react'
 import { ManualUsuarioWeb } from '@/modulos/manual/ManualUsuarioWeb'
 import { AsistenteConfiguracionInicial } from '@/modulos/configuracion-inicial/AsistenteConfiguracionInicial'
-import { PantallaCargaInicial } from '@/compartido/componentes/PantallaCargaInicial'
 import PantallaBloqueoLicencia from '@/compartido/componentes/PantallaBloqueoLicencia'
 import PantallaPuenteQrNfcMovil from '@/compartido/componentes/PantallaPuenteQrNfcMovil'
 
@@ -12,7 +11,7 @@ export const VISTAS_DE_SISTEMA = [
 ]
 
 export function VistaSistema({
-  vista, desafioQrNfc, adminActivo, adminUser, estadoLicencia, yaMostroSplash,
+  vista, desafioQrNfc, adminActivo, adminUser, estadoLicencia,
   onCerrarPuente, onLoginAdminExitoso, onLicenciaDesbloqueada, onConfiguracionFinalizada,
 }) {
   switch (vista) {
@@ -40,10 +39,10 @@ export function VistaSistema({
         />
       )
 
-    // Cargando el estado inicial. Si ya vio la pantalla de carga en esta sesión
-    // del navegador (por ejemplo tocó F5), no se vuelve a mostrar completa.
+    // Cargando el estado inicial: la animación de entrada la dibuja Aplicacion
+    // encima de todo (sólo la primera vez en la sesión del navegador).
     case 'cargando':
-      return yaMostroSplash ? null : <PantallaCargaInicial />
+      return null
 
     // Sistema virgen: requiere el asistente de configuración.
     case 'configuracion-inicial':

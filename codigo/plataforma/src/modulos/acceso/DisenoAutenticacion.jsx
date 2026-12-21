@@ -1,86 +1,82 @@
 import { ArrowLeft } from 'lucide-react'
-import { PASOS_CIRCUITO } from '@/modulos/acceso/datos/pasosCircuito'
+import { PRESENTACION } from '@/modulos/acceso/datos/guiasAcceso'
+import { GuiaAnimada } from '@/modulos/acceso/componentes/guia/GuiaAnimada'
+import './diseno-autenticacion.css'
 
-function BotonVolver({ onVolver, className }) {
+function BotonVolver({ onVolver }) {
   return (
-    <button type="button" onClick={onVolver} className={`inline-flex items-center gap-1.5 rounded-control border px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${className}`}>
-      <ArrowLeft size={14} /> Inicio
+    <button
+      type="button"
+      onClick={onVolver}
+      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-apagado transition hover:bg-superficie hover:text-texto cursor-pointer"
+    >
+      <ArrowLeft size={14} /> Volver al inicio
     </button>
   )
 }
 
-function PasosCircuito() {
+function Encabezado({ onVolver }) {
   return (
-    <ol className="m-0 hidden list-none flex-col p-0 lg:flex">
-      {PASOS_CIRCUITO.map((paso, indice) => {
-        const esUltimo = indice === PASOS_CIRCUITO.length - 1
-        return (
-          <li key={paso.numero} className="flex gap-4">
-            <div className="flex flex-col items-center">
-              <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold ${paso.destacado ? 'bg-primario text-sobre-primario' : 'border border-acento/60 text-acento'}`}>
-                {paso.numero}
-              </span>
-              {!esUltimo && <span className="min-h-[20px] w-px flex-1 bg-borde" />}
-            </div>
-            <div className={`flex flex-col gap-1 pt-1 ${esUltimo ? '' : 'pb-5'}`}>
-              <span className="text-[15px] font-semibold text-texto">{paso.titulo}</span>
-              <span className="text-sm leading-snug text-apagado">{paso.descripcion}</span>
-            </div>
-          </li>
-        )
-      })}
-    </ol>
+    <header className="relative z-10 mx-auto flex w-full max-w-[1180px] items-center justify-between gap-4 px-5 pt-5 sm:px-8 lg:pt-7">
+      <div className="flex items-center gap-2.5">
+        <span className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-superficie shadow-sm ring-1 ring-borde">
+          <img src="/logo.png" alt="" className="h-6 w-6 object-contain" />
+        </span>
+        <span className="flex flex-col leading-tight">
+          <b className="text-sm font-bold tracking-tight text-texto">SiGIC</b>
+          <span className="text-[11px] text-apagado">Instituto Tecnológico Beltrán</span>
+        </span>
+      </div>
+      {onVolver && <BotonVolver onVolver={onVolver} />}
+    </header>
   )
 }
 
-/** Marco de las pantallas de ingreso: panel institucional a la izquierda y formulario a la derecha. */
-export function DisenoAutenticacion({ children, centrado = false, onVolver }) {
+/**
+ * Marco de las pantallas de ingreso: fondo claro con luces suaves, presentación y guía animada
+ * a la izquierda y el formulario en una tarjeta de vidrio a la derecha.
+ * `variante`: 'personal', 'graduado' o 'restablecer' (elige textos y guía).
+ */
+export function DisenoAutenticacion({ children, centrado = false, onVolver, variante = 'personal' }) {
+  const presentacion = PRESENTACION[variante] || PRESENTACION.personal
+
   if (centrado) {
     return (
-      <main className="relative flex min-h-dvh flex-col items-center justify-center bg-fondo p-4 font-sans text-texto sm:p-6">
-        {onVolver && <BotonVolver onVolver={onVolver} className="absolute left-6 top-6 border-borde bg-superficie text-texto-secundario hover:bg-suave" />}
-        <div className="w-full max-w-md rounded-tarjeta border border-borde bg-superficie p-8 shadow-sm">{children}</div>
+      <main className="acceso-fondo relative flex min-h-dvh flex-col font-sans text-texto">
+        <Encabezado onVolver={onVolver} />
+        <div className="relative z-10 flex flex-1 items-center justify-center p-4 sm:p-6">
+          <div className="acceso-tarjeta w-full max-w-md p-8">{children}</div>
+        </div>
       </main>
     )
   }
 
   return (
-    <main className="grid min-h-dvh w-full grid-cols-1 bg-fondo font-sans text-texto lg:grid-cols-2">
-      {/* El panel institucional va siempre oscuro: la clase "dark" aplica los tokens del modo oscuro sólo acá. */}
-      <section className="dark relative flex flex-col justify-between gap-6 bg-superficie px-5 py-5 text-texto sm:px-8 sm:py-6 lg:gap-10 lg:px-14 lg:py-10">
-        <header className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primario p-2">
-              <img src="/logo.png" alt="SiGIC" className="h-full w-full object-contain brightness-0 invert" />
-            </div>
-            <div className="flex flex-col gap-0.5 leading-tight">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-acento">Instituto Tecnológico Beltrán</span>
-              <span className="text-xs font-medium sm:text-sm">Tecnicatura Superior en Analista de Sistemas</span>
-            </div>
+    <main className="acceso-fondo relative flex min-h-dvh flex-col font-sans text-texto">
+      <Encabezado onVolver={onVolver} />
+
+      <div className="relative z-10 mx-auto grid w-full max-w-[1180px] flex-1 grid-cols-1 items-center gap-8 px-5 py-8 sm:px-8 lg:grid-cols-[1fr_440px] lg:gap-16 lg:py-10">
+        <section className="flex flex-col gap-6 lg:gap-8">
+          <div className="flex flex-col gap-3">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full border border-borde bg-superficie px-3 py-1 text-[11px] font-semibold text-apagado">
+              <span className="h-1.5 w-1.5 rounded-full bg-exito" /> Sistema de Colaciones · v1.0
+            </span>
+            <h2 className="text-3xl font-extrabold leading-[1.05] tracking-[-0.03em] text-texto sm:text-4xl lg:text-[52px]">
+              {presentacion.titulo}
+            </h2>
+            <p className="max-w-[520px] text-sm leading-relaxed text-apagado sm:text-base lg:text-lg">{presentacion.bajada}</p>
           </div>
-          {onVolver && <BotonVolver onVolver={onVolver} className="border-borde text-texto-secundario hover:border-acento/50 hover:text-texto" />}
-        </header>
-
-        <div className="flex max-w-[560px] flex-1 flex-col justify-center gap-6 lg:gap-11">
-          <div className="flex flex-col gap-3 lg:gap-4">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-acento lg:text-xs">Colación de grado</span>
-            <h2 className="text-2xl font-extrabold leading-[1.05] tracking-[-0.02em] sm:text-3xl lg:text-[50px]">Sistema de Colaciones</h2>
-            <p className="text-xs leading-relaxed text-apagado sm:text-sm lg:text-base">
-              Ceremonias, egresados, butacas y control de ingreso, todo en un solo lugar.
-            </p>
+          <div className="hidden lg:block">
+            <GuiaAnimada variante={variante} />
           </div>
-          <PasosCircuito />
-        </div>
+        </section>
 
-        <footer className="hidden flex-wrap items-center justify-between gap-3 text-xs text-tenue lg:flex">
-          <span>Instituto Tecnológico Beltrán · Sistema de Gestión Institucional de Colaciones</span>
-        </footer>
-      </section>
+        <section className="acceso-tarjeta w-full p-6 sm:p-8">{children}</section>
+      </div>
 
-      <section className="flex min-w-0 flex-1 flex-col items-center justify-start bg-fondo px-5 py-8 sm:px-10 lg:justify-center lg:px-12 lg:py-12">
-        <div className="w-full max-w-[400px]">{children}</div>
-        <p className="mt-8 text-center text-[11px] text-tenue lg:hidden">Instituto Tecnológico Beltrán · SiGIC</p>
-      </section>
+      <footer className="relative z-10 pb-5 text-center text-[11px] text-tenue">
+        Instituto Tecnológico Beltrán · Sistema de Gestión Institucional de Colaciones
+      </footer>
     </main>
   )
 }
