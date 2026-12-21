@@ -431,7 +431,7 @@ Total de `codigo/plataforma/src`: unas **60.000 líneas** en unos 150 archivos. 
 | 6 | `app/globals.css` | 1.634 | Estilos de temas, landing, escritorio virtual, mapa de asientos y acreditación en una sola hoja. |
 | 7 | `modulos/ingreso/ControlIngreso.jsx` | 1.627 | Escáner, búsqueda manual, sonidos, modo offline, estadísticas y modales juntos (36 `useState`). |
 | 8 | `modulos/preparacion/PreparacionCeremonia.jsx` | ~~1.547~~ 203 | **Hecha** (entrada 8): componentes, ganchos y datos; textos simples para el administrativo. |
-| 10 | `servidor/correo/correo.ts` | 1.477 | Plantillas HTML de cada correo dentro del mismo archivo que el envío. |
+| 10 | `servidor/correo/correo.ts` | ~~1.477~~ 568 | **Hecha** (entrada 68): las plantillas pasaron a `servidor/correo/plantillas.ts` con piezas comunes y la estética nueva. |
 | 11 | `modulos/graduados/GestionGraduados.jsx` | 1.466 | Tabla/tarjetas, filtros, importación y `ModalEditarGraduado` en el mismo archivo. |
 | 13 | `modulos/infraestructura/CentroControl.jsx` | ~~1.221~~ 61 | **Hecha** (entrada 17): una pestaña por archivo y `ganchos/useCentroControl`. |
 | 14 | `cliente/api/*.ts` | 1.185 | Unas 110 funciones de cliente de todos los recursos en un archivo. |

@@ -1340,3 +1340,14 @@ Mantener lo que funciona: la credencial 3D (`CredencialColgante3D`, con QR, Goog
 
 ### Estado
 Hecho y publicado en producción por pedido del dueño. Archivos: `componentes/FestejoPase.jsx` nuevo; `ConfirmacionPase`, `GrupoYButacas`, `CompartirPase`, `PantallaCredencialConfirmada` y `pantalla-credencial.css` reescritos; `PanelCelebracion.jsx` borrado (ya no se cargan fotos de ibeltran.com.ar). La credencial 3D, `usePaseGraduado` y la hoja para imprimir no cambiaron. Probado con Playwright a 1440, 390 y con «reducir movimiento» sin errores de consola; `tsc` igual (9 errores previos); `npm run build` sin errores.
+
+## Entrada 68 — Correos oficiales con la estética nueva
+
+### Problema
+Los correos (invitación, código de acceso, alta del equipo, contraseña nueva, inscripción confirmada, credencial con butacas y la prueba de correo) tienen encabezados y pies oscuros con colores sueltos y cada uno está armado a mano con su propio estilo, distinto del ingreso y del portal ya renovados. Las seis plantillas suman unas 900 líneas repetidas dentro de `correo.ts`.
+
+### Plan
+Pasar las plantillas a `servidor/correo/plantillas.ts` (sin dependencias de Node), con piezas comunes: marco claro, encabezado con logo, etiqueta, titular grande, cajas de datos, pasos numerados, botón en píldora, enlace alternativo y pie. Mismos nombres, parámetros y textos clave (plazos de 10 minutos, 30 minutos y 48 horas, 45 minutos antes, dirección de la sede). `correo.ts` las reexporta para que las rutas no cambien. Hechos para clientes de correo: tablas, estilos en línea, ancho de 600 px y modo claro. La prueba de correo usa el mismo marco.
+
+### Estado
+Hecho en la rama `correo/estetica-apple`. `correo.ts` bajó de 1477 a 568 líneas (queda el envío y el PDF de la credencial) y reexporta las plantillas, así que las rutas no cambiaron. Plantilla nueva `generarPlantillaPrueba` para `/api/correo/prueba`. Revisadas las siete con datos de ejemplo a 700 y 390 px de ancho; `tsc` igual (9 errores previos); `npm run build` sin errores. Pendiente: la vista previa de Convocatoria (`ModalVistaPreviaCorreo`) todavía dibuja una copia vieja de la invitación.
